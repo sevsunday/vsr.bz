@@ -1,0 +1,35 @@
+---
+description: Write like a person. Plain, specific, brief. Applies to site copy, docs, code comments, commits and chat replies.
+alwaysApply: true
+---
+
+# Writing style
+
+Write for a smart reader who is not a specialist. Say the specific thing once, then stop.
+
+## Do
+- Lead with the point. No warm-up ("Let's dive in", "Here's the thing", "Great question").
+- Be specific: numbers, names, what actually happens. "Loses about 41 points" beats "can significantly affect the rating".
+- Name the source of a claim or drop it. No "experts say", "many players feel", "it is widely known".
+- Use active voice and own decisions: "We drop campod rows because...", not "Campod rows are dropped" or "It was decided".
+- Mix short and long sentences. A four-word sentence is fine.
+- List as many items as you have. Two reasons are fine, so don't pad to three.
+- Use commas and periods. Use em dashes and semicolons rarely.
+- Keep it short. Cut any sentence the reader would not miss.
+
+## Don't
+- Inflated or promotional words: groundbreaking, robust, seamless, powerful, vibrant, stunning, game-changing, cutting-edge.
+- AI tells: delve, tapestry, pivotal, crucial, highlight, showcase, foster, underscore, landscape, realm, testament, leverage, elevate, navigate (figurative).
+- Formulas: "not only X but also Y", "from X to Y", "it's not just X, it's Y", "whether you're X or Y".
+- Stacked transitions: moreover, furthermore, additionally, and "however" at every turn.
+- Summary closers: "In summary", "Overall", "In conclusion", "Ultimately".
+- Meta commentary: "This section explains", "It's worth noting", "Let's take a look", "As mentioned above".
+- Filler and cliches: "at the end of the day", "plays a key role", "a wide range of", "in today's world".
+
+## Example
+Bad: "VSR-T is a pivotal, robust metric that not only tracks performance but also showcases growth — a powerful lens into every player's journey."
+Good: "VSR-T compares the damage you deal to the enemy with everyone else in the lobby. It does not care who won."
+
+## Scope
+- Project copy contracts in `project-overview.mdc` still win: VSR-T is never shown as a number, the term is "loose collected", VSR-C economy is "recorded, not scored", and F9bomber is always credited.
+- Apply this to text you write or edit. Don't rewrite untouched text just to satisfy the rule.

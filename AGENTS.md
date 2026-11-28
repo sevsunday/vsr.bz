@@ -19,6 +19,7 @@ Architecture, data contracts, and per-page behavior live in `.cursor/rules/` and
 | `styling.mdc` | html, css, js files | Bootstrap-first, `--kb-*` theme variables, `--vt-*` effect variables, Geist font, load order, tab architecture |
 | `schema-migration.mdc` | proto, py files | Step-by-step playbook for adapting to proto/schema changes |
 | `filter-contract.mdc` | py, js files | Client-side global filter contract and checklist for new pipeline output fields |
+| `writing-style.mdc` | Always applied | Before writing any copy, docs, comments, commits or replies |
 
 Three load-bearing conventions, restated so they are hard to miss:
 
