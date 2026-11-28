@@ -76,7 +76,7 @@
   function esc(s) {
     const d = document.createElement('div');
     d.textContent = s == null ? '' : String(s);
-    return d.innerHTML;
+    return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function fmt(n) { return Math.round(n || 0).toLocaleString(); }
   function ensureTooltips(container) {

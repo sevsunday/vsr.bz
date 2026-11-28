@@ -1,55 +1,55 @@
 ---
 name: Session upload portal
-overview: "A Python portal at upload.vsr.bz (Render free tier), built in /portal as its own repository and styled with the main site's themes, where approved recorders sign in with Steam, pass a one-time password check, upload session files and confirm each game's outcome. Files pass layered validation and are queued on inbox branches of vsr.bz. A GitHub Actions workflow in vsr.bz then runs the current pipeline on a fresh checkout of main in a job with no secrets, and a separate job that holds the push credential publishes sessions, outcomes and processed JSON in one commit, or stops and reports to the admin dashboard when it cannot do that cleanly."
+overview: A Python portal at upload.vsr.bz (Render free tier), built in /portal as its own repository and styled with the main site's themes, where approved recorders sign in with Steam, pass a one-time password check, upload session files and confirm each game's outcome. Files pass layered validation and are queued on inbox branches of vsr.bz. A GitHub Actions workflow in vsr.bz then runs the current pipeline on a fresh checkout of main in a job with no secrets, and a separate job that holds the push credential publishes sessions, outcomes and processed JSON in one commit, or stops and reports to the admin dashboard when it cannot do that cleanly.
 todos:
   - id: site-escaping
     content: "First step, approved Nov 27: add quote escaping to the six escape helpers in vsr.bz (js/app.js, js/elo.js, js/meta.js, js/vtsr-explainers.js, js/highlights-render.js, js/players-tab.js), update the two code comments and the data-schema rule note that describe the old behaviour, and check the match picker and the ELO page in a browser"
-    status: pending
+    status: completed
   - id: scaffold
-    content: "Create /portal with the agreed layout (FastAPI app, render.yaml, config, tests), git init with sevsunday/stats-portal as remote, add /portal to the vsr.bz .gitignore, and write the first version of PRE-DEPLOY.md"
-    status: pending
+    content: Create /portal with the agreed layout (FastAPI app, render.yaml, config, tests), git init with sevsunday/stats-portal as remote, add /portal to the vsr.bz .gitignore, and write the first version of PRE-DEPLOY.md
+    status: completed
   - id: site-theme
-    content: "Copy the site's theme into the portal (five stylesheets, Bootstrap, icons, Geist, theme.js) with a sync script and a drift check; build the base templates on the site's navbar and components; render the theme server-side from the shared cookie"
-    status: pending
+    content: Copy the site's theme into the portal (five stylesheets, Bootstrap, icons, Geist, theme.js) with a sync script and a drift check; build the base templates on the site's navbar and components; render the theme server-side from the shared cookie
+    status: completed
   - id: validator
     content: "Layered streaming validator run in a memory- and time-limited worker process: gzip fingerprint, strict decode against era-matched descriptors read from main, header, stream, identity and ODF checks, limits kept per schema version; tests over all 390 sessions plus synthetic bad files"
-    status: pending
+    status: completed
   - id: queue-push
-    content: "Stand-alone inbox commits staged in a scratch repository and pushed with git through an askpass helper, developed against a local remote; a temporary secret-guarded test page that runs one file through the check and the push"
-    status: pending
+    content: Stand-alone inbox commits staged in a scratch repository and pushed with git through an askpass helper, developed against a local remote; a temporary secret-guarded test page that runs one file through the check and the push
+    status: completed
   - id: early-render-test
     content: "With you: push /portal, deploy the skeleton to a real Render free instance and run the largest corpus file through the check and the git push there; measure time, memory and free temporary disk; stop and bring you the options if it does not cope"
     status: pending
   - id: ci-dry-run
-    content: "Draft the workflow's dry-run mode and the ci_uploads.py checks in portal/integration; on your go-ahead install it in vsr.bz as a manual-only workflow with no secrets that never pushes; run it and record output parity, runner disk before and after cleanup, and 3D extracts on Linux"
+    content: Draft the workflow's dry-run mode and the ci_uploads.py checks in portal/integration; on your go-ahead install it in vsr.bz as a manual-only workflow with no secrets that never pushes; run it and record output parity, runner disk before and after cleanup, and 3D extracts on Linux
     status: pending
   - id: state-store
     content: "GitHub-backed private state on the stats-portal state branch (submitters, password checks, audit log, upload records, block list, settings): access and safety changes written at once, routine log entries batched, compare-and-swap, no write for unapproved requests"
-    status: pending
+    status: completed
   - id: auth
-    content: "Steam OpenID login with the full set of response checks and a pinned base URL and host, host-only signed sessions re-checked on every request, submitter gate, admin rights from the environment only, one-time devtest password check with 90-day memory and lockouts, CSRF and security headers"
-    status: pending
+    content: Steam OpenID login with the full set of response checks and a pinned base URL and host, host-only signed sessions re-checked on every request, submitter gate, admin rights from the environment only, one-time devtest password check with 90-day memory and lockouts, CSRF and security headers
+    status: completed
   - id: outcome-prompt
-    content: "Game preview (rosters, commanders, factions, host answer, kill-feed evidence) and the outcome form, with a parity test against every published match"
-    status: pending
+    content: Game preview (rosters, commanders, factions, host answer, kill-feed evidence) and the outcome form, with a parity test against every published match
+    status: completed
   - id: github-queue
     content: "GitHub App client around the push: duplicate, collision and block-list checks, held uploads, workflow start, status read from GitHub, and the API fallback"
-    status: pending
+    status: completed
   - id: submitter-ui
-    content: "Upload page with a local skip of files the site already has, per-file progress, bounded keep-alive and a clean re-send path when staged files expire, and the read-only My games dashboard"
-    status: pending
+    content: Upload page with a local skip of files the site already has, per-file progress, bounded keep-alive and a clean re-send path when staged files expire, and the read-only My games dashboard
+    status: completed
   - id: admin-ui
     content: "Admin dashboard: health, submitters, approvals, sign-in and audit log, git and publish history, queue, outcome flags, and the recovery actions"
-    status: pending
+    status: completed
   - id: ci-integration
-    content: "Complete process-uploads.yml and ci_uploads.py in portal/integration (process, publish and report jobs, wait and consistency checks, two-pass run that applies outcomes, output path list, protected sessions, owner-only remove and rebuild, quarantine, serialized and paced publishes, hourly sweep, manual modes); install in vsr.bz on go-ahead with the merge rules, the keyed-JSON merge helper and the one-line folder sort key"
-    status: pending
+    content: Complete process-uploads.yml and ci_uploads.py in portal/integration (process, publish and report jobs, wait and consistency checks, two-pass run that applies outcomes, output path list, protected sessions, owner-only remove and rebuild, quarantine, serialized and paced publishes, hourly sweep, manual modes); install in vsr.bz on go-ahead with the merge rules, the keyed-JSON merge helper and the one-line folder sort key
+    status: completed
   - id: site-changes
     content: "On go-ahead and before go-live: the shared theme cookie in js/theme.js; check theme switching in a browser"
-    status: pending
+    status: completed
   - id: deploy-runbook
-    content: "Keep PRE-DEPLOY.md and the README runbook current; work through PRE-DEPLOY.md with you (Render deploy at upload.vsr.bz, both GitHub Apps, ruleset and publish environment), then the go-live checks and one real upload from sign-in to live"
-    status: pending
+    content: Keep PRE-DEPLOY.md and the README runbook current; work through PRE-DEPLOY.md with you (Render deploy at upload.vsr.bz, both GitHub Apps, ruleset and publish environment), then the go-live checks and one real upload from sign-in to live
+    status: in_progress
   - id: main-site-followup
     content: "After go-live: link the portal from record/index.html and the Settings gear, and update README.md, DEVELOPER_GUIDE.md and project-overview.mdc"
     status: pending

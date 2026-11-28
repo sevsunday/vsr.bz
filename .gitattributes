@@ -7,3 +7,17 @@
 # thumbnails + the multi-angle shots/ gallery) is committed as PLAIN git blobs
 # that Pages serves correctly. (GitHub Pages documents a 1 GB published-site
 # limit, but it isn't strictly enforced here -- the full set serves fine.)
+
+# Upload portal (sevsunday/stats-portal): merge rules for files the
+# publishing workflow also writes. Generated output keeps your own copy in a
+# merge (rerun the pipeline afterwards); the keyed state files are unioned
+# by key with scripts/merge_keyed_json.py. Both need the two `git config`
+# lines in portal/PRE-DEPLOY.md, once per clone.
+data/processed/** merge=ours
+player/*/index.html merge=ours
+map/*/index.html merge=ours
+data/processed/player_slugs.json merge=keyedjson
+data/match_outcome_adjudications.json merge=keyedjson
+data/duplicate_recordings.json merge=keyedjson
+data/joint_test_ledger.json merge=keyedjson
+data/removed_sessions.json merge=keyedjson

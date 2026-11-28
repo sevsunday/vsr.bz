@@ -1,4 +1,5 @@
 /statsgate
+/portal
 
 # Node tooling used by scripts/verify_proto_decode.mjs + pbjs descriptor regen.
 # Runtime dashboard uses only vendored code under vendor/ — node_modules is

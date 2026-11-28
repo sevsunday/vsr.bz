@@ -2652,7 +2652,7 @@ def discover_sessions():
     sources = []
     if not SESSIONS_DIR.exists():
         return sources
-    for user_dir in sorted(SESSIONS_DIR.iterdir()):
+    for user_dir in sorted(SESSIONS_DIR.iterdir(), key=lambda p: p.name.lower()):
         if not user_dir.is_dir():
             continue
         submitter = user_dir.name

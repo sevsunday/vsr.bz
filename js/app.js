@@ -3830,9 +3830,7 @@
     const raw = String(ship || '').trim().toLowerCase();
     const withExt = raw.endsWith('.odf') ? raw : (raw ? raw + '.odf' : '');
     const hit = econOdfNameByKey[withExt] || econOdfNameByKey[raw] || '';
-    const name = hit || econCombatStem(ship) || 'Unknown';
-    // esc() does not escape quotes; a " in a title attribute would clip it.
-    return String(name).replace(/"/g, "'");
+    return hit || econCombatStem(ship) || 'Unknown';
   }
 
   // Combat ships this player lost, pilots excluded. Same filter as the
@@ -4462,9 +4460,7 @@
   // Four plain cells: cost, bank, cap, pools, all read at the row's own
   // tick (match.schema_version 21). The three context fields are null on
   // build-data-only sessions and on events preceding the first resource
-  // tick — those cells are an em dash, never 0. Tooltip copy must stay
-  // free of double quotes -- esc() escapes & < > but NOT ", which would
-  // terminate the title attribute early.
+  // tick — those cells are an em dash, never 0.
   function econBuildChip(r) {
     const cost = (r.scrap_cost === null || r.scrap_cost === undefined) ? null : r.scrap_cost;
     const bank = r.scrap_at_event;
@@ -7141,7 +7137,7 @@
   function esc(s) {
     const d = document.createElement('div');
     d.textContent = s;
-    return d.innerHTML;
+    return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   // Idempotent Bootstrap tooltip initializer. Targets a container's

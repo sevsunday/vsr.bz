@@ -63,6 +63,42 @@ const THEMES = [
 // Old themes that were removed (for migration)
 const REMOVED_THEMES = ['nord', 'gruvbox', 'rosepine', 'tokyonight', 'ocean', 'forest', 'monokai', 'dracula', 'midnight'];
 
+// Shared with upload.vsr.bz: browser storage is per address, so the last
+// choice also lives in a vsr.bz cookie, `vsr_theme=<id>.<mode>.<epoch ms>`.
+const SHARED_THEME_COOKIE = 'vsr_theme';
+const SHARED_THEME_STAMP = 'vsr-theme-at';
+
+function readSharedTheme() {
+    const pair = document.cookie.split('; ').find(c => c.startsWith(SHARED_THEME_COOKIE + '='));
+    if (!pair) return null;
+    const [theme, mode, ts] = pair.slice(SHARED_THEME_COOKIE.length + 1).split('.');
+    if (!/^[a-z0-9-]{1,40}$/.test(theme || '') || (mode !== 'light' && mode !== 'dark')) return null;
+    const at = parseInt(ts, 10);
+    return isFinite(at) ? { theme, mode, at } : null;
+}
+
+function adoptSharedTheme() {
+    const shared = readSharedTheme();
+    try {
+        if (shared && shared.at > (parseInt(localStorage.getItem(SHARED_THEME_STAMP), 10) || 0)) {
+            localStorage.setItem('kb-theme', shared.theme);
+            localStorage.setItem('kb-mode', shared.mode);
+            localStorage.setItem(SHARED_THEME_STAMP, String(shared.at));
+        }
+    } catch (e) { /* localStorage not available */ }
+}
+
+function shareTheme() {
+    const theme = document.documentElement.dataset.theme;
+    const mode = document.documentElement.dataset.mode;
+    if (!theme || (mode !== 'light' && mode !== 'dark')) return;
+    const at = Date.now();
+    const onVsr = location.hostname === 'vsr.bz' || location.hostname.endsWith('.vsr.bz');
+    document.cookie = `${SHARED_THEME_COOKIE}=${theme}.${mode}.${at}; Path=/; Max-Age=31536000; SameSite=Lax` +
+        (location.protocol === 'https:' ? '; Secure' : '') + (onVsr ? '; Domain=vsr.bz' : '');
+    try { localStorage.setItem(SHARED_THEME_STAMP, String(at)); } catch (e) { /* localStorage not available */ }
+}
+
 /**
  * Set the current theme
  * @param {string} themeId - Theme identifier
@@ -82,7 +118,7 @@ function setTheme(themeId) {
     } catch (e) {
         // localStorage not available
     }
-    
+    shareTheme();
     updateThemeIndicator();
 }
 
@@ -100,7 +136,7 @@ function setMode(mode) {
     } catch (e) {
         // localStorage not available
     }
-    
+    shareTheme();
     updateModeIndicator();
 }
 
@@ -324,7 +360,8 @@ function migrateOldTheme() {
  * Initialize theme system
  */
 function initThemeSystem() {
-    // Migrate old themes and restore saved state
+    // A newer choice made on upload.vsr.bz wins; then migrate old themes and restore saved state
+    adoptSharedTheme();
     const savedTheme = migrateOldTheme();
     if (savedTheme) {
         document.documentElement.dataset.theme = savedTheme;

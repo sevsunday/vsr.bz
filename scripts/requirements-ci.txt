@@ -1,0 +1,7 @@
+# Pinned to the versions the pipeline is run with locally, so Actions
+# produces the same output. scripts/statsgate_pb2.py checks the protobuf
+# runtime version on import.
+protobuf==6.33.6
+psutil==7.1.3
+Pillow==12.0.0
+numpy==2.3.5
