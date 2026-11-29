@@ -1,201 +1,227 @@
-# VSR — Data Dictionary
+# VSR Data Dictionary
 
 ## 1. Overview
 
-VSR is a static-site dashboard for Battlezone: Combat Commander match statistics. Before November 2026 it was VT Stats, and its ratings were VTSR-T / VTSR-C / VTSR-1v1 / VTSR-2v2. The JSON keeps those names (`vtsr`, `peak_vtsr`, `vtsr_c`, ...), so a `vtsr` field holds the VSR-T rating. The system has three stages:
+VSR is a static-site dashboard for Battlezone: Combat Commander match statistics. Until November 2026 it was VT Stats, and its ratings were VTSR-T / VTSR-C / VTSR-1v1 / VTSR-2v2. The JSON keeps those names (`vtsr`, `peak_vtsr`, `vtsr_c`, ...), so a `vtsr` field holds the VSR-T rating.
 
-1. **Raw Data** — Match events are captured by the [statsgate](https://github.com/VTrider/statsgate) collector as Protocol Buffer (protobuf) binary files.
-2. **Processing Pipeline** — A Python script (`scripts/process_stats.py`) reads the raw protobuf data, aggregates statistics, and writes pre-computed JSON files.
-3. **Browser Dashboard** — The static HTML/JS frontend loads the JSON and renders interactive charts, tables, and leaderboards.
+The system has three stages:
+
+1. **Raw data.** VTrider's [statsgate](https://github.com/VTrider/statsgate) collector records each match as a gzip-compressed Protocol Buffer (protobuf) file.
+2. **Processing pipeline.** `scripts/process_stats.py` reads the raw files, aggregates every statistic and writes pre-computed JSON to `data/processed/`. The rating scripts (`scripts/elo.py` and its siblings) run in the same pass.
+3. **Browser pages.** Static HTML and JS load that JSON and render it:
+   - `index.html`: the home landing dashboard (KPI tiles, a live lobby, the newest matches, the fastest climbers).
+   - `matches/index.html`: the match dashboard. A bare `/matches/` is the match gallery, and `?match=<id>` opens one match.
+   - `player/index.html`: the Players hub (`/player/`), player profiles and Compare.
+   - `meta/index.html`: corpus-wide faction, map and play-time charts (`/meta/`).
+   - `elo/index.html`: the rating ladders and their explainers (`/elo/`).
+   - `raw/index.html`: the Raw Data Browser, which decodes one match's binpb in the browser and shows it beside the processed JSON.
 
 ```
 data/sessions/<username>/*.binpb.gz   Raw session files (protobuf, gzip-compressed)
         │
         ▼
 scripts/process_stats.py              Python pipeline
-        │  ├── data/odf.min.json                         Weapon / unit / powerup name DB
-        │  ├── scripts/extract_proto_docs.py             Proto-comment extraction (pre-step)
-        │  └── scripts/build_map_registry.py             Map metadata + image fetch (post-step)
-        │             │  ├── data/vsrmaplist.json        PRIMARY — vendored BZCC-Website
-        │             │  │                               index (Pools / Loose / Tags /
-        │             │  │                               formatted_size / Author / Image
-        │             │  │                               URL); refresh via
-        │             │  │                               scripts/refresh_vsrmaplist.py
-        │             │  ├── iondriver gamelistassets    Per-map enrichment — netVars
-        │             │  │                               (svar1/svar2 etc.) + richer
-        │             │  │                               title/description fallback
-        │             │  └── js/bz2api.js                LEGACY FALLBACK — baked-in
-        │             │                                  VSR_MAP_DATA catalog
-        │             ▼
-        │       data/map-registry.json + data/maps/*     Per-map title / image / netVars +
-        │                                                pools / loose / tags / formatted_size
-        │       data/proto-docs.json                     {Message.field: comment} dict
+        │  ├── data/odf.min.json                    Weapon / unit / powerup name DB
+        │  ├── scripts/build_map_registry.py        Map metadata + images, before the manifest
+        │  │     ├── data/vsrmaplist.json           Primary: vendored BZCC-Website index
+        │  │     │                                  (refresh: scripts/refresh_vsrmaplist.py)
+        │  │     ├── iondriver gamelistassets       Per-map netVars (svar1/svar2 ...)
+        │  │     └── js/bz2api.js                   Legacy fallback: VSR_MAP_DATA
+        │  │           → data/map-registry.json + data/maps/*
+        │  ├── scripts/elo*.py                      Rating ladders
+        │  └── scripts/extract_proto_docs.py        Proto comments → data/proto-docs.json (near the end)
         │
         ▼
 data/processed/                       Pre-computed JSON consumed by the browser
-        ├── matches.json                    Match manifest (drives the picker)
+        ├── matches.json                    Match manifest (gallery and picker)
         ├── <match_id>.json                 Per-match aggregates + positioning + odf_map
-        ├── match_contributions.json        Slim per-match contributions for the
-        │                                   client-side aggregator (+ per-row perf_axes,
+        ├── match_contributions.json        Slim per-match rows for the client-side
+        │                                   aggregator (+ per-row perf_axes,
         │                                   per-match highlight_awards)
+        ├── elo_*.json                      Ratings and rating history
         └── ship_names.json                 {odf_stem: unitName} labels for the raw
-                                            loadout stems (display-only)
+                                            loadout stems (display only)
         │
         ▼
-index.html + JS                       Dashboard renders charts, tables, replay, positioning
-js/all-matches-aggregator.js          Pure summation over match_contributions.json
-                                      scoped to the picker-filtered subset
-raw/index.html + js/raw-browser.js    Standalone Raw Data Browser: decodes binpb
-                                      client-side and renders three tiers per match
+index.html                            Home landing dashboard
+matches/index.html + js/app.js        Match gallery and match dashboard
+player/ · meta/ · elo/                Players hub, Meta page, ELO page. Only these
+  + js/all-matches-aggregator.js      three load the aggregator.
+raw/index.html + js/raw-browser.js    Raw Data Browser: binpb, decoded protobuf,
+                                      processed JSON
 ```
 
-Per-match aggregation (leaderboards, weapon meta, rivalry matrices, positioning, odf_map, sentinel telemetry) happens in the Python pipeline — never in browser JavaScript. The **one documented exception** is `js/all-matches-aggregator.js`, which performs pure summation over `match_contributions.json` to produce the All Matches view's aggregate; it exists so the picker's facet filters can scope the cross-match aggregate without re-fetching per-match JSONs or pre-computing every facet combination.
+The Python pipeline owns aggregation: leaderboards, weapon meta, rivalry matrices, positioning, `odf_map` and sentinel telemetry are never computed in browser JavaScript. The one documented exception is `js/all-matches-aggregator.js`, a pure summation over `match_contributions.json` for career and corpus totals (Step 8). It lets the Players hub's filter bar rescope those totals without fetching every per-match file. The match dashboard does not load it.
+
+**Match-global.** A per-match field or block is match-global when the match dashboard's player filter never narrows it. Renderers read it from the unfiltered match (`currentData`) whichever player or team is selected. `match.winner`, `match.team_factions`, `highlights` and `economy` are examples. Entries for fields the filter does narrow, such as `leaderboard[]` rows, say so.
 
 ---
 
-## 2. Source Data — Protobuf Schema
+## 2. Source Data: Protobuf Schema
 
-The canonical schema is defined in `scripts/statsgate.proto`. Every match recording is a single `ClientStatSession` message containing a header and an ordered stream of events.
+`scripts/statsgate.proto` is the current schema (proto v5). Every match recording is one `ClientStatSession` message: a header and an ordered stream of events. Field numbers in the tables below come from that file.
+
+The pipeline decodes five schema eras with three descriptors and stamps the detected era on `match.proto_schema_version`:
+
+| Era | Wire layout | Descriptor |
+|---|---|---|
+| v1 | Separate `DamageDealt` and `DamageReceived` events in adjacent pairs. No race, shutdown or `distance_to_target` fields. | `scripts/statsgate_v1.proto` (frozen) |
+| v2 | Unified `DamageDealt` (`StatEvent` field 4 reserved). Adds the race and shutdown header fields and `distance_to_target`. Identity from header maps 6, 7, 9, 10. | `scripts/statsgate_v2.proto` (frozen) |
+| v3 | Header maps reserved, replaced by the `players` roster (22). Adds `game_outcome` (21). | current |
+| v4 | Adds `ResourceState` on `UpdateTick` and the `BuildEvent` arm (9). | current |
+| v5 | Adds the `PoolPlanted` arm (10). A file with no plant events stamps v4. | current |
+
+Detection runs in `load_session()` and `fetchAndDecodeBinpb()` (`js/raw-browser.js`). The Developer Guide owns the decode order.
 
 ### ClientStatSession
 
 The top-level container for one match recording.
 
-| Field | Type | Description |
-|---|---|---|
-| `header` | `StatHeader` | Match metadata and player roster |
-| `event_stream` | `repeated StatEvent` | Ordered list of all recorded events |
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `header` | `StatHeader` | Match metadata and player roster |
+| 2 | `event_stream` | `repeated StatEvent` | Every recorded event, in order |
 
 ### StatHeader
 
-Match metadata. Most fields are captured at match start; in proto v3 the
-`players` roster accumulates across the whole match and `game_outcome` /
-`author_*` are written at the final tick.
+Match metadata. Most fields are written at match start. From v3 the `players` roster accumulates over the whole match, and `game_outcome` and `author_*` are written at the final tick.
 
 | Field # | Field | Type | Description |
 |---|---|---|---|
 | 1 | `map` | `string` | Map filename (e.g. `havenvsr.bzn`) |
 | 2 | `start_time` | `Timestamp` | Match start time (UTC) |
-| 3 | `author_nickname` | `string` | Recording player's nickname (v3 note: written at last tick; currently resolves to `'Unknown'` — the pipeline uses the sessions folder name for submitter identity) |
-| 4 | `author_steam64` | `uint64` | Recording player's Steam64 ID (the statsgate client). Identifies the collector; there is no separate game-host field. When that player's `PlayerInfo.nickname` is the placeholder `'Unknown'` (known collector bug when the host is also the recorder), `in_game_nick_for` omits it so UI/replay show the Steam/canonical name. Do **not** key off `author_nickname` — on v3+ it is `'Unknown'` even when `PlayerInfo.nickname` is correct. `match.roster[].nickname` stays the wire value. |
-| 5 | `tick_rate` | `uint32` | Simulation tick rate (typically 20 ticks/second) |
-| 6 | `s64_to_nick` | `map<uint64, string>` | **v1/v2 only — `reserved` in v3.** Steam64 ID → Nickname lookup |
-| 7 | `teamnum_to_s64` | `map<int32, uint64>` | **v1/v2 only — `reserved` in v3.** Slot number (1-10) → Steam64 ID |
+| 3 | `author_nickname` | `string` | Recording player's nickname. Reads `'Unknown'` on v3+, so submitter identity comes from the sessions folder name. |
+| 4 | `author_steam64` | `uint64` | Steam64 of the recording player (the statsgate client). There is no separate host field. When this player's `PlayerInfo.nickname` is the placeholder `'Unknown'` (a collector bug when the host also records), `in_game_nick_for` drops it so the UI shows the Steam name. `match.roster[].nickname` keeps the wire value. |
+| 5 | `tick_rate` | `uint32` | Simulation ticks per second (typically 20) |
+| 6 | `s64_to_nick` | `map<uint64, string>` | v1/v2 only, reserved from v3. Steam64 → nickname |
+| 7 | `teamnum_to_s64` | `map<int32, uint64>` | v1/v2 only. Slot (1-10) → Steam64 |
 | 8 | `active_config_mod` | `string` | Server configuration mod identifier |
-| 9 | `s64_to_teamnum` | `map<uint64, int32>` | **v1/v2 only — `reserved` in v3.** Steam64 ID → Slot number (reverse of field 7) |
-| 10 | `player_count` | `uint32` | **v1/v2 only — `reserved` in v3.** Number of players in the match |
-| 11 | `last_tick` | `uint32` | Final game tick (0 if not populated by collector) |
-| 12 | `terrain_min_x` | `float` | World-space minimum X (west edge). Axis convention: +X East, +Y Up, +Z North |
-| 13 | `terrain_max_x` | `float` | World-space maximum X (east edge) |
-| 14 | `terrain_min_y` | `float` | World-space minimum Y (lowest elevation) |
-| 15 | `terrain_max_y` | `float` | World-space maximum Y (highest elevation) |
-| 16 | `terrain_min_z` | `float` | World-space minimum Z (south edge) |
-| 17 | `terrain_max_z` | `float` | World-space maximum Z (north edge) |
-| 18 | `shutdown_requested` | `bool` | **v2+.** Stat session cancelled mid-game via mission script / console command |
-| 19 | `team1_race` | `Race` | **v2+.** Team 1's faction (authoritative when non-zero) |
-| 20 | `team2_race` | `Race` | **v2+.** Team 2's faction |
-| 21 | `game_outcome` | `Outcome` | **v3-only.** Host-attested outcome from the end-of-game dialog: `0` UNSPECIFIED, `1000` TEAM1_WIN, `1001` TEAM2_WIN, `1002` DRAW, `1003` GAME_CANCELLED (1000-series values double as Win32 TaskDialog button IDs upstream; out-of-enum values like `IDCANCEL = 2` are possible when the host ESCs the dialog and are treated as unattested). See [§10 Match Winner Resolution](#10-match-winner-resolution-inference--v15-attestation). |
-| 22 | `players` | `repeated PlayerInfo` | **v3-only.** Per-tick-accumulated roster (replaces fields 6/7/9/10): `{steam64, teamnum, nickname}` per player the collector recorded — nickname is first-recorded, `teamnum` is first-seen slot. Hash-ordered on the wire (NOT first-seen). Working identity is the valid-Steam64 **union of `UpdateTick.players`**; this list is a nickname/slot hint always compared via `match.roster_qa` (never gated on length). Header-only 0-tick names are ghosts and are dropped. May carry garbage entries with invalid Steam64s from EMPTY slots (the collector scans without a player-handle guard); the pipeline's `_valid_steam64` gate (`(s64 >> 32) == 0x01100001`) drops them from the working identity while `match.roster` preserves them flagged `valid: false`. |
+| 9 | `s64_to_teamnum` | `map<uint64, int32>` | v1/v2 only. Steam64 → slot (reverse of field 7) |
+| 10 | `player_count` | `uint32` | v1/v2 only. Number of players in the match |
+| 11 | `last_tick` | `uint32` | Final game tick (0 when the collector did not fill it) |
+| 12, 13 | `terrain_min_x`, `terrain_max_x` | `float` | West and east world edges. Axes: +X east, +Y up, +Z north |
+| 14, 15 | `terrain_min_y`, `terrain_max_y` | `float` | Lowest and highest elevation |
+| 16, 17 | `terrain_min_z`, `terrain_max_z` | `float` | South and north world edges |
+| 18 | `shutdown_requested` | `bool` | v2+. The stat session was cancelled mid-game by mission script or console command |
+| 19 | `team1_race` | `Race` | v2+. Team 1 faction (`1` ISDF, `2` Scion, `3` Hadean). Overrides the ODF-vote inference when non-zero. |
+| 20 | `team2_race` | `Race` | v2+. Team 2 faction |
+| 21 | `game_outcome` | `Outcome` | v3+. Host-attested result from the end-of-game dialog: `0` UNSPECIFIED, `1000` TEAM1_WIN, `1001` TEAM2_WIN, `1002` DRAW, `1003` GAME_CANCELLED. The 1000-series values double as Win32 TaskDialog button IDs, so `IDCANCEL = 2` (host pressed Esc) can appear. The pipeline treats any out-of-enum value as unattested. See [§10 Match Winner Resolution](#10-match-winner-resolution). |
+| 22 | `players` | `repeated PlayerInfo` | v3+. Roster accumulated every tick: `{steam64, teamnum, nickname}` with the first-recorded nickname and first-seen slot, hash-ordered on the wire. A hint only (see Player Identity below). Empty slots can add garbage Steam64s, kept on `match.roster` as `valid: false`. |
+| 23 | `recorder_type` | `RecorderType` | `1` FREESTANDING (injected DLL), `2` HOSTED_DLL (the map's DLL mission), `3` HOSTED_LUA (the map's Lua mission). Not read by the pipeline. |
 
-All six `terrain_*` fields are 0.0 when the collector does not populate them (pre-schema sessions). The pipeline treats all-zero as "unset" and falls back to observed player extents for `positioning.map_bounds`; the source choice is surfaced via `positioning.map_bounds_source` (`"terrain"` vs `"observed"`).
+All six `terrain_*` fields are 0.0 on recordings from collectors that did not fill them. The pipeline treats all-zero as unset and falls back to observed player extents for `positioning.map_bounds`, recording the choice in `positioning.map_bounds_source` (`"terrain"` or `"observed"`).
 
 ### StatEvent
 
-A wrapper that holds exactly one event type via a `oneof`:
+A wrapper that holds exactly one event in the `event_type` oneof:
 
 | Field # | Event Type | Description |
 |---|---|---|
 | 1 | `BulletInit` | A player fires a projectile |
-| 2 | `BulletHit` | A projectile connects with a target |
-| 3 | `DamageDealt` | Damage source side of a damage event |
-| 4 | `DamageReceived` | Damage target side of a damage event |
-| 5 | `UpdateTick` | Per-tick snapshot of all player states (**v4**: + per-team `ResourceState`) |
+| 2 | `BulletHit` | A projectile hits a target |
+| 3 | `DamageDealt` | One damage instance, both sides on v2+ |
+| 4 | reserved | v1's `DamageReceived` |
+| 5 | `UpdateTick` | Per-tick snapshot of every player, plus per-team `ResourceState` from v4 |
 | 6 | `UnitDestroyed` | A unit was destroyed |
-| 7 | `UnitSniped` | A snipe event occurred |
-| 8 | `PickupPowerup` | A player picked up a crate / pod (Phase 3 — new-schema only) |
-| 9 | `BuildEvent` | **v4-only.** A producer order changed state (QUEUE / CANCEL / BUILD) |
+| 7 | `UnitSniped` | A pilot was sniped |
+| 8 | `PickupPowerup` | A crate or pod was picked up |
+| 9 | `BuildEvent` | v4+. A producer order changed state (QUEUE / CANCEL / BUILD) |
+| 10 | `PoolPlanted` | v5. An extractor appeared on a scrap pool |
+| 11 | `MagnetForce` | Declared but not recorded (the collector callback is commented out) |
+
+Two shared types: `Vec3 {x, y, z}` and `Quat {x, y, z, w}`, all `float`. A field named `*_handle` is the engine's id for one game object, unique within that session.
 
 ### ResourceState (v4)
 
-Carried on every `UpdateTick` as `team1_resources` / `team2_resources`
-(fields 3/4) — the collector samples both team banks on every tick.
+Carried on every `UpdateTick` as `team1_resources` / `team2_resources` (fields 3 and 4). The collector samples both team banks every tick, and the pipeline builds the `economy` block from them.
 
 | Field # | Field | Type | Description |
 |---|---|---|---|
 | 1 | `current_scrap` | `uint32` | Team scrap bank at this tick |
-| 2 | `max_scrap` | `uint32` | Storage cap = `(recycler alive ? 40 : 0) + 20 × pool_count` (verified model) |
-| 3 | `scrap_status` | `ScrapStatus` | `1` GREEN / `2` YELLOW / `3` RED / `4` PARALLEL (unused) — DERIVED display enum: which storage segment the current level sits in, which is also the team's current regen rate (red 2/s, yellow 1/s, green ⅓/s). Never a rating input. |
-| 4 | `pool_count` | `uint32` | Live extractor census (net control, includes upgraded) |
-| 5 | `upgrade_count` | `uint32` | Upgraded extractors only (`scrapDelay == 0.5` heuristic — stock/VSR reliable) |
+| 2 | `max_scrap` | `uint32` | Storage cap: `(recycler alive ? 40 : 0) + 20 × pool_count` (verified on live data) |
+| 3 | `scrap_status` | `ScrapStatus` | `1` GREEN, `2` YELLOW, `3` RED, `4` PARALLEL (unused). A derived display enum: the storage segment the bank sits in, which is also the team's regen rate (red 2/s, yellow 1/s, green ⅓/s). Never a rating input. |
+| 4 | `pool_count` | `uint32` | Live extractor census (net control, upgraded extractors included) |
+| 5 | `upgrade_count` | `uint32` | Upgraded extractors only (`scrapDelay == 0.5` heuristic, reliable on stock and VSR) |
 
 ### BuildEvent (v4)
+
+One event per change in a producer's order. The pipeline builds the `builds` block from these, and constructor BUILD rows place buildings in `structures`.
 
 | Field # | Field | Type | Description |
 |---|---|---|---|
 | 1 | `tick` | `uint32` | Game tick |
-| 2 | `type` | `BuildEventType` | `1` QUEUE (order placed — **scrap is deducted here**, measured), `2` CANCEL (one event per unit on stack-cancels; factory-lane refunds ≈ 50%, armory 0% — measured, small n), `3` BUILD (completion) |
-| 3 | `producer` | `ProducerType` | `1` FACTORY (recycler builds ALSO arrive as FACTORY — the pipeline's producer reverse-map disambiguates via odf.min.json menus), `2` CONSTRUCTOR (hover rigs; QUEUE-only before EXU2 1.6.3 — the pipeline's dual-mode `structures_completion_source` handles both eras), `3` ARMORY |
-| 4 | `teamnum` | `uint32` | Producer's team slot (observed values 1 / 6) |
-| 5 | `build_odf` | `string` | Ordered item's ODF — **inconsistently `.odf`-suffixed on the wire** (armory items); the pipeline normalizes via `_norm_build_odf()` before any FIFO/dedup/counting |
+| 2 | `type` | `BuildEventType` | `1` QUEUE (order placed), `2` CANCEL, `3` BUILD (completed). The engine charges scrap when a unit starts building, not at QUEUE. A stack cancel sends one CANCEL per queued unit, capped at 10 by the collector. Only the unit in production was charged, and it refunds half its cost, rounded down (armory: nothing). |
+| 3 | `producer` | `ProducerType` | `1` FACTORY, `2` CONSTRUCTOR, `3` ARMORY. Recycler builds also arrive as FACTORY. The pipeline's producer reverse-map (from the `odf.min.json` build menus) tells them apart. Constructor BUILD rows exist from EXU2 1.6.3. Before that the pipeline infers completions (`structures_completion_source`). |
+| 4 | `teamnum` | `uint32` | Producer's team slot (observed values 1 and 6) |
+| 5 | `build_odf` | `string` | Ordered item's ODF. Armory items are inconsistently `.odf`-suffixed on the wire, so the pipeline normalizes with `_norm_build_odf()` before any matching or counting. |
+| 6 | `build_position` | `Vec3` | BUILD rows only. Placement point, copied to `builds.feed[].position` |
+| 7 | `build_handle` | `uint32` | BUILD rows only. The new object's handle. A non-zero gun-tower handle lets the replay remove that tower when `UnitDestroyed.victim_handle` matches. |
+| 8 | `build_orientation` | `Quat` | BUILD rows. Placement orientation, copied to `builds.feed[].orientation`. Absent on older recordings. |
+
+### PoolPlanted (v5)
+
+Recorded when an extractor object appears on a scrap pool (`CLASS_EXTRACTOR` only). An upgrade replaces the extractor object, so it fires a second plant at the same spot. The event carries no ODF and no handle. The pipeline turns plants into extractor instances in `structures` and sets `match.has_pool_plant_data`.
+
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `tick` | `uint32` | Game tick |
+| 2 | `teamnum` | `uint32` | Team slot (1-10). The pipeline drops team 0. |
+| 3 | `position` | `Vec3` | Pool position |
+| 4 | `orientation` | `Quat` | The same right/up/front quat as `BuildEvent.build_orientation`. Absent on recordings from before this field. The pipeline drops a zero-length quat. |
 
 ### BulletInit
 
-Recorded when a recognized player fires a projectile.
+Recorded when a recognized player fires a projectile. The collector does not record AI or structure shots.
 
-| Field | Type | Description |
-|---|---|---|
-| `tick` | `uint32` | Game tick when the shot was fired |
-| `shooter` | `uint64` | Steam64 ID of the player who fired |
-| `ordnance_odf` | `string` | Weapon ODF identifier (e.g. `chaingun_c.odf`) |
-
-Only player-fired projectiles are tracked. AI and structure shots are not recorded by the collector.
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `tick` | `uint32` | Game tick when the shot was fired |
+| 2 | `shooter` | `uint64` | Steam64 ID of the player who fired |
+| 3 | `ordnance_odf` | `string` | Ordnance ODF identifier (e.g. `chain_c.odf`, the Chain Gun round) |
 
 ### BulletHit
 
-Recorded when a projectile connects with any target.
+Recorded when a projectile fired by a player hits something. Collector builds before 2026-10-17 (statsgate commit `572d010`) wrote the event only when the victim was a player too, so older recordings hold hits on humans only. Newer builds write every hit and leave `victim` at 0 for a non-player target. When non-player hits appear on the wire, the pipeline counts them directly (`event_calibration.hits_est_source: "wire"`) instead of reconstructing them from damage events.
 
-| Field | Type | Description |
-|---|---|---|
-| `tick` | `uint32` | Game tick of the hit |
-| `shooter` | `uint64` | Steam64 ID of the player who fired (0 if not a player) |
-| `ordnance_odf` | `string` | Weapon ODF identifier |
-| `victim` | `uint64` | Steam64 ID of the victim (0 if not a player) |
-| `victim_odf` | `string` | ODF of the hit entity |
-| `shooter_odf` | `string` | Shooter's vehicle ODF (not yet populated by collector) |
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `tick` | `uint32` | Game tick of the hit |
+| 2 | `shooter` | `uint64` | Shooter's Steam64 (0 if not a player) |
+| 3 | `ordnance_odf` | `string` | Weapon ODF identifier |
+| 4 | `victim` | `uint64` | Victim's Steam64 (0 if not a player) |
+| 5 | `victim_odf` | `string` | ODF of the entity hit |
+| 6 | `shooter_odf` | `string` | Shooter's vehicle ODF. Empty on early recordings. |
+| 7 | `distance_to_target` | `float` | v2+. Engagement range at impact, in meters (0.0 on v1) |
 
-The pipeline uses `shooter` and `ordnance_odf` for hit counting per player per weapon.
+The pipeline counts hits per player per weapon from `shooter` and `ordnance_odf`, splits out PvP hits with `victim > 0`, and reads `distance_to_target` for weapon engagement range. `shooter_odf` and `victim_odf` feed the faction votes (§9) and `odf_map`.
 
-### DamageDealt + DamageReceived (Adjacent Pair Rule)
+### DamageDealt (and v1 DamageReceived)
 
-These two events represent **two sides of the same damage instance** in the game engine. They **always occur as adjacent pairs** in the event stream — a `DamageDealt` is immediately followed by the corresponding `DamageReceived`.
+From v2, one `DamageDealt` event carries both sides of a damage instance.
 
-**DamageDealt:**
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `tick` | `uint32` | Game tick |
+| 2 | `shooter` | `uint64` | Steam64 of the damage source player. **0 if the source is not a player** (AI unit, structure, laid mine). |
+| 3 | `shooter_team` | `int32` | Slot (1-10) of the player who owns the source entity. 0 = world prop. |
+| 4 | `shooter_odf` | `string` | Source entity's ODF at event time |
+| 5 | `victim` | `uint64` | Steam64 of the target player. **0 if the target is not a player.** |
+| 6 | `victim_team` | `int32` | Slot of the player who owns the target entity. 0 = world prop. |
+| 7 | `victim_odf` | `string` | Target entity's ODF at event time |
+| 8 | `ordnance_odf` | `string` | Weapon ODF. Empty for environmental damage (water, unknown sources). |
+| 9 | `amount` | `float` | Damage amount |
+| 10 | `shooter_handle` | `uint32` | Source object's handle. Not read by the pipeline. |
+| 11 | `victim_handle` | `uint32` | Target object's handle. Keeps two gun towers of the same type apart in `engagements.structure_pairs`. |
 
-| Field | Type | Description |
-|---|---|---|
-| `tick` | `uint32` | Game tick |
-| `shooter` | `uint64` | Steam64 ID of the damage source player. **0 if the source is not a player** (e.g. AI unit, structure). |
-| `team` | `int32` | **Owning player's slot (1-10).** This is NOT a faction ID — it is the slot number of the player who owns the source entity. 0 = world prop. |
-| `ordnance_odf` | `string` | Weapon ODF identifier. May be null for environmental damage. |
-| `amount` | `float` | Damage amount (always matches the paired DamageReceived) |
-
-**DamageReceived:**
-
-| Field | Type | Description |
-|---|---|---|
-| `tick` | `uint32` | Game tick |
-| `victim` | `uint64` | Steam64 ID of the damage target player. **0 if the target is not a player** (e.g. AI unit, structure). |
-| `team` | `int32` | **Owning player's slot (1-10).** Slot of the player who owns the target entity. 0 = world prop. |
-| `ordnance_odf` | `string` | Weapon ODF identifier |
-| `amount` | `float` | Damage amount |
+**v1 pair.** v1 wrote each damage instance as two adjacent events: `DamageDealt {tick = 1, shooter = 2, team = 3, ordnance_odf = 4, amount = 5}`, then `DamageReceived {tick = 1, victim = 2, team = 3, ordnance_odf = 4, amount = 5}` on `StatEvent` field 4. `team` is the shooter's slot on the first and the victim's slot on the second, and the two amounts are equal. A `DamageDealt` with no `DamageReceived` after it (crush, mine, environmental damage) has no victim side. The damage loop in `process_match()` reads both layouts into one set of `de_*` values, so nothing downstream branches on schema.
 
 #### The `team` Field
 
-This is the most commonly misunderstood field. The `team` value is **always a player slot number (1-10)**, not a faction or team ID. A slot's faction is determined by convention: slots 1-5 = Team 1, slots 6-10 = Team 2. If a player owns AI units or structures, those entities share the player's slot number.
+This is the most often misread field. Every `team`, `*_team` and `teamnum` value is a **player slot number (1-10)**, not a faction or team ID. Slots 1-5 are Team 1 and slots 6-10 are Team 2. AI units and structures carry their owner's slot. The engine stamps the slot on each event, which is why identity resolution trusts it over the header roster.
 
 #### Attribution Logic
 
-How the pipeline assigns credit based on the `shooter`/`victim` values:
+How the pipeline assigns credit from the `shooter` / `victim` values:
 
 | shooter | victim | Dealt Credit | Received Credit | Rivalry? |
 |---|---|---|---|---|
@@ -204,88 +230,96 @@ How the pipeline assigns credit based on the `shooter`/`victim` values:
 | = 0 (non-player) | > 0 (player) | Asset dealt to shooter's owning slot | Personal received to victim | No |
 | = 0 (non-player) | = 0 (non-player) | Asset dealt to owning slot | Asset received to owning slot | No |
 
-**Skip conditions:**
-- If `dd.team == 0` or `dd.amount == 0.0`, the **entire shooter side is skipped** (no dealt credit given). But the victim's received damage is still processed normally.
-- If `dr.team == 0`, the victim side is skipped (world prop target).
+Skip and exception rules:
+- `shooter_team == 0` or `amount == 0.0` skips the shooter side only. The victim side still counts.
+- `victim_team == 0` skips the victim side (world prop target).
+- A player-laid mine reports `shooter` 0. The pipeline credits that damage to the slot's player when that player had flown a ship that carries the mine (`match.schema_version` 35). Otherwise it stays asset damage.
 
 ### UpdateTick
 
-Periodic state snapshots of all players. The pipeline downsamples these to 1 Hz per player and feeds the entire `positioning` block (§5) — spawn detection, top-down heatmaps, movement bands, T-key target-lock ratios. See `positioning` in §5 for the full derivation.
+A snapshot of every player each tick, plus both team scrap banks from v4. The pipeline downsamples player states to 1 Hz (`POSITIONING_SAMPLE_RATE_HZ`) for the `positioning` block (§5: spawn detection, heatmaps, movement bands, T-key lock ratio) and keeps every non-placeholder tick for the 3D replay track (`data/processed/replay/<id>.bin.gz`).
 
-| Field | Type | Description |
-|---|---|---|
-| `tick` | `uint32` | Game tick |
-| `players` | `repeated PlayerState` | State of each player |
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `tick` | `uint32` | Game tick |
+| 2 | `players` | `repeated PlayerState` | State of each player |
+| 3 | `team1_resources` | `ResourceState` | v4+. Team 1 scrap bank |
+| 4 | `team2_resources` | `ResourceState` | v4+. Team 2 scrap bank |
 
 **PlayerState fields:**
 
-| Field | Type | Description |
-|---|---|---|
-| `player` | `uint64` | Steam64 ID |
-| `position` | `Vec3` | World position (x, y, z) |
-| `speed` | `float` | Current speed |
-| `health` | `float` | Current health (actual HP, not ratio) |
-| `ammo` | `float` | Current ammo (actual value, not ratio) |
-| `odf` | `string` | Current vehicle ODF |
-| `has_target` | `bool` | `true` when the player has a target lock active at this tick (T-key activates target mode; tap-to-toggle — minor aim/tracking advantage). Defaults to `false` for pre-schema collector versions. |
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `player` | `uint64` | Steam64 ID |
+| 2 | `position` | `Vec3` | World position (x, y, z) |
+| 3 | `speed` | `float` | Current speed |
+| 4 | `health` | `float` | Current health (actual HP, not a ratio) |
+| 5 | `ammo` | `float` | Current ammo (actual value, not a ratio) |
+| 6 | `odf` | `string` | Current vehicle ODF |
+| 7 | `has_target` | `bool` | `true` while the player's T-key target mode is on (tap to toggle, a small aim and tracking aid). `false` on collectors that predate the field. |
+| 9 | `orientation` | `Quat` | Vehicle orientation, added for replay mode. Not read by the pipeline. |
 
 ### UnitDestroyed
 
-Recorded when a unit is destroyed (player vehicle, AI unit, structure, deployable, or — in pre-Phase-3 sessions — a synthetic emission for crate/pod pickups).
+Recorded when a unit is destroyed: a player vehicle, AI unit, structure or deployable. The engine also reports every crate or pod pickup as a destruction with `killer_team` 0.
 
-| Field | Type | Description |
-|---|---|---|
-| `tick` | `uint32` | Game tick |
-| `killer` | `uint64` | Steam64 of killer (0 if not a player) |
-| `killer_team` | `uint32` | Killer's team slot. **`0` is the engine's signal that the destruction had no real attacker** — used by the four-way classification (§8) to detect powerup pickups disguised as destructions. |
-| `killer_odf` | `string` | Killer's vehicle ODF |
-| `victim` | `uint64` | Steam64 of victim (0 if not a player) |
-| `victim_team` | `uint32` | Victim's team slot |
-| `victim_odf` | `string` | Destroyed unit's ODF |
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `tick` | `uint32` | Game tick |
+| 2 | `killer` | `uint64` | Steam64 of killer (0 if not a player) |
+| 3 | `killer_team` | `uint32` | Killer's team slot. **`0` means the destruction had no real attacker.** The four-way classification (§8) uses it to spot powerup pickups disguised as destructions. |
+| 4 | `killer_odf` | `string` | Killer's vehicle ODF |
+| 5 | `victim` | `uint64` | Steam64 of victim (0 if not a player) |
+| 6 | `victim_team` | `uint32` | Victim's team slot |
+| 7 | `victim_odf` | `string` | Destroyed unit's ODF |
+| 8 | `killer_handle` | `uint32` | Killer object's handle. Not read by the pipeline. |
+| 9 | `victim_handle` | `uint32` | Destroyed object's handle. Copied to `kills.feed[].victim_handle` when non-zero. |
 
-Note: every `UnitDestroyed` event passes through the pipeline's **four-way classification** (real vehicle / powerup pickup / powerup-or-crate destruction / deployable destruction) before any kill aggregator touches it. Only real-vehicle destructions reach the `kills.*` block — the other three categories are routed to `pickups`, `powerup_destructions`, and `deployable_destructions` respectively. See [§8 UnitDestroyed Classification & Powerup Economy](#8-unitdestroyed-classification-powerup-economy).
+Every `UnitDestroyed` event passes through the four-way classification (real vehicle, powerup pickup, powerup or crate destruction, deployable destruction) before any kill aggregator touches it. Only real-vehicle destructions reach `kills.*`. See [§8 UnitDestroyed Classification & Powerup Economy](#8-unitdestroyed-classification-powerup-economy).
 
 ### UnitSniped
 
-Recorded when a pilot snipe event occurs.
+Recorded when a pilot is sniped.
 
-| Field | Type | Description |
-|---|---|---|
-| `tick` | `uint32` | Game tick |
-| `shooter` | `uint64` | Steam64 of sniper (collector-bug poisoned through ~2026-05-04 — see erratum) |
-| `shooter_team` | `uint32` | Sniper's team slot — **authoritative for sniper identity** |
-| `shooter_odf` | `string` | Sniper's vehicle ODF (typically a pilot ODF: `isuser*.odf`, `ispilo*.odf`, `fsuser*.odf`) |
-| `victim` | `uint64` | Steam64 of pilot victim (collector-bug always-zero through ~2026-05-04 — see erratum) |
-| `victim_team` | `uint32` | Victim's team slot — **authoritative for victim identity** |
-| `victim_odf` | `string` | Victim's vehicle ODF (the unit they were piloting when sniped) |
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `tick` | `uint32` | Game tick |
+| 2 | `shooter` | `uint64` | Sniper's Steam64. Unreliable through about 2026-05-04 (see the erratum). |
+| 3 | `shooter_team` | `uint32` | Sniper's team slot. **The pipeline takes sniper identity from this.** |
+| 4 | `shooter_odf` | `string` | Sniper's vehicle ODF, usually a pilot ODF (`isuser*.odf`, `ispilo*.odf`, `fsuser*.odf`) |
+| 5 | `victim` | `uint64` | Steam64 of the pilot victim. Always 0 through about 2026-05-04. |
+| 6 | `victim_team` | `uint32` | Victim's team slot. **The pipeline takes victim identity from this.** |
+| 7 | `victim_odf` | `string` | The vehicle the victim was piloting when sniped |
 
-Phase 3 enriched `UnitSniped` with the shooter / victim / odf fields. Pre-Phase-3 sessions only carry `tick`; the other six fields are protobuf defaults (zeros / empty strings).
+The April 2026 collector update added the shooter, victim and ODF fields. Older recordings carry only `tick`, and the other six fields read as protobuf defaults (zeros and empty strings).
 
-**Collector-bug erratum (Phase 3 through ~2026-05-04).** A copy-paste typo at `statsgate/statsgate/src/stat_client.cpp:273` caused `set_shooter()` to be called twice in `record_snipe()`, so:
-- `shooter` (uint64) was overwritten with the **victim's** Steam64 in nearly every event (or stayed as the genuine shooter Steam64 when the victim handle wasn't a tracked player — both outcomes unreliable for attribution)
-- `victim` (uint64) was never written and stayed at protobuf default `0`
-- The four slot / ODF fields (`shooter_team`, `shooter_odf`, `victim_team`, `victim_odf`) were always correct
+**Collector-bug erratum (April 2026 to about 2026-05-04).** A copy-paste typo at `statsgate/statsgate/src/stat_client.cpp:273` called `set_shooter()` twice in `record_snipe()`:
+- `shooter` was overwritten with the victim's Steam64 in nearly every event. It kept the real shooter only when the victim was not a tracked player, so neither value is reliable.
+- `victim` was never written and stayed at the protobuf default `0`.
+- The four slot and ODF fields (`shooter_team`, `shooter_odf`, `victim_team`, `victim_odf`) were always correct.
 
-The pipeline mitigates this by **slot-deriving identity** in [`process_stats.py`](../scripts/process_stats.py) at the `unit_sniped` event branch: sniper Steam64 = `header.teamnum_to_s64[shooter_team]`, victim Steam64 = `header.teamnum_to_s64[victim_team]`. The `shooter` and `victim` Steam64 fields are ignored. This is forward-compatible with the upstream fix — when fixed-collector sessions arrive, the slot-derivation produces identical output without code changes. A one-line sanity warning fires during reprocess if a fixed-session `shooter` Steam64 maps to a slot that's neither `shooter_team` nor `victim_team`. Full evidence chain in [`_sniper_investigation/DIAGNOSIS.txt`](../_sniper_investigation/DIAGNOSIS.txt).
+The pipeline ignores both wire Steam64s and derives identity from the slots in the `unit_sniped` branch of [`process_stats.py`](../scripts/process_stats.py): sniper = `slot_to_s64[shooter_team]`, victim = `slot_to_s64[victim_team]`, using the identity shim's slot map (on v1/v2, `header.teamnum_to_s64`). Fixed-collector recordings give the same output with no code change. A one-line warning prints during reprocess if a `shooter` Steam64 maps to a slot that is neither `shooter_team` nor `victim_team`.
 
 ### PickupPowerup
 
-Recorded when a player picks up a crate / pod. **Phase 3 (April 2026)** — new-schema sessions only. Pre-Phase-3 sessions do not contain this event; the engine emits a synthetic `UnitDestroyed` for the same tick (with `killer_team == 0`) regardless of schema version.
+Recorded when a crate or pod is picked up. Collector builds from April 2026 emit it, and older recordings lack it.
 
-| Field | Type | Description |
-|---|---|---|
-| `tick` | `uint32` | Game tick |
-| `picker` | `uint64` | Steam64 of picker (0 if AI) |
-| `picker_team` | `uint32` | Picker's team slot |
-| `picker_odf` | `string` | Picker's vehicle ODF |
-| `powerup_team` | `uint32` | Team that owned the powerup spawn |
-| `powerup_odf` | `string` | The collectible ODF (e.g. `apsnipvsr.odf`) |
+| Field # | Field | Type | Description |
+|---|---|---|---|
+| 1 | `tick` | `uint32` | Game tick |
+| 2 | `picker` | `uint64` | Steam64 of picker (0 if AI) |
+| 3 | `picker_team` | `uint32` | Picker's team slot |
+| 4 | `picker_odf` | `string` | Picker's vehicle ODF |
+| 5 | `powerup_team` | `uint32` | Team that owned the powerup |
+| 6 | `powerup_odf` | `string` | The collectible ODF (e.g. `apsnipvsr.odf`) |
 
-The pipeline routes the synthetic `UnitDestroyed` companion (powerup-pickup branch in §8) to suppression and consumes the real `PickupPowerup` event into `pickups.feed` for the rich picker context. The match-global `match.has_pickup_data` flag is `true` iff at least one `PickupPowerup` event was observed.
+Collector builds before 2026-04-30 also wrote a synthetic `UnitDestroyed` (with `killer_team == 0`) for each consumed powerup. Later builds skip it. Where it exists, the four-way classification (§8) suppresses it. `pickups.feed` comes from the `PickupPowerup` event, which carries the picker context, after a dedup gate for contact spam (§8). The match-global `match.has_pickup_data` flag is `true` when at least one `PickupPowerup` was seen.
 
 ### Player Identity
 
-Players are identified by `uint64` Steam64 IDs. The header provides three lookup maps:
+Players are identified by `uint64` Steam64 IDs. Where identity comes from depends on the schema era. `_build_identity_maps(header, schema, events)` in `scripts/process_stats.py` turns either source into the same three working dicts (`slot_to_s64`, `s64_to_slot`, `s64_to_nick`), so nothing downstream branches on schema.
+
+**v1/v2: header maps.**
 
 | Map | Type | Description |
 |---|---|---|
@@ -293,333 +327,351 @@ Players are identified by `uint64` Steam64 IDs. The header provides three lookup
 | `teamnum_to_s64` | `map<int32, uint64>` | Slot (1-10) → Steam64 |
 | `s64_to_teamnum` | `map<uint64, int32>` | Steam64 → Slot (reverse) |
 
-The pipeline builds `nick_map` (slot → name) by joining `teamnum_to_s64` with `s64_to_nick`.
+**v3 and later: the tick-union roster.** The header maps are `reserved`, and the shim builds identity this way:
 
-**Proto v3:** the three maps are `reserved`; working identity is the valid-Steam64 **union of `UpdateTick.players`**, with `header.players` as a nickname / first-seen-slot hint that `_build_identity_maps()` in `scripts/process_stats.py` always compares (never gated on header length). Invalid Steam64s (empty-slot collector garbage) are dropped via the `_valid_steam64` gate. Header-only names with 0 ticks are ghosts and are dropped (`roster_conflicts.reason: "no_tick_presence"`). Tick-only ids (empty header / missed late joiners) are synthesized. Active players are placed at the **majority-vote slot from the engine's event attributions** (every `team` field on `DamageDealt` / `UnitDestroyed` / `UnitSniped` / `PickupPowerup` is the actor's team slot 1-10 at that moment) — `PlayerInfo.teamnum` only records the FIRST slot seen, which pre-game lobby shuffles corrupt both loudly (contested slots between full-match players) and silently (wrong-side placements that fire no conflict). No-evidence tick-union players (campod spectators) keep their roster-hint slot when free; when taken, `presence_share >= 0.25` overflows to the lowest free same-side slot and lower presence drops. Silent tick-only with no slot hint drop as `tick_only_no_slot`. Every resolution lands on `match.roster_conflicts` (`resolution`, `reason`, `assigned_slot`, `presence_share`, `evidence_events`). Always-on `match.roster_qa` records header-vs-tick-union counts (`agreed` when the sets match). The raw roster survives verbatim on `match.roster` (`[{steam64, slot, nickname, valid}]`, pre-`ACCOUNT_REROUTES`).
+- **Participants** are the valid Steam64s on at least one `UpdateTick`. `header.players` is a nickname and first-seen-slot hint that the shim always compares with the tick union (never gating on header length), recording the result in `match.roster_qa` (`agreed` when the sets match).
+- **Validity gate.** `_valid_steam64()` keeps IDs where `(s64 >> 32) == 0x01100001` (universe 1, individual account). The v3 collector also scans empty slots, whose garbage IDs fail this gate.
+- **Ghosts and tick-only IDs.** A header name with 0 ticks is a ghost and is dropped (`roster_conflicts.reason: "no_tick_presence"`). A tick-only ID (empty header, or a late joiner the header missed) is added.
+- **Slot placement is evidence-first.** Each active player sits at the majority-vote slot from the `team` field the engine stamps on every `DamageDealt`, `UnitDestroyed`, `UnitSniped` and `PickupPowerup`. `PlayerInfo.teamnum` records only the first slot seen, and pre-game lobby shuffles corrupt it, loudly (two full-match players contest one slot) or silently (a player lands on the wrong side and no conflict fires).
+- **No-evidence players** (campod spectators) keep their roster-hint slot when it is free. When it is taken, `presence_share >= 0.25` (`ROSTER_OVERFLOW_MIN_SHARE`) moves them to the lowest free same-side slot, and lower presence drops. A tick-only ID with no slot hint drops as `tick_only_no_slot`.
+
+Every resolution lands on `match.roster_conflicts` (`resolution`, `reason`, `assigned_slot`, `presence_share`, `evidence_events`). The raw roster survives verbatim on `match.roster` (`[{steam64, slot, nickname, valid}]`, before `ACCOUNT_REROUTES`, invalid entries included).
 
 ### Faction Resolution
 
-Teams (factions) are determined by player slot convention: slots 1-5 = Team 1, slots 6-10 = Team 2.
+Teams are set by slot convention: slots 1-5 are Team 1, slots 6-10 are Team 2. The faction a team plays (ISDF, Hadean or Scion) comes from the header race fields when they are set, otherwise from ODF votes ([§9](#9-team-faction-detection)).
 
 ### Source-Level Filters
 
-These are applied by the statsgate collector before data reaches the pipeline:
+The statsgate collector applies these before data reaches the pipeline:
 
-- **Collision damage** (`DAMAGE_TYPE_COLLISION`) is excluded at source — never appears in the data
-- **Bullet events** are only recorded for recognized players (v1/v2: those in the first-tick `s64_to_nick`; v3: any non-zero Steam64 — late joiners' shots now record)
-- **Header snapshot timing (v1/v2 only):** the identity maps were captured at the first tick — players who joined/left after that point are not reflected, and players the host's first-tick scan missed are permanently absent (the bug v3's per-tick roster scan fixes)
-- **v3 collector data gaps (first batch; upstream exu2 hook regression):** zero `BulletHit` events (bullets fire via `BulletInit` but no hits land on the wire → `match.has_bullet_hit_data: false`, accuracy/range surfaces degrade to em-dash), zero `PickupPowerup` events (`has_pickup_data: false` handles it), and `UnitSniped` events with every field blank except `tick` (snipes fall back to tick-only rows). Upstream has been notified; the flags auto-heal when fixed collector builds ship.
+- **Collision damage** (`DAMAGE_TYPE_COLLISION`) is never recorded.
+- **Bullet events** are recorded only for recognized players: on v1/v2 those in the first-tick `s64_to_nick`, on v3+ any non-zero Steam64, so late joiners' shots record.
+- **Header snapshot timing (v1/v2 only).** The identity maps were captured at the first tick. Players who joined or left later are not reflected, and players the host's first-tick scan missed are absent for good. v3's per-tick roster scan fixed this.
+- **v3 collector data gaps (first batch, an upstream exu2 hook regression).** Zero `BulletHit` events, so `match.has_bullet_hit_data` is `false` and accuracy and range surfaces show an em dash. Zero `PickupPowerup` events (`has_pickup_data: false`). `UnitSniped` events blank except `tick`, which become tick-only snipe rows. The flags clear on their own once fixed collector builds ship.
 
 ---
 
 ## 3. Processing Pipeline
 
-The Python pipeline (`scripts/process_stats.py`) transforms raw protobuf data into pre-computed JSON. Here is each step:
+`scripts/process_stats.py` turns raw protobuf sessions into pre-computed JSON. The steps below follow one session from disk to output. The Developer Guide covers run order, flags and caching.
 
 ### Step 1: Session Discovery
 
-The pipeline scans `data/sessions/` for username subdirectories. Within each, it finds all `.binpb.gz` files (gzip-compressed protobuf). Each file is paired with its submitter username (the parent folder name). Files are sorted by name within each user folder.
+`discover_sessions()` scans `data/sessions/` for submitter folders and collects every `.binpb.gz` file in each, paired with its submitter (the folder name). Folders sort case-insensitively and files by name. Unless `--no-sync` is passed, `sync_upstream()` first pulls the `statsgate/` clone and copies new recordings in. It never deletes or overwrites a file.
 
-After every session is processed, recordings of the same game collapse to one published match (`collapse_duplicate_recordings()`). Two recordings cluster when the map stem matches, the Steam64 rosters overlap by at least 0.8 Jaccard, and the shorter span shares at least 60% of itself with the longer. The keeper is the latest wall-clock end (ends within 2 seconds are the same coverage), then the longer tick span, then the larger source file, then the earlier match id. The others are not rated. A discarded span that sits inside the keeper's span, with 120 seconds of slack, is deleted (`data/sessions/`, the per-match JSON, and the replay). A discarded span that sticks out past the keeper keeps its raw file and is printed as a review line. Either way the receipt `data/duplicate_recordings.json` is written first, and the keeper's `also_recorded_by` is rebuilt from it on later runs, including after the raw file is gone. `sync_upstream()` will not copy a removed raw file back.
+After every session is processed, `collapse_duplicate_recordings()` keeps one published match per game. Two recordings cluster when the map stem matches, the Steam64 rosters overlap by at least 0.8 Jaccard (`DUP_ROSTER_JACCARD`), and the shorter span shares at least 60% of itself with the longer (`DUP_OVERLAP_FRACTION`). The keeper is the latest wall-clock end (ends within 2 seconds tie, `DUP_END_TIE_SEC`), then the longer tick span, then the larger source file, then the earlier match id. The others are not published or rated.
+
+- A discarded span that sits inside the keeper's, with 120 seconds of slack (`DUP_CONTAIN_SLACK_SEC`), is deleted: its file in `data/sessions/`, its per-match JSON and its replay.
+- A discarded span that sticks out past the keeper keeps its raw file and is printed as a review line.
+
+Either way the receipt `data/duplicate_recordings.json` is written first. Later runs rebuild the keeper's `also_recorded_by` from it, including after the raw file is gone, and `sync_upstream()` will not copy a removed raw file back.
 
 ### Step 2: Protobuf Parsing
 
-Each `.binpb.gz` file is decompressed with `gzip.open()` and parsed into a `ClientStatSession` protobuf message. This gives the pipeline access to the header and the complete event stream.
+`load_session()` decompresses each `.binpb.gz` file with `gzip.open()`, parses it into a `ClientStatSession`, and returns the session with its detected schema era. A file whose cached per-match JSON has the same `source_size_bytes` and `PIPELINE_VERSION` is reused without parsing (`load_cache_index()`). `--force` turns that cache off.
 
 ### Step 3: Weapon Name Resolution (ODF)
 
-The `data/odf.min.json` database maps raw ODF strings to human-readable weapon names. The resolution chain tries these lookups in order (first match wins):
+`build_weapon_name_resolver()` maps raw ordnance ODF strings to display names from `data/odf.min.json`. It strips `.odf` and tries these lookups in order. The first match wins:
 
 | Priority | Lookup | Example |
 |---|---|---|
-| 1 | `WeaponClass.ordName` → `wpnName` | `chaingun_c` → `Chain Gun` |
-| 2 | `DispenserClass.objectClass` → `wpnName` | Dispenser class → parent weapon |
-| 3 | `TargetingGunClass.leaderName` → `wpnName` | Targeting gun → parent weapon |
-| 4 | Explosion mapping (Vehicle → torpedo/explosion → parent weapon) | Explosion ODF → source weapon |
-| 5 | **Fallback:** Raw ODF string minus `.odf` extension | `unknown_wpn.odf` → `unknown_wpn` |
-| 6 | **Null ordnance:** Display as `"Unknown"` | `null` → `Unknown` |
+| 1 | `WeaponClass.ordName` → `wpnName` | `chain_c` → `Chain Gun` (via `gchain_c`) |
+| 2 | `DispenserClass.objectClass` → `wpnName` | Dispensed object → parent weapon |
+| 3 | `TargetingGunClass.leaderName` → `wpnName` | Targeting-gun leader → parent weapon |
+| 4 | Explosion mapping: a dispensed vehicle's `TorpedoClass.xplBlast` or `GameObjectClass.explosionName` → parent weapon | Explosion ODF → source weapon |
+| 5 | Child-ODF reverse map (`build_child_odf_reverse_map()`, case-insensitive): mine blasts, impact explosions, charge levels → parent weapon | Child ODF → parent weapon |
+| 6 | Fallback: raw ODF string minus `.odf` | `unknown_wpn.odf` → `unknown_wpn` |
+| 7 | Empty ordnance: `"Unknown"` | (empty) → `Unknown` |
 
-When multiple ODF strings resolve to the same display name, the raw ODF is appended in parentheses for disambiguation (e.g. `Shell Gun (shellgun_c)`).
+Within one match, ODFs that resolve to the same display name get the raw stem appended (`disambiguate_names()`), for example `Pulse (epulse)` and `Pulse (fpulse)`. Unit names follow the same rule.
 
 ### Step 4: Header / Roster Setup
 
-The pipeline normalizes identity through `_build_identity_maps(header, schema, events)`:
-- **v1/v2**: `slot_to_s64` / `s64_to_slot` / `s64_to_nick` copied directly from `header.teamnum_to_s64` / `header.s64_to_teamnum` / `header.s64_to_nick`
-- **v3/v4**: the same three dicts from the valid-Steam64 union of `UpdateTick.players` — `header.players` is a nickname/slot hint always compared via `match.roster_qa`; entries failing the `_valid_steam64` gate are dropped (empty-slot collector garbage); header-only 0-tick ghosts are dropped (`no_tick_presence`); active players sit at their engine-event-evidence majority slot; no-evidence tick-union spectators keep/overflow-within their hinted side by presence (all resolutions → `match.roster_conflicts`)
-- Builds `nick_map` (slot → nickname) by joining `slot_to_s64` with `s64_to_nick`
-- Faction is determined by slot convention (1-5 = Team 1, 6-10 = Team 2)
+`_build_identity_maps(header, schema, events)` produces `slot_to_s64`, `s64_to_slot` and `s64_to_nick` (rules under Player Identity in §2):
+- **v1/v2:** copied from `header.teamnum_to_s64`, `header.s64_to_teamnum` and `header.s64_to_nick`.
+- **v3 and later:** built from the valid-Steam64 union of `UpdateTick.players`, with evidence-first slot placement and every correction logged to `match.roster_conflicts`.
+
+`nick_map` (slot → nickname) joins `slot_to_s64` with `s64_to_nick`. Slots 1-5 are Team 1 and 6-10 are Team 2.
 
 ### Step 5: Single-Pass Event Processing
 
-The pipeline iterates through the event stream once, processing each event type:
+The main loop in `process_match()` walks the event stream once. Before it, `_calibrate_damage_events()` measures PvP damage events per PvP bullet hit. Recordings before 2026-08-30 wrote each damage event once per game world (about 2.15 per hit), so when the ratio is at least 1.5 (`DAMAGE_DUP_MIN_R`) the loop multiplies every amount by `match.event_calibration.damage_scale` (1 / ratio) after the sentinel filter. Later recordings measure 1.0.
 
 | Event | What It Contributes |
 |---|---|
 | `BulletInit` | Shot count per player×weapon, faction shot totals, global weapon shot totals, tick range |
-| `BulletHit` | Hit count per player×weapon, faction hit totals, global weapon hit totals, tick range |
-| `DamageDealt` + `DamageReceived` | Personal dealt/received, asset dealt/received, faction totals, rivalry matrix, weapon damage, ODF collection. **`amount > 1e6` events are dropped at the top of the branch by the sentinel filter — see [§7](#7-sentinel-damage-filter).** |
-| `UpdateTick` | Position / speed / health / ammo / odf / has_target snapshots downsampled to 1 Hz per player; feeds the entire `positioning` block (heatmaps, distance metrics, activity score, T-key target-lock ratio). |
-| `UnitDestroyed` | Routed through the four-way classification before any kill aggregator touches it — only real-vehicle destructions reach `kills.*`; powerup pickups, denial destructions, and deployable destructions go to their own blocks. See [§8](#8-unitdestroyed-classification-powerup-economy). |
-| `UnitSniped` | `snipes.feed` entry, `snipes.by_player` and `snipes.totals` rollups, plus the legacy `match.snipe_count` count. **Identity is slot-derived** — sniper / victim Steam64 come from `header.teamnum_to_s64[shooter_team]` / `[victim_team]`, not from the `shooter` / `victim` Steam64 wire fields, which were collector-bug poisoned through ~2026-05-04. See [§ UnitSniped](#unitsniped) for the full erratum. |
-| `PickupPowerup` | `pickups.feed` entry with picker context, `pickups.by_player`, `pickups.by_odf`, `pickups.totals`. New-schema only; the synthetic `UnitDestroyed` companion the engine emits at the same tick is suppressed by the four-way classification. |
+| `BulletHit` | Hit count per player×weapon (PvP hits split out), faction and global hit totals, engagement range, tick range |
+| `DamageDealt` (+ v1 `DamageReceived`) | Personal dealt/received, asset dealt/received, faction totals, rivalry matrix, weapon damage, `engagements`, ODF collection. The sentinel filter drops `amount > 1e6` events first ([§7](#7-sentinel-damage-filter)). |
+| `UpdateTick` | 1 Hz samples for `positioning`, the full-rate replay track, and the `ResourceState` series for `economy` |
+| `UnitDestroyed` | Four-way classification first ([§8](#8-unitdestroyed-classification-powerup-economy)). Real-vehicle destructions feed `kills.*`, the rest feed `pickups`, `powerup_destructions` and `deployable_destructions`. |
+| `UnitSniped` | `snipes.feed`, `snipes.by_player`, `snipes.totals` and `match.snipe_count`, with slot-derived identity ([UnitSniped](#unitsniped)) |
+| `PickupPowerup` | `pickups.feed` with picker context, `pickups.by_player`, `pickups.by_odf`, `pickups.totals` |
+| `BuildEvent` | The `builds` feed and per-team production summaries, and constructor BUILD positions for `structures` |
+| `PoolPlanted` | Extractor instances for `structures`, and `match.has_pool_plant_data` |
 
-Damage events are consumed as adjacent pairs. The [attribution logic](#attribution-logic) from Section 2 determines where each damage value is credited.
+The loop reads one normalized damage event per damage instance (a v1 adjacent pair counts as one). The [attribution logic](#attribution-logic) in §2 decides where each value is credited.
 
 ### Step 6: Timeline Recomputation
 
-After the main pass, the timeline is recomputed from scratch. This is necessary because `min_tick` is not known until all events are processed, so initial bucketing during the main pass may be inaccurate.
+After the main pass, a second loop over the damage events rebuilds the timeline from scratch, because `min_tick` is only known once every event has been seen.
 
-- Time is divided into **10-second buckets** based on tick rate
-- Each bucket accumulates total damage dealt during that window
-- Two parallel timelines are built: **by player** and **by faction**
-- Asset damage (shooter = 0) is included in the faction timeline but not the player timeline
-- The sentinel filter from [§7](#7-sentinel-damage-filter) is mirrored here so the timeline reflects exactly the same dropped-event set as the per-match aggregates.
+- Buckets are `TIMELINE_BUCKET_SECONDS` (10) seconds wide.
+- Each bucket sums the damage dealt in that window, in two parallel timelines: by player and by faction.
+- Asset damage (shooter = 0) goes to the faction timeline only. A reattributed player-laid mine counts for the player who laid it.
+- The sentinel filter ([§7](#7-sentinel-damage-filter)) and `damage_scale` apply here too, so the timeline drops exactly the same events as the per-match aggregates.
 
-### Step 6b: Combat Engagements (`match.schema_version` 27)
+### Step 6b: Combat Engagements
 
-The top-level `engagements` block coalesces **player-vs-player** `DamageDealt` events into per-pair intervals for the 3D replay's attack-line overlay (red beam shooter -> victim + a red reticle on any player under attack). Built in the same normalized `de_*` damage loop, so it covers v1/v2/v3/v4.
+The top-level `engagements` block merges damage between players into per-pair intervals for the 3D replay's attack lines (a red beam from shooter to victim and a red reticle on any player under attack). The damage loop builds it from the normalized `de_*` values, so it covers every schema era. Match-global, display-only and rating-inert: not in `match_contributions`, any rating or any career rollup. Present from `match.schema_version` 27. Older matches lack it, and the replay synthesizes lead-in intervals from the kill feed (`buildEngagementIndex()` in `_map-analysis/render/js/replay-data.js`).
 
-- Gate: both `shooter` and `victim` are players (Steam64 > 0), `shooter != victim` (self-damage excluded), and the damage amount is non-zero. The sentinel filter runs first, so `> 1e6` force-kills never enter.
-- Coalescing: consecutive hits from the same `(shooter, victim)` within `ENGAGE_WINDOW_SEC` (2.0s) extend one open interval; a larger gap closes it (kept only if total `>= ENGAGE_MIN_DAMAGE`, 40) and opens a new one. Open intervals are flushed at end of match.
-- Shape: `engagements = {window_sec, min_damage, pairs: [{s, v, t0, t1, dmg}, ...]}` where `s`/`v` are canonical nicks (via `nick_for_s64`, matching the leaderboard + kill feed + replay actors), `t0`/`t1` are seconds, `dmg` is total damage in the interval. `pairs` is sorted by `t0`.
-- Match-global, always-unfiltered, **display-only / rating-inert** (not in `match_contributions`, ELO, or any career rollup). Pre-v27 matches have no block; the replay falls back to synthesizing kill-feed lead-in intervals client-side.
+- **Gate:** `shooter` and `victim` are both players, `shooter != victim`, and the amount is non-zero. The sentinel filter runs first, so `> 1e6` force-kills never enter.
+- **Coalescing:** hits from the same `(shooter, victim)` within `ENGAGE_WINDOW_SEC` (2.0 s) extend one interval. A longer gap closes it, kept only if its total is at least `ENGAGE_MIN_DAMAGE` (40). Open intervals flush at match end.
+- **Shape:** `engagements = {window_sec, min_damage, pairs: [{s, v, t0, t1, dmg}, ...], structure_pairs: [{s, vteam, vodf, vname, t0, t1, dmg, vhandle?}, ...]}`. `s` / `v` are canonical nicks (`nick_for_s64`, matching the leaderboard, kill feed and replay actors), `t0` / `t1` are seconds, `dmg` is the interval total. Both lists sort by `t0`.
+- **`structure_pairs`** apply the same rules to a player hitting a building, or a gun tower with a non-zero `victim_handle`. They need the event-time `victim_odf`, so v1 matches have none. `vhandle` (gun towers only) keeps two towers of one type apart.
 
 ### Step 7: Derived Outputs
 
 After event processing, the pipeline computes:
 
-- **Match metadata:** ID (from start_time), map, date, duration, tick range, tick rate, player count, config mod, submitter, snipe count, team rosters, schema version, the three `has_*_data` availability flags, terrain bounds, base-to-base distance, sentinel-damage telemetry
-- **Leaderboard:** Sorted by personal damage dealt (descending). Each entry includes personal stats (with PvP/PvE split), kills/deaths, asset stats, weapon breakdown, hit-target distribution
-- **Faction totals:** Aggregate dealt/received (with PvP/PvE split), shots/hits/accuracy per team
-- **Rivalry matrix:** Player-on-player damage grid (shooter name → victim name → damage)
-- **Top rivalries:** Top 5 bidirectional pairs sorted by total mutual damage
-- **Weapon meta:** Per-weapon totals (damage, shots, hits, accuracy, user count)
-- **Pickups, Powerup destructions, Deployable destructions:** Per-match blocks from the four-way classification ([§8](#8-unitdestroyed-classification-powerup-economy))
-- **Snipes:** Per-match block (Phase 3-enriched feed + per-player + totals)
-- **Positioning:** Full `positioning` block from `UpdateTick` events (heatmaps, distance metrics, activity score, T-key target-lock ratio, trail segments) — see `positioning` in §5
-- **odf_map:** Per-match raw-ODF → display-name lookup populated from every `*_odf` field encountered in the event stream — see `odf_map` in §5
-- **Sentinel damage telemetry:** `match.sentinel_damage = { count, total_amount, first_tick, last_tick }` — see [§7](#7-sentinel-damage-filter)
-- **Timeline:** Labels (M:SS format) with damage arrays per player and per faction
-- **Asset damage:** AI/structure damage breakdown by player and by faction
-- **Kills:** Kill leaderboard and kill feed (from UnitDestroyed events)
+- **Match metadata:** ID (from `start_time`), map, date, duration, tick range, tick rate, player count, config mod, submitter, snipe count, team rosters, schema version, the `has_*_data` availability flags, terrain bounds, base-to-base distance, sentinel-damage telemetry
+- **Leaderboard:** sorted by personal damage dealt (descending). Each entry includes personal stats (with PvP/PvE split), kills/deaths, asset stats, weapon breakdown and hit-target distribution
+- **Faction totals:** aggregate dealt/received (with PvP/PvE split), shots/hits/accuracy per team
+- **Rivalry matrix:** player-on-player damage grid (shooter name → victim name → damage)
+- **Top rivalries:** top 5 bidirectional pairs by total mutual damage
+- **Weapon meta:** per-weapon totals (damage, shots, hits, accuracy, user count)
+- **Pickups, powerup destructions, deployable destructions:** per-match blocks from the four-way classification ([§8](#8-unitdestroyed-classification-powerup-economy))
+- **Snipes:** feed, per-player and totals
+- **Positioning:** the `positioning` block (heatmaps, distance metrics, activity score, T-key lock ratio, trail segments). See §5.
+- **odf_map:** per-match raw-ODF → display-name lookup from every `*_odf` field in the event stream. See §5.
+- **Sentinel damage telemetry:** `match.sentinel_damage = { count, total_amount, first_tick, last_tick }` ([§7](#7-sentinel-damage-filter))
+- **Timeline:** labels (M:SS format) with damage arrays per player and per faction
+- **Asset damage:** AI and structure damage by player and by faction
+- **Kills:** kill leaderboard and kill feed (from `UnitDestroyed` events)
+- **v4 and v5 blocks:** `economy`, `builds` and `structures`, plus `storyline` when a match has both economy and build data. See §5.
+- **Other blocks:** `highlights`, `thug_supply`, `match.team_factions` (§9) and `match.winner` (§10)
 
 ### Step 8: Slim Per-Match Contributions
 
-After per-match processing, `_extract_contribution()` in `scripts/process_stats.py` produces a slim per-match record with the fields needed to rebuild career stats / global weapon meta / global rivalries by summation. Every per-match record is collected into a single `data/processed/match_contributions.json` dict keyed by `<match_id>.json`.
+`_extract_contribution()` in `scripts/process_stats.py` cuts each match down to the fields that career and corpus totals need. All of them go into one `data/processed/match_contributions.json` dict keyed by `<match_id>.json`.
 
-The actual cross-match aggregate is **not** written to disk — the browser builds it on demand via `VTAggregate.build(contributions, fileIds)` in [js/all-matches-aggregator.js](../js/all-matches-aggregator.js), summing over whatever subset of matches passes the active picker filter. This is the documented exception to the "no aggregation in JS" rule, made so picker-filtered career views can rescope the aggregate without per-match round trips.
+No cross-match aggregate is written to disk. The browser builds it with `VTAggregate.build(contributions, fileIds, elo, opts)` in [js/all-matches-aggregator.js](../js/all-matches-aggregator.js), the one JS aggregation exception. The Players hub picks `fileIds` from its period and format filters and passes faction, ship, weapon and role as `opts.rowFilter`. The Meta and ELO pages sum every contribution.
 
-The aggregator emits the same `{meta, career_stats, global_weapon_meta, global_rivalries}` shape the legacy `all_matches.json` had (see §5 "match_contributions.json + In-Memory Aggregate" for full field tables), then prunes any `career_stats[]` row whose `matches_played < MIN_CAREER_MATCHES` (currently `5`) and cascade-filters `global_rivalries[]` to the kept names. Fields used by the aggregator from each contribution:
+The result has the `{meta, career_stats, global_weapon_meta, global_rivalries}` shape of the retired `all_matches.json` (field tables in §5 "`match_contributions.json` + In-Memory Aggregate"). The aggregator prunes any `career_stats[]` row with `matches_played < MIN_CAREER_MATCHES` (`5`, overridable with `opts.minMatchesThreshold`) and filters `global_rivalries[]` to the kept names. Each contribution carries:
 
-- **Identity / metadata:** `id`, `map`, `date`, `duration_sec`, `submitter`, `player_count`, `has_position_data`, `has_target_lock_data`, `has_pickup_data`, `sentinel_damage_count`
-- **Per-player rows (`leaderboard`):** `name`, `dealt`, `received`, `pvp_dealt`, `pve_dealt`, `pvp_received`, `pve_received`, `asset_dealt`, `structure_dealt`, `shots_fired`, `shots_hit`, `kills`, `deaths`, `pickups`, `weapon_breakdown`, `activity_score`, `movement_band`, `path_length`, `target_lock_pct`
-- **Match-level rollups:** `weapon_meta[]`, `rivalry_matrix`
+- **Match fields:** `id`, `map`, `date`, `duration_sec`, `submitter`, `player_count`, `match_format`, the `has_*_data` flags, `sentinel_damage_count`, `team_leaders`, `team_factions`, `winner` (`team`, `decided_by`), `commander_economy`, `perf_axes_version`, `highlight_awards`, `void`
+- **Per-player rows (`leaderboard`):** `name`, `steam64`, `slot`, `team`, `is_commander`, the exclusion flags (`is_campod`, `is_low_activity`, `is_zero_damage`), `dealt`, `received` and their PvP / PvE / self splits, `asset_dealt`, `structure_dealt`, `shots_fired`, `shots_hit`, `kills`, `deaths`, `pickups`, `weapon_breakdown`, `loadout`, `per_ship_combat`, `activity_score`, `movement_band`, `path_length`, `target_lock_pct`, `perf_axes`
+- **Match-level rollups:** `weapon_meta[]`, `rivalry_matrix`, `snipes_by_player`, `powerup_destructions_by_player`
 
 ---
 
 ## 4. Source → Display Mapping
 
-This table traces every dashboard-visible datapoint from its protobuf origin through pipeline processing to its final JSON field and UI location.
+Each datapoint on the per-match dashboard (`matches/index.html`) reads one field of `data/processed/<match_id>.json`, and each field comes from a raw source. The tables below trace both steps. The per-match player filter (`getFilteredData()` in `js/app.js`) narrows some surfaces and not others.
+
+The tabs are For you (only when this browser follows a player in the match), Overview, Economy, Elo, Combat, Rivalries, Weapons & Accuracy, Movemint, Storyline and 3D Replay. Economy and Storyline render the `economy`, `builds`, `thug_supply` and `storyline` blocks (§5). The Elo tab joins `elo_history.json` and `elo_commander_history.json` (§11). The old All Matches career tables now live on the Players hub.
 
 ### Match Info Banner
 
-The hero banner above the tab strip is built by `renderBanner()` + `renderMapBannerFields()` in `js/app.js`. The banner is intentionally lean: it surfaces match-level facts (duration, players, submitter) and a clickable map thumbnail that opens the Map Info Modal (below) for everything else.
+`renderBanner()` and `renderMapBannerFields()` in `js/app.js` fill the card above the tabs from the unfiltered match. The match name and date sit on the picker trigger (`updateMatchPickerTriggers()`), and map details in the Map Info Modal. A void match (`match.void`) adds a banner saying it is excluded from ratings and career stats.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
-| Map | `match.map` | `StatHeader.map` (direct) |
-| Date | `match.date` | `StatHeader.start_time` → ISO datetime string |
-| Duration | `match.duration_sec` | `(max_tick - min_tick) / tick_rate` across all events |
-| Players | `match.player_count` | `StatHeader.player_count` or `len(nick_map)` |
-| Submitted by | `match.submitter` | Parent folder name of the session file |
-| Map thumbnail | `data/map-registry.json[key].image_path` → `data/maps/<map_file>.png` | 70×70 `<img>` wrapped in `#info-map-thumb-btn` with a `bi-zoom-in` corner overlay. Click opens the Map Info Modal. Hidden when the match's map isn't in the registry |
-| View raw | hyperlink → `raw/?match=<id>` | Per-match Raw Data Browser cross-link |
+| Match name (picker trigger) | manifest `name` | `resolve_match_name()`: the registry `title` with `XYZ: ` prefixes stripped, else the map file minus `.bzn` |
+| Map and date (trigger sub-line) | `match.map`, `match.date` | `StatHeader.map` (shown only when it differs from the name) and `StatHeader.start_time` as an ISO datetime |
+| Duration | `match.duration_sec` | `(max_tick - min_tick) / tick_rate` across all events, shown as `Nm Ns` |
+| Players | `match.player_count` | `StatHeader.player_count`, else `len(nick_map)` |
+| Submitted by | `match.submitter`, `match.also_recorded_by` | Parent folder name of the session file, plus `also <names>` for other submitters of the same game |
+| Map thumbnail | `data/map-registry.json[key].image_path` → `data/maps/<map_file>.png` | 70×70 `<img>` in `#info-map-thumb-btn` with a `bi-zoom-in` overlay. Click opens the Map Info Modal. Hidden, like View Map Page, when the map is not in the registry |
+| View Raw Data, View Map Page | links to `raw/?match=<id>` and `map/<key>/` | Raw Data Browser and per-map page |
+| F9 Match Log | manifest `f9_row` | Link to [F9bomber's VSR game log](https://bz2stats.us/pages/vsr.html) when F9bomber also logged this game |
+| Watch VOD | `data/external/match_videos.json` | One link, or a dropdown for several videos (§16) |
 
 ### Map Info Modal
 
-Opened by clicking the hero banner thumbnail (`#info-map-thumb-btn`). Built by `renderMapInfoModal()` in `js/app.js` from the same three-source merge as the hero (`getMapMeta()` plus the raw `mapRegistry[key]` entry): `match.terrain_bounds` (highest precedence) → `data/map-registry.json` (primary; sourced from vendored `data/vsrmaplist.json` + iondriver `getdata.php` enrichment) → `BZ2API.VSR_MAP_DATA` (baked-in library fallback). Re-runs every banner render so opening the modal after a match switch always reflects the current map. Rows self-omit when their underlying value is missing.
+The banner thumbnail opens it. `renderMapInfoModal()` in `js/app.js` rebuilds it on every banner render, so it always shows the current map. `getMapMeta()` merges three sources field by field: `match.terrain_bounds` for this match's terrain, `data/map-registry.json` for catalog fields (from the vendored `data/vsrmaplist.json` plus iondriver `getdata.php`), and `BZ2API.VSR_MAP_DATA` as the fallback. Rows with no value are left out. The title and a footer button open `map/<key>/` in a new tab.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
-| Title | `data/map-registry.json[key].title` ∪ `match.name` | Registry title wins (iondriver primary, vsrmaplist `Name` fallback); falls back to manifest name then bare map key |
-| Description | `data/map-registry.json[key].description` | BOM-stripped, CRLF/LF rendered as `<br>`, run through `esc()` first. Rendered into the LEFT column under the image (not the metadata grid). Iondriver `data.description` primary, vsrmaplist `Description` fallback |
-| Author | `data/map-registry.json[key].author` ∪ `BZ2API.VSR_MAP_DATA[key].author` | vsrmaplist `Author` primary, library fallback |
-| Canonical size | `data/map-registry.json[key].formatted_size` ∪ `data/map-registry.json[key].canonical_size` ∪ `BZ2API.VSR_MAP_DATA[key].size × 2` | Renders `formatted_size` as-is (e.g. `"1024x1024"`) when present; falls back to `~Nm` from `canonical_size`. `formatted_size` comes from vsrmaplist's `Size.formattedSize` |
-| Canonical base-to-base | `data/map-registry.json[key].canonical_b2b` ∪ `BZ2API.VSR_MAP_DATA[key].baseToBase` | Rendered as `Nm` (map-design reference). vsrmaplist `Size.baseToBase` primary, library fallback |
-| Pools | `data/map-registry.json[key].pools` | Integer scrap-pool count (vsrmaplist `Pools`); row omitted if absent |
-| Loose scrap | `data/map-registry.json[key].loose` | Integer loose-scrap budget (vsrmaplist `Loose`); rendered as `Unlimited` when value `< 0` (upstream sentinel); row omitted if absent |
-| Tags | `data/map-registry.json[key].tags` | String array (vsrmaplist `Tags` comma-string split + trimmed; observed values `"popular"`, `"played"`); rendered as `.vt-map-info-tag` chip(s); row omitted when array empty |
+| Title | `data/map-registry.json[key].title`, else `match.name` | Registry title (iondriver first, vsrmaplist `Name` fallback), then the manifest name, then the bare map key |
+| Description | `data/map-registry.json[key].description` | BOM stripped, run through `esc()`, line breaks as `<br>`. Shown in the left column under the image. iondriver `data.description` first, vsrmaplist `Description` fallback |
+| Author | `data/map-registry.json[key].author`, else `BZ2API.VSR_MAP_DATA[key].author` | vsrmaplist `Author` |
+| Canonical size | `data/map-registry.json[key].formatted_size`, else `data/map-registry.json[key].canonical_size`, else `BZ2API.VSR_MAP_DATA[key].size × 2` | `formatted_size` (vsrmaplist `Size.formattedSize`, e.g. `"1024x1024"`) as-is, otherwise `~Nm` |
+| Canonical base-to-base | `data/map-registry.json[key].canonical_b2b`, else `BZ2API.VSR_MAP_DATA[key].baseToBase` | vsrmaplist `Size.baseToBase`, shown as `Nm` |
+| Pools | `data/map-registry.json[key].pools` | Scrap-pool count (vsrmaplist `Pools`) |
+| Loose scrap | `data/map-registry.json[key].loose` | vsrmaplist `Loose`. A value below 0 is the upstream sentinel and shows as `Unlimited` |
+| Tags | `data/map-registry.json[key].tags` | vsrmaplist `Tags` split on commas (seen: `"popular"`, `"played"`), drawn as `.vt-map-info-tag` chips |
 | Map file | `data/map-registry.json[key].map_file` | `<key>.bzn` in `<code>` |
 | Mod | `data/map-registry.json[key].mod_resolved` | Linked to `https://steamcommunity.com/sharedfiles/filedetails/?id=<id>` when numeric |
-| Team 1 / Team 2 name | `data/map-registry.json[key].net_vars.svar1` / `svar2` | iondriver-side team name strings (only source — vsrmaplist has no equivalent) |
-| Terrain size | `match.terrain_bounds` | `(max.x − min.x) × (max.z − min.z)` rendered as `N × Nm`. Section: "This match" |
-| Elevation | `match.terrain_bounds.max.y − min.y` | `min → max m`. Section: "This match" |
-| Empirical base-to-base | `match.base_to_base_distance` | Spawn-centroid distance this match. Section: "This match" |
-| Source | `data/map-registry.json[key].attribution.source` | Section: "Attribution". Concatenation of contributing upstreams (e.g. `"iondriver.com / gamelistassets + battlezonescrapfield.github.io (vsrmaplist)"`) |
+| Team 1 / Team 2 name | `data/map-registry.json[key].net_vars.svar1` / `svar2` | iondriver only. vsrmaplist has no team names |
+| Terrain size | `match.terrain_bounds` | `(max.x − min.x) × (max.z − min.z)` as `N × Nm`. "This match" section |
+| Elevation | `match.terrain_bounds.max.y − min.y` | `min → max m`. "This match" section |
+| Empirical base-to-base | `match.base_to_base_distance` | Spawn-centroid distance in this match. "This match" section |
+| Source | `data/map-registry.json[key].attribution.source` | Contributing upstreams, e.g. `"iondriver.com / gamelistassets + battlezonescrapfield.github.io (vsrmaplist)"`. "Attribution" section |
 
-### Faction Scoreboard
+### Outcome Card
+
+The first Overview card (`#section-faction`) holds one panel per team, drawn by `renderFactionScoreboard()` in `js/app.js`. A closed Balonce & Elo fold under the panels holds the pre-match prediction and how it played out (`js/balonce-meter.js`). A single-player filter swaps the panels for the profile card. A multi-player filter narrows the combat totals only for a team with a selected player.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
-| Player Dealt | `faction_totals[n].player_dealt` | Sum of `player_dealt` for all Steam64s in faction |
-| PvP Dealt | `faction_totals[n].pvp_dealt` | Sum of rivalry rows for all faction Steam64s (shooter > 0 AND victim > 0) |
-| PvE Dealt | `faction_totals[n].pve_dealt` | `player_dealt − pvp_dealt` — damage to AI units + world props |
-| Asset Dealt | `faction_totals[n].asset_dealt` | Sum of `asset_dealt` for all slots in faction |
-| Total Dealt | `faction_totals[n].total_dealt` | Running total from `faction_dealt` accumulator |
-| Player Received | `faction_totals[n].player_received` | Sum of `player_received` for all Steam64s in faction |
-| PvP Received | `faction_totals[n].pvp_received` | Sum of rivalry columns for all faction Steam64s (damage from other humans) |
-| PvE Received | `faction_totals[n].pve_received` | `player_received − pvp_received` — damage from AI units + world props |
-| Asset Received | `faction_totals[n].asset_received` | Sum of `asset_received` for all slots in faction |
-| Total Received | `faction_totals[n].total_received` | Running total from `faction_received` accumulator |
-| Shots | `faction_totals[n].shots` | Count of `BulletInit` events for faction |
-| Hits | `faction_totals[n].hits` | Count of `BulletHit` events for faction |
-| Accuracy | `faction_totals[n].accuracy` | `hits / shots` |
+| Roster chips | `match.teams[n]` | Commander (slot 1 or 6) first. Campod and idle rows (`is_campod`, `is_zero_damage`) are left out |
+| Rating chips | `elo_history.json`, `elo_commander_history.json` | Pre-match VSR-T band on thugs (never a number), numeric VSR-C on the commander, via `VTBalonce.rosterRatings()`. Match-global |
+| Faction badge | `match.team_factions[n]` | §9 |
+| Winner trophy | `match.winner` | `decided_by` is `adjudicated`, `attested`, `clean_win` or `contested`, and the match is not void |
+| Dealt | `faction_totals[n].total_dealt` | `faction_dealt` running total. Tooltip: `player_dealt` (`pvp_dealt` = the team's rivalry rows, `pve_dealt` = `player_dealt − pvp_dealt`) and `asset_dealt` (the team's AI units) |
+| Rec | `faction_totals[n].total_received` | `faction_received` running total |
+| Acc | `faction_totals[n].accuracy_est`, else `faction_totals[n].accuracy` | `~` marks the estimate. `accuracy` is `hits / shots` from `BulletInit` / `BulletHit` |
+| Scrap / Spent / Loose | `economy.teams[n].scrap_income` / `scrap_outflow_gross` / `income_loose` | Only when `match.has_resource_data` is true. Match-global |
+
+The received split (`player_received`, `pvp_received`, `pve_received`, `asset_received`) and the `shots` / `hits` counts are emitted (§5) but not drawn.
+
+History: this card was the Faction Scoreboard, a grid of every `faction_totals` field.
 
 ### Player Leaderboard
 
+`renderLeaderboard()` in `js/app.js` draws the Overview table. The player filter narrows the rows. Badges after the name explain rows left out of ratings (`Campod`, `Partial`, `Idle`, `Benched`), and a chip marks an account reroute (§10.3).
+
 | Column | JSON Path | Computed From |
 |---|---|---|
-| Player | `leaderboard[].name` | `s64_to_nick[steam64]` |
-| Team | `leaderboard[].faction` | `slot_to_faction(slot)` — slot convention |
-| PvP | `leaderboard[].personal.pvp_dealt` | Player-on-player subset of `dealt` — sum of `rivalry_matrix[name]` (shooter > 0 AND victim > 0 AND **shooter != victim**). Includes friendly-fire between humans; **excludes self-damage** (carved into `self_dealt` in `match.schema_version` 8). |
-| PvE | `leaderboard[].personal.pve_dealt` | `dealt − pvp_dealt − self_dealt` — damage to AI units and world props (single bucket) |
-| Self | `leaderboard[].personal.self_dealt` | Self-inflicted damage (shooter == victim, e.g. Blink AOE splash on the firing ship). New in `match.schema_version` 8; pre-v8 matches default to 0. |
-| Dealt | `leaderboard[].personal.dealt` | Sum of `DamageDealt.amount` where `shooter` = this player's Steam64. Equals `pvp_dealt + pve_dealt + self_dealt` within ±0.1 rounding. |
-| PvP In | `leaderboard[].personal.pvp_received` | Damage received from other humans — column sum of `rivalry_matrix` for this victim. Excludes self-damage. |
-| PvE In | `leaderboard[].personal.pve_received` | `received − pvp_received − self_received` — damage received from AI units / world |
-| Self In | `leaderboard[].personal.self_received` | Mirror of `self_dealt` (same event from the victim side; always equal). |
-| Received | `leaderboard[].personal.received` | Sum of `DamageReceived.amount` where `victim` = this player's Steam64. Equals `pvp_received + pve_received + self_received` within ±0.1 rounding. |
+| Player | `leaderboard[].name` | `s64_to_nick[steam64]`, with the in-game nick under it when it differs |
+| Team | `leaderboard[].faction` | `slot_to_faction(slot)`: slots 1-5 are Team 1, 6-10 are Team 2 |
+| PvP | `leaderboard[].personal.pvp_dealt` | Sum of `rivalry_matrix[name]`: shooter and victim both players and not the same player. Includes friendly fire between humans |
+| PvE | `leaderboard[].personal.pve_dealt` | `dealt − pvp_dealt − self_dealt`: damage to AI units and world props |
+| Dealt | `leaderboard[].personal.dealt` | Sum of `DamageDealt.amount` where `shooter` is this player's Steam64. Equals `pvp_dealt + pve_dealt + self_dealt` within ±0.1 |
+| PvP In | `leaderboard[].personal.pvp_received` | Column sum of `rivalry_matrix` for this victim. Excludes self-damage |
+| PvE In | `leaderboard[].personal.pve_received` | `received − pvp_received − self_received` |
+| Received | `leaderboard[].personal.received` | Sum of `DamageReceived.amount` where `victim` is this player's Steam64. Equals `pvp_received + pve_received + self_received` within ±0.1 |
 | Net | `leaderboard[].personal.net` | `dealt - received` |
-| Ratio | `leaderboard[].personal.ratio` | `dealt / received` — `null` when received = 0 and dealt > 0 (displayed as ∞) |
-| Accuracy | `leaderboard[].personal.accuracy` | `shots_hit / shots_fired` from bullet events |
-| Kills | `leaderboard[].kills` | Count of `UnitDestroyed` where `killer` = this player's Steam64 |
-| Deaths | `leaderboard[].deaths` | Count of `UnitDestroyed` where `victim` = this player's Steam64 |
-| Asset Dmg | `leaderboard[].assets.dealt` | Sum of `DamageDealt.amount` where `shooter = 0` and `team` = this player's slot |
-| Fav Weapon | `leaderboard[].personal.fav_weapon` | Weapon with highest dealt damage for this player |
-| # Wpns | `leaderboard[].personal.weapons_used` | Count of distinct ODFs with dealt damage |
+| Ratio | `leaderboard[].personal.ratio` | `dealt / received`. `null` (shown as ∞) when received is 0 and dealt is above 0 |
+| Accuracy | `leaderboard[].personal.accuracy_est`, else `leaderboard[].personal.accuracy` | `~` marks the estimate. `accuracy` is `shots_hit / shots_fired` from bullet events. Em dash when `match.has_bullet_hit_data` is false and no estimate exists |
+| Kills | `leaderboard[].kills` | Real-vehicle `UnitDestroyed` events with this player as killer (§8). Shown as `total (PvP/PvE)`, with `effective_pvp_kills` and `pvp_assists` in the tooltip |
+| Deaths | `leaderboard[].deaths` | The same events with this player as victim, shown as `total (PvP/PvE)` |
+| VSR-T | this match's `elo_history.json` delta | Verdict chip (Beat expectation, On par, Below expectation), never a number. Em dash when the match was not rated |
+| Unit Dmg | `leaderboard[].assets.dealt` | Sum of `DamageDealt.amount` where `shooter = 0` and `team` is this player's slot |
+| Movemint | `positioning.players[name].metrics.activity_score` | Score bar and movement band |
+| Fav Weapon | `leaderboard[].personal.fav_weapon` | Weapon with the most dealt damage |
+| # Wpns | `leaderboard[].personal.weapons_used` | Distinct ODFs with dealt damage |
 
-### Combat Tab — Timeline Chart
+`personal.self_dealt` / `self_received` (self-inflicted damage, such as Blink splash on the firing ship) have no column. They are the gap between Dealt and PvP plus PvE, and read 0 before `match.schema_version` 8.
 
-| Displayed | JSON Path | Computed From |
-|---|---|---|
-| Time labels | `timeline.labels` | 10-second buckets: `bucket_index * 10` → `M:SS` format |
-| Player series | `timeline.by_player[name]` | Damage dealt per 10s bucket by each player |
-| Faction series | `timeline.by_faction[n]` | Damage dealt per 10s bucket by faction (includes asset damage) |
+The Assets tab is gone. Owned-unit damage shows as Unit Dmg here and in the Outcome card's Dealt tooltip. `asset_damage.by_player` and `asset_damage.by_faction` are still emitted (§5), but no card draws them.
 
-### Combat Tab — Weapon Meta Chart
+### Combat Tab: Timeline Chart
 
-| Displayed | JSON Path | Computed From |
-|---|---|---|
-| Weapon name | `weapon_meta[].weapon` | ODF → display name via resolution chain |
-| Total damage | `weapon_meta[].total_damage` | Sum of `DamageDealt.amount` per ODF (all players) |
-| Total shots | `weapon_meta[].total_shots` | Count of `BulletInit` per ODF |
-| Total hits | `weapon_meta[].total_hits` | Count of `BulletHit` per ODF |
-| Accuracy | `weapon_meta[].accuracy` | `total_hits / total_shots` |
-| Users | `weapon_meta[].users` | Count of distinct players who dealt damage with this weapon |
-
-### Combat Tab — Kill Feed
+The Combat Timeline card plots damage over time with a Players / Teams toggle. Drag zooms to a time range, Shift+drag pans, and a reset button restores the full match.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
-| Kill entries | `kills.feed[]` | `UnitDestroyed` events: `{ tick, killer, killer_odf, victim, victim_odf }` |
-| Timestamp | Derived from `tick` | `(tick - min_tick) / tick_rate` → `M:SS` format |
+| Time labels | `timeline.labels` | `TIMELINE_BUCKET_SECONDS` (10, also `timeline.bucket_seconds`) buckets: `bucket_index * 10` as `M:SS` |
+| Player series | `timeline.by_player[name]` | Damage dealt per bucket by each player. The player filter narrows it |
+| Team series | `timeline.by_faction[n]` | Damage dealt per bucket by team, asset damage included. Not narrowed |
 
-### Combat Tab — Vehicle Destruction Breakdown
+### Combat Tab: Weapon Meta Chart
 
-| Displayed | JSON Path | Computed From |
-|---|---|---|
-| Vehicle names | `kills.by_vehicle[].name` | Resolved via `prettify_odf` — weapon ODFs via the `Weapon.*` chain, otherwise via `GameObjectClass.unitName` across every top-level ODF DB category (`Vehicle`, `Building`, `Powerup`, `Pilot`, `Ordnance`). Same-name collisions (including `_vsr` siblings) disambiguate as `Name (raw_stem)`. Falls back to a title-cased stem only for ODFs the DB does not recognize at all. |
-| Destruction count | `kills.by_vehicle[].count` | Count of `UnitDestroyed` events per `victim_odf` |
-
-### Combat Tab — Snipe Feed
-
-Pilot-snipe entries with shooter / victim context (Phase 3). Auto-hides when `snipes.feed` is empty.
+The top 15 weapons by `total_damage`, with share and accuracy in the tooltip. Under any player filter, `js/app.js` rebuilds `weapon_meta` from the filtered rows' `weapon_breakdown`.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
-| Snipe entries | `snipes.feed[]` | `UnitSniped` events: `{ tick, sniper, sniper_in_game_nick, sniper_odf, victim, victim_in_game_nick, victim_odf }`. Names are slot-derived from `shooter_team` / `victim_team` so the wire-level `shooter` / `victim` Steam64 collector bug is mitigated (see [`§ UnitSniped`](#unitsniped)). Pre-Phase-3 sessions render with empty `sniper_odf` / `victim_odf` — the feed still draws but tooltip detail is reduced. |
-| Per-sniper counts | `snipes.by_player[]` | `{ name, count }` |
-| Totals | `snipes.totals` | `{ total, team_1, team_2 }` |
+| Weapon name | `weapon_meta[].weapon` | ODF → display name via the resolution chain |
+| Bar length | `weapon_meta[].total_damage` | Sum of `DamageDealt.amount` per ODF (all players) |
+| Tooltip accuracy | `weapon_meta[].accuracy_est`, else `weapon_meta[].accuracy` | `accuracy` is `total_hits / total_shots`, from `BulletHit` and `BulletInit` counts per ODF |
 
-### Combat Tab — Powerup Destruction Breakdown
+### Combat Tab: Kill Feed
 
-Powerup pods / crates a real player destroyed before someone could pick them up — effectively denying the enemy economy. Auto-hides when `powerup_destructions.totals.total` is zero.
+The player filter narrows the feed, and a search box filters it by text. The win marker reads `currentData.match.winner`, so no filter moves it.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
-| Per-powerup destruction counts | `powerup_destructions.by_odf[]` | `{ odf, name, count }`; `name` from the same `powerup_display_name(odf)` chain that powers `pickups.by_odf[].name`. Sourced from `UnitDestroyed` events whose `victim_odf` is in the DB-derived powerup set AND `killer_team != 0`. |
-| Per-killer breakdown | `powerup_destructions.by_player[]` | `{ name, count }` |
-| Detail feed | `powerup_destructions.feed[]` | `{ tick, killer, killer_in_game_nick, killer_odf, powerup_odf, powerup_name, powerup_team }` |
-| Totals | `powerup_destructions.totals` | `{ total, team_1, team_2 }` |
+| Kill entries | `kills.feed[]` | `UnitDestroyed` events: `{ tick, killer, killer_odf, victim, victim_odf }` plus in-game nicks. ODF chips resolve through `odf_map` and link to the ODF Browser |
+| Timestamp | derived from `tick` | `(tick - min_tick) / tick_rate` as `M:SS` |
+| Assists | `kills.feed[].assists` | Non-finisher contributors and damage share (`match.schema_version` 13) |
+| `pilot` and `mine` badges | `kills.feed[].is_pilot_victim`, `kills.feed[].killer_via_mine` | `pilot`: on-foot pilot kill, not counted (§8.1). `mine`: kill moved from a laid mine to the player who flew its carrier |
+| Win marker | `match.winner.decided_at_tick` | Divider at that tick when a team won |
+
+### Combat Tab: Vehicle Destruction Breakdown
+
+Match-global.
+
+| Displayed | JSON Path | Computed From |
+|---|---|---|
+| Vehicle names | `kills.by_vehicle[].name` | `prettify_odf`: weapon ODFs through the `Weapon.*` chain, everything else through `GameObjectClass.unitName` in any ODF DB category (`Vehicle`, `Building`, `Powerup`, `Pilot`, `Ordnance`), a title-cased stem as last resort. Same-name collisions (including `_vsr` siblings) show as `Name (raw_stem)` |
+| Destruction count | `kills.by_vehicle[].count` | Count of `UnitDestroyed` events per `victim_odf`, minus `VEHICLE_DESTRUCTION_IGNORE_ODFS` |
+
+### Combat Tab: Snipe Feed
+
+The card hides when `snipes.feed` is empty. The player filter narrows it on sniper or victim.
+
+| Displayed | JSON Path | Computed From |
+|---|---|---|
+| Snipe entries | `snipes.feed[]` | `UnitSniped` events: `{ tick, sniper, sniper_in_game_nick, sniper_odf, victim, victim_in_game_nick, victim_odf }`. Names come from the `shooter_team` / `victim_team` slots, which works around the collector's `shooter` / `victim` Steam64 bug (see [`§ UnitSniped`](#unitsniped)). Older sessions carry only `tick`, so their rows show no ODFs |
+
+`snipes.by_player` (`{ name, count }`) and `snipes.totals` (`{ total, team_1, team_2 }`) are emitted but not drawn.
+
+### Powerup Destructions
+
+No card draws `powerup_destructions` (real `UnitDestroyed` events on a known powerup with `killer_team != 0`, §8). Its `by_player` counts feed the Pod Goblin card in Match Highlights, and the contribution field `powerup_destructions_by_player` feeds the career `career_pod_goblin` card.
+
+History: the Combat tab had a Powerup Destruction Breakdown card for this block.
 
 ### Player Performance Radar (spiderweb)
 
-Eight-axis normalized shape chart, rendered in four modes across Overview (single), Rivalries (compare), Combat (team), and All Matches (career). All axes normalize to the range 0–100 so shapes are directly comparable within a single polygon and across overlaid polygons. Values closer to the outer ring are always "better" — the Survivability axis combines damage-trade ratio (dealt ÷ received) and K/D (kills ÷ deaths) into a single skill-like composite, so low raw damage taken alone no longer inflates the score.
-
-Every radar card carries a card-header info icon (`<i class="bi bi-info-circle">` with `data-vt-radar-info="per-match"` or `"career"`) whose tooltip describes all eight axes in full — the tooltip HTML is built by `buildRadarInfoTooltipHtml(mode, careerScale)` in `js/charts-radar.js` so the copy stays in sync across Combat, Rivalries, Career, and the small Profile radar. The optional `careerScale` argument (`'totals'` | `'per-match'`) is consulted only when `mode === 'career'` and produces a top-of-tooltip note explaining which axes are affected; `js/app.js`'s `syncCareerRadarModeButtons()` rebuilds and re-injects the tooltip HTML whenever the user flips the Career Radar's scale toggle.
+`renderPlayerRadar()` in `js/charts-radar.js` draws an eight-axis chart in single, compare and team modes (homes below). Every axis is scaled to 0-100, and higher is always better. Each card's info icon (`<i class="bi bi-info-circle">` with `data-vt-radar-info="per-match"`) shows the same axis copy, built by `buildRadarInfoTooltipHtml(mode, careerScale)`.
 
 | Axis | Source field | Normalizer | Tooltip content |
 |---|---|---|---|
-| Damage Dealt | `leaderboard[].personal.dealt` | match max of `dealt` (match-level) · career max of `total_dealt` (career-level, totals scale) · career max of `total_dealt / matches_played` (career-level, per-match scale) | Raw damage; per-match scale shows `Dealt N / match (avg over M matches)` |
-| Accuracy | `leaderboard[].personal.accuracy` · `career_stats[].overall_accuracy` | already 0–1 | Percentage |
-| Kills | `leaderboard[].kills` · `career_stats[].total_kills` | match max of `kills` (floor 1) · career max (totals scale) · career max of `total_kills / matches_played` (per-match scale) | Raw count + derived K/D; per-match scale shows `N.NN kills/match — K/D Y.YY` |
-| Survivability | `dealt / received` (damage trade) + `kills / deaths` (K/D) | `0.6 × clip(ratio, ratioP95) + 0.4 × clip(kd, kdP95)` — each ratio clipped at the 95th-percentile of the peer distribution, then weighted 60/40 toward damage trade. **Career mode** additionally applies Bayesian shrinkage toward the league mean with a 10-match prior: `w = matches / (matches + 10)`, `shrunk = w·player + (1−w)·leagueMean`. Team mode uses max of the two teams as the p95. Per-match and team modes do NOT shrink. Infinity (zero received / zero deaths) clips to 1.0 on its sub-component. | `Damage trade X.XX (dealt per received) — K/D (Kill-to-Death) Y.YY` |
-| Mobility | `positioning.players[name].metrics.activity_score` · `career_stats[].mean_movement_score` | `/ 100` | Score + movement band. "Mobility: no position data" when `positioning.has_position_data === false` (per-match) or `matches_with_positioning === 0` (career). Career value is an average of match-relative scores — carries a minor approximation |
-| Weapon Diversity | `leaderboard[].personal.weapons_used` · `len(career_stats[].weapon_breakdown)` (totals scale) · `career_stats[].mean_weapons_used` (per-match scale) | match max of `weapons_used` (floor 1) · career max of distinct count (totals) · career max of `mean_weapons_used` (per-match) | Count + `fav_weapon`; per-match scale shows `N.N weapons/match \| Fav: X` |
-| PvP Share | `personal.pvp_dealt / personal.dealt` · `career_stats[].total_pvp_dealt / total_dealt` | already 0–1 | PvP dealt + PvE dealt |
-| T-Key Usage | `positioning.players[name].metrics.target_lock_pct` · `career_stats[].mean_target_lock_pct` | already 0–1 (absolute — no normalizer) | `T-Key NN.N%` when `positioning.has_target_lock_data === true` (per-match) or `matches_with_target_lock_data > 0` (career); otherwise "T-Key: no data". Cross-match comparable — career value is a valid direct average |
+| Damage Dealt | `leaderboard[].personal.dealt` | Highest `dealt` in view | Raw damage |
+| Accuracy | `leaderboard[].personal.accuracy_est`, else `leaderboard[].personal.accuracy` | Already 0-1 | Percentage |
+| Kills | `leaderboard[].kills` | Highest `kills` in view (floor 1) | Raw count and K/D |
+| Survivability | `dealt / received` (damage trade) and `kills / deaths` (K/D) | `0.6 × clip(ratio, ratioP95) + 0.4 × clip(kd, kdP95)`, each ratio clipped at the 95th percentile of engaged players. A zero denominator clips that part to 1.0 | Damage trade and K/D |
+| Mobility | `positioning.players[name].metrics.activity_score` | `/ 100` | Score and movement band. "Mobility: no position data" when `positioning.has_position_data === false` |
+| Weapon Diversity | `leaderboard[].personal.weapons_used` | Highest `weapons_used` in view (floor 1) | Count and `fav_weapon` |
+| PvP Share | `personal.pvp_dealt / personal.dealt` | Already 0-1 | PvP dealt and PvE dealt |
+| T-Key Usage | `positioning.players[name].metrics.target_lock_pct` | Already 0-1 (absolute, no normalizer) | `T-Key NN.N%` when `positioning.has_target_lock_data === true`, otherwise "T-Key: no data" |
 
-**Survivability formula rationale.** The previous `1 − received/max(received)` formulation penalized veteran players: cumulative damage taken scales with match count, so the axis was effectively a "played fewer matches" proxy at career scope. The composite fixes this by measuring *efficiency*:
+Survivability measures how efficiently a player trades, not how little damage they took. Damage trade gets 60% because it is continuous, while K/D is an integer count with less information per match. The p95 clip stops one outlier (a player who took almost no damage) from squashing everyone else.
 
-- `dealt / received` captures how much damage you produce per unit absorbed (trade-efficiency).
-- `kills / deaths` captures how often you end engagements on top vs. on the floor.
-- 95th-percentile clipping prevents a single outlier (e.g. a player who took almost no damage in one match) from compressing everyone else's score.
-- 60/40 weighting favors damage-trade because it's a continuous signal; K/D is an integer event count with less information per sample.
-- Career-mode shrinkage with a 10-match prior ensures a player with 2 matches doesn't outrank a player with 100 matches on a single blowout — the short-history player is pulled toward the league average until they accumulate evidence of their true skill.
-
-Implementation lives in `js/charts-radar.js`: `_safeRatio`, `_percentile`, `_finiteMean`, `_clipNorm`, `_compositeSurvivability`, and the per-mode norm computers (`_computeRadarAxes`, `_computeFactionNorms`, `_computeCareerNorms`).
-
-**Mode-specific details:**
+Code: `_safeRatio`, `_percentile`, `_finiteMean`, `_clipNorm`, `_compositeSurvivability`, and the norm builders `_computeRadarAxes` (single, compare), `_computeFactionNorms` (team) and `_computeCareerNorms` (career).
 
 | Mode | Home | Data source | Pair selection |
 |---|---|---|---|
-| single | Overview player profile card | Unfiltered `currentData` so the ghost median reflects the whole match roster | N/A — follows the selected player |
-| compare | Rivalries tab (`#section-rivalry-radar`) | Client-filtered `data` | Click a top-rivalry card to drill in (default = `top_rivalries[0]`); **Custom...** reveals two dropdowns for arbitrary pairs. On filter change the selection reconciles against the filtered roster with fallback to the first visible `top_rivalries[]` entry |
-| team | Combat tab (`#section-faction-radar`) | Client-filtered `data` | Aggregated from `faction_totals` + per-faction leaderboard subsets. Mobility = mean `activity_score` across faction members with positioning data; T-Key Usage = mean `target_lock_pct` across the same subset |
-| career | *(retired from the UI)* | In-memory aggregate's `career_stats[]` | The `mode: 'career'` branch (Totals \| Per match scale, Bayesian-shrunk Survivability) stays in `js/charts-radar.js` but no page draws it: the All Matches Career Radar card was retired when the player-centric views moved to the Players hub, whose radars are the **10 descriptive lobby-z axes** (`career_stats[].perf_axes`, drawn by `js/perf-ui.js::renderRadar`) rather than these 8 career-total axes |
+| single | Overview profile card, shown when the player filter selects one player | Unfiltered `currentData`, so the ghost median reflects the whole roster | The selected player |
+| compare | Rivalries tab (`#section-rivalry-radar`) | Client-filtered `data` | A Top Rivalries card (default `top_rivalries[0]`) or **Pick players**. On a filter change the pair falls back to the first visible `top_rivalries[]` entry |
+| team | Combat tab, Team Performance (`#section-faction-radar`) | Client-filtered `data` | `faction_totals` plus each team's rows. Accuracy is `faction_totals[n].accuracy`, Weapon Diversity the mean `weapons_used`. Mobility and T-Key Usage average members with positioning data. The p95 is the larger team's ratio |
+| career | Not drawn | `career_stats[]` | The `mode: 'career'` branch (Survivability shrunk toward the league mean with a 10-match prior) still runs, but no page calls it. Players hub radars use the **10 descriptive lobby-z axes** (`career_stats[].perf_axes`, `js/perf-ui.js::renderRadar`) |
 
-**Empty states:**
+**Empty states:** "No player data for current selection." with no players in view, "Pick two different players to compare." when compare gets one name twice (one polygon is drawn), and "No faction data for current filter." in team mode with neither team in view.
 
-- Zero players in view → the canvas draws "No player data for current selection." and persists the canvas element so subsequent renders can recover.
-- Same player picked twice in compare mode → falls through to a single polygon with an inline hint.
-- Career tab with fewer than 2 players → Compare toggle is disabled and the median overlay is suppressed.
+History: Survivability used to be `1 − received/max(received)`, which at career scope mostly measured how few matches a player had. The All Matches Career Radar card (Totals | Per match toggle) retired with that view.
 
-### Replay Tab — Timeline Player
+### 3D Replay Tab
 
-Animated playback of the same `timeline` data shown on the Combat tab, with transport controls and live companion stats.
+`renderReplayTab()` in `js/app.js` embeds `_map-analysis/render/replay.html?match=<id>` in an iframe. The viewer fetches `data/processed/<match_id>.json` itself, so the player filter never reaches it. It needs `positioning.has_position_data` and the map's stem in `data/render/_manifest.json`, otherwise the tab says "3D replay not available" and why. Coming back to the tab keeps the playhead. A `?t=<tick>` link, or a Storyline beat through `window.vtOpenReplayAtTick(tick)`, reloads it at `?t=<sec>`.
 
-| Displayed | JSON Path | Computed From |
+| Displayed | JSON Path | Notes |
 |---|---|---|
-| Animated chart (Players mode) | `timeline.by_player[name]` | Same per-bucket damage arrays, sliced to `[0..currentIndex]` each tick |
-| Animated chart (Teams mode) | `timeline.by_faction["1" / "2"]` | Same per-bucket faction damage arrays, sliced to `[0..currentIndex]` each tick |
-| Time labels / scrub range | `timeline.labels` | Bucket labels drive the current-time readout and scrub bar bounds |
-| Playback interval | `timeline.bucket_seconds` | `intervalMs = (bucket_seconds × 1000) / speed` (1000ms at 10x with 10s buckets) |
-| Kill markers on chart | `kills.feed[].tick` + `match.tick_rate` + `match.tick_range[0]` | `bucket = floor(((tick − tick_range[0]) / tick_rate) / bucket_seconds)`; markers only drawn up to `currentIndex` |
-| Running leaderboard | Cumulative sum of `timeline.by_player[name][0..currentIndex]` | Re-sorted each tick; rank/value/bar width update live |
-| Faction tug-of-war segments | Cumulative sums of `timeline.by_faction["1"][0..currentIndex]` vs `["2"][0..currentIndex]` | Segment widths as percentage of combined total |
-| Bucket spotlight | `argmax(timeline.by_player[*][currentIndex])` | Highlights the biggest contributor in the current bucket |
-| Momentum chip | Sum of last 3 buckets per faction | Whichever faction leads by >10% points the arrow; otherwise "Even" or "Quiet" |
-| Player colors | `buildPlayerColorMap(leaderboard_names)` | Same 15-color palette used across the dashboard for consistency |
+| Terrain, sky, props | `data/render/<stem>.3d.json`, `.sky.json`, `.props.json` | Map extracts, not match data |
+| Player movement | `positioning.players[name].trail` | Replaced by the native-rate sidecar `data/processed/replay/<match_id>.bin.gz` when it exists (§5) |
+| Ship each player flies | `positioning.players[name].ship_timeline` | Matches before `match.schema_version` 25 fall back to kill, pickup and snipe events |
+| Attack lines | `engagements.pairs[]` | Matches before `match.schema_version` 27 fall back to kill-feed lead-ins |
+| Buildings and pools | `structures.instances[]`, `builds.feed[]` | |
+| Event feed and scrap meters | `kills.feed`, `snipes.feed`, `pickups.feed`, `builds.feed`, `storyline.beats`, `economy` | |
+| Names and teams | `odf_map`, `match.team_factions`, `leaderboard[]` | |
 
-Filter integration: the Replay tab consumes the client-filtered `data.timeline` object the same way the Combat tab does, so "Team" or "Player" filter selections narrow the animated chart and the running leaderboard to the selected subset. `by_faction` passes through unfiltered (matches the Combat tab's behavior).
+History: this tab was a 2D player that animated `timeline.by_player` / `timeline.by_faction` with a running leaderboard and kill markers. The 3D replay replaced it.
 
-### Rivalries Tab — Damage Heatmap
+### Rivalries Tab: Damage Heatmap
+
+The player filter narrows it to the selected players' rows and columns.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
 | Cell values | `rivalry_matrix[shooter][victim]` | Sum of `DamageDealt.amount` where both `shooter > 0` and `victim > 0` |
 
-### Rivalries Tab — Top Rivalry Cards
+### Rivalries Tab: Top Rivalry Cards
+
+The top 5 pairs by total mutual damage, ties broken by name. Clicking a card loads the pair into the Rivalry Comparison radar.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
@@ -628,9 +680,7 @@ Filter integration: the Replay tab consumes the client-filtered `data.timeline` 
 | B → A damage | `top_rivalries[].b_to_a` | Directional damage from B to A |
 | Total | `top_rivalries[].total` | `a_to_b + b_to_a` |
 
-Top 5 pairs sorted by total mutual damage.
-
-### Rivalries Tab — Kill Rivalry Heatmap
+### Rivalries Tab: Kill Rivalry Heatmap
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
@@ -638,532 +688,568 @@ Top 5 pairs sorted by total mutual damage.
 
 ### Weapons & Accuracy Tab
 
-| Displayed | JSON Path | Computed From |
-|---|---|---|
-| Per-player weapon stacks | `leaderboard[].weapon_breakdown` | Per-weapon dealt/received/shots/hits/accuracy for each player |
-| Shot Accuracy table | `leaderboard[].personal.shots_fired/shots_hit/accuracy` | From `BulletInit` / `BulletHit` counts |
-| Weapon Accuracy ranking | `weapon_meta[].accuracy` | `total_hits / total_shots` per weapon |
-| Hit Distribution by Target | `leaderboard[].hit_targets` | Per-player: victim name → `{ hits, damage }`. Columns: Hits, Damage, Dmg/Hit (derived), % of Hits |
-
-### Assets Tab
+Every card reads the filtered leaderboard. One PvP / PvE / Both toggle drives the Range column and the Weapon Engagement Range card.
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
-| Per-player asset dealt/received | `asset_damage.by_player[name]` | Damage where `shooter = 0` (dealt to owning slot) or `victim = 0` (received to owning slot) |
-| Per-faction asset dealt/received | `asset_damage.by_faction[n]` | Sum of asset damage for all slots in faction |
+| Per-Player Weapon Breakdown | `leaderboard[].weapon_breakdown` | Dealt damage per player, stacked for the top 8 `weapon_meta` weapons. The rest fold into a gray Other segment |
+| Accuracy & Range: Fired, Hit | `leaderboard[].personal.shots_fired/shots_hit` | `BulletInit` / `BulletHit` counts. Hit is an em dash when `match.has_bullet_hit_data` is false |
+| Accuracy & Range: Accuracy | `leaderboard[].personal.accuracy_est`, else `leaderboard[].personal.accuracy` | `~` marks the estimate |
+| Accuracy & Range: Range | `leaderboard[].personal.distance_buckets` | Close / mid / long / extreme fingerprint for the channel |
+| Accuracy & Range: Envelope | `weapon_breakdown[w].range_pct_hist`, `match.distance_pct_bin_edges` | `weaponEnvelopePct()` in `js/charts.js`: weapon-weighted mean % of max range. Rows sort by it |
+| Accuracy & Range: T-Key | `positioning.players[name].metrics.target_lock_pct` | From the unfiltered positioning block. Em dash when `match.has_target_lock_data` is false |
+| Weapon Engagement Range | `weapon_breakdown[w].range_hist` / `range_pct_hist`, `match.distance_bin_edges`, `match.weapon_ranges` | `renderWeaponRange()`, meters or % of max. Hidden unless `match.bullet_hit_distance.with_distance > 0` |
+| Weapon Accuracy Ranking | `weapon_meta[].accuracy_est`, else `weapon_meta[].accuracy` | Top 12 weapons with at least 10 `total_shots`. Empty state without BulletHit data |
 
-### All Matches — Career Leaderboard
+`leaderboard[].hit_targets` (victim name → `{ hits, damage }`) has no card of its own. The Overview profile card lists the top 3 as Most Hit.
+
+### Players Hub: Career Leaderboard
+
+The Players hub (`/player/`, `js/players-hub.js`) shows it on the Leaderboards tab. It reads `career_stats[]` from `VTAggregate.build()` over `match_contributions.json`, scoped by the hub filter bar, and lists players with `meta.min_career_matches` (5) or more matches in scope. Column pills switch between Per match (default, sorted by dealt per match), Totals and All. Per-match columns divide by `matches_played`.
 
 | Column | JSON Path | Computed From |
 |---|---|---|
 | Player | `career_stats[].name` | Player nickname |
-| Matches | `career_stats[].matches_played` | Count of matches containing this player |
-| Total Dealt | `career_stats[].total_dealt` | Sum of `personal.dealt` across all matches |
-| Total Received | `career_stats[].total_received` | Sum of `personal.received` across all matches |
-| Accuracy | `career_stats[].overall_accuracy` | `total_shots_hit / total_shots_fired` across all matches |
-| Kills | `career_stats[].total_kills` | Sum of `kills` across all matches |
-| Deaths | `career_stats[].total_deaths` | Sum of `deaths` across all matches |
-| Asset Dealt | `career_stats[].total_asset_dealt` | Sum of `assets.dealt` across all matches |
-| Fav Weapon | `career_stats[].fav_weapon` | Weapon with highest total dealt across all matches |
+| Matches | `career_stats[].matches_played` | Matches in scope containing this player |
+| PvP, PvE | `career_stats[].total_pvp_dealt`, `career_stats[].total_pve_dealt` | Summed `personal.pvp_dealt` / `personal.pve_dealt` |
+| Dealt | `career_stats[].total_dealt` | Sum of `personal.dealt` |
+| Received | `career_stats[].total_received` | Sum of `personal.received` |
+| Net, Ratio | derived | `total_dealt − total_received`, `total_dealt / total_received` |
+| Accuracy | `career_stats[].overall_accuracy_est`, else `career_stats[].overall_accuracy` | `total_shots_hit / total_shots_fired` across matches |
+| Kills, Deaths | `career_stats[].total_kills`, `career_stats[].total_deaths` | Summed `kills` / `deaths`, with the PvP / PvE split |
+| Unit Dmg | `career_stats[].total_asset_dealt` | Sum of `assets.dealt` |
+| Movemint | `career_stats[].mean_movement_score` | Mean of match-relative scores, so approximate |
+| Fav weapon | `career_stats[].fav_weapon` | Highest total dealt |
+| # Wpns | `career_stats[].weapon_breakdown` | Distinct weapons |
 
-### All Matches — Global Weapons & Rivalries
-
-| Displayed | JSON Path | Computed From |
-|---|---|---|
-| Global weapon chart | `global_weapon_meta[]` | Weapon totals summed across all matches |
-| Cross-match rivalries | `global_rivalries[]` | Top 10 bidirectional pairs across all matches |
-
-### Positioning Tab
-
-The Positioning tab is gated by `match.has_position_data`. When `false`, every card is hidden and `#section-positioning-empty` is shown. When `true`, the tab renders these surfaces (all data lives under the per-match `positioning` block — see §5):
+### Players Hub: Global Rivalries
 
 | Displayed | JSON Path | Computed From |
 |---|---|---|
-| Movemint Leaderboard | `positioning.players[name].metrics.{activity_score, movement_band, mean_dist, max_dist, path_length, time_in_base_pct}` | Per-player rows, sortable. Hover reveals Area Covered (`convex_hull_area`), First Leave (`time_to_first_leave_sec`), Returns (`return_to_base_count`), P95 (`p95_dist`). Click a row to focus that player in the distance timeline. |
-| Distance from Spawn — Team bands mode | `positioning.players[*].trail.t / x / z` plus team membership | Per-tick horizontal distance from each player's spawn, aggregated to per-team **median + p25-p75 IQR band**. Solid line = median, shaded band = IQR. Blue = Team 1, purple = Team 2. |
-| Distance from Spawn — All players mode | Same as above | Every player drawn at low opacity; hover or click a Movemint Leaderboard row to highlight. |
-| Distance from Spawn — Focused mode | Same as above | One player drawn full-opacity over faded team bands. Click a leaderboard row to pick. |
-| Distance from Spawn — Smooth (5s) toggle | Same as above | Centered 5-second rolling median applied before band computation, suppresses tick-to-tick noise. |
-| Trail teleport gaps | `positioning.players[name].trail.segments` | Index ranges split at teleport detections; each segment renders as a separate polyline so the trail visibly breaks instead of flying across the map. |
-| All Players Heatmap (combined) | Sum of `positioning.players[*].heatmap_grid_xz` | **Grid-native** 2D canvas: the `heatmap_grid_xz` bins are drawn directly to the canvas (no map-image underlay, no world-space viewport). All cards share one **activity crop** (bounding box of every visited + spawn cell, squared) so they fill the container yet stay comparable. One fixed-color spawn marker per team at `team_base[n].centroid` (blue = Team 1, red = Team 2). Hover a cell for total visits + top-3 contributor breakdown. Compass rose, scale label, fullscreen re-renders at elevated DPR. |
-| Per-Player Movemint Heatmaps grid | `positioning.players[name].heatmap_grid_xz` | Grid-native small-multiples grid. **Shared activity crop** + **shared p95 intensity scale** (one cell's brightness means the same thing across cards). Cells + spawn marker use the player's fixed team color; the enemy team's spawn is drawn muted for spatial context. Fixed two-row card headers keep every canvas vertically aligned regardless of name length. Compact legend strip; fullscreen re-renders every card at elevated DPR. |
-| Time by Distance Band ring histogram | `positioning.players[name].trail` + `base_separation` | Stacked horizontal bar per player: Inner Base / Outer Base / Front Line / Deep Push, where band thresholds derive from `base_separation`. |
+| Global rivalries table (Highlights tab) | `global_rivalries[]` | Top 10 bidirectional pairs by total damage in scope, from the summed `rivalry_matrix` |
 
-Filter integration: `renderPositioningTab` narrows `positioning.players` to the filtered leaderboard for the Movemint Leaderboard + per-player small-multiples, but always passes the full `positioning` block to the combined heatmap so its team centroids and both teams' spawn markers still render for spatial context.
+The aggregator still builds `global_weapon_meta[]`, but no page draws it.
 
-### Match Picker Modal
+History: both tables, and a global weapon chart, sat on the removed All Matches view of the match dashboard. The weapon chart was dropped.
 
-The match picker (`#match-picker-modal` in `index.html`) is the user-facing entry point for switching matches and scoping the All Matches view. State lives in `pickerState` in `js/app.js` and persists in `sessionStorage` under `vt.picker.filters.v2` (one-shot v1 migration on first read).
+### Movemint Tab
+
+The pill reads Movemint, while the pane and slug stay `positioning` (`#tab-positioning`, `?tab=positioning`). `renderPositioningTab()` in `js/app.js` shows `#section-positioning-empty` instead of the cards when `positioning.has_position_data` is false. Otherwise `js/positioning-charts.js` draws the cards from the `positioning` block (§5).
+
+| Displayed | JSON Path | Computed From |
+|---|---|---|
+| Movemint Leaderboard | `positioning.players[name].metrics.{activity_score, movement_band, mean_dist, max_dist, path_length, time_in_base_pct}` | Sortable rows. Hover shows Area covered (`convex_hull_area`), First leave (`time_to_first_leave_sec`), Returns to base (`return_to_base_count`), P95 distance (`p95_dist`) |
+| All Players Heatmap (combined) | Sum of `positioning.players[*].heatmap_grid_xz` | Grid-native canvas, no map image. One spawn marker per team at `team_base[n].centroid` (blue = Team 1, red = Team 2). Cell hover shows visits and the top 3 contributors. Compass rose and `~Nm per cell` scale |
+| Per-Player Movemint Heatmaps grid | `positioning.players[name].heatmap_grid_xz` | Small multiples on a shared p95 intensity scale, so brightness means the same on every card. Team-colored cells, enemy spawn muted |
+| Time by Distance Band ring histogram | `positioning.players[name].trail` + `base_separation` | Share of 1 Hz samples within 5% (Inner Base), 15% (Outer Base) and 35% (Front Line) of `base_separation` from spawn, else Deep Push |
+
+All heatmaps share one crop (the squared bounding box of every visited and spawn cell), so they fill their cards and stay comparable. The player filter narrows `positioning.players` for every card except the combined heatmap, which keeps both teams' spawn markers.
+
+History: the tab used to carry a Distance from Spawn chart (team median and p25-p75 band, plus all-players, focused and smoothed modes) and trail polylines broken at `trail.segments`.
+
+### Match Picker and Gallery
+
+A bare `/matches/` visit shows the picker inline as the match gallery (`mountPickerIn()`). With a match open, the same nodes move into `#match-picker-modal` in `matches/index.html`, opened from the banner trigger. State lives in `pickerState` in `js/app.js` and persists in `sessionStorage` under `vt.picker.filters.v2` (one-shot v1 migration on first read). `applyPickerFilters()` only hides and sorts match cards. It never re-aggregates career stats.
 
 | Facet | UI control | Source |
 |---|---|---|
-| Free-text search | Search input | Matches against per-match search blob built by `buildEntrySearchBlob()` — covers `name`, `map`, `submitter`, `players[]` (full roster), and `team_leaders` (commander names). |
-| Sort | Dropdown | Newest / Oldest / Longest / Shortest / Most players / Fewest players / Map A-Z |
-| Duration | Single-select chips | Any · `<10m` · `10–20m` · `20m+` (radio) |
-| Player count | Multi-select chips | Distinct counts in the manifest |
+| Free-text search | Search input | `buildEntrySearchBlob()`: `name`, `map`, submitters, date, `team_leaders` (commander names), the full `players[]` roster, and "F9bomber" on F9 entries |
+| Sort | Dropdown | Newest (default) / Oldest / Longest / Shortest / Most players / Fewest players / Map A-Z |
+| Duration | Single-select chips | Any · `<10m` · `10–20m` · `20m+` |
+| Has VOD | Single-select chips | Any / Has VOD / No VOD, joined against `data/external/match_videos.json` |
+| Source | Single-select chips | Any / Recorded / F9bomber. F9bomber entries are rated games [F9bomber](https://f9bomber.com) logged that we never recorded (`data/processed/f9_games.json`) |
+| Faction | Two selects | Unordered pair, Any vs Any, codes `i` / `f` / `e` |
+| Format | Multi-select chips | `1v1` / `2v2` / `3+v3+` / `Other` from manifest `match_format`, with counts |
+| Player count | Multi-select dropdown | Distinct manifest `active_player_count` values (falls back to `player_count`) |
 | Submitter | Multi-select chips | Distinct values from `manifest[i].submitter` |
-| Players (full roster) | Multi-select chips with own search | Drawn from union of every match's `manifest[i].players[]`. Two orthogonal toggles modify the predicate: |
-| Match-mode | Segmented toggle | `Any of these` (default — match if any selected player was in the match) · `All of these` (match only if every selected player was) |
-| Role | Segmented toggle | `Any role` (default) · `Commander` (selected players must be in the match's `team_leaders`) · `Thug` (selected players must be in `players[]` but NOT in `team_leaders`) |
+| Players (full roster) | Multi-select chips with own search, collapsed by default | Union of every match's `manifest[i].players[]`. Two toggles modify the predicate: |
+| Match-mode | Segmented toggle | `Any of these` (default) · `All of these` |
+| Role | Segmented toggle | `Any role` (default) · `Commander` (in the match's `team_leaders`) · `Thug` (in `players[]` but not `team_leaders`) |
 
-Picker filters AND-combine across facets and with the free-text search. The pinned "All Matches" card at the top is exempt from every filter and sort.
+Facets AND-combine with each other and with the search.
 
-Effect on the All Matches view: when the user is on the All Matches view and toggles a chip, `applyPickerFilters()` schedules a debounced `loadAllMatches()` re-aggregate via `scheduleAllMatchesReaggregate()`, so the career table / radar / global weapon meta / global rivalries reflect only the filtered subset. The `#all-matches-filter-banner` above the aggregate surfaces "Aggregate of K of N matches matching the active filters" + a Clear-filters shortcut.
+History: the picker used to re-aggregate the All Matches view (`scheduleAllMatchesReaggregate()`) and pin an All Matches card above the grid. Both went with that view.
 
 ### URL Parameters & Live Sync
 
-Any combination of match, filter, and tab is shareable via query parameters. URL writes are gated by the **Live Sync** topnav toggle (`bi-broadcast`) — it is on by default, and when the user turns it off `syncUrl()` is a no-op. The **Share** button (`bi-link-45deg`) bypasses the gate and copies a URL representing the current state regardless of toggle state. Both preferences persist independently (`vt-url-sync` + `vt-filter-persist`).
+Match, filter and tab state is shareable as query parameters. `syncUrl()` writes them only while Live Sync (`bi-broadcast`) is on: on by default, off only when `localStorage` `vt-url-sync` is `'false'` (a one-time `vt-url-sync-default-on-v1` migration switched everyone on). Share (`bi-link-45deg`) copies `buildShareUrl()` either way. Both sit in the Settings gear. `syncPickerUrl()` writes picker keys on every picker change, gate or not. The filter bar's Persist across matches checkbox is a separate preference (`vt-filter-persist`).
 
 | Param | Values | Notes |
 |---|---|---|
-| `match` | match ID (e.g. `2026-04-16T01-27-48`) or `all` | Omitted → load first match in manifest |
+| `match` | match ID (e.g. `2026-04-16T01-27-48`), `latest`, `f9-<row>`, or `all` | Omitted: the gallery, or the newest non-void match when another per-match key is present. `latest`: the newest non-void match. `f9-<row>`: an F9bomber game we never recorded, forwarded to its recording if one superseded it. `all` (retired aggregate): the gallery, picker keys kept. Unknown ID: the not-found panel |
 | `filter` | `all` \| `team` \| `player` | Omitted or `all` means no filter |
 | `team` | `1` \| `2` | Only valid when `filter=team` |
-| `players` | comma-separated names or Steam64 IDs | Only valid when `filter=player`. Tokens matching `/^\d{16,}$/` resolve against `leaderboard[].steam64`; otherwise case-insensitive against `leaderboard[].name`. Unresolved tokens are dropped silently |
-| `tab` | per-match: `overview`, `combat`, `rivalries`, `weapons`, `assets`, `positioning`, `replay`. all-matches: `overview`, `weapons-rivalries` | Omitted when on the default Overview tab |
-| `t` | raw tick (uint32) | One-shot Replay seek target. Produced by the Raw Data Browser's events-table row click. Forces `tab=replay` when no explicit `tab` is provided. Consumed once on initial load: the dashboard converts the tick to seconds and boots the 3D replay iframe at `?t=<sec>`. |
+| `players` | comma-separated names or Steam64 IDs | Only valid when `filter=player`. Tokens matching `/^\d{16,}$/` resolve against `leaderboard[].steam64`, others case-insensitively against `leaderboard[].name`. Unresolved tokens are dropped silently |
+| `tab` | `you`, `overview`, `economy`, `elo`, `combat`, `rivalries`, `weapons`, `positioning`, `storyline`, `replay` | Omitted on Overview. A slug whose pill is hidden (e.g. `economy` on a pre-v4 match) falls back to Overview. With `match=all`, `tab=commanders` / `players` / `meta` redirect to `player/?tab=commanders`, `player/?tab=trends` and `meta/` |
+| `t` | raw tick (uint32) | One-shot 3D Replay seek from the Raw Data Browser's events-table row click. Forces `tab=replay` when no `tab` is given. Consumed once on load: the tick becomes seconds and the replay iframe boots at `?t=<sec>` |
+| Picker keys | `q`, `dur`, `cnt`, `fmt`, `sub`, `roster`, `mode`, `role`, `sort`, `vod`, `fac`, `vs`, `src` | Hydrate `pickerState`. Written only when not default |
 
-Full edge-case table (insecure-context Share fallback, mid-session Live Sync flip, match-not-found recovery, etc.) lives in [DEVELOPER_GUIDE.md §6](../DEVELOPER_GUIDE.md).
+Edge cases (Share fallback on insecure pages, Live Sync turned on mid-session, an unknown match ID) are in [DEVELOPER_GUIDE.md §6](../DEVELOPER_GUIDE.md).
 
 ---
 
 ## 5. Output JSON Reference
 
-All numeric values are pre-rounded: 1 decimal place for damage amounts, 3 decimal places for ratios and accuracy, 2 decimal places for the damage ratio.
+The pipeline writes these files to `data/processed/`. Numbers are pre-rounded: 1 decimal place for damage amounts, 3 for ratios and accuracy, 2 for the damage ratio.
 
 ### matches.json (Manifest)
 
-An array of match summaries used to populate the match selector dropdown.
+An array with one summary per published match, sorted by date. The `/matches/` gallery and the match picker are built from it.
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | `string` | Match ID derived from start_time (`YYYY-MM-DDTHH-MM-SS`) |
-| `name` | `string` | Display name resolved from `data/map-registry.json[<key>].title` with iteratively-stripped `XYZ: ` prefixes (e.g. `"VSR: Ancient Hills"` → `"Ancient Hills"`, `"ST: VSR: TVD: Ebola"` → `"Ebola"`). Falls back to the raw filename minus `.bzn` (case preserved) when the registry has no title. See `resolve_match_name()` in `scripts/process_stats.py` |
+| `id` | `string` | Match ID from the start time (`YYYY-MM-DDTHH-MM-SS`) |
+| `name` | `string` | `data/map-registry.json[<key>].title` with each leading `XYZ: ` prefix stripped (`"ST: VSR: TVD: Ebola"` → `"Ebola"`), else the raw filename minus `.bzn`, case kept. `resolve_match_name()` in `scripts/process_stats.py` |
 | `file` | `string` | Per-match JSON filename |
-| `map` | `string` | Raw map name from header |
+| `map` | `string` | Raw map name from the header |
 | `date` | `string` | ISO datetime from `start_time` |
 | `duration_sec` | `number` | Match duration in seconds |
-| `player_count` | `number` | Raw occupied-slot count (`StatHeader.player_count`, or `len(nick_map)` after the identity shim). Includes campod and partial players. ELO's fewer-than-6 gate and the per-match banner read this. |
-| `active_player_count` | `number` | Named `leaderboard[]` rows with `is_campod`, `is_low_activity`, and `is_zero_damage` all false. The Select-a-match card badge, player-count dropdown, and Most/Fewest players sort. Display-only; not a rating input. |
-| `submitter` | `string` | Username of who submitted the session file that was kept. Other clients who recorded the same game are `also_recorded_by`. |
-| `also_recorded_by` | `string[]` | Absent when one client recorded the match. Otherwise the other submitters, in credit order. The picker matches a submitter chip against this list as well as `submitter`. The per-match JSON keeps `{submitter, source_file, duration_sec}` rows under the same name. |
-| `team_leaders` | `object` | `{ "1": { name, s64 }, "2": { name, s64 } }` — slot 1 and slot 6 occupants. Drives the picker's Commander/Thug Role facet (a name in `team_leaders` is the match's commander; otherwise it's a thug). |
-| `winner_adjudicated` | `boolean` | v16. `true` once a human signed off on this match's outcome. |
-| `winner_team` | `number \| null` | `1` or `2` when `match.winner.team` is a team. `null` for draw, cancelled, and unclear. The picker draws a `--kb-warning` ring on that commander's dot. Display-only. |
-| `players` | `string[]` | Sorted unique display names from the match's `leaderboard[]` (same nicknames the dashboard shows). Used by the picker's free-text search blob (`buildEntrySearchBlob` in `js/app.js`). |
-| `has_position_data` | `boolean` | Mirrors per-match `match.has_position_data`. `true` iff the session contained `UpdateTick` events. Drives picker thumbnail decoration and Positioning-tab UI gating. |
-| `has_target_lock_data` | `boolean` | Mirrors per-match `match.has_target_lock_data`. `true` iff any `PlayerState.has_target=true` sample was observed. |
-| `has_pickup_data` | `boolean` | Phase 3. Mirrors per-match `match.has_pickup_data`. `true` iff the match contains at least one `PickupPowerup` event. |
+| `player_count` | `number` | Raw occupied-slot count (`StatHeader.player_count`, or `len(nick_map)` after the identity shim), campod and partial players included. The per-match banner shows it. The rating gate does not read it: `scripts/elo.py` counts non-campod leaderboard rows |
+| `active_player_count` | `number` | Named `leaderboard[]` rows with `is_campod`, `is_low_activity` and `is_zero_damage` all false. Drives the picker's player badge, count filter and player sort. Not a rating input |
+| `match_format` | `string` | `1v1` / `2v2` / `team` / `other` from `scripts/match_format.py` (§19). Drives the picker's Format facet. Not a rating flag |
+| `submitter` | `string` | Submitter of the recording we kept |
+| `also_recorded_by` | `string[]` | Other clients that recorded the same game, in credit order. Absent with one recording. The picker's submitter chips match it too |
+| `team_leaders` | `object` | `{ "1": { name, s64 }, "2": { name, s64 } }`, the slot 1 and slot 6 occupants. The picker's Role facet counts a name here as the commander and anyone else as a thug |
+| `team_factions` | `object` | Copy of `match.team_factions` (`{}` when missing) |
+| `winner_decided_by` | `string` | `match.winner.decided_by`, or `"unclear"` when the match has no winner block |
+| `winner_adjudicated` | `boolean` | `true` once a human signed off on the outcome (from v16) |
+| `winner_team` | `number \| null` | `1` or `2` when `match.winner.team` is a team, `null` for draw, cancelled and unclear. The picker draws a `--kb-warning` ring on that commander's dot |
+| `players` | `string[]` | Unique display names from the match's `leaderboard[]`, sorted case-insensitively. Feeds the picker's free-text search (`buildEntrySearchBlob` in `js/app.js`) |
+| `has_position_data` / `has_target_lock_data` / `has_pickup_data` / `has_bullet_hit_data` / `has_resource_data` / `has_build_data` / `has_pool_plant_data` | `boolean` | Copies of the `match` flags of the same name. `has_position_data` drives the picker thumbnail and Positioning-tab gating |
+| `void` | `boolean` | `true` when the operator voided the match (`v` on the outcome prompt). It stays in the picker. Ratings, career totals and map counts skip it |
+| `f9_row` | `number` | Row id when [F9bomber](https://f9bomber.com) also logged this game (§15). Absent otherwise. Display only |
 
 ### Per-Match JSON
 
-Each match file has these top-level keys:
+`data/processed/<match_id>.json` holds one match. Each top-level key has its own heading below.
 
 #### `match`
+
+Identity, timing, availability flags and roster audit for the match. Match-global.
 
 | Field | Type | Description |
 |---|---|---|
 | `id` | `string` | Unique match ID |
 | `source_file` | `string` | Source `.binpb.gz` filename |
-| `submitter` | `string` | Submitter username of the recording that was kept |
-| `also_recorded_by` | `object[]` | Absent when this match has one recording. Each other client is `{submitter, source_file, duration_sec}`. Rebuilt every run from `data/duplicate_recordings.json`, so the credit stays after that client's raw file is deleted. Display-only. The manifest copies the names. |
+| `source_size_bytes` | `number` | Size of that file when processed. With `submitter` and `source_file` it is the incremental cache key (`load_cache_index()`) |
+| `pipeline_version` | `number` | `PIPELINE_VERSION` that wrote the file. A cached file with a different value is reprocessed from raw |
+| `submitter` | `string` | Submitter of the recording we kept |
+| `also_recorded_by` | `object[]` | One `{submitter, source_file, duration_sec}` row per other client that recorded this game. Absent with one recording. Rebuilt every run from `data/duplicate_recordings.json`, so the credit outlives the deleted raw file. The manifest copies the names |
 | `map` | `string` | Raw map name |
 | `date` | `string` | ISO datetime |
 | `duration_sec` | `number` | Duration in seconds |
 | `tick_range` | `[number, number]` | `[min_tick, max_tick]` across all events |
 | `tick_rate` | `number` | Simulation ticks per second |
-| `player_count` | `number` | Number of players |
-| `config_mod` | `string` | Server configuration mod |
-| `snipe_count` | `number` | Number of UnitSniped events |
-| `teams` | `object` | `"1"` and `"2"` → arrays of roster entries |
-| `team_leaders` | `object` | `{ "1": { name, s64 }, "2": { name, s64 } }` — slot 1 and slot 6 occupants. Drives the picker's Commander/Thug Role facet (a name in `team_leaders` is the match's commander; otherwise it's a thug). Match-global, always-unfiltered. |
-| `team_factions` | `object` | `{ "1": { code, name } \| null, "2": { code, name } \| null }` — derived faction per team. `code` is one of `"i"` (ISDF) / `"e"` (Hadean) / `"f"` (Scion); `name` is the human label. `null` for teams with no signal (sandbox / pure-AI / corrupt match). Schema v3+. See [Team Faction Detection](#team-faction-detection) for the algorithm. Match-global, always-unfiltered. |
-| `schema_version` | `number` | Per-match output schema version. `1` = Phase 3 baseline. `2` adds the top-level `highlights` block. `3` adds `match.team_factions` + `match.winner`. **`29` (current)** adds `economy.teams` `income_loose_opening` and `scrap_income_opening` (full-rate first 240s). `28` dropped death-tick `(0,0,0)` position placeholders. `27` adds the top-level `engagements` block (coalesced player-vs-player damage intervals for the 3D replay attack-line overlay). `37` adds `builds.feed[].orientation` and constructor `structures.instances[].orientation` (`{x,y,z,w}` or null). `26` added `builds.feed[].position` (`BuildEvent.build_position`), `trail.target[]` + `trail.speed[]`, and the top-level `structures[]` block for the 3D replay. `25` added `positioning.players[name].ship_timeline`. `24` added `builds.teams.scavs_built`, `thug_supply.{n}.commander_row`, and BUILD feed chips inheriting the matched QUEUE scrap triad. Absence indicates legacy data. Bumped only when an output-shape-breaking change ships. |
-| `has_position_data` | `boolean` | `true` iff the session contained `UpdateTick` events. Mirrored from `positioning.has_position_data`. Drives Positioning-tab UI gating. |
-| `has_target_lock_data` | `boolean` | `true` iff any `PlayerState.has_target=true` sample was observed. Mirrored from `positioning.has_target_lock_data`. Distinguishes "no T-key data" (pre-schema or never pressed) from "0% lock" in Career Radar tooltips. |
-| `has_pickup_data` | `boolean` | Phase 3. `true` iff the match contains at least one `PickupPowerup` event. `false` for pre-Phase-3 sessions captured before the proto added the event. |
-| `terrain_bounds` | `object \| null` | Full 3D `{min:{x,y,z}, max:{x,y,z}}` from `StatHeader.terrain_*` (+X East, +Y Up, +Z North). Mirrored from `positioning.terrain_bounds`. `null` for pre-schema sessions. Match-global, always-unfiltered. |
-| `base_to_base_distance` | `number \| null` | Raw horizontal distance (units) between Team 1 and Team 2 spawn centroids — no floor applied. `null` when either team has zero players. Mirrored from `positioning.base_to_base_distance`. Distinct from `positioning.base_separation` which is a floored internal scaling value. Match-global, always-unfiltered. |
-| `sentinel_damage` | `object` | Per-match telemetry for engine sentinels dropped by the `> 1e6` filter: `{ count, total_amount, first_tick, last_tick }`. `count` is DD+DR pair count (one pair = 1); `total_amount` is the sum of DD-side amounts. `first_tick` / `last_tick` are `null` on clean matches. Always present (zeros when clean). Match-global, always-unfiltered. See [§7](#7-sentinel-damage-filter). |
-| `has_resource_data` | `boolean` | **`match.schema_version` 17 (proto v4).** `true` iff the session carried per-tick `ResourceState` telemetry. **Absent = `false`** (inverse of the `has_bullet_hit_data` default — the legacy corpus lacks the data). Gates the `economy` block + every economy UI surface. Mirrored on manifest entries + contributions. |
-| `has_build_data` | `boolean` | **`match.schema_version` 17 (proto v4).** `true` iff the session carried `BuildEvent` telemetry. Absent = `false`. Gates the `builds` block. Mirrored on manifest entries + contributions. |
-| `roster` | `array \| null` | **v15.** Raw v3 `PlayerInfo` passthrough `[{steam64, slot, nickname, valid}]`, including invalid empty-slot garbage (`valid: false`) for wire-accurate provenance. Pre-`ACCOUNT_REROUTES`. `null` on v1/v2. Match-global, always-unfiltered. Nickname is the wire value — a collector-host GetName bug can leave `'Unknown'` here even when `in_game_nick` is `null` and the display name is the Steam/canonical name. |
-| `roster_conflicts` | `array` | Identity-shim audit (`[]` when header and ticks agree and no slot correction fired). v23 adds `reason`: `no_tick_presence` / `tick_only_no_slot` / `roster_hint_mismatch` / `evidence_collision` / `slot_occupied` / `low_presence` / `no_free_team_slot`. Match-global, always-unfiltered. |
-| `roster_qa` | `object \| null` | **v23.** Always-on header-vs-tick-union QA: `{header_valid, tick_union, ghosts_dropped, tick_only_added, max_tick_players, agreed}`. `agreed` is true iff the valid header Steam64 set equals the UpdateTick union. Console stays quiet when agreed. `null` pre-v3. Match-global, always-unfiltered. |
+| `player_count` | `number` | Raw occupied-slot count, same as the manifest |
+| `config_mod` | `string` | Server configuration mod (`StatHeader.active_config_mod`) |
+| `snipe_count` | `number` | Number of `UnitSniped` events |
+| `teams` | `object` | `"1"` and `"2"`, each an array of roster entries (shape below the table) |
+| `team_leaders` | `object` | Same as the manifest |
+| `team_factions` | `object` | `{ "1": { code, name } \| null, "2": { code, name } \| null }`. `code` is `"i"` (ISDF), `"e"` (Hadean) or `"f"` (Scion). `null` for a team with no signal (sandbox, pure AI, corrupt match). From v3. Algorithm: [Team Faction Detection](#9-team-faction-detection) |
+| `has_position_data` | `boolean` | `true` when the session contained `UpdateTick` events. Mirrors `positioning.has_position_data`. Gates the Positioning tab |
+| `has_target_lock_data` | `boolean` | `true` when any `PlayerState.has_target=true` sample was seen. Mirrors `positioning.has_target_lock_data`. Tooltips use it to tell "no T-key data" from "0% lock" |
+| `has_pickup_data` | `boolean` | `true` when the match has at least one `PickupPowerup` event. `false` on sessions recorded before the collector added the event |
+| `has_bullet_hit_data` | `boolean` | `true` when any `BulletHit` was recorded. `false` on the first v3-collector batch, which recorded none, so accuracy surfaces show an em dash instead of 0%. From v15. Absent means `true` |
+| `has_resource_data` | `boolean` | `true` when the session carried per-tick `ResourceState` (proto v4). Gates `economy` and every economy surface. From v17. Absent means `false`, unlike `has_bullet_hit_data`, because legacy files lack the data. Mirrored on the manifest and contributions |
+| `has_build_data` | `boolean` | `true` when the session carried `BuildEvent` telemetry. Gates `builds`. From v17. Absent means `false`. Mirrored on the manifest and contributions |
+| `has_pool_plant_data` | `boolean` | `true` when the recording emitted `PoolPlanted` (proto v5). From v34. Absent means `false`. Mirrored on the manifest, not in contributions |
+| `void` / `void_reason` | `boolean` / `string` | Only on a match the operator voided (`v` on the outcome prompt): `true` and `"operator void"`. The winner is kept. Ratings, career totals, commander records and map counts skip the match |
+| `schema_version` | `number` | Per-match output contract, currently `37`. Bumped only when an output-shape change ships. Absent means legacy data. Each field notes the version that added it, and the comment above `"schema_version"` in `scripts/process_stats.py` lists every version |
+| `event_calibration` | `object` | From v32. `{r_by_weapon, r_lobby, ref_hits, source, damage_scale, dup_era, hits_est_source}`. `r` is damage events per human `BulletHit` (per weapon, and the lobby median). `damage_scale` is `1/r` when `r >= DAMAGE_DUP_MIN_R` (1.5, `dup_era`), undoing the per-world damage duplication in recordings before 2026-08-30. `hits_est_source` (`wire` / `damage_events` / `fallback`) says where reconstructed hits come from. Method: Developer Guide §13.7.7 |
+| `terrain_bounds` | `object \| null` | 3D `{min:{x,y,z}, max:{x,y,z}}` from `StatHeader.terrain_*` (+X East, +Y Up, +Z North). Mirrors `positioning.terrain_bounds`. `null` on sessions recorded before the header carried it |
+| `base_to_base_distance` | `number \| null` | Raw horizontal distance between the Team 1 and Team 2 spawn centroids, unlike the floored `positioning.base_separation`. `null` when either team has no players. Mirrors `positioning.base_to_base_distance` |
+| `sentinel_damage` | `object` | `{ count, total_amount, first_tick, last_tick }` for engine sentinels dropped by the `> 1e6` filter. `count` is logical damage records (a v1 DamageDealt + DamageReceived pair counts once), `total_amount` sums the dealt-side amounts. Zeros and `null` ticks on a clean match. See [§7](#7-sentinel-damage-filter) |
+| `roster` | `array \| null` | From v15. Raw v3 `PlayerInfo` passthrough `[{steam64, slot, nickname, valid}]`, invalid empty-slot entries included (`valid: false`), before `ACCOUNT_REROUTES`. `null` on v1/v2. `nickname` is the wire value, so a collector-host GetName bug can leave `'Unknown'` here while `in_game_nick` is `null` |
+| `roster_conflicts` | `array` | Identity-shim audit, `[]` when header and ticks agree and no slot correction fired. Each entry has a `reason` (from v23): `no_tick_presence` / `tick_only_no_slot` / `roster_hint_mismatch` / `evidence_collision` / `slot_occupied` / `low_presence` / `no_free_team_slot` |
+| `roster_qa` | `object \| null` | From v23. Header-vs-tick-union check on every match: `{header_valid, tick_union, ghosts_dropped, tick_only_added, max_tick_players, agreed}`. `agreed` is true when the valid header Steam64 set equals the `UpdateTick` union, and the console stays quiet then. `null` before v3. Gate: `_investigation/check_roster_tick_union.py` |
 
-Each roster entry: `{ slot, player_id, name, steam64, in_game_nick }`. `in_game_nick` is `null` when it matches the canonical name (case-insensitive) or when it is the collector-host placeholder `'Unknown'` (`PIPELINE_VERSION` 43+).
+Each `teams` roster entry is `{ slot, player_id, name, steam64, in_game_nick }`. `in_game_nick` is `null` when it matches the canonical name (case-insensitive) or is the collector-host placeholder `'Unknown'` (`PIPELINE_VERSION` 43+).
 
-#### `economy` (proto v4 — `match.schema_version` 17)
+Other `match` keys are documented with their feature: `winner` and `game_outcome` (§10), `proto_schema_version` and `shutdown_requested` (§10.1), `bench` (§10.2, present only when a terminal bench fires), `account_reroutes` (§10.3), and `bullet_hit_distance`, `distance_bin_edges`, `distance_pct_bin_edges`, `weapon_ranges` and `mine_attribution` (the notes under `match_contributions.json` below).
 
-Match-global, always-unfiltered (highlights passthrough contract). Present only when `has_resource_data`.
+History: v28 dropped death-tick `(0,0,0)` position placeholders. v27 added the top-level `engagements` block, v26 `trail.target[]` and `trail.speed[]`, v25 `positioning.players[name].ship_timeline`, v3 `match.team_factions` and `match.winner`, and v2 the top-level `highlights` block. Bumps that changed a block below are in that block's History.
+
+#### `economy`
+
+Team scrap telemetry from proto v4 `ResourceState`: 1 Hz series for the charts, plus summary scalars computed at the full tick rate before downsampling. Present from `match.schema_version` 17, and only when `has_resource_data` is true. Match-global.
 
 | Field | Type | Description |
 |---|---|---|
 | `has_resource_data` | `boolean` | Always `true` when the block exists |
-| `sample_rate_hz` | `number` | Stored-series downsample rate (`ECON_SAMPLE_RATE_HZ` = 1; summary scalars are computed at FULL tick rate pre-downsample) |
+| `sample_rate_hz` | `number` | Stored-series rate, `ECON_SAMPLE_RATE_HZ` (1). Summary scalars use every tick |
 | `ticks[]` | `number[]` | Shared tick axis for the per-team series |
-| `teams{1,2}.scrap[]` / `max_scrap[]` / `pool_count[]` / `upgrade_count[]` | `number[]` | 1 Hz series (chart source) |
+| `loose_bucket_sec` | `number` | Grain of `teams{n}.loose_buckets`, `ECON_LOOSE_BUCKET_SEC` (60 s). The Economy tab sums adjacent buckets into longer windows. From v36 |
+| `teams{1,2}.scrap[]` / `max_scrap[]` / `pool_count[]` / `upgrade_count[]` | `(number\|null)[]` | 1 Hz series on `ticks[]` (chart source). `null` where that team had no `ResourceState` on the sampled tick |
 | `teams{n}.commander` | `object` | `{name, s64}` from `team_leaders` |
-| `teams{n}.scrap_income` | `number` | **Σ positive FULL-RATE per-tick bank deltas** — the flow-complete income measure; the Tycoon basis (spend+Δbank reconstruction undercounts up to 33%) |
-| `teams{n}.income_regen` / `income_loose` / `income_refund` / `income_unclassified` | `number` | Full-rate delta classifier, in order: (1) **refund-first**, but only for expected refunds `>= ECON_REFUND_MIN_MATCH` (= 5); (2) **cap-clamp** — a delta that lands the bank AT `max_scrap` whose remainder is neither 1 nor a 5-multiple is a loose delivery truncated to the free room, so all of it books to loose and `5 - rem % 5` is carried as withheld overflow; (3) remaining 5k = loose collected by scavengers; (4) a sub-cap 2/3/4 remainder draws down withheld overflow into loose (the tail of an already-counted pickup); (5) a leftover +1 = regen; (6) anything still left = unclassified. **The four are a partition of `scrap_income`** — they sum to it exactly (gated). **Terminology contract**: players say "collected" (never "salvaged") and count loose by SCRAP AMOUNT — "I got 25 loose" means 25 scrap — so `income_loose` (the amount) is the headline number on every display surface. |
-| `teams{n}.loose_collections` | `number` | Count of individual loose pickups (secondary telemetry — never the headline copy; see the terminology contract above). A cap-clamped pickup is counted once, when its first installment lands — the later flush of its withheld part adds scrap to `income_loose` but does NOT bump this |
-| `teams{n}.income_loose_opening` / `scrap_income_opening` | `number` | **v29.** The same full-rate loose amount and total income, summed only on ticks in the first 240s (`ECON_OPENING_WINDOW_SEC`). Opening slice only. The unscored VSR-C `loose_share` axis uses the whole-match `income_loose / scrap_income` instead. Not part of the income partition. |
-| `loose_bucket_sec` | `number` | **v36.** Grain of `teams{n}.loose_buckets`, in seconds (`ECON_LOOSE_BUCKET_SEC` = 60). The Economy tab reads this and sums adjacent buckets into a longer window. |
-| `teams{n}.loose_buckets` | `number[]` | **v36.** Scrap of loose collected in each `loose_bucket_sec` window from match start through match end. Quiet windows are explicit `0`. Both teams are the same length. **`sum(loose_buckets) == income_loose`** (gated). A withheld-overflow flush books in the window when the bank receives it. Display-only; not in contributions. |
-| `teams{n}.scrap_outflow_gross` | `number` | Σ negative full-rate deltas |
-| `teams{n}.outflow_built_cost` / `outflow_cancelled_cost` / `outflow_pending_at_end_cost` / `outflow_structure_orders` / `outflow_clamped_cost` | `number` | Outflow ledger components. **Scrap is charged at build-START, not at QUEUE** (v20 — see the bulk-cancel section below): `outflow_cancelled_cost` books ONE unit per bulk cancel (the unit in production), and `outflow_pending_at_end_cost` books only the in-progress unit per producer, not the whole voided queue. `outflow_clamped_cost` (v20) is scrap destroyed when a dying pool drops `max_scrap` below the bank — real gross outflow with no order behind it. **These six plus `scrap_outflow_unaccounted` sum to `scrap_outflow_gross` exactly** (gated in `run_all_gates.py`) |
-| `teams{n}.scrap_outflow_unaccounted` | `number` | Residual sink — EXPECTED ≈ 0 (repairs/clamps only); a large value is an engine-anomaly detector |
-| `teams{n}.final_scrap` / `peak_scrap` / `mean_scrap` | `number` | Bank summary. `final_scrap` is an artifact of when the game stopped and is NOT displayed on the Economy card (v18 dropped it in favour of peaks / averages / cumulatives) |
-| `teams{n}.peak_max_scrap` | `number` | **v18.** Largest storage cap observed (`40·recycler + 20·pools`) — the denominator that makes `peak_scrap` readable |
-| `teams{n}.mean_float_ratio` | `number` | Mean bank/max_scrap ratio — LOW = building in the fast-regen zone (verified regen-segment model) = skilled |
-| `teams{n}.green_share` / `yellow_share` / `red_share` | `number` | Time-share in each regen segment (tallied from the wire enum) |
-| `teams{n}.green_sec` / `yellow_sec` / `red_sec` | `number` | **v18.** The same tallies as absolute seconds (`status_ticks / tick_rate`). Emitted rather than derived UI-side as `share × duration_sec`: the full-rate sample count is not otherwise published, and a match whose resource ticks don't span the whole game would silently stretch a duration-based estimate. Renderers MUST read `red_sec` / `red_share` directly — deriving red as `100 − green − yellow` absorbs the other two bands' rounding error |
+| `teams{n}.scrap_income` | `number` | Sum of positive full-rate bank deltas: the flow-complete income measure and the basis of the Elon Musk card (`the_tycoon`). Rebuilding income from spend plus bank change undercounts by up to 33% |
+| `teams{n}.income_regen` / `income_loose` / `income_refund` / `income_unclassified` | `number` | The income classifier's buckets (order below). **They partition `scrap_income` exactly** (gated) |
+| `teams{n}.loose_collections` | `number` | Count of loose pickups, for tooltips only. A cap-clamped pickup counts once, when its first part lands. The later flush adds scrap to `income_loose` without bumping this |
+| `teams{n}.income_loose_opening` / `scrap_income_opening` | `number` | Full-rate loose amount and total income over the first 240 s (`ECON_OPENING_WINDOW_SEC`). Not part of the partition. The unscored VSR-C `loose_share` axis uses whole-match `income_loose / scrap_income` instead. From v29 |
+| `teams{n}.loose_buckets` | `number[]` | Scrap of loose collected in each `loose_bucket_sec` window from match start to end. Quiet windows are `0`, and both teams have the same length. **`sum(loose_buckets) == income_loose`** (gated). A withheld-overflow flush books in the window the bank receives it. Display only, not in contributions. From v36 |
+| `teams{n}.scrap_outflow_gross` | `number` | Sum of negative full-rate deltas |
+| `teams{n}.outflow_built_cost` / `outflow_cancelled_cost` / `outflow_pending_at_end_cost` / `outflow_structure_orders` / `outflow_clamped_cost` | `number` | Outflow ledger. Scrap is charged when a unit starts building, so `outflow_cancelled_cost` books one unit per bulk cancel and `outflow_pending_at_end_cost` one in-progress unit per producer. `outflow_clamped_cost` is scrap destroyed when a dying pool drops `max_scrap` below the bank. **These five plus `scrap_outflow_unaccounted` sum to `scrap_outflow_gross` exactly** (gated in `run_all_gates.py`) |
+| `teams{n}.scrap_outflow_unaccounted` | `number` | Residual. Expected near 0 (repairs and clamps only), so a large value flags an engine anomaly |
+| `teams{n}.final_scrap` / `peak_scrap` / `mean_scrap` | `number` | Bank summary. The Economy card hides `final_scrap`, which only reflects when the game stopped |
+| `teams{n}.peak_max_scrap` | `number` | Largest storage cap seen (`40·recycler + 20·pools`), the denominator for `peak_scrap`. From v18 |
+| `teams{n}.mean_float_ratio` | `number` | Mean bank / `max_scrap`. Low means the commander spends while the bank sits in the fast-regen bands |
+| `teams{n}.green_share` / `yellow_share` / `red_share` | `number` | Share of resource ticks in each regen band, from the wire's `scrap_status` enum |
+| `teams{n}.green_sec` / `yellow_sec` / `red_sec` | `number` | The same tallies in seconds (`status_ticks / tick_rate`), emitted because `share × duration_sec` stretches when resource ticks do not span the game. Read `red_sec` / `red_share` directly: `100 − green − yellow` absorbs the other bands' rounding. From v18 |
 | `teams{n}.peak_pools` / `final_pools` / `pools_lost` / `upgrades_final` | `number` | Extractor summary |
-| `teams{n}.upgrades_built` | `number` | **v18.** Cumulative upgrades built (Σ positive `upgrade_count` deltas). `>= upgrades_final`, which is a final snapshot and loses upgraded pools that died — the real v4 match has a side at 5 built / 1 final |
-| `teams{n}.time_to_3_pools_sec` / `..5..` / `..7..` / `time_to_first_upgrade_sec` | `number\|null` | Tempo markers |
-| `teams{n}.scrap_advantage_integral` / `pool_advantage_integral` | `number` | Signed Σ(own − opponent) over full-rate ticks / tick_rate (scrap·sec / pool·sec; own-perspective, so team 2's values are the negation of team 1's) |
+| `teams{n}.upgrades_built` | `number` | Cumulative upgrades built (sum of positive `upgrade_count` deltas). At least `upgrades_final`, a final snapshot that misses upgraded pools that died. From v18 |
+| `teams{n}.time_to_3_pools_sec` / `time_to_5_pools_sec` / `time_to_7_pools_sec` / `time_to_first_upgrade_sec` | `number\|null` | Tempo markers |
+| `teams{n}.scrap_advantage_integral` / `pool_advantage_integral` | `number` | Signed sum of (own − opponent) over full-rate ticks, divided by `tick_rate` (scrap·sec, pool·sec). Team 2's value is team 1's negated |
 
-##### Withheld loose overflow (the mechanic behind the cap-clamp rule)
+**Income classifier.** Each positive full-rate delta is split in this order:
 
-A loose pickup is worth `ECON_LOOSE_SIZE` (5) scrap, but if the bank has
-less than 5 free the engine credits only what fits and **holds** the rest —
-it is not destroyed. The withheld part is credited on the first later tick
-the bank has headroom.
+1. Refund: a cancel's expected refund within `ECON_REFUND_WINDOW_TICKS` (40), claimed only when it is at least `ECON_REFUND_MIN_MATCH` (5).
+2. Cap clamp: when the delta lands the bank at `max_scrap` and the remainder is neither 1 nor a multiple of 5, it is a loose delivery cut short by the cap. All of it books to loose, and `5 - rem % 5` is carried as withheld overflow.
+3. Each remaining multiple of 5 is loose collected by scavengers.
+4. A sub-cap remainder of 2, 3 or 4 draws down withheld overflow into loose (the tail of a pickup already counted).
+5. A leftover +1 is regen.
+6. Anything still left is unclassified.
 
-All of this is measured on the wire, not assumed (probes in
-`_investigation/probe_income_unclassified*.py`, full dumps under
-`_investigation/output/`):
+**Loose wording.** Players say "collected", never "salvaged", and count loose by scrap amount: "I got 25 loose" means 25 scrap. So `income_loose` is the headline number on every display surface and `loose_collections` stays in tooltips.
 
-- The clamped delta is visible directly, e.g. bank `77 → 80` at cap 80 = +3.
-- The withheld part typically lands **one tick (0.05 s) after a purchase**
-  frees room — far too fast for a scavenger to fly back and unload, so
-  whatever holds it is already at the recycler or is an engine-side pending
-  buffer. 14 of 16 such deltas on the first v4 match landed at exactly
-  spend+1 tick.
-- **The release trigger is headroom, not planting a scav.** Of 62 pool
-  plants across both teams, 61 moved the bank by 0 or +1 (nothing), and the
-  lone exception was a plant that raised the cap 60 → 80 while the bank was
-  pinned at 60. Raising the cap is simply another way to create headroom.
-- Consequence: loose collected while the bank stays pinned at cap is
-  invisible (delta 0) and never counts as income. Anything still withheld
-  at match end is never observed at all.
+##### Withheld loose overflow
 
-Before `PIPELINE_VERSION` 34 both halves of a split pickup fell through to
-`income_unclassified` (127 of that bucket's 151 scrap on the first v4
-match); the cap-clamp rule books them to `income_loose` where they belong,
-leaving `income_unclassified` as a genuine anomaly detector near zero.
+A loose pickup is worth `ECON_LOOSE_SIZE` (5) scrap. With less than 5 free, the engine credits what fits and holds the rest, then credits it on the first later tick with headroom. Measured on the wire (probes `_investigation/probe_income_unclassified*.py`, dumps under `_investigation/output/`):
 
-##### Scrap is charged at build-START, and a bulk cancel clears the queue
+- The clamped delta is visible directly: bank `77 → 80` at cap 80 is +3.
+- The withheld part usually lands one tick (0.05 s) after a purchase frees room, too fast for a scavenger round trip. 14 of 16 such deltas on the first v4 match landed exactly one tick after the spend.
+- Headroom triggers the release, not planting a scav. 61 of 62 pool plants moved the bank by 0 or +1. The exception raised the cap 60 → 80 while the bank sat at 60.
+- Loose collected while the bank stays at cap is invisible (delta 0) and never counts as income, and anything still withheld at match end is never seen.
 
-The other half of the same misconception, fixed at `PIPELINE_VERSION` 35.
+##### Scrap is charged at build start, and a bulk cancel clears the queue
 
-Each producer (recycler / factory / armory — all one-per-team, and a faction
-factory upgrade REPLACES its predecessor) holds **one order at a time**, and
-that order may stack N units of the same ODF. **Each unit is charged when IT
-starts building, not when the order is queued.** For an idle producer the two
-coincide, which is why the original audit — isolated queues, 92-96% showing
-the cost at the queue tick — could not tell them apart.
+Each producer (recycler, factory, armory) is one per team, and a faction factory upgrade replaces its predecessor. A producer holds one order at a time, and that order may stack several units of the same ODF. The engine charges each unit when it starts building, not when the order is queued. For an idle producer the two coincide, which is why the original audit (isolated queues, 92-96% charged at the queue tick) could not tell them apart.
 
-Consequences, all measured on the first v4 match:
+Measured on the first v4 match:
 
-- A **bulk cancel clears the entire queue** and fires one CANCEL per queued
-  unit, but only the unit in production was ever paid for. Burst size equals
-  tracked depth in every clean case (Harvesters 3=3, 2=2, 1=1, 1=1; artillery
-  3=3; the other team's Harvesters 4=4; armory 1=1), and a 3-Harvester stack
-  cancel returned ~10 scrap, not 30.
-- Production really is strictly sequential: `t=117781..117800` queues 5
-  Harvesters, `t=118005..118805` builds them **exactly 200 ticks apart**, then
-  7 Service Pods queue and build **exactly 71 ticks apart**, with no overlap.
-- Only **205 of 784** Service Pod QUEUE ticks (26%) show the charge at the
-  queue tick. Charge-at-queue predicts ~100%.
-- **The collector caps bulk-cancel emission at 10 CANCEL events.** Every case
-  where depth exceeds burst has burst == exactly 10, and all are pure Service
-  Pod queues (which are the only orders that exceed the engine's 10-slot
-  queue; no non-pod queue in the corpus passes 7). Depth reached 30, 36 and
-  39. So `orders_trimmed` MUST come from the tracked depth, never the burst
-  size. Quantified in `cancel_events_truncated`.
-- Because a bulk cancel clears everything, **resetting the tracked queue to
-  empty on every burst is both correct and self-healing** — it resyncs the
-  bookkeeping against those missing events, which otherwise accumulate as a
-  monotone offset (54 units over the match) that looks like a standing
-  backlog but is not one.
+- A bulk cancel clears the whole queue and fires one CANCEL per queued unit, but only the unit in production was paid for. Burst size equals tracked depth in every clean case, and a 3-Harvester stack cancel returned about 10 scrap, not 30.
+- Production is strictly sequential: 5 Harvesters queued at `t=117781..117800` were built exactly 200 ticks apart from `t=118005`, then 7 Service Pods exactly 71 ticks apart.
+- Only 205 of 784 Service Pod QUEUE ticks (26%) show the charge at the queue tick, where charge-at-queue predicts about 100%.
+- **The collector caps a bulk cancel at 10 CANCEL events.** Every case where depth exceeds the burst has a burst of exactly 10, all pure Service Pod queues. Pods are the only orders deeper than the engine's 10-slot queue (depth reached 39, and no other queue in the corpus passes 7). So `orders_trimmed` comes from tracked depth, never burst size, and `cancel_events_truncated` counts the gap.
+- The pipeline resets its tracked queue on every burst. That matches the engine and resyncs the bookkeeping against the missing events, which would otherwise pile up into a false standing backlog (54 units over that match).
 
-Effect on the first v4 match: `outflow_cancelled_cost` 749 → 319 and
-`outflow_pending_at_end_cost` 186 → 20 on one side, 106 → 44 and 0 → 0 on the
-other, collapsing `scrap_outflow_unaccounted` from **-552 to +24** and from
-**-72 to -64**. The remaining gap is the inferred-mode constructor lane
-(structure orders with zero BUILD events), which is deliberately untouched.
+The rest of `scrap_outflow_unaccounted` is the inferred-mode constructor lane (structure orders with no BUILD events), which this model leaves alone.
 
-#### `builds` (proto v4 — `match.schema_version` 17)
+##### History
 
-Match-global, always-unfiltered. Present only when `has_build_data`.
+- v36 (`PIPELINE_VERSION` 61): `loose_bucket_sec` and `teams{n}.loose_buckets`.
+- v29: `income_loose_opening` and `scrap_income_opening`.
+- v20 (`PIPELINE_VERSION` 35): scrap charged at build start, which moved `outflow_cancelled_cost` and `outflow_pending_at_end_cost` on existing matches and added `outflow_clamped_cost`. On the first v4 match `scrap_outflow_unaccounted` went from -552 to +24 on one side.
+- v19 (`PIPELINE_VERSION` 34): refund floor and cap-clamp rule. Before it, both halves of a split pickup fell into `income_unclassified` (127 of that bucket's 151 scrap on the first v4 match).
+- v18: `peak_max_scrap`, `green_sec` / `yellow_sec` / `red_sec` and `upgrades_built`. The Economy card switched from finals to peaks, averages and cumulatives.
+- v17 (`PIPELINE_VERSION` 30): block added.
+
+#### `builds`
+
+The build-event feed and per-team production summaries from proto v4 `BuildEvent`. Present from `match.schema_version` 17, and only when `has_build_data` is true. Match-global.
 
 | Field | Type | Description |
 |---|---|---|
 | `has_build_data` | `boolean` | Always `true` when the block exists |
-| `feed[]` | `object[]` | Every BuildEvent: `{tick, type, producer, producer_resolved, team, teamnum, odf, name, scrap_cost, scrap_status_at_queue, scrap_status_at_build, scrap_at_event, max_scrap_at_event, pool_count_at_event, position, orientation, orientation}`. `producer_resolved` ∈ `"recycler"\|"factory"\|null` (reverse-map over odf.min.json producer menus, `cpu`/`insane` + `virtual_class_*` excluded — menus verified disjoint); `name` = unit display name via `prettify_odf()`; both scrap-status stamps recorded, skill summaries key on the QUEUE tick (deduction timing — measured). **v26** `position` is `{x,y,z}` from wire `BuildEvent.build_position` on BUILD rows (`HasField`); `null` on QUEUE/CANCEL and on sessions captured before field 6. **v37** `orientation` is `{x,y,z,w}` at 5 dp from wire `BuildEvent.build_orientation` on BUILD rows (`HasField`, zero-length dropped); `null` on QUEUE/CANCEL and on sessions captured before field 8 |
-| `feed[].scrap_at_event` / `max_scrap_at_event` / `pool_count_at_event` | `number\|null` | **v21 stamped at the event tick; v24 BUILD inherits QUEUE.** QUEUE and CANCEL still report the team's scrap bank, storage cap and pool count at the **most recent resource tick at or before that event**. A QUEUE row is the **pre-purchase** bank (the engine debits on the next tick: `t=3515` QUEUE → `t=3516` bank 80 → 60). **v24:** a matched BUILD overwrites the triad with the values stored on its open QUEUE order, so the Build Order Log chip is about the order (what the commander had to spend), not the completion tick. An orphan BUILD (no open order) keeps the completion-time stamp. CANCEL stays on its own tick. All three are `null` on a build-data-but-no-resource-data session and on any event preceding the first resource tick. Display telemetry for the context badge (`cost \| bank \| cap \| pools`); rating-inert (`_investigation/golden_builds_inert.py` blanks the whole feed). Verified by `_investigation/probe_feed_context.py` (BUILD chip == matched QUEUE triad) |
-| `teams{n}.units_queued` / `units_cancelled` / `units_built` | `number` | Unit-lane counts (factory + recycler + armory). `units_cancelled` is the RAW CANCEL event count, kept for tier-2 reconcile — for display use the v20 split below, since a bulk cancel fires one event per queued unit and this number blends "backed out of a build" with "trimmed an over-long queue" |
-| `teams{n}.orders_backed_out` | `number` | **v20.** Bulk cancels that hit a live order, i.e. the commander cancelled something already building. This is the reaction/mistake metric and the count `cancel_sunk_cost` belongs to |
-| `teams{n}.orders_trimmed` | `number` | **v20.** Units that were queued behind the one in production and cancelled before starting. **Free** — the engine never charged them. The over-queueing / churn metric. Derived from the tracked queue depth, never from the burst size (see `cancel_events_truncated`) |
-| `teams{n}.cancels_unmatched` | `number` | **v20.** Bulk cancels with no tracked open order, i.e. the QUEUE event was dropped rather than the CANCEL invented. All 5 in the first v4 corpus are armory-lane (one ODF has 2 cancels and 0 queues at all). These still charge one unit, treating the CANCEL as evidence the order existed |
-| `teams{n}.cancel_events_truncated` | `number` | **v20.** Collector gap: Σ `max(0, tracked_depth − cancel_events)`. A bulk cancel of a queue deeper than 10 emits only 10 CANCEL events, so deep Service Pod stacks under-report. 54 on mort in the first v4 match, 0 elsewhere |
-| `teams{n}.orders_open_at_end` | `number` | **v20.** Orders still queued when the stream stopped (e.g. voided by the producer dying). Counted, never costed beyond the in-progress head unit |
-| `teams{n}.ships_built` | `number` | Combat vehicles only — classLabel chains + producer resolution, NEVER the ODF DB top-level category (service pods land in `Effect`) |
-| `teams{n}.scavs_built` | `number` | **v24.** Mobile scavenger **BUILD completions** only (Scavenger / Collector / Harvester — chain terminals `scavenger` / `scavengerh`). Queues and cancels do not count; deployed extractors are Pools / Upgrades, not this. Display-only; **not** in `_extract_contribution` / career |
-| `teams{n}.combat_ship_value` | `number` | Σ scrapCost over combat-ship BUILDs — the War Machine basis |
-| `teams{n}.scrap_spent_units` | `number` | Σ scrapCost of unit BUILDs ("value fielded" — deduction-timing-agnostic display measure) |
-| `teams{n}.structures_queued` / `structures_cancelled` / `structures_built_events` | `number` | Constructor lane raw counts |
-| `teams{n}.structures_completion_source` | `string` | **Dual-mode (era-scoped):** `"events"` when real CONSTRUCTOR BUILDs exist (EXU2 ≥ 1.6.3), else `"inferred"` |
-| `teams{n}.structures_built` | `number` | Real completions in events mode; dev-endorsed inference `queued − cancelled` in inferred mode |
-| `teams{n}.scrap_spent_structures` | `number\|null` | Σ structure costs (events mode only; `null` when inferred) |
+| `feed[]` | `object[]` | One row per BuildEvent: `{tick, type, producer, producer_resolved, team, teamnum, odf, name, scrap_cost, scrap_status_at_queue, scrap_status_at_build, scrap_at_event, max_scrap_at_event, pool_count_at_event, position, orientation}`. `type` is `queue` / `cancel` / `build`. `odf` is the normalized stem. `name` is the unit display name via `prettify_odf()`. A BUILD with a non-zero `build_handle` adds `handle`, and a folded duplicate QUEUE adds `dedup_folded: true` |
+| `feed[].producer_resolved` | `string\|null` | FACTORY-producer events resolve to `"recycler"` or `"factory"` through a reverse map over the `odf.min.json` producer menus (`cpu` / `insane` and `virtual_class_*` excluded, so the menus are disjoint), or `null` when unresolved. Constructor and armory events keep their producer |
+| `feed[].scrap_status_at_queue` / `scrap_status_at_build` | `string\|null` | Scrap-status band at the QUEUE tick and at the BUILD tick. BUILD and CANCEL rows also carry their matched QUEUE's band |
+| `feed[].scrap_at_event` / `max_scrap_at_event` / `pool_count_at_event` | `number\|null` | Team bank, storage cap and pool count at the latest resource tick at or before the event. A QUEUE row reports the pre-purchase bank (the engine debits on the next tick: `t=3515` QUEUE, `t=3516` bank 80 → 60). A matched BUILD copies its QUEUE's triad, so the Build Order Log's `Cst` / `Bnk` / `Cap` / `Pls` columns show what the commander had to spend. An orphan BUILD keeps its completion-time values and a CANCEL its own tick. `null` without resource data and before the first resource tick. Verified by `_investigation/probe_feed_context.py` |
+| `feed[].position` | `object\|null` | `{x,y,z}` at 2 dp from `BuildEvent.build_position` on BUILD rows. `null` on QUEUE / CANCEL and on sessions recorded before field 6. From v26 |
+| `feed[].orientation` | `object\|null` | `{x,y,z,w}` at 5 dp from `BuildEvent.build_orientation` on BUILD rows, a zero-length quat dropped. `null` on QUEUE / CANCEL and on sessions recorded before field 8. From v37 |
+| `teams{n}.commander` | `object` | `{name, s64}` from `team_leaders` |
+| `teams{n}.units_queued` / `units_cancelled` / `units_built` | `number` | Unit-lane counts (factory, recycler, armory). `units_cancelled` is the raw CANCEL event count, kept for tier-2 reconcile. Display the `orders_backed_out` / `orders_trimmed` split instead, because a bulk cancel fires one event per queued unit |
+| `teams{n}.orders_backed_out` | `number` | Bulk cancels that hit a live order, so the commander cancelled something already building. The real sunk cost, and the count behind `cancel_sunk_cost`. From v20 |
+| `teams{n}.orders_trimmed` | `number` | Units queued behind the one in production and cancelled before they started. Free, since the engine never charged them. Derived from tracked queue depth, never burst size. From v20 |
+| `teams{n}.cancels_unmatched` | `number` | Bulk cancels with no tracked open order, meaning the QUEUE event was dropped. Each still charges one unit. All 5 in the first v4 corpus were armory-lane. From v20 |
+| `teams{n}.cancel_events_truncated` | `number` | Collector gap: sum of `max(0, tracked_depth − cancel_events)`. A bulk cancel of a queue deeper than 10 emits only 10 CANCEL events. From v20 |
+| `teams{n}.orders_open_at_end` | `number` | Orders still queued when the stream stopped (for example voided by the producer dying). Only the in-progress head unit is costed. From v20 |
+| `teams{n}.ships_built` | `number` | Combat-ship BUILD completions on the unit lanes: the ODF's `inheritanceChain` terminal is in `COMBAT_SHIP_TERMINALS` (the stem set in `data/combat_ship_odfs.json`). Never the ODF DB top-level category, because service pods land in `Effect` |
+| `teams{n}.scavs_built` | `number` | Mobile scavenger BUILD completions (Scavenger, Collector, Harvester: chain terminals `scavenger` / `scavengerh`). Queues, cancels and deployed extractors do not count. Display only, not in `_extract_contribution` or career stats. From v24 |
+| `teams{n}.combat_ship_value` | `number` | Sum of `scrapCost` over combat-ship BUILDs, the basis of the Conveyor Belt card (`war_machine`) |
+| `teams{n}.scrap_spent_units` | `number` | Sum of `scrapCost` over unit BUILDs ("value fielded") |
+| `teams{n}.structures_queued` / `structures_cancelled` / `structures_built_events` | `number` | Constructor-lane raw counts |
+| `teams{n}.structures_completion_source` | `string` | `"events"` when the team has real CONSTRUCTOR BUILDs (EXU2 ≥ 1.6.3), else `"inferred"` |
+| `teams{n}.structures_built` | `number` | Real completions in events mode. In inferred mode, the developer-endorsed inference `queued − cancelled` |
+| `teams{n}.scrap_spent_structures` | `number\|null` | Sum of structure costs in events mode, `null` in inferred mode |
 | `teams{n}.builds_per_min` | `number\|null` | `units_built / minutes` |
-| `teams{n}.dedup_folded_queues` | `number` | Defensive same-tick QUEUE dedup counter (protects the inference arithmetic; interim-era world-dup insurance) |
-| `teams{n}.producer_unresolved_count` | `number` | FACTORY-producer events the reverse-map could not resolve |
-| `teams{n}.cancel_sunk_cost` | `number` | Queue deduction − observed refund (descriptive) |
-| `teams{n}.by_producer` | `object` | Per-resolved-lane `{queued, cancelled, built}` counts |
-| `teams{n}.orders_by_status` | `object` | Builds-by-scrap-status splits (counts + scrap value), keyed to the QUEUE tick |
-| `teams{n}.cancel_counts[]` | `object[]` | Per-unit cancel tallies `{odf, name, count}` (stack-cancels fire per unit — verified) |
-| `teams{n}.median_rebuild_latency_sec` | `number\|null` | Median delay from each combat-ship loss (kill feed, pilot victims excluded) to the same side's next combat-ship QUEUE. **Still emitted, but RETIRED from the per-match Economy card at v18** — the next order after a loss is not attributable to the thug who died, it misses commanders who re-ship from pre-built stock (no queue fires), and the implementation does not consume matched queues so a cluster of deaths all resolve to one order. `thug_supply.reship_median_sec` measures the outcome instead. Career surfaces (Economy Leaders, player page) still read this field; their migration is a follow-up |
-| `teams{n}.first_builds[]` | `object[]` | First 10 build orders (opening telemetry) |
+| `teams{n}.dedup_folded_queues` | `number` | Duplicate QUEUE rows with the same tick, team slot, producer and ODF. The row stays in the feed with `dedup_folded: true`, and every count and ledger skips it |
+| `teams{n}.producer_unresolved_count` | `number` | FACTORY-producer events the reverse map could not resolve |
+| `teams{n}.cancel_sunk_cost` | `number` | Charged cost of cancelled units minus the expected refund (half on factory, recycler and constructor orders, none on the armory) |
+| `teams{n}.by_producer` | `object` | Per-lane `{queued, cancelled, built}` counts |
+| `teams{n}.orders_by_status` | `object` | QUEUE count and scrap value per scrap-status band at the queue tick: `{band: {count, scrap}}` |
+| `teams{n}.cancel_counts[]` | `object[]` | Per-unit cancel tallies `{odf, name, count}`, most first. A stack cancel fires one event per unit |
+| `teams{n}.first_builds[]` | `object[]` | First 10 BUILD events, units and structures, as `{tick, odf, name}` (opening telemetry) |
+| `teams{n}.median_rebuild_latency_sec` | `number\|null` | Median delay from each combat-ship loss (kill feed, pilot victims excluded) to the same side's next combat-ship QUEUE. The per-match Economy card no longer shows it: the next order is not attributable to the thug who died, a re-ship from built stock queues nothing, and a cluster of deaths resolves to one order. `thug_supply.reship_median_sec` measures the outcome instead. The Players hub Economy leaders card and the player page still read its career average |
 
-#### `thug_supply` (`match.schema_version` 19)
+The feed is rating-inert: `_investigation/golden_builds_inert.py` blanks the whole feed and requires byte-identical VSR-T and VSR-C.
 
-Match-global, always-unfiltered. **ALWAYS present** — unlike `economy` /
-`builds` this is corpus-wide, because it is built from the per-player
-combat rows, the ODF cost DB and positioning, none of which need proto v4.
+##### History
 
-How hard the commander's thugs were to keep in ships. This is the metric
-that replaced `median_rebuild_latency_sec` on the Economy card: rather
-than timing the commander's next build ORDER after a loss (unattributable,
-and blind to a commander who re-ships from pre-built stock), it measures
-the outcome — ships actually lost, and time actually spent on foot.
+- v37: `feed[].orientation`.
+- v26: `feed[].position`.
+- v24 (`PIPELINE_VERSION` 42): matched BUILD rows copy the QUEUE-time triad, and `scavs_built`.
+- v21 (`PIPELINE_VERSION` 36): the feed's scrap triad, stamped at each row's own tick.
+- v20 (`PIPELINE_VERSION` 35): charge-at-start ledger and the five order fields. `units_cancelled` became a reconcile-only count.
+- v18: `median_rebuild_latency_sec` left the per-match Economy card.
+- v17: block added.
 
-Thugs are every non-commander slot (2-5 / 7-10). There is deliberately NO
-campod / low-activity exclusion: this is display telemetry about what the
-commander had to cope with, not a rating input, and a thug who spent the
-match in a camera pod IS part of that story. Nothing here feeds any rating
-ladder — proven by two gates: `_investigation/golden_v18_no_drift.py`
-strips every v18 field, and `_investigation/golden_income_thug_inert.py`
-*perturbs* every income / thug_supply value (value-insensitivity, which is
-what a value correction needs); both require byte-identical VSR-T and
-VSR-C output.
+#### `thug_supply`
 
-The two halves gate independently and null out honestly (an em-dash beats
-a fake zero): the loss half needs only the per-player combat rows, the
-time half needs positioning.
+How hard the commander's thugs were to keep in ships: ships they lost and time they spent on foot. Present on every match from `match.schema_version` 18, because it needs only the per-player combat rows, the ODF cost DB and positioning, not proto v4. Match-global.
 
-**Human-piloted losses only (v19 correction).** Through v18 the loss half
-scanned the kill feed gated only on `victim_team` landing in a thug slot,
-which silently counted AI-piloted craft owned by that slot — most often an
-empty ship left behind after an eject. Those rows carry a victim Steam64 of
-0 (`kills.feed[].victim` renders them as the literal `"Team 1"` /
-`"Team 2"`), and corpus-wide 659 of them sat at thug slots: **46% of team
-1's figure on the first v4 match** (54 losses → 29). v19 derives the losses
-from each player's own `leaderboard[].per_ship_combat[]` rows instead,
-which is human-only by construction — no fragile victim-label matching —
-and inherits the v2.9 pilot-victim exclusion for free. `thug_ships_lost`
-and `thug_ship_value_lost` therefore MOVED on existing matches; this is the
-one non-additive part of v19.
+Thugs are the non-commander leaderboard rows (slots 2-5 / 7-10). We apply no campod or low-activity exclusion, because this is display telemetry about what the commander had to cope with, and a thug who sat in a camera pod is part of that story. No rating ladder reads it: `_investigation/golden_v18_no_drift.py` strips every v18 field, `_investigation/golden_income_thug_inert.py` perturbs every income and `thug_supply` value and deletes `commander_row`, and both require byte-identical VSR-T and VSR-C.
+
+The loss half needs only the per-player combat rows and the time half needs positioning. Each is `null` on its own when its input is missing, so the UI shows an em dash rather than a fake zero. Losses count human-piloted ships only: they come from each player's own `leaderboard[].per_ship_combat[]` rows, which exclude AI craft by construction and already drop pilot victims (v2.9).
 
 | Field | Type | Description |
 |---|---|---|
 | `{n}.commander` | `object\|null` | `{name, s64}` mirror of `team_leaders` |
-| `{n}.thug_count` | `number` | Non-commander slots on this side |
-| `{n}.thug_ships_lost` | `number` | **Human-piloted** combat vehicles lost by thugs: Σ `per_ship_combat[].deaths` over ODFs in the `combat_ship_odfs` terminal set (the same set `ships_built` uses). Sourcing from the player's own row is what makes it human-only; pilot victims are already excluded upstream by v2.9 |
-| `{n}.thug_ship_value_lost` | `number` | Σ `deaths × GameObjectClass.scrapCost` of those losses. ODFs missing a cost still count toward the *count* but add 0 here — the count is the reliable half |
-| `{n}.thug_pilot_sec` | `number\|null` | Σ per-player `pilot_sec` over thugs — total time out of a ship, at base AND walking back. `null` without positioning |
-| `{n}.thug_at_base_pilot_sec` | `number\|null` | Σ per-player `at_base_pilot_sec` — the ship-denied subset (on foot INSIDE their own base radius). The "commander hasn't re-shipped me" signal |
-| `{n}.reship_median_sec` | `number\|null` | Median shipless-spell length, **pooled across the side's thugs** (a median of per-player medians is not a median). `null` when no spell qualified. Deliberately NOT reconstructable from `thugs[]` |
+| `{n}.thug_count` | `number` | Non-commander rows on this side |
+| `{n}.thug_ships_lost` | `number` | Human-piloted combat vehicles the thugs lost: sum of `per_ship_combat[].deaths` over ODFs in the `combat_ship_odfs` terminal set (the set `ships_built` uses) |
+| `{n}.thug_ship_value_lost` | `number` | Sum of `deaths × GameObjectClass.scrapCost` over those losses. An ODF with no cost still counts toward `thug_ships_lost` but adds 0 here, so the count is the reliable half |
+| `{n}.thug_pilot_sec` | `number\|null` | Sum of per-player `pilot_sec` over thugs: all time out of a ship, at base and walking back. `null` without positioning |
+| `{n}.thug_at_base_pilot_sec` | `number\|null` | Sum of per-player `at_base_pilot_sec`: the ship-denied subset, on foot inside their own base radius. The "commander hasn't re-shipped me" signal |
+| `{n}.reship_median_sec` | `number\|null` | Median shipless-spell length, pooled across the side's thugs (a median of per-player medians is not a median). `null` when no spell qualified. Not reconstructable from `thugs[]` |
 | `{n}.reship_spells` | `number\|null` | Qualifying spells in that pool |
-| `{n}.thugs[]` | `object[]` | **v19.** Per-thug breakdown behind the totals, one entry per non-commander slot, sorted by `ships_lost` DESC then `pilot_sec` DESC then name — the order the Economy card renders its sub-rows in |
-| `{n}.thugs[].name` / `.steam64` / `.slot` | `string` / `string` / `number` | Identity; `steam64` powers the card's `player/<slug>/` cross-link |
-| `{n}.thugs[].ships_lost` / `.ship_value_lost` | `number` | This thug's share. **Σ over `thugs[]` equals the team total exactly** (gated in `run_all_gates.py`) |
-| `{n}.thugs[].pilot_sec` / `.at_base_pilot_sec` | `number\|null` | This thug's own positioning metrics; Σ equals the team total. `null` without positioning |
-| `{n}.thugs[].reship_median_sec` / `.reship_spells` | `number\|null` | This thug's own re-ship profile (mirror of `positioning.players[name].metrics`). The team `reship_median_sec` is a pooled median and will NOT equal any aggregate of these |
-| `{n}.commander_row` | `object\|null` | **v24.** Sibling of `thugs[]` with the **same shape** (`name` / `steam64` / `slot` / `ships_lost` / `ship_value_lost` / `pilot_sec` / `at_base_pilot_sec` / `reship_median_sec` / `reship_spells`), built from the side's `is_commander` leaderboard row. `null` when the side has no commander row. **Not folded into team totals** — `Σ thugs[] == thug_ships_lost` stays a thug-only invariant. Median re-ship time stays a thug-pooled median. Display-only; not in contributions. Economy card always shows the row (even at 0) with a muted `cmdr` chip |
+| `{n}.thugs[]` | `object[]` | One entry per thug, sorted by `ships_lost` descending, then `pilot_sec` descending, then name. The Economy card renders its sub-rows in this order. From v19 |
+| `{n}.thugs[].name` / `.steam64` / `.slot` | `string` / `string` / `number` | Identity. `steam64` powers the card's `player/<slug>/` link |
+| `{n}.thugs[].ships_lost` / `.ship_value_lost` | `number` | This thug's share. The sum over `thugs[]` equals the team total exactly (gated in `run_all_gates.py`) |
+| `{n}.thugs[].pilot_sec` / `.at_base_pilot_sec` | `number\|null` | This thug's own positioning metrics. The sum equals the team total. `null` without positioning |
+| `{n}.thugs[].reship_median_sec` / `.reship_spells` | `number\|null` | This thug's own re-ship profile (mirror of `positioning.players[name].metrics`). The team value is a pooled median, not an aggregate of these |
+| `{n}.commander_row` | `object\|null` | Same shape as a `thugs[]` entry, built from the side's `is_commander` leaderboard row, `null` when there is none. Not in the team totals or the pooled median, so `Σ thugs[] == thug_ships_lost` stays thug-only. The Economy card always shows the row, even at 0, with a muted `cmdr` chip. Display only, not in contributions. From v24 |
 
-The Economy card's per-player ship list is **not a stored field**. Under each thug (and the commander) who lost ships, the card joins `leaderboard[].per_ship_combat` on the full match — never the player-filtered view — and lists deaths whose stem is in `data/combat_ship_odfs.json`, skipping pilot ODFs (`user_m`). That is the same filter as `ships_lost`, so the line adds up to the count on the row. Scavengers, tugs, service pods and camera pods stay off it. Names come from `odf_map`. One ellipsized continuation row per player (`thug-lost-ships-${i}` / `cmdr-lost-ships`); the tooltip carries the unclipped list.
+The Economy card's per-player ship list is not a stored field. Under each player who lost ships, the card joins `leaderboard[].per_ship_combat` from the full match (never the player-filtered view), keeps deaths whose stem is in `data/combat_ship_odfs.json` and skips pilot ODFs (`user_m`). That is the `ships_lost` filter, so the line adds up to the row's count, and scavengers, tugs, service pods and camera pods stay off it. Names come from `odf_map`. Each player gets one ellipsized continuation row (`thug-lost-ships-${i}` / `cmdr-lost-ships`) with the full list in its tooltip.
 
-**Spell definition** (`_reship_spells()` in [scripts/process_stats.py](../scripts/process_stats.py)): a maximal run of consecutive on-foot samples in the 1 Hz pilot series. Three runs are deliberately excluded — a run still open at the last sample (censored: the match ended before the re-ship was observed, so counting the observed prefix would fake a fast time), the run starting at index 0 (every match opens with players on foot at the recycler — opening build order, not a re-ship), and runs shorter than `RESHIP_MIN_SPELL_SEC = 10` (voluntary hops: powerup grabs, ground snipes, ship swaps at base). Because it reads the pilot series rather than correlating deaths to build orders, it captures deaths, snipes and ejects alike and cannot be fooled by re-shipping from stock. `RESHIP_MIN_SPELL_SEC` is tunable without a schema bump.
+**Spell definition** (`_reship_spells()` in [scripts/process_stats.py](../scripts/process_stats.py)): a maximal run of consecutive on-foot samples in the 1 Hz pilot series, excluding:
 
-#### `storyline` (`match.schema_version` 22)
+- a run still open at the last sample, whose observed prefix would fake a fast re-ship,
+- the run starting at index 0, since every match opens with players on foot at the recycler,
+- runs shorter than `RESHIP_MIN_SPELL_SEC = 10` (powerup grabs, ground snipes, ship swaps at base).
 
-Match-global, always-unfiltered (highlights passthrough contract). Present
-only when the match carries **BOTH** v4 halves (`has_resource_data` AND
-`has_build_data`) — the momentum lane needs build costs, the band strips
-need resource ticks. Powers the per-match **Storyline** tab
-(`js/storyline.js`): auto-generated narrative, verdict cards, synced
-multi-lane timeline, key-moments rail. Rating-inert by construction
-(gated by `_investigation/golden_storyline_inert.py`, which strips AND
-perturbs the whole block and requires byte-identical VSR-T +
-VSR-C output).
+Reading the pilot series catches deaths, snipes and ejects alike, and re-shipping from stock cannot fool it. `RESHIP_MIN_SPELL_SEC` can change without a schema bump.
 
-Built by `compute_storyline()` in [scripts/process_stats.py](../scripts/process_stats.py) —
-pure over the assembled match dict plus two processing-time extras that
-only winner-INDEPENDENT outputs consume (the wire `scrap_status` series
-for bands; the ODF classification sets). The winner-DEPENDENT outputs
-(`facts.winner`, `facts.archetype`, the `result` beat) are restamped by
-`restamp_storyline_outcome()` whenever the adjudication reconciliation
-pass rewrites a winner — including on cached matches.
+##### History
+
+- v24 (`PIPELINE_VERSION` 42): `commander_row`.
+- v19 (`PIPELINE_VERSION` 34): `thugs[]`, and losses became human-piloted only. The old kill-feed scan also counted AI craft owned by a thug slot, usually an empty ship left after an eject (victim Steam64 0, shown as `"Team 1"` / `"Team 2"`), so `thug_ships_lost` and `thug_ship_value_lost` moved on existing matches (team 1 on the first v4 match: 54 → 29).
+- v18 (`PIPELINE_VERSION` 33): block added. It replaced `median_rebuild_latency_sec` on the Economy card.
+
+#### `storyline`
+
+Lanes, scrap-status bands, beats and facts for the per-match Storyline tab (`js/storyline.js`): verdict cards, a synced multi-lane timeline and the key-moments rail. Present from `match.schema_version` 22, and only when the match has both v4 halves (`has_resource_data` and `has_build_data`): the momentum lane needs build costs and the bands need resource ticks. Match-global. Rating-inert: `_investigation/golden_storyline_inert.py` strips and perturbs the whole block and requires byte-identical VSR-T and VSR-C.
+
+`compute_storyline()` in [scripts/process_stats.py](../scripts/process_stats.py) builds it from the assembled match dict plus two processing-time extras that only winner-independent outputs use (the wire `scrap_status` series and the ODF classification sets). When the adjudication pass rewrites a winner, `restamp_storyline_outcome()` rebuilds `facts.winner`, `facts.archetype` and the `result` beat, cached matches included.
 
 | Field | Type | Description |
 |---|---|---|
-| `schema_version` | `number` | Storyline block contract version (`1`) |
+| `schema_version` | `number` | Block contract version (`1`) |
 | `bucket_sec` | `number` | Lane bucket width (`STORYLINE_BUCKET_SEC = 30`) |
 | `duration_sec` | `number` | Lane x-domain (match duration) |
-| `lanes.net_combat_value_diff[]` | `number[]` | Cumulative combat-ship scrap (fielded − lost), team 1 minus team 2, one value per bucket. Fielded from `builds.feed` BUILDs filtered to the `combat_ship_odfs` terminal set; lost from kill-feed victims in the same set valued by `GameObjectClass.scrapCost` — **all hulls including AI-owned ships** (deliberately unlike `thug_supply`, which attributes losses to humans; this lane totals destroyed materiel) |
-| `lanes.fielded_cum{1,2}[]` / `lanes.lost_cum{1,2}[]` | `number[]` | The four cumulative curves behind the war-machine lane. `fielded_cum[side][-1]` equals `builds.teams[side].combat_ship_value` exactly |
+| `lanes.net_combat_value_diff[]` | `number[]` | Cumulative combat-ship scrap (fielded − lost), team 1 minus team 2, per bucket. Fielded from `builds.feed` BUILDs in the `combat_ship_odfs` set, lost from kill-feed victims in that set at `GameObjectClass.scrapCost`. Counts every hull, AI-owned included: this lane totals destroyed materiel, while `thug_supply` attributes losses to humans |
+| `lanes.fielded_cum{1,2}[]` / `lanes.lost_cum{1,2}[]` | `number[]` | The four cumulative curves behind it. `fielded_cum[side][-1]` equals `builds.teams[side].combat_ship_value` |
 | `lanes.pool_diff[]` | `number[]` | `pool_count` difference (t1 − t2) sampled at bucket starts |
-| `lanes.intensity[]` | `number[]` | Total damage per bucket, both factions (re-bucketed `timeline.by_faction`) |
+| `lanes.intensity[]` | `number[]` | Total damage per bucket, both teams (re-bucketed `timeline.by_faction`) |
 | `lanes.front{1,2}[]` | `number[]\|null` | Mean projection of each team's players onto the base-to-base axis per bucket (`0` = team 1 base, `1` = team 2 base), from 1 Hz trails. `null` without positioning |
-| `lanes.base_intruders{1,2}[]` | `number[]\|null` | Mean count of ENEMY players inside side *n*'s base perimeter per bucket — the rush detector. Perimeter = `clip(0.15 × base_separation, 100, 400)` m (the positioning pass's own R_base convention) |
-| `bands{1,2}` | `[[startSec, endSec, band]]` | Scrap-status segments from the **wire's own per-tick `scrap_status` enum** (display use is its documented purpose), 1 Hz-sampled, carry-forward over unknown samples. Bands: `green`/`yellow`/`red` (+ `parallel`). Fallback derivation from the verified regen-segment model exists but is never exercised in practice |
-| `beats[]` | `object[]` | Curated story beats, sorted by `sec` then `result` last among ties then weight. `{sec, tick, kind, team, weight, args{}}` — **structured args, no English** (titles render client-side from `STORY_COPY` in `js/storyline.js`, the `HIGHLIGHT_COPY` precedent). Kinds: `first_blood`, `pool_tempo` (first time at 3/5/7 pools), `upgrade` (first + new cumulative highs), `structure_kill` (cross-team, extractor-class excluded; decisive Recycler/Factory kills are weight 5 with `killer_ship` + `intruders_peak` rush context — Key Moments renders them title-only, no killing-blow expander), `demolition` (same-team, weight 1, neutral copy — intent unknowable), `kill_burst` (≥`STORY_BURST_MIN_KILLS` in `STORY_BURST_WINDOW_SEC`; curated to top `STORY_BURST_TOP_N` + any near a decisive kill; `args.events[]` carries the constituent kills, cap 20), `snipe` (fully-resolved rows, cap 5), `tide_turn` (largest `net_combat_value_diff` swing per sign over `STORY_TIDE_WINDOW_SEC`, floor `STORY_TIDE_MIN_SCRAP`), `result` |
-| `facts.archetype` | `string` | Story-shape classification: `divergence` (econ leader lost) / `comeback` / `stomp` / `attrition_grind` / `even` / `unclear`. Decision tree in `_storyline_archetype()`; unknown keys render the generic client template, so additions are forward-safe |
-| `facts.income{1,2}` | `number` | `economy.teams[n].scrap_income` mirror |
-| `facts.extractor_war{1,2}` | `number` | Enemy extractor-CLASS structures killed by each team. Classification = ODF DB `inheritanceChain` terminal `extractor` (covers deployed scavs AND pool upgrades; data-verified — the Dower's terminal is `supplydepot` and it is genuinely not the Scion pool upgrade) |
+| `lanes.base_intruders{1,2}[]` | `number[]\|null` | Mean count of enemy players inside side *n*'s base perimeter per bucket, the rush detector. Perimeter `clip(0.15 × base_separation, 100, 400)` m (the positioning pass's R_base) |
+| `bands{1,2}` | `[[startSec, endSec, band]]` | Segments of the wire's per-tick `scrap_status` enum (`green` / `yellow` / `red` / `parallel`), sampled at 1 Hz, unknown samples carried forward. A regen-segment-model fallback exists but does not run in practice |
+| `beats[]` | `object[]` | Curated beats `{sec, tick, kind, team, weight, args{}}`, sorted by `sec`, then `result` last among ties, then weight (high first). `args` are structured, with no English. Titles render client-side from `BEAT_COPY` in `js/storyline.js`. Kinds below |
+| `facts.archetype` | `string` | Story shape: `divergence` (the economy leader lost) / `comeback` / `stomp` / `attrition_grind` / `even` / `unclear`, from `_storyline_archetype()` |
+| `facts.income{1,2}` | `number` | Mirror of `economy.teams[n].scrap_income` |
+| `facts.extractor_war{1,2}` | `number` | Enemy extractor-class structures killed by each team: ODF DB `inheritanceChain` terminal `extractor`, which covers deployed scavs and pool upgrades. The Dower (terminal `supplydepot`) is not a pool upgrade |
 | `facts.materiel_fielded{1,2}` / `facts.materiel_lost{1,2}` | `number` | Final values of the war-machine cumulatives |
-| `facts.structure_spend{1,2}` | `number` | `economy.teams[n].outflow_structure_orders` mirror — scrap sent to structure orders |
-| `facts.front_mean{1,2}` | `number\|null` | Match-mean front-line position (verdict Field-control card) |
-| `facts.opening{1,2}` | `object` | `{first_builds: [{odf, name, count}] (first STORY_OPENING_BUILDS distinct), time_to_3_pools_sec, time_to_first_upgrade_sec}` — the narrative's opening sentence |
-| `facts.cast[]` | `object[]` | ≤4 dramatis personae `{role, name, steam64, team, ...role fields}`. Roles in priority order: `decisive_killer`, `extractor_hunter`, `heaviest_attrition`, `top_damage` — each ranks its candidates and takes the best player not already cast. Emitted for the template gate; The Story tab does not render the chips (Overview Match Highlights already covers those standouts) |
-| `facts.base_radius_m` | `number\|null` | The intruder-lane perimeter radius (UI tooltips) |
-| `facts.decisive` | `object\|null` | The LAST weight-5 structure kill: `{sec, tick, killer, victim_team, structure, structure_odf, role, killer_ship, intruders_peak}`. Role = membership in `RECYCLER_ODFS` / `FACTORY_ODFS` (the winner inference's own sets); display name from `odf_map` verbatim (`fbrecy_vsr` = "Matriarch", never "Recycler") |
-| `facts.winner` | `object` | `{team, decided_by}` mirror — restamped on adjudication changes |
-| `facts.base_defense` | `null` | **RESERVED.** Populated when structure-location telemetry lands: defensive-structure value inside the base perimeter (chain terminal `turret` + gun-tower classes) vs field spend. The renderer self-omits while null; wiring it is a `storyline.schema_version` 1 → 2 additive bump |
+| `facts.structure_spend{1,2}` | `number` | Mirror of `economy.teams[n].outflow_structure_orders` |
+| `facts.front_mean{1,2}` | `number\|null` | Match-mean front-line position |
+| `facts.opening{1,2}` | `object` | `{first_builds: [{odf, name, count}], time_to_3_pools_sec, time_to_first_upgrade_sec}`, with the first `STORY_OPENING_BUILDS` (3) distinct builds |
+| `facts.cast[]` | `object[]` | Up to 4 standout players `{role, name, steam64, team, ...role fields}`. Roles in priority order: `decisive_killer`, `extractor_hunter`, `heaviest_attrition`, `top_damage`. Each takes its best candidate not already cast |
+| `facts.base_radius_m` | `number\|null` | The intruder-lane perimeter radius |
+| `facts.decisive` | `object\|null` | The last weight-5 structure kill: `{sec, tick, killer, victim_team, structure, structure_odf, role, killer_ship, intruders_peak}`. `role` is membership in `RECYCLER_ODFS` / `FACTORY_ODFS` (the winner inference's sets). The name is `odf_map` verbatim (`fbrecy_vsr` is "Matriarch", never "Recycler") |
+| `facts.winner` | `object` | `{team, decided_by}` mirror, restamped on adjudication changes |
+| `facts.base_defense` | `null` | Reserved for structure-location telemetry: defensive-structure value inside the base perimeter (chain terminal `turret` plus gun-tower classes) against field spend. Filling it is a `storyline.schema_version` 1 → 2 additive bump |
 
-Tunables (module constants in `scripts/process_stats.py`, no schema bump):
-`STORYLINE_BUCKET_SEC`, `STORY_BURST_*`, `STORY_TIDE_*`,
-`STORY_SNIPE_BEAT_CAP`, `STORY_RUSH_CONTEXT_SEC`, `STORY_OPENING_BUILDS`,
-`STORY_BASE_RADIUS_*`, `STORY_ARCH_*`. Only the `divergence` archetype and
-the generic fallback are testable on the current one-match v4 corpus — the
-other archetype templates are protected by
-`_investigation/check_story_templates.mjs`, which renders every archetype
-and beat template against fixture facts and fails on unfilled slots.
+The verdict cards read `facts.income`, `extractor_war`, `front_mean`, `materiel_lost`, `structure_spend` and `winner`. The tab does not render `archetype`, `opening`, `cast`, `decisive` or `base_radius_m`.
 
-#### `structures` (`match.schema_version` 26, block contract 2 at schema 34, contract 3 at schema 37)
+Beat kinds:
 
-Match-global, always-unfiltered. Always emitted (empty `instances` when the
-match has no constructor BUILD xyz and no team-base centroid). Powers the
-3D replay's building primitives. Display-only and rating-inert (gated by
-`_investigation/golden_replay_v26_inert.py` — the whole `structures` block
-is stripped and replaced, and `match.has_pool_plant_data` is flipped;
-byte-identical VSR-T + VSR-C). Not in `_extract_contribution`.
+- `first_blood`: the first human-vs-human ship kill.
+- `pool_tempo`: the first time a team reaches 3, 5 and 7 pools.
+- `upgrade`: the first upgrade and each new high in the live upgrade count.
+- `structure_kill`: cross-team, extractor class excluded. Recycler and factory kills are weight 5 with `killer_ship` and `intruders_peak` (rush context), shown title-only in Key Moments.
+- `demolition`: a same-team structure kill, weight 1, neutral copy (intent unknowable).
+- `kill_burst`: at least `STORY_BURST_MIN_KILLS` kills inside `STORY_BURST_WINDOW_SEC`, keeping the top `STORY_BURST_TOP_N` plus any burst near a decisive kill. `args.events[]` carries up to 20 constituent kills.
+- `snipe`: fully resolved snipe rows, at most 5.
+- `tide_turn`: the largest `net_combat_value_diff` swing per sign over `STORY_TIDE_WINDOW_SEC`, floor `STORY_TIDE_MIN_SCRAP`.
+- `result`: the outcome.
 
-Built by `compute_structures()` after economy/builds/positioning attach.
-Pool plants are a private list; they are not a JSON field.
+Tunables are module constants in `scripts/process_stats.py`, changeable without a schema bump: `STORYLINE_BUCKET_SEC`, `STORY_BURST_*`, `STORY_TIDE_*`, `STORY_SNIPE_BEAT_CAP`, `STORY_RUSH_CONTEXT_SEC`, `STORY_OPENING_BUILDS`, `STORY_BASE_RADIUS_*`, `STORY_ARCH_*`. `_investigation/check_story_templates.mjs` renders every beat title and detail, decided-by tip and lane title against fixture args and fails on unfilled slots.
+
+History: v22 (`PIPELINE_VERSION` 39) added the block. The tab's auto-generated narrative ("The Story") and its cast chips were later removed, while `facts.archetype`, `opening` and `cast` are still emitted.
+
+#### `structures`
+
+Buildings for the 3D replay: starting recyclers, constructor builds and extractor pools, with spawn and death ticks. Emitted on every match from `match.schema_version` 26, with an empty `instances` list when there is no constructor BUILD xyz and no team-base centroid. Match-global. Display only, not in `_extract_contribution`. Rating-inert: `_investigation/golden_replay_v26_inert.py` strips and replaces the block and flips `match.has_pool_plant_data`, and VSR-T and VSR-C stay byte-identical. The pool rules are gated by `_investigation/check_pool_structures.py`.
+
+`compute_structures()` builds it after the economy, builds and positioning blocks attach. Pool plants are a private list, not a JSON field.
 
 | Field | Type | Description |
 |---|---|---|
-| `schema_version` | `number` | Structures-block contract (`3` since match schema 37; `2` was the pool contract at schema 34). `3` adds `orientation` on constructor instances |
-| `turret_deaths_reliable` | `boolean` | Mirror of `TURRET_DEATHS_RELIABLE` in `process_stats.py`. `false` until the collector emits `UnitDestroyed` for gun-tower / turret-class vehicles. Flip the constant + bump `PIPELINE_VERSION` when upstream is fixed — do **not** infer deaths from HP. The same collector commit as `PoolPlanted` calls `WantBotKillMessages()`; whether towers, constructors, service trucks and barracks start getting death rows is measured by `_investigation/probe_pool_planted.py` (old baseline 3/436, 0/839, 0/495, 0/21) before the flag flips |
-| `instances[]` | `object[]` | Starting recyclers (one per team: faction ODF, median of recycler-lane BUILD pads else `team_base.centroid`) plus one row per **constructor** BUILD that carries xyz, plus one row per kept `PoolPlanted` that did not join an existing upgrade BUILD. Factory/armory/recycler *lane* pads are units, not buildings |
+| `schema_version` | `number` | Block contract: `3` since match schema 37 (adds `orientation` on constructor instances), `2` for the pool contract at match schema 34 |
+| `turret_deaths_reliable` | `boolean` | Mirror of `TURRET_DEATHS_RELIABLE` in `process_stats.py`, `false` until the collector emits `UnitDestroyed` for gun-tower and turret-class vehicles. Then flip the constant and bump `PIPELINE_VERSION`. **Do not infer deaths from HP.** The collector commit that added `PoolPlanted` also calls `WantBotKillMessages()`, and `_investigation/probe_pool_planted.py` measures whether towers, constructors, service trucks and barracks now get death rows (old baseline 3/436, 0/839, 0/495, 0/21) before the flag flips |
+| `instances[]` | `object[]` | One starting recycler per team (faction ODF at the median recycler-lane BUILD pad, else `team_base.centroid`), one row per constructor BUILD with xyz, and one row per kept `PoolPlanted` that did not join an upgrade BUILD. Factory, armory and recycler lane pads are units, not buildings |
 | `pool_plant_count` | `number` | Kept plants (team slot 1-10, with a position). Omitted when there were none. The raw-browser reconcile row compares it to `count(poolPlanted with teamnum 1-10)` |
-| `pool_census` | `object` | Present only when `pool_plant_count` is. `{checked_sec, agree_share, retired_by_census, surplus_sec}`. `checked_sec` is the economy tick span. `agree_share` is the fraction of per-team 1 Hz samples where living planted pools equal `economy.teams[n].pool_count`. `surplus_sec` is team-seconds where the census is higher than the plants we saw |
+| `pool_census` | `object` | Only with `pool_plant_count`. `{checked_sec, agree_share, retired_by_census, surplus_sec}`: the economy tick span, the share of per-team 1 Hz samples where living planted pools equal `economy.teams[n].pool_count`, pools retired by census, and team-seconds where the census exceeded the plants we saw |
 
 Each instance:
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | `string` | Stable within the match (`recycler-1` / `b-{side}-{stem}-{n}` / `pool-{side}-{n}`) |
+| `id` | `string` | Stable within the match: `recycler-{side}` / `b-{side}-{stem}-{n}` / `pool-{side}-{n}` |
 | `team` | `number` | 1 or 2 |
 | `odf` | `string\|null` | Normalized stem. `null` when the team's faction is unknown (display name `Pool`) |
 | `name` | `string` | `odf_map` display name |
 | `cls` | `string` | `"building"` or `"turret"` (inheritanceChain terminal `turret`, via `build_turret_odfs()`) |
-| `kind` | `string` | `"recycler"` on the opening recycler. `"extractor"` on a base pool. `"extractor_upgrade"` on a constructor `*bscup` BUILD (a plant never mints an upgrade row). Other buildings omit it |
+| `kind` | `string` | `"recycler"` on the opening recycler, `"extractor"` on a base pool, `"extractor_upgrade"` on a constructor `*bscup` BUILD (a plant never creates an upgrade row). Other buildings omit it |
 | `site` | `string` | Pool pad id (`site-N`). Plants and `*bscup` builds within `POOL_SITE_M` (8 m) share one. Omitted on recyclers and other buildings |
 | `x`/`y`/`z` | `number` | World meters, 2 dp |
-| `orientation` | `object\|null` | **v37.** `{x,y,z,w}` at 5 dp. Constructor instances copy the BUILD row's `orientation` (wire `BuildEvent.build_orientation`); `null` when that recording has no quat. A base pool copies `PoolPlanted.orientation` when that quat is present and omits the key otherwise. A plant quat on a paired upgrade replaces the BUILD quat. Opening recyclers omit the key. The 3D replay applies it once; a missing quat keeps the east-facing default |
-| `spawn_tick` | `number` | 0 for starting recyclers; BUILD tick, or the plant tick for a pool. A joined upgrade's spawn is moved to the plant tick so the swap is one frame |
+| `orientation` | `object\|null` | `{x,y,z,w}` at 5 dp. Constructor instances copy the BUILD row's `orientation`, `null` when the recording has no quat. A base pool copies `PoolPlanted.orientation` when present and omits the key otherwise. On a paired upgrade a plant quat replaces the BUILD quat. Opening recyclers omit the key. The 3D replay applies it once, and a missing quat keeps the east-facing default. From v37 |
+| `handle` | `number` | Turret-class constructor rows only, when the BUILD carried a non-zero `build_handle` (unsigned 32-bit) |
+| `spawn_tick` | `number` | 0 for starting recyclers, else the BUILD tick, or the plant tick for a pool. A joined upgrade's spawn moves to the plant tick so the swap is one frame |
 | `max_hp` | `number\|null` | `GameObjectClass.maxHealth` via `ship_caps` |
-| `death_tick` | `number\|null` | Kill-feed tick, the upgrade plant tick, the census tick, or `null` if still standing / untracked |
-| `death_reason` | `string\|null` | `"destroyed"` (matched UnitDestroyed, enemy or team kill), `"upgraded"` (replaced by an upgrade plant, or by a `*bscup` BUILD that had no plant), `"census"` (pool count dropped and no kill row matched — a demolish, or a missed death; also a base plant that found a pool still standing), `"untracked"` (turrets while the collector flag is False), or `null` (alive) |
+| `death_tick` | `number\|null` | Kill-feed tick, upgrade plant or BUILD tick, census tick, or `null` if standing or untracked |
+| `death_reason` | `string\|null` | `"destroyed"` (matched UnitDestroyed, enemy or team kill), `"upgraded"` (replaced by an upgrade plant, or by a `*bscup` BUILD with no plant), `"census"` (pool count dropped with no matching kill row, so a demolish or a missed death, or a base plant found a pool still standing), `"untracked"` (turrets while the collector flag is false), or `null` (alive) |
 
-Death matching: `(side, odf)` → nearest living instance to the killer's trail at `(tick − min_tick) / tick_rate`; FIFO (oldest spawn) if the killer has no trail. A candidate must already have spawned (`spawn_tick <= tick`). Rows that already have a `death_tick` are not matched again. Turret-class rows with no `build_handle` stay `death_reason: "untracked"` while `TURRET_DEATHS_RELIABLE` is False and the 3D replay does not render them. A non-zero `handle` (`PIPELINE_VERSION` 62) is drawn and removed only when `kills.feed[].victim_handle` equals it. The nearest-killer pass does not run on those rows. On a match with plants, pool-stem kills are not in this loop; the pool pass below owns them.
+**Death matching:**
 
-Pool lifecycle (proto v5, `PIPELINE_VERSION` 59): a plant is an upgrade only when an unpaired constructor `*bscup` BUILD for the same team is within `UPGRADE_OBJECT_SEC` (2 s) and `POOL_SITE_M` (8 m). That BUILD is the upgrade mesh, its spawn moves to the plant tick, and the pool on the site dies `upgraded`. Every other plant is the faction base (`ibscav_vsr` / `ebscav_vsr` / `fbscav_vsr`), including a replant after the upgrade was killed. A `*bscup` BUILD with no plant still retires the living pool on its site at the BUILD tick. Plants and pool-stem kills are one pass in tick order, kills first when the tick ties, so a replant sees the death. A pool kill's candidates are that team and stem, already spawned and still alive. Rank: the site's next plant (a later base plant means the site was emptied; a later upgrade means the pool was still standing; no later plant sits between those), then distance to the killer's trail, then the oldest. Census retirement waits `CENSUS_GRACE_SEC` (3 s) and picks the pool nearest an enemy trail, else the oldest. `match.has_pool_plant_data` is true when the recording emitted the arm (absent on older output means false) and is mirrored on `matches.json`.
+- A kill row matches the living `(side, odf)` instance nearest the killer's trail at `(tick − min_tick) / tick_rate`, or the oldest spawn if the killer has no trail. Only instances already spawned (`spawn_tick <= tick`) and without a `death_tick` qualify.
+- Turret-class rows with no handle stay `death_reason: "untracked"` while `TURRET_DEATHS_RELIABLE` is false, and the 3D replay does not render them. A row with a `handle` is drawn and removed only when `kills.feed[].victim_handle` equals it, and the nearest-killer pass skips it.
+- On a match with plants, the pool pass below owns pool-stem kills.
+
+**Pool lifecycle** (proto v5):
+
+- A plant is an upgrade only when an unpaired constructor `*bscup` BUILD for the same team is within `UPGRADE_OBJECT_SEC` (2 s) and `POOL_SITE_M` (8 m). That BUILD becomes the upgrade mesh, its spawn moves to the plant tick, and the pool on the site dies `upgraded`.
+- Every other plant is the faction base pool (`ibscav_vsr` / `ebscav_vsr` / `fbscav_vsr`), a replant after a killed upgrade included. A `*bscup` BUILD with no plant still retires the living pool on its site at the BUILD tick.
+- Plants and pool-stem kills run as one pass in tick order, kills first on a tie, so a replant sees the death. A pool kill's candidates share its team and stem and are spawned and alive. They rank by the site's next plant (a later base plant means the site was emptied, a later upgrade means the pool still stood, no later plant ranks between), then distance to the killer's trail, then age.
+- Census retirement waits `CENSUS_GRACE_SEC` (3 s), then picks the pool nearest an enemy trail, else the oldest.
+
+##### History
+
+- v37 (`PIPELINE_VERSION` 63): `orientation`, block contract 3.
+- `PIPELINE_VERSION` 62: handled turrets (`handle`, removed on a matching `victim_handle`).
+- `PIPELINE_VERSION` 59: a plant is an upgrade only when it pairs with a constructor `*bscup` BUILD, so a replant after a kill is a base pool.
+- v34 (`PIPELINE_VERSION` 58): `PoolPlanted` extractors, upgrade swaps, census deaths and `pool_census`, block contract 2. Constructor `*bscup` rows gained `site` and `kind` on every match.
+- v26: block added.
 
 #### `leaderboard[]`
 
-Each entry represents one player, sorted by personal damage dealt (descending).
+One row per roster slot, sorted by `personal.dealt` descending (ties by name). The player filter narrows it to the selected rows. A `vN+` tag in the tables below means the field arrived at `match.schema_version` N, and older matches lack it.
 
 | Field | Type | Description |
 |---|---|---|
-| `player_id` | `string` | Player display name |
-| `name` | `string` | Player display name (same as player_id) |
+| `player_id` | `string` | Display name (same value as `name`) |
+| `name` | `string` | Display name |
+| `in_game_nick` | `string\|null` | In-game nick when it differs from `name` (case-insensitive, trimmed). `null` when they match or when the nick is the collector-host placeholder `Unknown`. |
 | `slot` | `number` | Team slot (1-10) |
-| `steam64` | `string` | Steam64 ID as string |
-| `faction` | `number` | Team number (1 or 2) |
-| `kills` | `number` | UnitDestroyed events where this player is killer. **v2.9 (`match.schema_version` 14):** on-foot pilot-victim events are excluded (see [§8.1](#81-pilot-victim-exclusion-v29)) — killing an ejected pilot earns no kill. Killing a *ship* while on foot still counts. |
-| `deaths` | `number` | UnitDestroyed events where this player is victim. **v2.9:** dying as an on-foot pilot is excluded (see [§8.1](#81-pilot-victim-exclusion-v29)) — e.g. artillery-spammed pilots are not penalized. |
-| `kd_ratio` | `number\|null` | `kills / deaths`. `null` when deaths = 0. |
-| `personal` | `object` | Personal combat stats (see below) |
-| `assets` | `object` | Asset damage stats: `{ dealt, received }` |
-| `weapon_breakdown` | `object` | Weapon name → `{ dealt, received, shots, hits, accuracy }` |
-| `hit_targets` | `object` | Victim name → `{ hits, damage }`. `hits` = BulletHit count, `damage` = total player-on-player damage from rivalry matrix. Dashboard derives Dmg/Hit from these. |
+| `is_commander` | `bool` | `true` for slots 1 and 6 |
+| `steam64` | `string\|null` | Steam64 ID as a string |
+| `faction` | `number` | Team number (1 or 2), from the slot |
+| `rerouted_from` | `object\|null` | `{ steam64, name, raw_nick, label }` when an account reroute rewrote this slot's Steam64 ([§10.3](#103-account-reroutes)). v7+. |
+| `is_campod`, `is_low_activity`, `is_zero_damage` | `bool` | Exclusion flags. A true flag keeps the row out of VSR-T and career totals. Rules in [§10.2](#102-spectator-style-exclusion-flags). v6+ (`is_zero_damage` v30+). |
+| `campod_share` | `number` | Share of match time spent in a camera pod (0-1). `is_campod` fires above 0.25. |
+| `presence_window_sec` | `number` | Seconds from the player's first to last event. `is_low_activity` fires below 75% of the match. |
+| `kills` | `number` | `UnitDestroyed` events with this player as killer. Includes self-kills and laid-mine kills (v35+). An on-foot pilot victim earns no kill ([§8.1](#81-pilot-victim-exclusion-v29)), but a ship killed by a player on foot still counts. |
+| `deaths` | `number` | `UnitDestroyed` events with this player as victim, from any killer. Dying as an on-foot pilot (for example to artillery) is not a death. |
+| `kd_ratio` | `number\|null` | `kills / deaths`, 2 dp. `null` when deaths = 0. |
+| `personal` | `object` | Personal combat stats (below) |
+| `assets` | `object` | `{ dealt, received }`: damage dealt and taken by AI units and buildings on this slot. Mines the player laid count in `personal` instead (v35+). |
+| `weapon_breakdown` | `object` | Weapon display name → `{ dealt, received, shots, hits, pvp_hits, self_hits, accuracy, pve_hits_est, hits_est, accuracy_est }`. `pvp_hits_est` appears only when the match recorded no `BulletHit`. Optional `range_hist` (v11+) and `range_pct_hist` (v12+): see the engagement-range fields in the contributions section. |
+| `loadout` | `object\|null` | Time per ship: `ships` (`{odf: {name, share, seconds}}`), `primary_ship` and `secondary_ship` (`{odf, name, share}`, secondary may be `null`), `ship_diversity`, `active_seconds`. `name` is the raw ODF stem. `null` when the player has no ticks. Display only. v4+. |
+| `per_ship_combat` | `array` | One row per ship flown, longest first: `{ ship, ship_name, time_seconds, kills, deaths, pvp_kills, pvp_deaths, pve_kills, pve_deaths, dealt, shots, hits, pvp_hits, accuracy, pvp_accuracy, dpm, kd }`. `ship_name` is the raw stem. `kd` is PvP kills over PvP deaths (`null` without PvP deaths). Mine damage and kills file under the laying ship. `thug_supply` reads its deaths. v4+. |
+| `hit_targets` | `object` | Victim name → `{ hits, damage }`: this player's `BulletHit` count on that player (self excluded) and the `rivalry_matrix` damage. The dashboard divides them for damage per hit. |
+| `bench_prefix` | `object` | On every row, only when `match.bench` fires: this row's combat stats, snipes and movement metrics cut at the time the benched player went quiet. Only VSR-T reads it. See [Terminal bench](#terminal-bench). v31+. |
 
 **`personal` object:**
 
 | Field | Type | Description |
 |---|---|---|
-| `dealt` | `number` | Total personal damage dealt (equals `pvp_dealt + pve_dealt + self_dealt` within ±0.1 rounding from `match.schema_version` 8 onward; pre-v8 the `self_*` term was silently folded into `pvp_dealt`). |
-| `received` | `number` | Total personal damage received (equals `pvp_received + pve_received + self_received` within ±0.1 rounding from `match.schema_version` 8 onward). |
-| `pvp_dealt` | `number` | Player-on-player subset of `dealt`. Row sum of `rivalry_matrix[name]` (`shooter > 0 ∧ victim > 0 ∧ shooter != victim`). Includes friendly-fire between humans; **excludes self-damage** (carved into `self_dealt` from `match.schema_version` 8). |
-| `pve_dealt` | `number` | `dealt − pvp_dealt − self_dealt`. Damage to AI units and world props in one bucket. |
-| `pvp_received` | `number` | Damage received from other humans. Column sum of `rivalry_matrix` for this victim. Self-damage excluded. |
-| `pve_received` | `number` | `received − pvp_received − self_received`. Damage received from AI units / world. |
-| `self_dealt` | `number` | **`match.schema_version` 8.** Self-inflicted damage (shooter == victim, e.g. Blink AOE splash on the firing ship — ~64.5% of all blink damage in the audit corpus). Carved out of `pvp_dealt` so the PvP/PvE attribution is honest. Pre-v8 matches default to 0. |
-| `self_received` | `number` | **`match.schema_version` 8.** Equal to `self_dealt` (same event from the victim side); both halves emitted for symmetry with the dealt/received pattern and to make the Reconcile view's row layout uniform. |
-| `enemy_dealt` | `number` | **`match.schema_version` 33.** Damage to the enemy side only: `enemy_pvp_dealt + enemy_pve_dealt`. Leaves out friendly units, loose scrap and props, which `dealt` / `pve_dealt` include. |
-| `enemy_pvp_dealt` | `number` | **v33.** Damage to enemy players (shooter side ≠ victim side). `pvp_dealt` minus friendly human fire. |
-| `enemy_pve_dealt` | `number` | **v33.** Damage to enemy AI units and structures (scavengers, extractors, turrets, empty hulls, buildings). |
-| `enemy_received` | `number` | **v33.** Damage taken from enemy shooters, players and their AI. Excludes self and friendly fire. |
-| `enemy_structure_dealt_late` | `number` | **v33.** The part of `enemy_pve_dealt` that hit enemy buildings in the last `STRUCTURE_LATE_SEC` (180 s) of the recording: the end-of-game base demolition. |
-| `friendly_pvp_dealt` | `number` | **v33.** Damage to own-team players (self excluded). |
-| `friendly_ai_dealt` | `number` | **v33.** Damage to own-team AI units and structures. |
-| `noteam_scrap_dealt` | `number` | **v33.** Damage to loose scrap (`npscr*`). Whose scrap it was is not recorded. |
-| `noteam_other_dealt` | `number` | **v33.** Damage to objects with no team (pools, props, powerup spawns), plus v1 `DamageDealt` events with no paired victim. The six `*_dealt` categories above plus `self_dealt` sum to `dealt` within ±0.5. |
-| `self_kills` | `number` | **`match.schema_version` 8.** Rare — count of `UnitDestroyed` where `killer == victim == this player's Steam64`. Carved out of `pvp_kills`. |
-| `self_deaths` | `number` | **`match.schema_version` 8.** Equal to `self_kills` by definition. |
-| `self_shots_hit` | `number` | **`match.schema_version` 8.** Count of `BulletHit` where `shooter == victim == this player's Steam64`. Carved out of `pvp_shots_hit` (the implicit `pve_shots_hit` is the remainder). |
-| `effective_pvp_kills` | `number` | **`match.schema_version` 13.** Assist-aware PvP kill credit. Each PvP `UnitDestroyed` is split among the shooters who damaged that victim within the `EFFECTIVE_KILL_WINDOW_SEC` (10s) window before the kill: `credit[s] = (1 − FLOOR)·dmg_share[s]`, plus `credit[finisher] += FLOOR` (`EFFECTIVE_KILL_FINISHER_FLOOR` = 0.30). Per-kill credit sums to 1.0, so **`Σ effective_pvp_kills` across the lobby equals `Σ pvp_kills`** (auditable invariant). Falls back to pure last-hit (`{finisher: 1.0}`) when no in-window damage is attributable (crush / mine / environmental). Drives the VSR-T `thug_kill_rate` axis (preferred over raw `pvp_kills`). Pre-v13 consumers default to `pvp_kills`. |
-| `pvp_assists` | `number` | **`match.schema_version` 13.** Count of PvP kills where this player contributed non-finisher credit above `EFFECTIVE_KILL_ASSIST_EPS` (1e-3). Display-only (the rating uses `effective_pvp_kills`). Pre-v13 defaults to 0. |
-| `net` | `number` | `dealt - received` |
-| `ratio` | `number\|null` | `dealt / received`. `null` when infinite (dealt > 0, received = 0). |
-| `shots_fired` | `number` | Total `BulletInit` count |
-| `shots_hit` | `number` | Total `BulletHit` count |
-| `accuracy` | `number` | `shots_hit / shots_fired` |
-| `fav_weapon` | `string` | Weapon name with highest dealt damage |
-| `weapons_used` | `number` | Count of distinct weapons with dealt damage |
+| `dealt` | `number` | Total personal damage dealt. Equals `pvp_dealt + pve_dealt + self_dealt` within ±0.1. |
+| `received` | `number` | Total personal damage taken. Equals `pvp_received + pve_received + self_received` within ±0.1. |
+| `pvp_dealt` | `number` | Damage to other human players: the row sum of `rivalry_matrix[name]` (`shooter > 0 ∧ victim > 0 ∧ shooter != victim`). Includes friendly fire between humans, excludes self-damage. |
+| `pve_dealt` | `number` | `dealt − pvp_dealt − self_dealt`: damage to AI units, buildings, loose scrap and props in one bucket. |
+| `self_dealt` | `number` | Self-inflicted damage (shooter == victim), for example Blink splash on the firing ship. v8+. |
+| `pvp_received` | `number` | Damage taken from other humans: the column sum of `rivalry_matrix` for this player. Self-damage excluded. |
+| `pve_received` | `number` | `received − pvp_received − self_received`: damage taken from AI units and the world. |
+| `self_received` | `number` | Always equal to `self_dealt` (the same event, victim side). v8+. |
+| `structure_dealt` | `number` | Damage to buildings of another faction. Credits every building hit when the shooter's faction is unknown or the match is a mirror. |
+| `enemy_dealt` | `number` | `enemy_pvp_dealt + enemy_pve_dealt`. Leaves out friendly units, loose scrap and props, which `dealt` and `pve_dealt` include. VSR-T's `enemy_damage_share` axis reads it. v33+. |
+| `enemy_pvp_dealt` | `number` | Damage to enemy players (shooter side ≠ victim side): `pvp_dealt` minus friendly human fire. v33+. |
+| `enemy_pve_dealt` | `number` | Damage to enemy AI units and structures (scavengers, extractors, turrets, empty hulls, buildings). v33+. |
+| `enemy_received` | `number` | Damage taken from enemy players and their AI. Excludes self and friendly fire. v33+. |
+| `enemy_structure_dealt_late` | `number` | The part of `enemy_pve_dealt` that hit enemy buildings in the last `STRUCTURE_LATE_SEC` (180 s) of the recording: the end-of-game base demolition. v33+. |
+| `friendly_pvp_dealt` | `number` | Damage to own-team players (self excluded). v33+. |
+| `friendly_ai_dealt` | `number` | Damage to own-team AI units and structures. v33+. |
+| `noteam_scrap_dealt` | `number` | Damage to loose scrap (`npscr*`). The owner is not recorded. v33+. |
+| `noteam_other_dealt` | `number` | Damage to objects with no team (pools, props, powerup spawns), plus v1 `DamageDealt` events with no paired victim. The six `*_dealt` categories above plus `self_dealt` sum to `dealt` within ±0.5. v33+. |
+| `net` | `number` | `dealt − received` |
+| `ratio` | `number\|null` | `dealt / received`, 2 dp. `null` when received = 0 and dealt > 0, `0` when both are 0. |
+| `shots_fired` | `number` | `BulletInit` count |
+| `shots_hit` | `number` | `BulletHit` count. On collector builds before 2026-10-17 the wire held hits on humans only, so this counts hits on humans for those matches (see [BulletHit](#bullethit)). |
+| `pvp_shots_hit` | `number` | Hits on other players (self excluded). v4+. |
+| `self_shots_hit` | `number` | `BulletHit` events where shooter == victim == this player. Not part of `pvp_shots_hit`. v8+. |
+| `accuracy` | `number` | `shots_hit / shots_fired`, 3 dp |
+| `pvp_accuracy` | `number` | `pvp_shots_hit / shots_fired`, 3 dp. v4+. |
+| `shots_hit_est` | `number` | Human hits plus non-human hits reconstructed from damage events ([§6](#6-datapoint-glossary), "Accuracy (estimated)"). v32+. |
+| `pve_shots_hit_est` | `number` | The reconstructed non-human part of `shots_hit_est`. v32+. |
+| `pvp_shots_hit_est` | `number` | Present only when the match recorded no `BulletHit` at all: PvP hits reconstructed from damage events. v32+. |
+| `accuracy_est` | `number` | `shots_hit_est / shots_fired`, 3 dp. The UI marks it `~`. v32+. |
+| `hits_est_source` | `string` | `wire` (non-human hits are on the wire), `damage_events` (reconstructed with this match's damage-per-hit ratio) or `fallback` (no in-match ratio). Mirrors `match.event_calibration.hits_est_source`. v32+. |
+| `pvp_kills` | `number` | Kills of other players (`kill_rivalry_matrix` row sum). v4+. |
+| `pve_kills` | `number` | `kills − pvp_kills − self_kills`, floored at 0. v4+. |
+| `pvp_deaths` | `number` | Deaths to other players. v4+. |
+| `pve_deaths` | `number` | `deaths − pvp_deaths − self_deaths`, floored at 0. v4+. |
+| `self_kills` | `number` | Rare. `UnitDestroyed` events with killer == victim == this player. Not part of `pvp_kills`. v8+. |
+| `self_deaths` | `number` | Always equal to `self_kills`. v8+. |
+| `effective_pvp_kills` | `number` | Assist-aware PvP kill credit, 2 dp. Shooters who damaged the victim in the `EFFECTIVE_KILL_WINDOW_SEC` (10 s) before the kill split `1 − EFFECTIVE_KILL_FINISHER_FLOOR` by damage share, and the finisher adds `EFFECTIVE_KILL_FINISHER_FLOOR` (0.30). With no damage in the window the finisher gets 1.0. Credit per kill sums to 1, so **`Σ effective_pvp_kills` across the lobby equals `Σ pvp_kills`**. Read by the `thug_kill_rate` builder in `scripts/elo.py` (falling back to `pvp_kills` before v13), which feeds `perf_axes`. VSR-T has not scored that axis since v2.14. v13+. |
+| `pvp_assists` | `number` | PvP kills where this player got non-finisher credit above `EFFECTIVE_KILL_ASSIST_EPS` (1e-3). Display only. v13+. |
+| `fav_weapon` | `string` | Weapon with the most damage dealt, `"—"` when none |
+| `weapons_used` | `number` | Distinct weapons that dealt damage |
+| `distance_buckets` | `object\|null` | `{ pvp, pve }`, each `{ close, mid, long, extreme }`: hit counts by range (0-50 / 50-150 / 150-400 / >400 m). `null` without range data. v11+. |
+| `time_low_health_pct` | `number\|null` | Share of ticks with a known hull ratio spent below `LOW_HEALTH_RATIO` (0.25). `null` without health data. v10+. |
+| `ammo_out_episodes` | `number` | Times ammo ran from above 0 to 0 (debounced). v10+. |
+| `hp_efficiency` | `number\|null` | `dealt` per point of hull lost. `null` when no hull was lost. v10+. |
+
+##### History
+
+- v35 (`PIPELINE_VERSION` 60): damage and kills from a laid mine moved from `assets.dealt` to the player who laid it, when that player had flown a carrier of the mine. Ratings moved, and `match.mine_attribution` audits the move.
+- v14 (v2.9): on-foot pilot victims stopped counting as kills or deaths. Those rows stay in `kills.feed` flagged `is_pilot_victim`.
+- v8: self-damage moved out of `pvp_dealt` into the `self_*` fields. Before v8, `pvp_dealt` includes self-damage and the `self_*` fields are absent (read them as 0).
 
 #### `faction_totals`
 
-Keyed by `"1"` and `"2"` (faction number as string).
+Keyed by `"1"` and `"2"` (team number as a string). The player filter recomputes it from the narrowed leaderboard: `total_dealt` becomes `player_dealt + asset_dealt`, and the estimate fields drop out.
 
 | Field | Type | Description |
 |---|---|---|
-| `player_dealt` | `number` | Sum of all players' personal dealt in this faction |
-| `pvp_dealt` | `number` | Player-on-player subset of `player_dealt` (sum of rivalry rows for faction Steam64s) |
-| `pve_dealt` | `number` | `player_dealt − pvp_dealt` — damage to AI units / world props |
-| `asset_dealt` | `number` | Sum of asset dealt for slots in this faction |
-| `total_dealt` | `number` | Total damage dealt by this faction (from running accumulator) |
-| `player_received` | `number` | Sum of all players' personal received |
-| `pvp_received` | `number` | Damage received from humans — sum of rivalry columns for faction Steam64s |
-| `pve_received` | `number` | `player_received − pvp_received` — damage received from AI / world |
-| `asset_received` | `number` | Sum of asset received for slots in this faction |
-| `total_received` | `number` | Total damage received by this faction |
-| `shots` | `number` | Total shots fired by this faction |
-| `hits` | `number` | Total shots hit by this faction |
+| `player_dealt` | `number` | Sum of `personal.dealt` for the team's players |
+| `pvp_dealt` | `number` | Sum of the team's `rivalry_matrix` rows |
+| `pve_dealt` | `number` | `player_dealt − pvp_dealt`, floored at 0. Self-damage lands here, unlike `personal.pve_dealt`. |
+| `asset_dealt` | `number` | Sum of `assets.dealt` for the team's slots |
+| `total_dealt` | `number` | All damage dealt from the team's slots, players and AI |
+| `player_received` | `number` | Sum of `personal.received` for the team's players |
+| `pvp_received` | `number` | Sum of the team's `rivalry_matrix` columns |
+| `pve_received` | `number` | `player_received − pvp_received`, floored at 0 |
+| `asset_received` | `number` | Sum of `assets.received` for the team's slots |
+| `total_received` | `number` | All damage taken by the team's slots |
+| `shots` | `number` | Shots fired by the team's players |
+| `hits` | `number` | `BulletHit` count for the team's players |
 | `accuracy` | `number` | `hits / shots` |
+| `hits_est` | `number` | Sum of `personal.shots_hit_est`. v32+. |
+| `accuracy_est` | `number` | `hits_est / shots`. v32+. |
 
 #### `rivalry_matrix`
 
-A nested object: `{ "ShooterName": { "VictimName": damageAmount } }`. Only contains entries where both shooter and victim are players (not skipped).
+A nested object: `{ "ShooterName": { "VictimName": damageAmount } }`, 1 dp. Only player-on-player damage, friendly fire included, self-damage excluded (v8+). With one player selected the filter keeps that player's row. With several, it keeps selected shooters against selected victims.
 
 #### `top_rivalries[]`
 
-Top 5 bidirectional player pairs, sorted by total mutual damage.
+Top 5 player pairs by total damage in both directions, ties broken by name. The filter keeps pairs that include the selected player, or pairs where both players are selected.
 
 | Field | Type | Description |
 |---|---|---|
@@ -1175,130 +1261,149 @@ Top 5 bidirectional player pairs, sorted by total mutual damage.
 
 #### `odf_map`
 
-Top-level per-match object mapping raw ODF strings to their best human-readable name. The pipeline's source of truth for ODF resolution; the Raw Data Browser and other downstream consumers read this rather than re-running the resolver chain.
+Maps every raw ODF string in the match to a display name. It is the pipeline's single answer for ODF names, so the Raw Data Browser and other consumers read it instead of re-running the resolvers. Match-global.
 
 | Property | Notes |
 |---|---|
-| Keys | Raw ODF strings exactly as they appear in the binpb wire format, including the `.odf` suffix. |
-| Values | Resolved display name via `prettify_odf` — (1) weapons via `build_weapon_name_resolver` (the `Weapon.*` ordName / objectClass / leaderName / explosion chain, then the **child-ODF reverse map** below), (2) any other game object via `build_unit_name_resolver` (`GameObjectClass.unitName` across `Vehicle`, `Building`, `Powerup`, `Pilot`, `Ordnance`), (3) title-cased form of the raw stem as a last-resort fallback for ODFs the DB does not recognize. |
-| Child-ODF reverse map | **`PIPELINE_VERSION` 49.** Mines, dispensed payloads, charge levels and impact explosions deal damage under their own ODF, so the wire reports `xseekvsrxpl` where the player fired a `gseekervsr` — 88 such stems carried ~15% of corpus weapon damage as raw text. `build_child_odf_reverse_map()` walks every named weapon's reference graph (the `xpl*` family, `explosionName`, `payloadName`, `launchOrd`, `ordName<N>`, `altName`, nested `Expl*.ExplosionClass.classLabel`) up to 3 hops and claims the stems it reaches, skipping any stem that has its own `unitName` or is itself a named weapon. Shared assets are decided by a deterministic chain (fewest hops → stem-prefix similarity → majority → alphabetical); the six generic wreck explosions (`xvehxpl`, `xcarxpl`, `xsgnxpl`, `xpwrxpl`, `_e` variants, `kamixpl`) get curated labels from `GENERIC_EXPLOSION_NAMES` instead, checked first. Display-only — explosion stems carry zero shots/hits, so no VSR-T axis moves. Full derivation: `DEVELOPER_GUIDE.md` §4. |
-| Disambiguation | Same-name collisions inside a match (e.g. multiple "Pulse" weapons or stock + `_vsr` "Scavenger") resolve as `Name (raw_stem)` via the shared `disambiguate_names` helper. The reverse map renames but never merges, so a child sharing its parent's name picks up the suffix on both rows (`FAF Msl (fafmsl_c)` + `FAF Msl (xfafmsl)`). |
-| Population | Every `*_odf` field encountered in the match: `BulletInit.ordnance_odf`, `BulletHit.{ordnance_odf, victim_odf, shooter_odf}`, `DamageDealt.ordnance_odf`, `DamageReceived.ordnance_odf`, `UnitDestroyed.{killer_odf, victim_odf}`, and `PlayerState.odf`. Typically 10-50 entries per match. |
-| Consumers | Primarily [js/raw-browser.js](../js/raw-browser.js) for inline ODF resolution in the Decoded tier. `kills.by_vehicle[].name` is routed through the same `prettify_odf` chain so it always agrees with `odf_map`. |
-| Filter contract | **Match-global, always-unfiltered.** See `.cursor/rules/filter-contract.mdc`. |
+| Keys | Raw ODF strings exactly as on the wire, `.odf` suffix included. |
+| Values | `prettify_odf()` tries, in order: (1) the weapon resolver `build_weapon_name_resolver` (ordnance `ordName`, dispenser `objectClass`, `leaderName`, dispensed-vehicle explosions, then the **child-ODF reverse map** below), (2) `GameObjectClass.unitName` through `build_unit_name_resolver`, across every ODF DB category, (3) the title-cased raw stem. A weapon that only weapon mines carry reads as the player weapon that lays the mine (`build_mine_weapon_owners()`). |
+| Child-ODF reverse map | Mines, dispensed payloads, charge levels and impact explosions deal damage under their own ODF, so the wire reports `xseekvsrxpl` where the player fired a `gseekervsr`. `build_child_odf_reverse_map()` walks each named weapon's references (`CHILD_REF_FIELDS`: the `xpl*` family, `explosionName`, `payloadName`, `launchOrd`, `ordName<N>`, `altName`, plus a nested `Expl*.ExplosionClass.classLabel`) up to `CHILD_MAP_MAX_HOPS` (3) and claims the stems it reaches. It skips stems with their own `unitName` and stems that are named weapons. A shared asset goes to the claimant with the fewest hops, then the closest stem prefix, then the majority, then alphabetical order. The seven generic wreck explosions in `GENERIC_EXPLOSION_NAMES` (`xvehxpl`, `xcarxpl`, their `_e` variants, `xsgnxpl`, `xpwrxpl`, `kamixpl`) get curated names, checked first. Display only: explosion stems carry no shots or hits, so no rating moves. Derivation: `DEVELOPER_GUIDE.md` §4. |
+| Disambiguation | `disambiguate_names` renders a same-name collision inside one match as `Name (raw_stem)`, for example two "Pulse" weapons or stock and `_vsr` "Scavenger". The reverse map renames but never merges, so a child sharing its parent's name gets the suffix on both rows (`FAF Msl (fafmsl_c)` and `FAF Msl (xfafmsl)`). |
+| Population | `BulletInit.ordnance_odf` and `BulletHit.ordnance_odf` (player shooters), `BulletHit.{victim_odf, shooter_odf}`, `DamageDealt.ordnance_odf`, `UnitDestroyed.{killer_odf, victim_odf}`, `UnitSniped.{shooter_odf, victim_odf}`, `PickupPowerup.{powerup_odf, picker_odf}`, `PlayerState.odf`, `BuildEvent.build_odf` (normalized to the `.odf` form), and any `structures` instance ODF the event stream never named. |
+| Consumers | Mainly [js/raw-browser.js](../js/raw-browser.js), for inline names in the Decoded tier. `kills.by_vehicle[].name` uses the same `prettify_odf` chain, so the two always agree. |
 
 ```json
 {
-  "chaingun_c.odf": "Chain Gun",
+  "chain_c.odf": "Chain Gun",
   "ivscav_vsr.odf": "Scavenger (ivscav_vsr)",
   "apsnipvsr.odf": "ISDF Pulse Rifle Powerup"
 }
 ```
 
+History: `PIPELINE_VERSION` 55 named mine-only weapons after the weapon that lays the mine. `PIPELINE_VERSION` 49 added the child-ODF reverse map. Before it, 88 child stems carrying about 15% of corpus weapon damage showed as raw text.
+
 #### `weapon_meta[]`
 
-Per-weapon statistics for the match, sorted by total damage (descending).
+Per-weapon totals for player-fired weapons, sorted by total damage (descending, ties by name). A weapon appears when it dealt damage or fired a shot. Under the player filter the dashboard recomputes it from the narrowed `weapon_breakdown`, keyed by display name, without `odf` or the estimate fields.
 
 | Field | Type | Description |
 |---|---|---|
-| `weapon` | `string` | Human-readable weapon name |
+| `weapon` | `string` | Display name |
 | `odf` | `string` | Raw ODF identifier |
-| `total_damage` | `number` | Total damage dealt with this weapon |
-| `total_shots` | `number` | Total times fired |
-| `total_hits` | `number` | Total times connected |
+| `total_damage` | `number` | Damage dealt with this weapon |
+| `total_shots` | `number` | Times fired |
+| `total_hits` | `number` | `BulletHit` count |
 | `accuracy` | `number` | `total_hits / total_shots` |
-| `users` | `number` | Number of distinct players who used this weapon |
+| `total_hits_est` | `number` | Hits including reconstructed non-human hits. v32+. |
+| `accuracy_est` | `number` | `total_hits_est / total_shots`. v32+. |
+| `users` | `number` | Distinct players who dealt damage with it |
 
 #### `timeline`
 
-Damage over time in 10-second buckets.
+Damage dealt over time in 10-second buckets from the first event. The player filter narrows `by_player` and leaves `by_faction` whole.
 
 | Field | Type | Description |
 |---|---|---|
-| `bucket_seconds` | `number` | Bucket size (always 10) |
-| `labels` | `string[]` | Time labels in `M:SS` format |
-| `by_player` | `object` | Player name → array of damage values per bucket |
-| `by_faction` | `object` | `"1"` / `"2"` → array of damage values per bucket |
+| `bucket_seconds` | `number` | `TIMELINE_BUCKET_SECONDS` (10) |
+| `labels` | `string[]` | Bucket start times as `M:SS` |
+| `by_player` | `object` | Player name → damage per bucket, laid-mine damage included |
+| `by_faction` | `object` | `"1"` / `"2"` → damage per bucket from the team's slots, players and AI |
 
 #### `asset_damage`
 
-AI and structure damage attribution.
+Damage dealt and taken by AI units and buildings, grouped by the slot that owns them. The player filter narrows `by_player`, and the dashboard re-sums `by_faction` from the narrowed rows.
 
 | Field | Type | Description |
 |---|---|---|
-| `by_player` | `object` | Player name → `{ dealt, received }` |
+| `by_player` | `object` | Slot owner's name → `{ dealt, received }`. Slots with no asset damage are left out. |
 | `by_faction` | `object` | `"1"` / `"2"` → `{ dealt, received }` |
 
 #### `kills`
 
-Kill/death data from UnitDestroyed events. After Phase 3, only **real-vehicle** destructions reach this block — powerup pickups, powerup/crate destructions, and deployable destructions are routed away by the four-way classification (see `.cursor/rules/data-schema.mdc` "UnitDestroyed Four-Way Classification" + [§8 UnitDestroyed Classification & Powerup Economy](#8-unitdestroyed-classification-powerup-economy)).
+Kill and death data for real vehicles, structures and soldiers from `UnitDestroyed`. The four-way classification in [§8 UnitDestroyed Classification & Powerup Economy](#8-unitdestroyed-classification-powerup-economy) sends deployables, powerup pickups and powerup destructions to their own blocks first. Rows with every attribution field zero or empty are dropped. The player filter narrows `feed` (rows where the player killed or died), `leaderboard` and `kill_rivalry_matrix`. `by_vehicle` is match-global.
 
 | Field | Type | Description |
 |---|---|---|
-| `leaderboard` | `array` | Sorted by kills descending. Each: `{ player_id, name, kills, deaths, kd_ratio }` |
-| `feed` | `array` | Chronological kill events. Each: `{ tick, killer, killer_team, killer_in_game_nick, killer_odf, victim, victim_team, victim_in_game_nick, victim_odf, is_pilot_victim, assists }`. `is_pilot_victim` (**`match.schema_version` 14**, v2.9) is `true` when the destroyed unit was an on-foot pilot ODF; these rows stay in the feed (UI renders a muted `pilot` badge) but are excluded from every kill/death aggregation — see [§8.1 Pilot-victim exclusion](#81-pilot-victim-exclusion-v29). Pre-v14 entries lack the field (default `false`). `killer_team` / `victim_team` are raw uint slots (1-10, or 0 for unattributed) carried through from the proto so winner-inference can attribute kills to a faction without re-deriving identity from the display string. The `killer` / `victim` display strings fall back to `"Team 1"` / `"Team 2"` (faction-aligned) when no Steam64 is present, `"Self"` when the victim died on foot in a pilot ODF and the killer is fully unattributed, and `"World"` otherwise. `assists` (**`match.schema_version` 13**) is a list of non-finisher contributors to a PvP kill — `[{ name, steam64, share }]` sorted by descending damage `share` (0-1, the player's `effective_pvp_kills` credit for that kill); empty for PvE / unattributed kills and on pre-v13 data. See [`personal.effective_pvp_kills`](#leaderboard) for the credit model. Pure-noise rows (every attribution field zero/empty) are dropped during pipeline aggregation. |
-| `by_vehicle` | `array` | Vehicle types destroyed, sorted by count descending. Each: `{ odf, name, count }`. `name` is resolved via the same `prettify_odf` chain that powers `odf_map`. Capped to top 15 after filtering ignored ODFs (see `VEHICLE_DESTRUCTION_IGNORE_ODFS` in `scripts/process_stats.py`). |
-| `kill_rivalry_matrix` | `object` | Nested `{ "KillerName": { "VictimName": killCount } }`. Only player-on-player kills. |
+| `leaderboard` | `array` | Players with at least one kill or death, sorted by kills descending. Each: `{ player_id, name, kills, deaths, kd_ratio }` |
+| `feed` | `array` | Chronological kill events (fields below) |
+| `by_vehicle` | `array` | Destroyed object types by count, descending. Each: `{ odf, name, count }`, with `name` from the same `prettify_odf` chain as `odf_map`. Pilot victims are not counted. Capped at the top 15 after dropping `VEHICLE_DESTRUCTION_IGNORE_ODFS` (`apserv_vsr.odf`). |
+| `kill_rivalry_matrix` | `object` | `{ "KillerName": { "VictimName": killCount } }`. Player-on-player kills only, no self-kills or pilot victims. |
 
-#### `pickups` (Phase 3)
-
-Crate / pod pickups from `PickupPowerup` events (new-schema only). Always emitted; populated only when `has_pickup_data: true`.
+**`kills.feed[]` entry.**
 
 | Field | Type | Description |
 |---|---|---|
-| `has_pickup_data` | `bool` | `true` iff the match contains at least one `PickupPowerup` event. `false` for pre-Phase-3 sessions. |
-| `feed` | `array` | Chronological pickup events. Each: `{ tick, picker, picker_in_game_nick, picker_odf, powerup_odf, powerup_name, powerup_team }`. AI pickers labeled as `"Team N"`. |
-| `feed[].powerup_name` | `string` | Disambiguated display name (e.g. `"Chain Gun Powerup"`), suffixed with " Powerup" to distinguish the pod from the same-named weapon ordnance. Resolution order: DB Powerup `unitName` -> stripped-vsr Powerup `unitName` -> weapon name -> stripped-vsr weapon name -> title-cased stem. Empty string for empty `powerup_odf`. |
-| `by_player` | `array` | Per-player counts. Each: `{ name, count }`, sorted descending. |
-| `by_odf` | `array` | Per-powerup counts. Each: `{ odf, name, count }`, sorted descending. `name` via `prettify_odf`. |
-| `totals` | `object` | `{ total, team_1, team_2, ai }` — match-global counts; `ai` is pickups by non-player units. |
+| `tick` | `number` | Game tick |
+| `killer`, `victim` | `string` | Display name. Without a Steam64, the slot gives `"Team 1"` / `"Team 2"`. A killer with no slot is `"Self"` when the victim is an on-foot pilot and `"World"` otherwise. A victim with no slot is `"World"`. |
+| `killer_team`, `victim_team` | `number` | Raw slot (1-10, 0 when unattributed), so winner inference and faction badges can place a kill without parsing the display string. |
+| `killer_in_game_nick`, `victim_in_game_nick` | `string\|null` | Same rule as `leaderboard[].in_game_nick`. `null` for non-players. |
+| `killer_odf`, `victim_odf` | `string` | Raw ODFs |
+| `is_pilot_victim` | `bool` | `true` when the destroyed unit was an on-foot pilot. The row stays in the feed with a muted `pilot` badge and counts toward no kill or death ([§8.1 Pilot-victim exclusion](#81-pilot-victim-exclusion-v29)). v14+, read a missing field as `false`. |
+| `assists` | `array` | `[{ name, steam64, share }]`: non-finisher contributors to a PvP kill, by descending `share` (their [`personal.effective_pvp_kills`](#leaderboard) credit for this kill, 4 dp). Empty for PvE and unattributed kills. v13+. |
+| `killer_via_mine` | `bool` | Present, and `true`, only when the kill moved from a mine entity to the player who laid it. The dashboard draws a `mine` chip. v35+. |
+| `victim_handle` | `number` | Engine handle of the destroyed object, present only when non-zero. The `structures` pass matches it against gun-tower build handles (`PIPELINE_VERSION` 62+). |
 
-#### `powerup_destructions` (Phase 3)
+#### `pickups`
 
-Powerups/crates destroyed in real combat (not picked up). Effectively denies the enemy economy by removing the pickup before someone could grab it. Sourced from `UnitDestroyed` events with `victim_odf in KNOWN_POWERUP_ODFS` AND `killer_team != 0`. Populated for both old and new schema (the team-zero filter discriminates regardless of source).
-
-| Field | Type | Description |
-|---|---|---|
-| `feed` | `array` | Chronological powerup/crate destruction events. Each: `{ tick, killer, killer_in_game_nick, killer_odf, powerup_odf, powerup_name, powerup_team }`. |
-| `feed[].powerup_name` | `string` | Same disambiguated display name as `pickups.feed[].powerup_name` (see above). |
-| `by_player` | `array` | Per-killer counts. Each: `{ name, count }`. |
-| `by_odf` | `array` | Per-powerup counts. Each: `{ odf, name, count }`. |
-| `totals` | `object` | `{ total, team_1, team_2 }`. |
-
-#### `deployable_destructions` (Phase 3)
-
-Mine / deployable utility destructions. No `feed` (engine emits a lot of self-detonation noise). Both schemas populate this block.
+Crate and pod pickups from `PickupPowerup` events. Always emitted. Sessions recorded before the collector added the event (April 2026) have an empty block. The engine fires repeated events while a unit sits on a powerup, so the pipeline keeps one per `(picker, powerup_odf, powerup_team)` within `PICKUP_DEDUP_GAP_TICKS` (60 ticks, 3 s). Details in §8. The player filter narrows `feed` (on `picker`) and `by_player`. The rest is match-global.
 
 | Field | Type | Description |
 |---|---|---|
-| `by_player` | `array` | Per-killer counts. Each: `{ name, count }`. |
-| `by_odf` | `array` | Per-deployable counts. Each: `{ odf, name, count }`. |
-| `totals` | `object` | `{ total }`. |
+| `has_pickup_data` | `bool` | `true` when the match has at least one `PickupPowerup` event, kept or deduplicated |
+| `feed` | `array` | Chronological pickups. Each: `{ tick, picker, picker_in_game_nick, picker_odf, powerup_odf, powerup_name, powerup_team }`. An AI picker reads `"Team <picker_team>"`, using the raw slot. |
+| `feed[].powerup_name` | `string` | `powerup_display_name()`: the DB Powerup `unitName`, then the same for the stem without its VSR suffix, then the weapon name (plain, then suffix-stripped), then the title-cased stem. Adds `" Powerup"` unless already there, so `"Chain Gun Powerup"` differs from the Chain Gun weapon. Empty for an empty `powerup_odf`. |
+| `by_player` | `array` | Pickups per human picker, descending. Each: `{ name, count }` |
+| `by_odf` | `array` | Pickups per powerup, descending. Each: `{ odf, name, count }`, `odf` lowercased, `name` from `powerup_display_name()`. |
+| `totals` | `object` | `{ total, team_1, team_2, ai }`. Team counts are human pickups; `ai` counts pickups with no Steam64. |
 
-#### `snipes` (Phase 3)
+#### `powerup_destructions`
 
-Pilot snipes from `UnitSniped` events. Phase 3 enriched the proto event with shooter / victim context; pre-Phase-3 sessions still produce `feed` entries but with empty `sniper_odf` / `victim_odf` strings (protobuf defaults).
+Powerups and crates a unit shot before anyone picked them up: `UnitDestroyed` events whose `victim_odf` is in the powerup set (`_load_known_powerup_odfs()`, see §8) with `killer_team != 0`. The block fills the same way on every schema. The player filter narrows `feed` (on `killer`) and `by_player`.
 
 | Field | Type | Description |
 |---|---|---|
-| `feed` | `array` | Chronological snipe events. Each: `{ tick, sniper, sniper_in_game_nick, sniper_odf, victim, victim_in_game_nick, victim_odf }`. |
-| `by_player` | `array` | Per-sniper counts. Each: `{ name, count }`. |
-| `totals` | `object` | `{ total, team_1, team_2 }`. |
+| `feed` | `array` | Chronological destructions. Each: `{ tick, killer, killer_in_game_nick, killer_odf, powerup_odf, powerup_name, powerup_team }`. A killer without a Steam64 reads `"Team <killer_team>"`. |
+| `feed[].powerup_name` | `string` | Same display name as `pickups.feed[].powerup_name` |
+| `by_player` | `array` | Destructions per human killer. Each: `{ name, count }` |
+| `by_odf` | `array` | Destructions per powerup. Each: `{ odf, name, count }`, `name` from `powerup_display_name()`. |
+| `totals` | `object` | `{ total, team_1, team_2 }`. `total` counts every row, team counts only human killers. |
 
-**Identity provenance.** Both `feed[].sniper` and `feed[].victim` (and the `by_player[].name` rollup) are **slot-derived nicknames** — the pipeline resolves them from `header.teamnum_to_s64[shooter_team]` and `header.teamnum_to_s64[victim_team]`, then nick-resolves through `s64_to_nick` / `known_players`. The wire-level `UnitSniped.shooter` and `UnitSniped.victim` Steam64 fields are **ignored** because the statsgate collector through ~2026-05-04 had a copy-paste bug at `stat_client.cpp:273` that poisoned `shooter` (overwrote it with the victim's Steam64) and never wrote `victim` (left it at protobuf default `0`). See [`§ UnitSniped`](#unitsniped) for the full erratum and [`_sniper_investigation/DIAGNOSIS.txt`](../_sniper_investigation/DIAGNOSIS.txt) for the evidence chain. The slot-derivation strategy is forward-compatible: when fixed-collector sessions arrive, no code changes are needed because the slot fields are correct under both collectors. `feed[].victim_in_game_nick` is now reliably non-null for victims whose in-game alias differs from their canonical name (it was always `null` pre-fix because `victim` Steam64 was always `0`). When a slot has no `s64_to_nick` mapping (e.g. AI shooter, slot recycled mid-match), the renderer falls back to the literal string `"Team {N}"` for that side of the entry.
+#### `deployable_destructions`
+
+Destroyed deployables listed in `KNOWN_DEPLOYABLE_ODFS` (today only the flame mine `fball2c.odf`). There is no `feed`, because the engine reports many self-detonations. The block fills the same way on every schema. The player filter narrows `by_player`.
+
+| Field | Type | Description |
+|---|---|---|
+| `by_player` | `array` | Destructions per human killer. Each: `{ name, count }` |
+| `by_odf` | `array` | Destructions per deployable. Each: `{ odf, name, count }`, `name` from `prettify_odf`. |
+| `totals` | `object` | `{ total }`, every killer included |
+
+#### `snipes`
+
+Pilot snipes from `UnitSniped` events. Sessions recorded before the collector added the shooter and victim fields (April 2026) carry only `tick`, so their rows read `"Team 0"` with empty `sniper_odf` / `victim_odf`. The player filter narrows `feed` (rows where the player sniped or was sniped) and `by_player`. `totals` is match-global.
+
+| Field | Type | Description |
+|---|---|---|
+| `feed` | `array` | Chronological snipes. Each: `{ tick, sniper, sniper_in_game_nick, sniper_odf, victim, victim_in_game_nick, victim_odf }` |
+| `by_player` | `array` | Snipes per human sniper. Each: `{ name, count }` |
+| `totals` | `object` | `{ total, team_1, team_2 }` |
+
+**Identity comes from slots.** `sniper` and `victim` (and `by_player[].name`) resolve `shooter_team` and `victim_team` through the match's slot-to-Steam64 map, then to the display name. The pipeline ignores the wire `UnitSniped.shooter` and `UnitSniped.victim` Steam64s. In the statsgate collector through about 2026-05-04, a copy-paste bug at `stat_client.cpp:273` wrote the victim's Steam64 into `shooter` and never wrote `victim` (left at `0`). The slot fields are correct under both collectors, so fixed-collector sessions need no code change. A slot with no player reads `"Team <slot>"`. Full erratum in [`§ UnitSniped`](#unitsniped).
 
 #### `positioning`
 
-Player movement analytics derived from `UpdateTick` events. Captured positions are downsampled to **1 Hz** in the processed JSON regardless of source `tick_rate`. When a session has no `UpdateTick` events, the block is still emitted with `has_position_data: false` and empty `players`.
+Player movement analytics from `UpdateTick` events, built by `_compute_positioning()` in `scripts/process_stats.py`. Positions are downsampled to 1 Hz per player whatever the source `tick_rate`. A session with no `UpdateTick` events still gets the block, with `has_position_data: false` and empty `players`.
 
-The 3D replay additionally reads `data/processed/replay/<match_id>.bin.gz` (`PIPELINE_VERSION` 54): every non-placeholder `UpdateTick` at the recording's own `tick_rate` (20 Hz on current sessions, 30 Hz on Power Struggle). The 1 Hz trail above is unchanged and remains the input for ratings, heatmaps, and the dashboard. A missing sidecar falls back to that 1 Hz trail. Gzip-wrapped little-endian `VTR1`: `uint16` version + player count, then per player a utf-8 name and packed samples (`float32` t/x/y/z/speed, `uint8` hp/ammo/target; hp/ammo `255` = no cap). `t` is `(tick − min_tick) / tick_rate`. Not in the match JSON, not in contributions, not a rating input.
+The block passes through the per-match player filter unchanged. The Positioning tab (`renderPositioningTab()` in `js/app.js`) narrows `players` at render time and keeps the full block for heatmap backdrops and spawn markers.
+
+The 3D replay also reads a native-rate sidecar, `data/processed/replay/<match_id>.bin.gz`: every non-placeholder `UpdateTick` at the recording's own `tick_rate` (20 Hz on current sessions, 30 Hz on Power Struggle). The 1 Hz trail stays the input for ratings, heatmaps and the dashboard, and the replay falls back to it when the sidecar is missing. The file is gzip-wrapped little-endian `VTR1`: `uint16` version and player count, then per player a `uint16` name length, a utf-8 name, a `uint32` sample count and 23-byte samples (`float32` t/x/y/z/speed, `uint8` hp/ammo/target). hp/ammo `255` means no ship cap, speed is NaN when the sample had none, and `t` is `(tick − min_tick) / tick_rate`. The sidecar is not in the match JSON or contributions and is not a rating input.
 
 ##### Axis Convention
 
 - **+X = East, −X = West**
 - **+Y = Up, −Y = Down**
 - **+Z = North, −Z = South** (developer-confirmed)
-- Left-handed, Y-up. All distance / path / hull math is horizontal-only: `dist = sqrt(dx² + dz²)`.
+- Left-handed, Y-up. All distance, path and hull math is horizontal: `dist = sqrt(dx² + dz²)`.
 - Rendering: screen-X = world-X (east right), screen-Y = `−world-Z` (north up).
 
 ##### Top-level fields
@@ -1306,39 +1411,39 @@ The 3D replay additionally reads `data/processed/replay/<match_id>.bin.gz` (`PIP
 | Field | Type | Description |
 |---|---|---|
 | `has_position_data` | `boolean` | `true` when the session contained `UpdateTick` events |
-| `has_target_lock_data` | `boolean` | `true` iff any `PlayerState.has_target=true` sample was observed in the match. `false` for pre-schema matches AND for new-schema matches where no player ever activated target mode. Distinguishes "no data" from "0% lock" in the UI (see T-Key Usage subsection below) |
-| `sample_rate_hz` | `number` | Always 1 (downsample target) |
-| `match_sample_count` | `number` | Total seconds covered by any player (drives animation duration) |
-| `map_bounds` | `object` | `{ min: {x, z}, max: {x, z} }`. 2D reference frame used for `heatmap_grid_xz` binning and all canvas projections. Sourced from `terrain_bounds` when the header provides it, otherwise from observed player extents. `null` when `has_position_data: false` |
-| `map_bounds_source` | `string \| null` | `"terrain"` when `map_bounds` came from the header, `"observed"` when derived from player extents, `null` when `has_position_data: false`. Lets frontends label tooltips / axis ticks as absolute-map vs. match-relative |
-| `terrain_bounds` | `object \| null` | Full 3D `{ min: {x, y, z}, max: {x, y, z} }` from `StatHeader.terrain_*` (+X East, +Y Up, +Z North). `null` for pre-schema sessions. Mirrored onto the `match` object for convenience |
-| `map_diagonal` | `number` | Horizontal distance between `map_bounds` min/max. Used to gate faction-tint overlays |
-| `base_separation` | `number` | Floored internal scaling value `max(computed_centroid_dist, 500, observed_max_range × 0.3)`. Drives `R_base = 0.15 × base_separation` for `time_in_base_pct` heuristics. **Not** the user-facing measurement — see `base_to_base_distance` |
-| `base_to_base_distance` | `number \| null` | Raw horizontal distance between Team 1 and Team 2 spawn centroids, no floor applied. `null` when either team has zero players. This is the "how far apart are the bases" measurement. Mirrored onto the `match` object |
-| `observed_max_range` | `number` | Max horizontal distance any player reached from their personal spawn |
-| `p99_speed` | `number` | 99th percentile of per-step speeds (non-teleport filtered) — used for diagnostics |
-| `teleport_threshold` | `number` | Self-calibrated: `max(300, p99_speed × 2)` u/s |
-| `team_base` | `object` | `"1"` / `"2"` → `{ centroid: {x, z}, radius }` or `null` for an empty team |
-| `players` | `object` | Player name → per-player positioning block (see below) |
+| `has_target_lock_data` | `boolean` | `true` when any sample had `PlayerState.has_target=true`. `false` for pre-schema matches and for matches where nobody used target lock, so the UI can tell "no data" from "0%" (see T-Key Usage) |
+| `sample_rate_hz` | `number` | Always 1 |
+| `match_sample_count` | `number` | Latest `last_seen_sec` across players, plus one. Drives animation length |
+| `map_bounds` | `object` | `{ min: {x, z}, max: {x, z} }`, the 2D frame for `heatmap_grid_xz` and every canvas projection. From `terrain_bounds` when the header has them, else observed player extents. `null` when `has_position_data: false` |
+| `map_bounds_source` | `string \| null` | `"terrain"` or `"observed"`, naming the source of `map_bounds`. `null` when `has_position_data: false`. Lets renderers label axes as absolute-map or match-relative |
+| `terrain_bounds` | `object \| null` | 3D `{ min: {x, y, z}, max: {x, y, z} }` from `StatHeader.terrain_*`. `null` for pre-schema sessions. Mirrored on the `match` object |
+| `map_diagonal` | `number` | Horizontal distance between the `map_bounds` corners. No page reads it today |
+| `base_separation` | `number` | Internal scale value, `max(computed_centroid_dist, 500, observed_max_range × 0.3)`. No positioning metric reads it (see `base_separation` derivation). The base gap to show users is `base_to_base_distance` |
+| `base_to_base_distance` | `number \| null` | Horizontal distance between the Team 1 and Team 2 spawn centroids, no floor. `null` when either team has no players. Mirrored on the `match` object |
+| `observed_max_range` | `number` | Farthest horizontal distance any player reached from their own spawn |
+| `p99_speed` | `number` | 99th percentile of per-step speeds at or below 300 u/s. Diagnostic |
+| `teleport_threshold` | `number` | `max(300, p99_speed × 2)` u/s |
+| `team_base` | `object` | `"1"` / `"2"` → `{ centroid: {x, z}, radius }`, or `null` for an empty team. `radius` is the RMS distance of the team's spawns from the centroid, 150 with fewer than two spawns |
+| `players` | `object` | Player name → per-player block |
 
 ##### Per-player block
 
 | Field | Type | Description |
 |---|---|---|
-| `spawn` | `{x, y, z}` | Median of first 3 **kept** samples — robust against tick-0 jitter. A leading 1 Hz sample that teleport-jumps to the next sample (collector `PlayerState.position` unset at origin / mid-map) is dropped before this median, so it is not one of the three. |
-| `personal_base_radius` | `number` | Clip of `team_radius × 1.1` to the `[100, 400]` range; 150 fallback |
-| `sample_count` | `number` | Per-player kept-sample count (may be less than `match_sample_count` for late joiners / early disconnects) |
+| `spawn` | `{x, y, z}` | Component-wise median of the first 3 **kept** samples, taken after the leading teleport prefix is dropped (pipeline step 1b) |
+| `personal_base_radius` | `number` | `team_radius × 1.1` clipped to `[100, 400]`. `team_radius` falls back to 150 (so 165 here) when the team has fewer than two spawns or the player's slot is unknown |
+| `sample_count` | `number` | Kept samples for this player. Lower than `match_sample_count` for late joiners and early leavers |
 | `first_seen_sec` | `number` | First `trail.t[]` value |
 | `last_seen_sec` | `number` | Last `trail.t[]` value |
 | `metrics` | `object` | Derived metrics (see below) |
-| `trail` | `object` | Downsampled position arrays + segment breaks. **v28:** death-tick placeholders are skipped before the 1 Hz gate — the engine parks a dying unit at `(0,0,0)` with negative `health` for exactly one tick, and 729 such samples across 134 matches used to survive the downsample as phantom points at map centre. The skip runs ahead of the gate so `position_last_kept_tick` does not advance and the next real sample is still kept. |
-| `ship_timeline` | `object` | **v25.** `{ t: number[], odf: string[] }` — parallel arrays of **full-rate** `UpdateTick.PlayerState.odf` transitions (not 1 Hz). `t[i]` is seconds from match start (`min_tick`), 0.1 s precision; `odf[i]` is the verbatim wire ODF (an `odf_map` key). First entry is the first non-empty ODF seen; a new row only when the ODF changes (typically tens of entries per player). Empty arrays when the player had no non-empty ODF. Display-only — consumed by `_map-analysis/render/js/replay-ship-tracker.js` so the 3D replay labels the ship the player is actually in. Pre-v25 matches have no field (the tracker falls back to sparse kill/pickup/snipe reconstruction). Not in contributions; no career aggregate. |
-| `heatmap_grid_xz` | `number[][]` | 64×64 bin counts over `map_bounds`. `[row][col]` where row = x-index (0 = west), col = z-index (0 = south). Grid resolution is `POSITIONING_HEATMAP_GRID_SIZE` in the pipeline; the renderer reads the array length so a bump needs no JS change |
-| `heatmap_polar` | `number[][]` | 16 angular × 8 radial bin counts around personal spawn. Angular bin 0 = due East (+X), increasing counter-clockwise. Radial bins span `0 .. p95_dist` |
+| `trail` | `object` | 1 Hz position arrays and segment breaks (see below) |
+| `ship_timeline` | `object` | `{ t: number[], odf: string[] }`, every **full-rate** change of `UpdateTick.PlayerState.odf` (not 1 Hz). `t[i]` is seconds from `min_tick` at 0.1 s precision, `odf[i]` the verbatim wire ODF (an `odf_map` key). The first entry is the first non-empty ODF, then one row per change. Empty arrays when the player never had a non-empty ODF. Read only by `_map-analysis/render/js/replay-ship-tracker.js`, so the 3D replay labels the ship the player is in. Present from `match.schema_version` 25. Older matches lack it and the tracker rebuilds ships from kill, pickup and snipe events. Not in contributions, no career aggregate |
+| `heatmap_grid_xz` | `number[][]` | 64×64 bin counts over `map_bounds`. `[row][col]` with row = x-index (0 = west) and col = z-index (0 = south). The size is `POSITIONING_HEATMAP_GRID_SIZE`, and the renderer reads the array length, so a change needs no JS edit |
+| `heatmap_polar` | `number[][]` | 16 angular × 8 radial bin counts around the personal spawn. Angular bin 0 = due East (+X), counter-clockwise. Radial bins span `0 .. p95_dist`, and farther samples land in the outer bin |
 
 ##### Pipeline overview
 
-Raw `UpdateTick` events pass through a six-stage funnel before metrics are emitted. Each stage feeds the next; the score at the end is a function of every upstream decision.
+`_compute_positioning()` runs raw `UpdateTick` samples through six stages. The score at the end depends on every earlier step.
 
 ```mermaid
 flowchart TD
@@ -1351,116 +1456,113 @@ flowchart TD
   Metrics --> Score["6. Match-relative p95 normalize -> activity_score -> band"]
 ```
 
-Stage-by-stage code anchors in `scripts/process_stats.py`:
+1. **Downsample to 1 Hz per player.** In the `process_match()` UpdateTick loop, a sample is kept when at least `tick_stride` (`tick_rate // POSITIONING_SAMPLE_RATE_HZ`, with `POSITIONING_SAMPLE_RATE_HZ = 1`) ticks have passed since that player's last kept tick (`position_last_kept_tick`). Each player keeps an independent cadence, so absences do not shift it. Death-tick placeholders are skipped before this gate. The engine parks a dying unit at `(0,0,0)` with negative `health` for one tick, and the loop drops any sample with negative `health` or a position of exactly `(0,0,0)`. Skipping ahead of the gate keeps `position_last_kept_tick` from advancing, so the next real sample is still kept. The replay sidecar uses the same skip.
+1b. **Drop leading teleport-prefix samples.** `_drop_leading_teleport_prefix()` pops sample 0 while the step to sample 1 is faster than `POSITIONING_TELEPORT_MIN_SPEED` (300 u/s). The collector's tick-0 position is often unset (world origin). Only the prefix goes. Later death and respawn jumps stay in the trail as segments. The 3D replay also skips a leftover singleton prefix in JSON processed before this rule, so a paused t=0 shows the real base.
+2. **Spawn reference.** Component-wise median of the first `POSITIONING_SPAWN_SAMPLES = 3` kept samples, which absorbs tick-0 jitter.
+3. **Teleport threshold.** `max(POSITIONING_TELEPORT_MIN_SPEED, p99_speed × POSITIONING_TELEPORT_P99_MULT)`, that is `max(300 u/s, p99_speed × 2)` (see Teleport detection).
+4. **Team scale.** Team spawn centroids and RMS radii, `base_separation`, and each player's `personal_base_radius`.
+5. **Per-player metrics (first pass).** Distances, teleport-aware path length (`_compute_segments_and_path()`), convex hull, hysteresis returns (`_compute_return_count()`), time in base, target lock, on-foot time and heatmaps.
+6. **Score and band (second pass).** Match p95 normalizers, then `activity_score`, then `_band_for_score()`.
 
-1. **Downsample to 1 Hz per player.** Independent cadence per player so absences don't drift sampling. Constants: `POSITIONING_SAMPLE_RATE_HZ = 1` at [scripts/process_stats.py:36](scripts/process_stats.py); downsample gate lives in the raw UpdateTick loop around [scripts/process_stats.py:773-776](scripts/process_stats.py).
-1b. **Drop leading teleport-prefix samples.** While the step from sample 0 → 1 exceeds `POSITIONING_TELEPORT_MIN_SPEED` (300 u/s), pop sample 0. Collector tick-0 position is often unset (world origin). Later death/respawn jumps are **not** stripped (prefix only). `_drop_leading_teleport_prefix()` in [scripts/process_stats.py](scripts/process_stats.py).
-2. **Spawn reference = median of first 3 kept samples.** Robust against tick-0 jitter. Constant `POSITIONING_SPAWN_SAMPLES = 3`; computed after the prefix drop.
-3. **Self-calibrated teleport threshold.** `max(300 u/s, p99_speed × 2)` — see Teleport detection below. Computed at [scripts/process_stats.py:515-522](scripts/process_stats.py).
-4. **Team-scale constants.** `base_separation` (three-way floor) and per-team base radii. Computed at [scripts/process_stats.py:453-499](scripts/process_stats.py).
-5. **Per-player metrics.** Distances, path length (teleport-aware), convex hull, hysteresis-gated returns, time-in-base. First-pass loop at [scripts/process_stats.py:528-620](scripts/process_stats.py).
-6. **Match-relative p95 normalize → `activity_score` → band.** Second pass once all first-pass metrics exist. At [scripts/process_stats.py:622-643](scripts/process_stats.py).
-
-The two-pass structure exists because the `activity_score` normalizers (`p95_max_dist`, `p95_path_per_sec`) are computed across all players in the match — the score of any one player depends on the whole roster's performance in the same match.
+The second pass exists because the `activity_score` normalizers (`p95_max_dist`, `p95_path_per_sec`) span every player in the match. One player's score depends on the whole roster.
 
 ##### Per-player `metrics`
 
-All distances computed on the `(x, z)` horizontal plane against the player's personal spawn.
+Distances are horizontal `(x, z)` from the player's personal spawn.
 
 | Metric | Type | Description |
 |---|---|---|
-| `mean_dist` | `number` | Arithmetic mean of per-sample distances from spawn |
-| `max_dist` | `number` | Farthest horizontal distance from spawn |
+| `mean_dist` | `number` | Mean per-sample distance from spawn |
+| `max_dist` | `number` | Farthest distance from spawn |
 | `p50_dist`, `p90_dist`, `p95_dist` | `number` | Percentile distances |
-| `time_in_base_pct` | `number` | Fraction of this player's samples with `dist < personal_base_radius`. Denominator is **per-player** `sample_count`, not match total |
-| `time_to_first_leave_sec` | `number \| null` | First `t` where `dist > personal_base_radius`; `null` if never left |
-| `path_length` | `number` | Sum of non-teleport deltas. Teleport-aware (see Teleport detection below) |
-| `path_length_per_sec` | `number` | `path_length / (last_seen − first_seen)`. Uses observed presence duration |
-| `convex_hull_area` | `number` | Area of convex hull of all positions. 0 when `sample_count < 3` |
+| `time_in_base_pct` | `number` | Share of this player's samples with `dist < personal_base_radius`. The denominator is the player's own `sample_count`, not the match total |
+| `time_to_first_leave_sec` | `number \| null` | First `t` with `dist > personal_base_radius`. `null` if the player never left |
+| `path_length` | `number` | Sum of steps, excluding teleport jumps (see Teleport detection) |
+| `path_length_per_sec` | `number` | `path_length / max(1, last_seen − first_seen)`, so observed presence, not match length |
+| `convex_hull_area` | `number` | Convex hull area of all positions. 0 with fewer than 3 distinct points |
 | `bounding_box_area` | `number` | Axis-aligned bounding box area. 0 when `sample_count < 2` |
-| `return_to_base_count` | `number` | Hysteresis-counted re-entries: cross `R_base × 1.2` out, **stay outside ≥ 5 seconds**, then re-enter past `R_base × 0.8`. Post-teleport re-entries excluded (see Teleport detection below for why respawn returns are filtered out). The min-outside gate filters boundary-noise oscillations |
-| `activity_score` | `number` | 0–100. **Higher = more active / more map coverage; lower = stayed at base.** `round(100 × (0.5 × (1 − time_in_base_pct) + 0.3 × normalized_max_dist + 0.2 × normalized_path_per_sec))` where `normalized_max_dist = min(max_dist / p95_max_dist_in_match, 1.0)` and `normalized_path_per_sec = min(path_length_per_sec / p95_path_per_sec_in_match, 1.0)`. p95 is computed across all players in this match, making the score self-calibrate per match (so spread is meaningful even on tightly contested or sluggish games). See Pipeline overview above for where this is computed and Worked example below for a numeric walkthrough |
-| `movement_band` | `string` | Bucketed `activity_score`: 0-20 Defensive, 21-40 Territorial, 41-60 Balanced, 61-80 Mobile, 81-100 Aggressive |
-| `target_lock_pct` | `number` | 0–1 ratio: fraction of this player's kept 1 Hz samples where `PlayerState.has_target=true` (T-key held). Absolute value — directly comparable across matches, unlike `activity_score`. See T-Key Usage subsection below. 0.0 when `has_target_lock_data=false` at the top level; use the flag to distinguish "no data" from "0% lock" |
-| `at_base_pilot_sec` | `number` | **v2.8 (match.schema_version 9)** — seconds this player spent **on foot (pilot ODF) AND within `personal_base_radius` of spawn** = "ship-denied" time (positioned to be rebuilt a ship but still shipless). On-foot time *out in the field* (walking back from a death) is NOT counted. `count(samples where is_pilot AND dist < personal_base_radius) / POSITIONING_SAMPLE_RATE_HZ`. Read by [scripts/elo.py](../scripts/elo.py)'s low-tier at-base lift (§13.7.3). 0.0 on pre-v9 / no-positioning matches. |
-| `at_base_pilot_share` | `number` | **v2.8** — `at_base_pilot_sec` as a share of this player's kept samples (0–1). Diagnostic / tooltip companion to `at_base_pilot_sec`; the lift itself uses the absolute seconds. |
-| `pilot_sec` | `number` | **v18** — TOTAL seconds on foot, wherever the player was. Superset of `at_base_pilot_sec` (which is only the in-base subset): this one also counts walking back from a death out in the field. Rolled up per team into `thug_supply.thug_pilot_sec`. |
-| `reship_median_sec` | `number\|null` | **v18** — median length of this player's qualifying shipless spells (see the `thug_supply` spell definition). `null` when none qualified. Note the per-team figure pools raw spells rather than averaging these. |
-| `reship_spells` | `number` | **v18** — how many spells that median is over. `0` is normal for a player who never lost a ship. |
+| `return_to_base_count` | `number` | Hysteresis returns: go out past `personal_base_radius × 1.2`, stay out at least `POSITIONING_RETURN_MIN_OUT_SEC` (5 s), come back inside `personal_base_radius × 0.8`. The 5 s gate filters edge oscillation. The first sample of each post-teleport segment resets the state without counting, so respawns are not returns |
+| `activity_score` | `number` | 0–100. Higher means more time away from base and more of the map covered. `round(100 × (0.5 × (1 − time_in_base_pct) + 0.3 × normalized_max_dist + 0.2 × normalized_path_per_sec))`, clamped to 0–100, with `normalized_max_dist = min(max_dist / p95_max_dist_in_match, 1.0)` and `normalized_path_per_sec = min(path_length_per_sec / p95_path_per_sec_in_match, 1.0)`. The p95s span every player in this match, so the score is match-relative (see Worked example) |
+| `movement_band` | `string` | `activity_score` bucket from `POSITIONING_BANDS`: 0-20 Garden Gnome, 21-40 Territorial, 41-60 Balanced, 61-80 Mobile, 81-100 Aggressive |
+| `target_lock_pct` | `number` | Share (0–1, 3 dp) of this player's kept samples with `PlayerState.has_target=true` (T-key lock active). Absolute, so comparable across matches. 0.0 when `has_target_lock_data=false` (see T-Key Usage) |
+| `at_base_pilot_sec` | `number` | Seconds on foot (pilot ODF, `is_pilot_odf()`) and inside `personal_base_radius`: ship-denied time. Walking back from a death in the field does not count. `count(samples where is_pilot AND dist < personal_base_radius) / POSITIONING_SAMPLE_RATE_HZ`. Input to the low-tier at-base lift in [scripts/elo.py](../scripts/elo.py) (§13.7.3), off since `ELO_SCHEMA_VERSION` 22 (`LOWTIER_LIFT_ENABLED = False`). 0.0 without positioning |
+| `at_base_pilot_share` | `number` | `at_base_pilot_sec` as a share (0–1) of this player's kept samples. Tooltip companion |
+| `pilot_sec` | `number` | Total seconds on foot anywhere, a superset of `at_base_pilot_sec`. Thug rows sum per team into `thug_supply.thug_pilot_sec` |
+| `reship_median_sec` | `number\|null` | Median length of this player's qualifying shipless spells (`_reship_spells()`, the `thug_supply` definition: the opening run, a run still open at match end and runs under `RESHIP_MIN_SPELL_SEC` = 10 s do not count). `null` when none qualified. The team figure pools raw spells rather than averaging these |
+| `reship_spells` | `number` | Spells behind that median. `0` is normal for a player who never lost a ship |
+
+`at_base_pilot_sec` and `at_base_pilot_share` are present from `match.schema_version` 9, and `pilot_sec`, `reship_median_sec` and `reship_spells` from 18.
 
 ##### Per-player `trail`
 
 | Field | Type | Description |
 |---|---|---|
-| `t` | `number[]` | Sparse per-sample seconds-from-match-start. May skip values if the player was absent from an `UpdateTick` (dead, disconnected, out of scope) |
-| `x` | `number[]` | Per-sample world X (east/west) |
-| `z` | `number[]` | Per-sample world Z (north/south) |
-| `y` | `number[]` | Per-sample world Y (up/down). Stored but not used by v1 metrics; available for future elevation features |
-| `segments` | `[number, number][]` | Index ranges `[start, end]` (inclusive) split at teleport detections. Frontend draws one polyline per segment; the first sample of each post-teleport segment is excluded from `return_to_base_count` |
-| `hp` / `ammo` | `(number\|null)[]` | **v10.** 0–1 ratios vs the ship's `maxHealth` / `maxAmmo`. `null` when the ship had no resolvable cap |
-| `target` | `number[]` | **v26.** Parallel 0/1 T-lock channel (`PlayerState.has_target`). Still emitted. The 3D replay does not read it (no diamond overlay, no `target_lock_pct` fallback). Pre-v26 JSON has no key |
-| `speed` | `(number\|null)[]` | **v26.** Authored `PlayerState.speed` at 1 dp. Pre-v26 JSON has no key |
+| `t` | `number[]` | Seconds from match start per kept sample. Sparse: gaps where the player was absent from `UpdateTick` (dead, disconnected, out of scope) |
+| `x` | `number[]` | World X (east/west) |
+| `z` | `number[]` | World Z (north/south) |
+| `y` | `number[]` | World Y (up/down). No metric reads it |
+| `segments` | `[number, number][]` | Inclusive index ranges `[start, end]`, split at teleports. The frontend draws one polyline per segment |
+| `hp` / `ammo` | `(number\|null)[]` | 0–1 ratios against the current ship's `maxHealth` / `maxAmmo`. `null` when the ship had no resolvable cap. Present from `match.schema_version` 10 |
+| `target` | `number[]` | 0/1 per sample from `PlayerState.has_target`. The 3D replay does not read it. Present from `match.schema_version` 26 |
+| `speed` | `(number\|null)[]` | Authored `PlayerState.speed` at 1 dp. Present from `match.schema_version` 26 |
 
 ##### Teleport detection
 
-Teleports happen when a player dies and respawns: the next `UpdateTick` can "jump" hundreds of units instantly. Left uncorrected these jumps inflate `path_length` and draw spurious lines across the map.
+A player who dies and respawns can jump hundreds of units between samples. Uncorrected, those jumps inflate `path_length` and draw lines across the map.
 
-The threshold is **self-calibrated per match**: compute per-step speeds across all players, take the 99th percentile of values below the floor (`300 u/s`), then set `teleport_threshold = max(300, p99 × 2)`. Steps exceeding the threshold are:
+The threshold is set per match. The pipeline takes every per-step speed at or below the 300 u/s floor across all players, finds the 99th percentile, and sets `teleport_threshold = max(300, p99 × 2)`. A step above the threshold:
 
-- Excluded from `path_length`
-- Recorded as a segment break in `trail.segments`
-- First re-entry of each new segment excluded from `return_to_base_count`
+- is left out of `path_length`,
+- starts a new range in `trail.segments`,
+- resets return tracking, so the new segment's first re-entry does not count toward `return_to_base_count`.
 
-But still counted in `time_in_base_pct` because the player genuinely was at their base during the respawn window.
-
-**Leading uninitialized sample (`PIPELINE_VERSION` 44).** A first 1 Hz sample that already exceeds the 300 u/s floor to the next sample (often `(0, 0)` on the recording client) is **dropped from the trail** before spawn / segments / metrics. Replay interpolation also skips a leftover singleton prefix on unreprocessed JSON so paused t=0 sits at the real base, not map center.
+Teleport samples still count toward `time_in_base_pct`, because the player really was at base during the respawn.
 
 ##### `base_separation` derivation
 
-Used as the scale unit that makes `activity_score` comparable across maps of different sizes.
+`base_separation` is an internal scale value that no positioning metric reads. `time_in_base_pct` and `return_to_base_count` use `personal_base_radius`, and `POSITIONING_BASE_RADIUS_FRACTION` (0.15) is defined but unused. The storyline intruder lane sets its base perimeter at `0.15 × base_separation` (`STORY_BASE_RADIUS_FACTOR`), clipped to `[100, 400]`.
 
-1. Compute each team's spawn centroid from its players' personal spawns (median-of-first-3-samples).
+1. Each team's spawn centroid is the mean of its players' personal spawns.
 2. `computed_separation = horizontal_dist(team1_centroid, team2_centroid)`.
-3. Final value: `max(computed_separation, 500, observed_max_range × 0.3)` — three-way floor protects against maps where both teams spawn close together (FFA / mod variants).
+3. `base_separation = max(computed_separation, 500, observed_max_range × 0.3)` (`POSITIONING_MIN_BASE_SEPARATION`, `POSITIONING_BASE_SEP_MAXRANGE_FRAC`). The floor covers maps where both teams spawn close together (FFA and mod variants).
 
-If one team has zero populated spawns, `team_base[n] = null` and the computed separation falls back to the safety floor.
+If either team has no placed spawns, `team_base[n] = null` and the separation falls back to the floor.
 
 ##### Movement band thresholds
 
 | `activity_score` | Band | Interpretation |
 |---|---|---|
-| 0–20 | Defensive | Stays at or near spawn almost the entire match |
+| 0–20 | Garden Gnome | Stays at or near spawn almost the entire match |
 | 21–40 | Territorial | Orbits the base, short pushes |
 | 41–60 | Balanced | Mix of defense and offense |
 | 61–80 | Mobile | Regular rotations, meaningful time out of base |
 | 81–100 | Aggressive | Pushes deep, rarely returns, high path length |
 
-**Operational definition of each band:** bands are pure thresholds on `activity_score`. "Aggressive" means `activity_score >= 81`, which in practice requires a player near the top-5%-roamer in both `max_dist` and `path_length_per_sec` **and** `time_in_base_pct` close to zero. No single metric alone can push someone into the band — the three terms (weighted 0.5 / 0.3 / 0.2) must all be favorable.
+Bands are fixed thresholds on `activity_score` (`POSITIONING_BANDS`). No single term reaches Aggressive. Time away from base is worth at most 50 points, reach 30 and path rate 20, so a score of 81 or more needs all three.
 
 ##### Known limitations
 
-- **Pilot-eject deflates "active" reading.** Foot speed (~5 u/s) is well below vehicle speed; frequent ejectors score less active than their play warrants. V1 does not filter by `PlayerState.odf`.
-- **`trail.t[]` is sparse.** Players can be absent from `UpdateTick` events (dead, disconnected, out of sim scope). Renderers must iterate using `t[i]` as authoritative time, not array index.
-- **Unit scale is map-specific.** BZ "world units" are not meters. All thresholds scale with `base_separation`, so activity_score is unit-agnostic.
-- **Scores are match-relative, not universal.** Because the `max_dist` and `path_length_per_sec` normalizers are this-match p95s, a score of 90 in a low-action match is not directly comparable to a score of 90 in a high-action match. Absolute comparison across matches should go through the `career_stats` aggregates (`mean_movement_score`, `movement_band_dominant`), which average per-match relative scores.
+- **Pilot ejects read as less active.** `activity_score` keeps on-foot samples, and foot speed (~5 u/s) is far below vehicle speed.
+- **`trail.t[]` is sparse.** Renderers must use `t[i]` as the time, not the array index.
+- **The score has no unit, the constants do.** Two terms are ratios to this match's p95 and the third is a time share. The 300 u/s teleport floor, the `[100, 400]` radius clip and the 500 separation floor are fixed world units.
+- **Scores are match-relative.** A 90 in a slow match and a 90 in a busy one are not the same thing. Compare across matches through the `career_stats` aggregates (`mean_movement_score`, `movement_band_dominant`), which average the per-match relative scores.
 
 ##### T-Key Usage (Target Lock)
 
-BZCC's **T-key** activates target mode against the nearest enemy, giving a small tracking / aim-assist advantage. It is **tap-to-toggle** — one press acquires the target lock, and the lock persists until the target dies or the player presses T again to drop it. The collector captures whether a lock is currently active as a per-tick boolean in `PlayerState.has_target`; the pipeline distills it into a per-player time-fraction.
+The T key toggles target mode against the nearest enemy, a small tracking and aim-assist advantage. One press acquires the lock, which holds until the target dies or the player presses T again. The collector records whether a lock is active as `PlayerState.has_target` on every tick, and the pipeline turns that into a per-player time share.
 
-- **Signal**: raw `has_target` booleans in `UpdateTick.players[]`, downsampled to 1 Hz parallel to positioning samples.
-- **Per-player metric**: `metrics.target_lock_pct = sum(has_target) / sample_count`, rounded to 3 decimals. 0 means "never had a target lock active"; 1 means "had a target lock active for every kept sample"; in practice expect 0.05–0.40 for active pilots, near 0 for FPS-style ground players or pre-schema matches.
-- **Match-global flag**: `positioning.has_target_lock_data` (also mirrored on `match.has_target_lock_data` and manifest entries) is `true` iff any `has_target=true` sample was observed in the match. It gates the T-Key Usage UI so a pre-schema match (where the field did not exist) renders "no data" instead of an indistinguishable 0% bar.
-- **Edge case — field present but no player ever activated target mode**: collapses to `has_target_lock_data=false`, same as pre-schema. This is an unavoidable limitation of protobuf's implicit presence: the wire format cannot distinguish "never set" from "explicit false". In practice both cases are correctly labeled "no data" because neither carries a meaningful T-key signal.
-- **Contrast with `activity_score`**: unlike `activity_score` (match-relative, p95-normalized across the roster), `target_lock_pct` is **absolute** — a 0.25 ratio means the player had a target lock active for a quarter of their kept samples regardless of how anyone else played. This is why `career_stats[].mean_target_lock_pct` is a **straight direct average** across matches (valid), whereas `mean_movement_score` is an average-of-relatives (approximation, noted in the career Mobility tooltip).
-- **Career aggregation**: `career_stats[].mean_target_lock_pct` and `career_stats[].matches_with_target_lock_data`; also surfaced as `meta.matches_with_target_lock_data` on the in-memory aggregate (built client-side by `VTAggregate.build()` from `match_contributions.json`). Only matches where `has_target_lock_data=true` contribute to the average — that prevents pre-schema zero-fill from diluting real values.
-- **UI surface**: the 8th "T-Key Usage" axis on the Player Performance Radar in all four modes (single / compare / team / career) — that radar is not the VSR-T composite. Also a T-Key column on the per-match Weapons & Accuracy table and the All Matches → Weapons & Rivalries Career Accuracy & T-Key table. **Not a VSR-T axis** (v2.11). The career Radar reads `mean_target_lock_pct` directly; the per-match Radar reads per-player `target_lock_pct`. Both tooltips fall back to "T-Key: no data" when the availability flag is false.
+- **Per-player metric.** `metrics.target_lock_pct = sum(has_target) / sample_count` over the kept 1 Hz samples of `UpdateTick.players[]`, 3 dp. Expect about 0.05–0.40 for active pilots and near 0 for FPS-style ground players.
+- **Availability flag.** `positioning.has_target_lock_data` (mirrored on `match.has_target_lock_data` and manifest entries) is `true` when any sample had `has_target=true`. It gates the UI so a pre-schema match shows "no data" instead of a 0% bar.
+- **Field present, nobody used T.** That match also gets `has_target_lock_data=false`. Protobuf implicit presence cannot tell "never set" from "false", and neither case carries a T-key signal, so both read "no data".
+- **Absolute, unlike `activity_score`.** A 0.25 means a lock was active for a quarter of the player's samples, whatever anyone else did. So `career_stats[].mean_target_lock_pct` is a valid direct average, while `mean_movement_score` is an average of relative scores (the career Mobility tooltip says so).
+- **Career aggregation.** `career_stats[].mean_target_lock_pct`, `career_stats[].matches_with_target_lock_data` and `meta.matches_with_target_lock_data`, built by `VTAggregate.build()` from `match_contributions.json`. Only matches with `has_target_lock_data=true` count, so pre-schema zeros do not dilute the average.
+- **UI.** Per match: the 8th axis (T-Key Usage) of the Player Performance Radar (`js/charts-radar.js`, not the VSR-T composite) and a T-Key column on the Weapons & Accuracy table, joined from the unfiltered `positioning` block. Across matches: the T-Key Usage axis in `js/perf-axes.js` on the Players hub and profile pages, and the profile Compare grid's T-Key row (`mean_target_lock_pct`). Missing data shows "T-Key: no data" or an em dash. Not a VSR-T axis (v2.11).
 
 ##### Worked example
 
-Walking through VTrider's score on match `2026-04-16T01-27-48.json` (the published sample match). All numbers pulled live from the processed JSON.
+VTrider's score on match `2026-04-16T01-27-48.json` (the published sample match). The numbers come from the processed JSON, checked 2026-11-28.
 
-Match-level normalizers (computed across all 10 players in this match):
+Match-level normalizers across all 10 players:
 
 ```
 p95_max_dist        = 1051.8
@@ -1491,91 +1593,131 @@ activity_score = round(100 × (0.3720 + 0.2921 + 0.1777))
 movement_band  = _band_for_score(84) = "Aggressive"    (since 84 >= 81)
 ```
 
-Reading: VTrider spent ~74% of the match outside their base, reached ~97% of the top-roamer's max distance, and covered ~89% of the top-roamer's path rate. All three terms land near their ceilings, which is what pushes the score over the Aggressive threshold.
+VTrider spent about 74% of the match outside base, reached about 97% of the match's p95 distance and covered about 89% of its p95 path rate. All three terms sit near their ceilings, which puts the score over the Aggressive line.
 
-Contrast with F9bomber on the same match: `time_in_base_pct = 0.469`, `max_dist = 1006.1`, `path_length_per_sec = 18.62` → `term_a = 0.266`, `term_b = 0.287`, `term_c = 0.163` → score `72` → **Mobile**. Same map, same normalizers — the lower share of time outside base alone drops them a full band.
+F9bomber on the same match scores 72 (**Mobile**): `time_in_base_pct = 0.471` gives `term_a = 0.2645`, `max_dist = 1006.1` gives `term_b = 0.2870`, and `path_length_per_sec = 18.68` gives `term_c = 0.1639`. The normalizers are the same, and time in base accounts for about 11 of the 12 points between them.
 
-#### `highlights` (Phase 3, schema_version 2)
+##### History
 
-Per-match award catalog. A fixed slate of **12 always-on cards** ("The Bully", "Grim Reaper", "Bullet Sponge", "The Hustler", "Sharpshooter", "Gunner", "Puppeteer", "Frenemies", "Roadrunner", "Pod Goblin", "Chris Kyle", "The Locksmith"), plus **four proto-v4 commander-economy cards** that self-omit pre-v4: **Elon Musk** (`the_tycoon`, scrap generated), **Loose Collector** (`loose_collector`, loose scrap collected), **Conveyor Belt** (`war_machine`, combat-ship value fielded), **First Upgrade** (`first_upgrade`, race to the first live upgraded pool). Each card is emitted unconditionally as long as its data gate passes; cards whose underlying data is unavailable (positioning / pickups / T-key gates, missing snipes, no resource/build telemetry, etc.) are simply omitted. Pre-computed in `scripts/process_stats.py` `compute_highlights()` from already-built per-match blocks (`leaderboard`, `top_rivalries`, `pickups`, `powerup_destructions`, `snipes`, `positioning`, `economy`, `builds`). **Match-global, always-unfiltered** — the dashboard reads `currentData.highlights` and never narrows under `filterState`. Display labels for `the_tycoon` / `war_machine` are "Elon Musk" / "Conveyor Belt" (JSON category keys are stable).
+- `PIPELINE_VERSION` 54: native-rate replay sidecar `data/processed/replay/<match_id>.bin.gz`. No `match.schema_version` bump.
+- `match.schema_version` 28 (`PIPELINE_VERSION` 50): death-tick placeholders skipped before the 1 Hz gate. 729 such samples across 134 matches had survived as phantom points at map centre.
+- `match.schema_version` 26 (`PIPELINE_VERSION` 46): `trail.target` and `trail.speed` added.
+- `match.schema_version` 25 (`PIPELINE_VERSION` 45): `ship_timeline` added.
+- `PIPELINE_VERSION` 44: leading teleport-prefix samples dropped from the trail. No `match.schema_version` bump.
+- `match.schema_version` 18: `pilot_sec`, `reship_median_sec` and `reship_spells` added.
+- `match.schema_version` 10: `trail.hp` and `trail.ammo` added.
+- `match.schema_version` 9 (v2.8): `at_base_pilot_sec` and `at_base_pilot_share` added for the low-tier at-base lift.
+- The 0–20 movement band was named Defensive before it became Garden Gnome.
+
+#### `highlights`
+
+Per-match award catalog: 12 cards that work on any match with the right data, plus four commander-economy cards on proto v4 matches. `compute_highlights()` in `scripts/process_stats.py` builds them from blocks the match already has (`leaderboard`, `top_rivalries`, `pickups`, `powerup_destructions`, `snipes`, `positioning`, `economy`, `builds`). A card whose data gate fails is omitted: no positioning, pickup or T-key data, no snipes, no resource or build telemetry. Match-global. The dashboard reads `currentData.highlights` and never narrows it under `filterState`. Present from `match.schema_version` 2. Older matches have no block and the UI hides the section.
+
+The JSON keeps stable category keys. Two economy cards carry display labels unlike their keys: `the_tycoon` is "Elon Musk" and `war_machine` is "Conveyor Belt". The UI can rename a tile without rewriting stored JSON through `HIGHLIGHT_LABEL_OVERRIDES` in `js/highlights-render.js`, which shows `gunner` as "Trigger Happy".
 
 Top-level shape:
 
 | Field | Type | Description |
 |---|---|---|
-| `schema_version` | `number` | Inner highlights schema version (independent of per-match `meta.schema_version`). `1` was the initial bare-scalar shape; **`2`** adds a per-card `value_breakdown` payload (always present) and pivots `the_bully.value` to `personal.pvp_dealt`. `bullet_sponge.value` continues to rank on total `personal.received` (humans + PvE) — the Bully/Sponge asymmetry is intentional. Bumped when card definitions, payload shape, or narrative bucketing change in a way that breaks the renderer. |
-| `cards` | `array` | Cards in the canonical render order (see catalog below). May be shorter than 12 (or 16 on v4) — failed gates simply drop entries. Empty arrays are valid; the UI hides the section. |
+| `schema_version` | `number` | Inner highlights schema, independent of `match.schema_version`. Currently `2`: every card carries `value_breakdown`, and `the_bully.value` is `personal.pvp_dealt`. `bullet_sponge.value` still ranks on total `personal.received` (humans + PvE), and that asymmetry is intentional. Bumped when card definitions, payload shape or narrative bucketing change in a way that breaks the renderer |
+| `cards` | `array` | Cards in render order (`HIGHLIGHTS_RENDER_ORDER`, see Catalog). At most 12, or 16 on v4 matches. Failed gates drop entries. An empty array is valid and hides the section |
 
 Each entry in `cards[]`:
 
 | Field | Type | Description |
 |---|---|---|
-| `category` | `string` | Stable id (snake_case). One of `the_bully`, `the_grim_reaper`, `bullet_sponge`, `the_hustler`, `sharpshooter`, `gunner`, `puppeteer`, `frenemies`, `roadrunner`, `crate_pod_goblin`, `chris_kyle`, `the_locksmith`, plus v4 `the_tycoon`, `loose_collector`, `war_machine`, `first_upgrade`. |
-| `label` | `string` | Display label (e.g. `"The Bully"`). Always matches the catalog row below. |
-| `icon` | `string` | Bootstrap-icons class (`bi-emoji-angry`, `bi-trophy-fill`, etc.). |
-| `winner` | `object` | `{ type: "player", name, steam64 }` for normal cards; `{ type: "pair", a, b }` for `frenemies`. `steam64` is the leaderboard Steam64 string when available, `null` otherwise. |
-| `value` | `number` | Card-specific metric (rounded by the pipeline). Format depends on `value_format`. |
-| `value_format` | `string` | Renderer hint: `"damage"`, `"count"`, `"score"`, `"ratio"`, `"kd"`, `"percent"`, `"accuracy"`, `"distance"`, `"scrap"`, `"duration"`. Drives [`formatHighlightValue()`](../js/app.js) — locale-formatted integer for `damage`/`count`/`score`/`distance`/`scrap`; two decimals for `ratio` and `kd`; `(value * 100).toFixed(1) + '%'` for `percent`/`accuracy`; `Nm:Ss` (e.g. `1m:30s`) for `duration`. `kd` is functionally identical to `ratio` at the value-formatting layer; the separate enum value tells the renderer to render the breakdown line as `{kills}K / {deaths}D` (with `(perfect)` instead of a number when `deaths == 0`). |
-| `value_breakdown` | `object` | **Schema v2: present on every card.** Card-specific contextual payload that gives the headline `value` meaning. The renderer surfaces these as a sub-line below the value (and a few keys also feed copy-template tokens). Per-category keys documented below. |
-| `runner_up` | `object \| null` | `{ name, value }` — runner-up's display name and metric (already rounded to match the winner's format). For pair cards (`frenemies`) the `name` is `"A vs B"`, no Steam64. `null` when no runner-up was eligible (rare; only one player passed the gate). |
-| `delta_pct` | `number \| null` | `(winner_value − runner_up_value) / runner_up_value` for higher-is-better cards, or `(runner_up_value − winner_value) / runner_up_value` for lower-is-better (`first_upgrade`), rounded to 3 decimals. `null` when there is no runner-up or the runner-up value is non-positive. |
-| `narrative` | `string` | Discrete bucket keyed off `delta_pct`: `"dominant"` (`delta_pct >= 0.50`), `"clear"` (`delta_pct >= 0.15`), `"close"` otherwise. `null` `delta_pct` (solo standout) reads as `"clear"`. The renderer picks one of three deterministic copy variants per (category, narrative) bucket — same match always shows the same line. The renderer skips templates whose `{token}` placeholders would interpolate to empty (e.g. a `{top_victim}`-flavored line on a legacy match with no kill data) and walks the bucket to the next viable variant. |
+| `category` | `string` | Stable snake_case id: `the_bully`, `the_grim_reaper`, `bullet_sponge`, `the_hustler`, `sharpshooter`, `gunner`, `puppeteer`, `frenemies`, `roadrunner`, `crate_pod_goblin`, `chris_kyle`, `the_locksmith`, plus v4 `the_tycoon`, `loose_collector`, `war_machine`, `first_upgrade` |
+| `label` | `string` | Pipeline label from `HIGHLIGHTS_LABELS` (e.g. `"The Bully"`), as in the Catalog. The UI may override it (see above) |
+| `icon` | `string` | Bootstrap Icons class (`bi-emoji-angry`, `bi-trophy-fill`, etc.) |
+| `winner` | `object` | `{ type: "player", name, steam64 }`, or `{ type: "pair", a, b }` for `frenemies`. `steam64` is the leaderboard Steam64 string, else `null`. The four economy cards add `team` (1 or 2) and name that team's commander, falling back to `"Team N"` |
+| `value` | `number` | Card metric, rounded by the pipeline. Format depends on `value_format` |
+| `value_format` | `string` | Renderer hint for [`formatHighlightValue()`](../js/highlights-render.js). `"damage"`, `"count"`, `"score"`, `"distance"` and `"scrap"` print as integers with US thousands separators. `"ratio"` and `"kd"` print two decimals. `"percent"` and `"accuracy"` print `(value * 100).toFixed(1) + '%'`. `"duration"` prints `Nm:Ss` (e.g. `1m:30s`). `kd` formats like `ratio` but tells the breakdown line to show `{kills}K / {deaths}D`, with `(perfect)` when `deaths == 0` |
+| `value_breakdown` | `object` | Present on every card. Context for the headline, shown as a sub-line and used by some copy tokens. Keys per category below |
+| `runner_up` | `object \| null` | `{ name, value }`, rounded like the winner. For `frenemies` the name is `"A vs B"` with no Steam64. `null` when only one player passed the gate |
+| `delta_pct` | `number \| null` | `(winner_value − runner_up_value) / runner_up_value`, or `(runner_up_value − winner_value) / runner_up_value` for lower-is-better `first_upgrade`, 3 dp. `null` with no runner-up or a runner-up value at or below 0 |
+| `narrative` | `string` | Bucket from `delta_pct`: `"dominant"` (`delta_pct >= 0.50`), `"clear"` (`delta_pct >= 0.15`), else `"close"`. A `null` `delta_pct` (solo standout) reads as `"clear"`. Picks the copy bucket (see Renderer contract) |
 
 ##### Catalog (canonical render order, gates, tiebreakers)
 
 | # | Category / Label | Icon | Source / formula | Floor / gate | Tiebreak |
 |---|---|---|---|---|---|
-| 1 | `the_bully` — The Bully | `bi-emoji-angry` | `max leaderboard[].personal.pvp_dealt` (player-on-player only — PvE excluded) | — | higher `personal.dealt` total, then `kills` |
+| 1 | `the_bully` — The Bully | `bi-emoji-angry` | `max leaderboard[].personal.pvp_dealt` (player-on-player only, PvE excluded) | — | higher `personal.dealt` total, then `kills` |
 | 2 | `the_grim_reaper` — The Grim Reaper | `bi-person-x-fill` | `max leaderboard[].kills` | `kills > 0` | higher `kd_ratio`, then higher `dealt` |
-| 3 | `bullet_sponge` — Bullet Sponge | `bi-shield-fill` | `max leaderboard[].personal.received` (total damage absorbed — humans **and** AI / turrets / scavs / mines / world). Asymmetric to The Bully on purpose: sponge soaks everything, bullying is humans-only. | — | higher `pvp_received` (so a true tie resolves toward whoever took more of their damage from real opponents) |
-| 4 | `the_hustler` — The Hustler | `bi-graph-up-arrow` | `max kd_ratio` (kills/deaths trade) | `kills >= 3` | higher `kills`. 0-death runs map to `kills` as a synthetic-high ratio for sort purposes; renderer surfaces "(perfect)" instead of a numeric K/D in that case. |
-| 5 | `sharpshooter` — Sharpshooter | `bi-bullseye` | `max leaderboard[].personal.accuracy` | `shots_fired >= 100` | higher `shots_hit` |
-| 6 | `gunner` — Gunner | `bi-lightning-charge` | `max leaderboard[].personal.shots_fired` | — | higher `accuracy` |
-| 7 | `puppeteer` — Puppeteer | `bi-diagram-3` | `max leaderboard[].assets.dealt` (turrets / scavs / deployables owned by player) | `assets.dealt > 0` | higher `personal.dealt` |
-| 8 | `frenemies` — Frenemies *(pair card)* | `bi-people-fill` | `top_rivalries[0]` — both names; value is `total` mutual damage | `top_rivalries.length > 0 && total > 0` | — |
+| 3 | `bullet_sponge` — Bullet Sponge | `bi-shield-fill` | `max leaderboard[].personal.received`: all damage absorbed, from humans **and** AI, turrets, scavs, mines and the world. The sponge soaks everything, while bullying counts humans only | — | higher `pvp_received`, so a true tie goes to whoever took more from real opponents |
+| 4 | `the_hustler` — The Hustler | `bi-graph-up-arrow` | `max kd_ratio` (kills/deaths trade) | `kills >= 3` | higher `kills`. A 0-death run sorts as its kill count, and the renderer shows "(perfect)" instead of a K/D |
+| 5 | `sharpshooter` — Sharpshooter | `bi-bullseye` | `max leaderboard[].personal.accuracy_est` (human hits exact, non-human hits reconstructed), else `personal.accuracy` | `shots_fired >= 100` | higher `shots_hit_est`, else `shots_hit` |
+| 6 | `gunner` — Gunner | `bi-lightning-charge` | `max leaderboard[].personal.shots_fired` | — | higher `accuracy_est`, else `accuracy` |
+| 7 | `puppeteer` — Puppeteer | `bi-diagram-3` | `max leaderboard[].assets.dealt` (turrets, scavs and deployables the player owns) | `assets.dealt > 0` | higher `personal.dealt` |
+| 8 | `frenemies` — Frenemies *(pair card)* | `bi-people-fill` | `top_rivalries[0]`, both names. Value is the `total` mutual damage | `top_rivalries.length > 0 && total > 0` | — |
 | 9 | `roadrunner` — Roadrunner | `bi-rocket-takeoff` | `max positioning.players[].metrics.activity_score` | `match.has_position_data && players[*].metrics.activity_score != null` | higher `path_length` |
 | 10 | `crate_pod_goblin` — Pod Goblin | `bi-box-seam` | `max(pickups.by_player[name].count + powerup_destructions.by_player[name].count)` | combined total `> 0` | higher pickups count |
 | 11 | `chris_kyle` — Chris Kyle | `bi-crosshair` | `max snipes.by_player[].count` | `snipes.totals.total > 0` | higher `kills` |
 | 12 | `the_locksmith` — The Locksmith | `bi-lock-fill` | `max positioning.players[].metrics.target_lock_pct` | `match.has_target_lock_data && target_lock_pct >= 0.10` | longer presence (`sample_count`) |
-| 13 | `the_tycoon` — Elon Musk | `bi-cash-stack` | `max economy.teams{n}.scrap_income` (winner = that team's commander) | `match.has_resource_data` | team slot (1 before 2) |
-| 14 | `loose_collector` — Loose Collector | `bi-box-arrow-in-down` | `max economy.teams{n}.income_loose` (winner = that team's commander) | `match.has_resource_data` and at least one side collected loose | team slot (1 before 2) |
-| 15 | `war_machine` — Conveyor Belt | `bi-gear-wide-connected` | `max builds.teams{n}.combat_ship_value` (winner = that team's commander) | `match.has_build_data` | team slot (1 before 2) |
-| 16 | `first_upgrade` — First Upgrade | `bi-arrow-up-circle` | `min economy.teams{n}.time_to_first_upgrade_sec` (first tick where `upgrade_count >= 1`; lower is better) | `match.has_resource_data` and at least one side upgraded | team slot (1 before 2) |
+| 13 | `the_tycoon` — Elon Musk | `bi-cash-stack` | `max economy.teams{n}.scrap_income`, scrap generated (winner = that team's commander) | `match.has_resource_data` | team slot (1 before 2) |
+| 14 | `loose_collector` — Loose Collector | `bi-box-arrow-in-down` | `max economy.teams{n}.income_loose`, loose collected (winner = that team's commander) | `match.has_resource_data` and at least one side collected loose | team slot (1 before 2) |
+| 15 | `war_machine` — Conveyor Belt | `bi-gear-wide-connected` | `max builds.teams{n}.combat_ship_value`, combat-ship value fielded (winner = that team's commander) | `match.has_build_data` | team slot (1 before 2) |
+| 16 | `first_upgrade` — First Upgrade | `bi-arrow-up-circle` | `min economy.teams{n}.time_to_first_upgrade_sec` (first tick where `upgrade_count >= 1`, lower is better) | `match.has_resource_data` and at least one side upgraded | team slot (1 before 2) |
 
-##### `value_breakdown` keys per category (schema v2)
+##### `value_breakdown` keys per category
 
 | Category | Keys | Source / meaning |
 |---|---|---|
-| `the_bully` | `top_victim` (string \| null), `top_victim_damage` (number) | Argmax over `leaderboard[winner].hit_targets[*].damage`. `null` victim when the winner has no recorded `hit_targets` (legacy / damage-less match). |
-| `the_grim_reaper` | `top_victim` (string \| null), `top_victim_count` (int) | Argmax over `kills.kill_rivalry_matrix[winner][*]`. |
-| `bullet_sponge` | `top_tormentor` (string \| null), `top_tormentor_damage` (number) | Column scan: argmax shooter over `rivalry_matrix[*][winner]`. |
-| `the_hustler` | `kills` (int), `deaths` (int) | Pulled from the leaderboard row. Renderer shows `(perfect)` instead of a numeric ratio when `deaths == 0`. |
-| `sharpshooter` | `shots_hit` (int), `shots_fired` (int) | Pulled from `leaderboard[winner].personal`. |
-| `gunner` | `accuracy` (number, 0-1, 3 dp) | Pulled from `leaderboard[winner].personal.accuracy`. |
-| `puppeteer` | `personal_dealt` (number) | Pulled from `leaderboard[winner].personal.dealt` for contrast against `assets.dealt`. |
-| `frenemies` | `a_to_b` (number), `b_to_a` (number) | Directional split from `top_rivalries[0]`. |
-| `roadrunner` | `movement_band` (string), `path_length` (int) | Pulled from `positioning.players[winner].metrics`. `path_length` rounded to whole units. |
-| `crate_pod_goblin` | `pickups` (int), `destructions` (int) | The two halves of the combined total. |
-| `chris_kyle` | `top_victim` (string \| null), `top_victim_count` (int) | Counter over `snipes.feed[]` filtered to `sniper == winner.name`. Names are slot-derived (see [`snipes` block](#snipes-phase-3) for the identity provenance) so the value is a real nickname for any slot present in `header.teamnum_to_s64`. Falls back to `Team {N}` only when the victim's slot has no Steam64 mapping (slot recycled mid-match, AI victim, etc.). |
-| `the_locksmith` | `seconds_locked` (int), `total_seconds` (int) | `target_lock_pct * sample_count` and `sample_count` directly. |
-| `the_tycoon` | `income_regen`, `income_loose`, `loose_collections`, `loose_share` | Income split of the winning commander's team. Renderer shows `{income_regen} scrap · {income_loose} loose`. |
-| `loose_collector` | *(empty)* | Headline is the loose amount; no breakdown sub-line (piece count stays out of display per the loose terminology contract). |
-| `war_machine` | `ships_built`, `units_built`, `builds_per_min` | Combat-ship count + production rate of the winning commander's team. |
-| `first_upgrade` | `upgrade_name` (string \| null) | Display name of the winner's first `*scup*` build-feed order (`Extractor+` / `Refinery+`) when build data exists. |
+| `the_bully` | `top_victim` (string \| null), `top_victim_damage` (number) | Argmax over `leaderboard[winner].hit_targets[*].damage`. `null` victim when the winner has no recorded `hit_targets` (legacy or damage-less match) |
+| `the_grim_reaper` | `top_victim` (string \| null), `top_victim_count` (int) | Argmax over `kills.kill_rivalry_matrix[winner][*]` |
+| `bullet_sponge` | `top_tormentor` (string \| null), `top_tormentor_damage` (number) | Column scan: argmax shooter over `rivalry_matrix[*][winner]` |
+| `the_hustler` | `kills` (int), `deaths` (int) | From the leaderboard row. The renderer shows `(perfect)` instead of a ratio when `deaths == 0` |
+| `sharpshooter` | `shots_hit` (int), `shots_fired` (int), `estimated` (bool) | From `leaderboard[winner].personal`. `shots_hit` is `shots_hit_est` when present. `estimated` is true when the card ranked on `accuracy_est`, and the renderer then appends "(est.)" |
+| `gunner` | `accuracy` (number, 0-1, 3 dp), `estimated` (bool) | `leaderboard[winner].personal.accuracy_est`, else `personal.accuracy`. Empty `{}` when there is no estimate and the match has `has_bullet_hit_data: false` |
+| `puppeteer` | `personal_dealt` (number) | `leaderboard[winner].personal.dealt`, for contrast against `assets.dealt` |
+| `frenemies` | `a_to_b` (number), `b_to_a` (number) | Directional split from `top_rivalries[0]` |
+| `roadrunner` | `movement_band` (string), `path_length` (int) | From `positioning.players[winner].metrics`. `path_length` rounded to whole units |
+| `crate_pod_goblin` | `pickups` (int), `destructions` (int) | The two halves of the combined total |
+| `chris_kyle` | `top_victim` (string \| null), `top_victim_count` (int) | Counter over `snipes.feed[]` where `sniper == winner.name`. Names are slot-derived (see [`snipes` block](#snipes)), so a victim is a real nickname for any slot in `slot_to_s64`, and `Team {N}` only when the slot has no Steam64 (recycled slot, AI victim) |
+| `the_locksmith` | `seconds_locked` (int), `total_seconds` (int) | `target_lock_pct * sample_count` and `sample_count` |
+| `the_tycoon` | `income_regen`, `income_loose`, `loose_collections`, `loose_share` | Income split of the winning commander's team (`loose_share` = `income_loose / scrap_income`). Renderer shows `{income_regen} scrap · {income_loose} loose` |
+| `loose_collector` | *(empty)* | The headline is the loose amount. No sub-line, and the piece count stays out of display (loose terminology contract) |
+| `war_machine` | `ships_built`, `units_built`, `builds_per_min` | Combat-ship count and production rate of the winning commander's team |
+| `first_upgrade` | `upgrade_name` (string \| null) | Display name of the winner's first `*scup*` build-feed order (`Extractor+` / `Refinery+`) when build data exists |
 
 ##### Renderer contract
 
-- The dashboard reads `currentData.highlights` (unfiltered) — **never** the narrowed `data` view from `getFilteredData()`. Same passthrough contract as `kills.by_vehicle` and the `*.totals` blocks.
-- Pre-`schema_version=2` matches have no `highlights` key. The renderer hides the section in that case (no crash, no placeholder tiles).
-- The card grid uses Bootstrap `row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6 g-3`. With 12 cards this lays out 6×2 on xl, 4×3 on lg, 3×4 on md, 2×6 on sm, single-column on xs.
-- Copy templates live in [`js/app.js`](../js/app.js) `HIGHLIGHT_COPY[category][narrative] = string[]` and pick a deterministic variant via a small FNV-1a hash over `match.id + category` so re-renders are byte-identical and two matches don't echo each other.
-- **Headline unit suffixes (presentation only).** The renderer appends a category-specific unit label to each headline value (and the runner-up value) from a renderer-side `HIGHLIGHT_UNITS` map in `js/app.js`. Current map: `the_bully` / `bullet_sponge` / `puppeteer` / `frenemies` -> `"dmg"`, `the_grim_reaper` -> `"kills"`, `the_hustler` -> `"K/D"`, `gunner` -> `"shots"`, `roadrunner` -> `"mvnt"` (project shorthand for "Movemint" / activity index), `chris_kyle` -> `"snipes"`. Cards whose `value_format` is `accuracy` / `percent` (`sharpshooter`, `the_locksmith`) and `crate_pod_goblin` (whose breakdown line already supplies "X grabbed · Y denied" context) render bare. The unit is rendered as a small muted sub-span beside the big mono number — it is presentation only and not part of the JSON payload.
+- `js/highlights-render.js` (`window.VTHighlights`) renders the grid for the match dashboard and, in career mode, for the Players hub. The dashboard passes `currentData.highlights`, never the narrowed `data` view from `getFilteredData()`. Same passthrough as `kills.by_vehicle` and the `*.totals` blocks.
+- A match without a `highlights` key (before `match.schema_version` 2), or with an empty `cards` array, hides the section. No crash, no placeholder tiles.
+- The grid is Bootstrap `row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6 g-3`. Twelve cards lay out 6×2 on xl, 4×3 on lg, 3×4 on md, 2×6 on sm and one column on xs.
+- Copy lives in `HIGHLIGHT_COPY[category][narrative] = string[]` in [`js/highlights-render.js`](../js/highlights-render.js), three lines per bucket. A small FNV-1a-style hash of `match.id` and the category picks the line, so re-renders are byte-identical and two matches do not echo each other. A line whose `{token}` would be empty (a `{top_victim}` line on a match with no kill data) is skipped for the next one in the bucket. A missing narrative bucket falls back to `clear`.
+
+**Headline unit suffixes** are presentation only, not part of the JSON. `HIGHLIGHT_UNITS` in `js/highlights-render.js` adds a small muted unit after the headline and runner-up values:
+
+| Unit | Categories |
+|---|---|
+| `"dmg"` | `the_bully`, `bullet_sponge`, `puppeteer`, `frenemies` |
+| `"kills"` | `the_grim_reaper` |
+| `"K/D"` | `the_hustler` |
+| `"shots"` | `gunner` |
+| `"mvnt"` | `roadrunner` (project shorthand for "Movemint", the activity index) |
+| `"snipes"` | `chris_kyle` |
+| `"scrap"` | `the_tycoon`, `war_machine` |
+| `"loose"` | `loose_collector` |
+| `"upgrade"` | `first_upgrade` |
+| none | `sharpshooter` and `the_locksmith` (their `accuracy` / `percent` formats already print `%`), `crate_pod_goblin` (its breakdown reads "X grabbed · Y denied") |
+
+##### History
+
+- `match.schema_version` 32: Sharpshooter ranks on `accuracy_est`, and the Sharpshooter and Gunner breakdowns gained `estimated`.
+- `match.schema_version` 17 (proto v4): the four commander-economy cards added (12 → 16 cards).
+- v15: on matches with `has_bullet_hit_data: false`, Gunner drops its accuracy breakdown.
+- Highlights `schema_version` 2: `value_breakdown` on every card, and `the_bully.value` moved from `personal.dealt` to `personal.pvp_dealt`. Version 1 was the bare-scalar shape.
+- `match.schema_version` 2: `highlights` block added.
 
 ### `match_contributions.json` + In-Memory Aggregate
 
-The pipeline emits `data/processed/match_contributions.json` — a single dict keyed by `<match_id>.json` whose values are slim per-match contributions produced by `_extract_contribution()` in `scripts/process_stats.py`. The browser fetches this file once per session, caches it on `window.__vtContributions`, and rebuilds the cross-match aggregate on demand via `VTAggregate.build(contributions, fileIds)` in [js/all-matches-aggregator.js](../js/all-matches-aggregator.js) over whatever `fileIds` subset the active picker filter resolves to.
+The pipeline writes `data/processed/match_contributions.json`, a dict keyed by `<match_id>.json` whose values are slim per-match contributions from `_extract_contribution()` in `scripts/process_stats.py`. The browser sums a chosen subset of them with `VTAggregate.build(contributions, fileIds, elo, opts)` in [js/all-matches-aggregator.js](../js/all-matches-aggregator.js). The match dashboard (`matches/index.html`) does not load the aggregator, and the match picker never scopes it. Three pages call it:
 
-The legacy `all_matches.json` artifact is no longer written; `scripts/process_stats.py`'s `build_all_matches_aggregate()` Python function is kept as reference code only. The `{meta, career_stats, global_weapon_meta, global_rivalries}` shape below describes the **in-memory** aggregate produced by `VTAggregate.build()`, not an on-disk JSON.
+- **Players hub and player profiles** (`player/`, `js/players-hub.js`, `js/player.js`): every id for the all-time rows. The hub's filter bar picks `fileIds` by period and format and turns its faction, ship, weapon and role facets into `opts.rowFilter`. The hub also exposes the file as `window.__vtContributions` for `js/players-tab.js`.
+- **Meta page** (`js/meta.js`): every id, for `meta_charts` and `faction_stats`.
+- **ELO page** (`js/elo.js`): every id, to join `career_stats` onto the ladder.
+
+The pipeline no longer writes `all_matches.json`, and `build_all_matches_aggregate()` in `scripts/process_stats.py` is unwired reference code. `build()` returns eight in-memory keys. The tables below cover `meta`, `career_stats`, `global_weapon_meta` and `global_rivalries`. §12 covers `commander_stats`, `faction_stats`, `meta_charts` and `career_highlights`.
 
 #### Contribution shape (per match in `match_contributions.json`)
 
@@ -1644,274 +1786,297 @@ The legacy `all_matches.json` artifact is no longer written; `scripts/process_st
 }
 ```
 
-Notes on the slice: `team` is the team number (1 / 2) — faction per row is `team_factions[String(row.team)].code`; `loadout.ships[*].name` / `primary_ship.name` / `per_ship_combat[].ship_name` are the **raw ODF stems** (the per-match `odf_map` pretty names are not copied; `data/processed/ship_names.json` `{stem: unitName}` labels them client-side); `range_hist` / `range_pct_hist` / `distance_buckets` / the schema-33 `enemy_*` damage split are **not** in the slice.
+Notes on the slice:
 
-**Descriptive performance axes (`perf_axes`, `scripts/perf_axes.py`).** Every rated row (campod / low-activity / zero-damage rows carry `null`) gets `{axis: {raw, z}}` for the axes VSR-T used to score before v2.14, plus two descriptive extras: `enemy_damage_share`, `net_damage_share`, `thug_kill_rate`, `thug_efficiency`, `thug_accuracy` (omitted when `has_bullet_hit_data` is false), `pve_share`, `survivability` (60/40 damage-trade / K/D composite clipped at the lobby p95), `mobility`, `target_lock_pct` (omitted without `has_target_lock_data`), `snipe_bonus` (`min(snipes / 5, 1)`; omitted when nobody sniped). `z = clip(zscore_lobby(raw), -2, +2) / 2 ∈ [-1, +1]` — the same convention as `elo_history` `axis_contributions` but with **no** commander shift and **no** low-tier lift. `raw` 4 dp, `z` 3 dp. An axis the builder reports unavailable for the whole lobby is omitted from every row of that match. **Display-only**: powers the player pages' Performance tab, compare radar and the Players hub percentiles; never read by `scripts/elo*.py` (gate `_investigation/check_perf_axes.py`). The lobby mean of `z` is 0 by construction, so it is never charted as a time trend — the hub's trends use the absolute per-row stats. Entry-level `perf_axes_version` names the catalog version (1).
+- Leaderboard rows flatten `personal.*` to top-level keys (`personal.dealt` becomes `dealt`). For a merged account, every name field carries the target name (`scripts/identity_aliases.py`, §10.4).
+- `team` is the team number (1 or 2), so the row's faction is `team_factions[String(row.team)].code`. `is_commander` is true for slots 1 and 6.
+- `loadout.ships[*].name`, `primary_ship.name` and `per_ship_combat[].ship_name` are raw ODF stems, as on the per-match leaderboard. `data/processed/ship_names.json` (`{schema_version, names: {stem: name}}`) labels them, resolved from the ODF `unitName`, then `odf_map`, then the stem.
+- `commander_economy` is `null` unless the match has v4 resource or build data. Otherwise keys `"1"` and `"2"` each hold that side's commander `steam64` plus `scrap_income`, `income_loose`, `loose_collections`, `scrap_spent_units`, `ships_built`, `combat_ship_value`, `builds_total`, `cancels`, `mean_float_ratio`, `peak_pool_count`, `pool_advantage_integral`, `upgrades_final` and `median_rebuild_latency_sec`. Fields from a half the session lacks are `null`.
+- When the match lacks a flag, `has_bullet_hit_data` defaults to `true` and `has_resource_data` / `has_build_data` to `false`.
+- `void: true` (an operator void) makes the aggregator skip the whole match.
+- Not in the slice: `range_hist`, `range_pct_hist`, `distance_buckets` and the `enemy_*` damage split from match schema 33.
 
-**Awards slice (`highlight_awards`).** One entry per `highlights.cards[]` card with a winner: `{category, winner_steam64 (null for pair cards), winner_name, runner_up_name, value}`; names alias-pinned like the leaderboard. The aggregator folds these into `career_stats[].award_counts` (`{category: {wins, runner_ups, last_win_id, last_win_date}}`) for the profile's Awards cabinet. Display-only.
+**Descriptive performance axes (`perf_axes`).** `scripts/perf_axes.py` gives every rated row `{axis: {raw, z}}`. Campod, low-activity and zero-damage rows carry `null`. The catalog has ten axes:
 
-**Engagement-range fields (`match.schema_version` 11, v2-only).**
+- `enemy_damage_share`, the current VSR-T axis.
+- The retired VSR-T axes `net_damage_share`, `thug_kill_rate`, `thug_efficiency`, `pve_share` and `mobility`, plus `thug_accuracy` (omitted when `has_bullet_hit_data` is false), `target_lock_pct` (omitted without `has_target_lock_data`) and `snipe_bonus` (`min(snipes / 5, 1)`, omitted when nobody sniped).
+- `survivability`, a descriptive 60/40 blend of damage-trade ratio and K/D, each clipped at the lobby p95.
 
-| Field | Type | Description |
-|---|---|---|
-| `match.distance_bin_edges` | `number[]` \| `null` | Shared bin layout (world units == meters) for all `range_hist` arrays and `distance_buckets`. `null` on v1 / no-distance matches. Bin `i` = `[edges[i-1], edges[i])`; trailing bin is overflow `[edges[-1], inf)`. Histogram length = `len(edges)+1`. |
-| `weapon_breakdown[w].range_hist` | `{pvp?: number[], pve?: number[]}` | Per-weapon engagement-distance histogram per channel. `pvp` = player-vs-player hits (self-hits excluded); `pve` = player shooter vs non-player victim. A channel is omitted when it has no hits; `range_hist` is absent entirely when neither channel recorded distance. |
-| `personal.distance_buckets` | `{pvp:{close,mid,long,extreme}, pve:{...}}` \| `null` | Per-player coarse range fingerprint (counts). Boundaries `0-50 / 50-150 / 150-400 / >400` m. `null` when the player had no engagement-range data. |
+`z = clip(zscore_lobby(raw), -2, +2) / 2 ∈ [-1, +1]` follows the `elo_history` `axis_contributions` convention, with no commander shift and no low-tier lift. `raw` has 4 decimals and `z` has 3. An axis the builder reports unavailable for the whole lobby is left out of every row of that match. The block is display-only: the player pages and Players hub read it, and `scripts/elo*.py` never does (gate `_investigation/check_perf_axes.py`). The lobby mean of `z` is 0 by construction, so the hub's trend charts use the absolute per-row stats instead. `perf_axes_version` on the entry names the catalog version (1).
 
-All three are **descriptive playstyle/meta only — never a skill signal or VSR-T axis** (weapon/ship access confounds range). Histograms are additive so the dashboard sums them across the player-filtered roster and across channels (`Both` = `pvp`+`pve`) before estimating percentiles for the Weapon Engagement Range strip; the Shot Accuracy table renders the `distance_buckets` fingerprint. Both surfaces gate on `match.bullet_hit_distance.with_distance > 0`. The slim `match_contributions.json` slice intentionally drops `range_hist` (no career range rollup in v1).
+**Awards slice (`highlight_awards`).** One entry per `highlights.cards[]` card with a winner: `{category, winner_steam64 (null for pair cards), winner_name, runner_up_name, value}`. A pair card (Frenemies) names both players in `winner_name`. The aggregator folds the slice into `career_stats[].award_counts` (`{category: {wins, runner_ups, last_win_id, last_win_date}}`) for the profile's Awards cabinet. Display-only.
 
-**Weapon-fair engagement % fields (`match.schema_version` 12, v2-only).**
+#### Per-match range and mine fields
 
-| Field | Type | Description |
-|---|---|---|
-| `match.distance_pct_bin_edges` | `number[]` \| `null` | Shared `%`-bin layout for `range_pct_hist`. `[10,20,...,100,120]`; trailing bin = `>120%` (exceeds book range). `null` on v1 / no-max-range matches. |
-| `match.weapon_ranges` | `{display: number}` \| `null` | Hit-weighted representative theoretical max range (m) per weapon display name, from ODF `shotSpeed * lifeSpan`. Drives the meters-mode theoretical-max reference marker + tooltips. |
-| `weapon_breakdown[w].range_pct_hist` | `{pvp?: number[], pve?: number[]}` | Per-weapon histogram of `100 * distance / ordnance_max_range`, per channel. Only filled for hits whose ordnance has a usable (non-lobbed) max range. |
-| `match.bullet_hit_distance.with_max_range` | `number` | Count of distance-bearing hits that also had a usable ordnance max range (fed the `%` histograms). Coverage telemetry vs `with_distance`. |
+These four field groups live on the per-match `<match_id>.json`, not in the contribution slice.
 
-The `%`-of-max view is **weapon-fair** (normalizes away weapon-choice differences), so it is the basis for the Shot Accuracy table's per-player **Engagement Envelope** column (weapon-weighted mean `%` of max, sortable, with `Point-blank`/`Mid`/`Edge`/`Over-range` bands) and the strip's `Meters | % of max` toggle. Lobbed/timed ordnance (`lifeSpan ~ 1e30`) is excluded via `MAX_REASONABLE_RANGE = 2000` (still counted in meters). Still **descriptive-only — not a VSR-T axis**. The contributions slice drops `range_pct_hist` (no career rollup).
-
-**Death-tick placeholder guard (`match.schema_version` 28).** On the tick a unit dies the engine emits its `PlayerState` at `position == (0,0,0)` with negative `health`, so a `BulletHit` landing then has `distance_to_target` measured to the world ORIGIN instead of the victim (300-800 m on VSR maps). Two guards reject the range sample — **the hit itself still counts**, so `hits` / `shots_hit` / every accuracy figure are unaffected; only the range is discarded.
+**Engagement range.** Present from `match.schema_version` 11 on proto v2 and later (v1 has no `BulletHit.distance_to_target`).
 
 | Field | Type | Description |
 |---|---|---|
-| `match.bullet_hit_distance.rejected_implausible` | `number` | Range samples discarded by the guard. **Not** subtracted from `count` — the hit happened, only its range was unknowable. 1,976 corpus-wide (0.40% of distance-bearing hits); a spike means the guard is misfiring or the collector regressed. |
+| `match.distance_bin_edges` | `number[]` \| `null` | Shared bin layout in meters for every `range_hist` array and `distance_buckets`. `null` on v1 and no-distance matches. Bin `i` = `[edges[i-1], edges[i])`. The last bin is the overflow `[edges[-1], inf)`, so a histogram has `len(edges)+1` bins. |
+| `weapon_breakdown[w].range_hist` | `{pvp?: number[], pve?: number[]}` | Per-weapon hit-distance histogram per channel. `pvp` = player-vs-player hits, self-hits excluded. `pve` = player shooter, non-player victim. A channel with no hits is omitted, and `range_hist` is absent when neither channel recorded distance. |
+| `personal.distance_buckets` | `{pvp:{close,mid,long,extreme}, pve:{...}}` \| `null` | Per-player range fingerprint (hit counts) with boundaries `0-50 / 50-150 / 150-400 / >400` m. `null` when the player had no range data. |
 
-Guard A rejects `distance > book_max * DIST_SANITY_BOOK_FACTOR` (1.5) — `shotSpeed * lifeSpan` is a hard physical ceiling, legitimate overshoot tops out near +33% while artifacts run 3-8x, and it covers 99.8% of corpus hits. Guard B rejects a distance matching `dist(shooter, origin)` within `DIST_ORIGIN_REL_TOL` / `DIST_ORIGIN_ABS_TOL` **and** already outside the book envelope, which makes a false positive impossible for book-covered ordnance. Full mechanism, evidence chain and the positioning / `hp_efficiency` siblings: `.cursor/rules/data-schema.mdc` "Death-tick (0,0,0) position placeholder".
+Weapon and ship access drive range more than skill does, so these fields are playstyle data, never a skill signal or a VSR-T axis. The dashboard sums the histograms over the player-filtered roster and across channels (`Both` = `pvp`+`pve`) for the Weapon Engagement Range card. The Accuracy & Range table (`#accuracy-table`) draws `distance_buckets` in its Range column. Both need `match.bullet_hit_distance.with_distance > 0`.
 
-**Player-laid mine attribution (`match.schema_version` 35).** A laid mine detonates as its own entity, so its `DamageDealt` carries `shooter = 0` with the layer only in `shooter_team`. That damage used to book to `assets.dealt`, which `enemy_damage_share` does not read. v2+ credits it when `shooter_odf` is a `Mine`-bucket stem and the slot's human had piloted a carrier of that mine; v1, which has no `shooter_odf`, uses mine-only ordnance stems (`build_mine_ordnance_odfs_v1`). The same rule credits a `UnitDestroyed` whose `killer_odf` is a Mine entity. On the 312-match reprocess this moved 346,964.5 damage and 20 kills; 4,832.8 damage stayed an asset because no eligible owner had flown a carrier.
+**Weapon-fair `%` of max range.** Present from `match.schema_version` 12 on proto v2 and later.
+
+| Field | Type | Description |
+|---|---|---|
+| `match.distance_pct_bin_edges` | `number[]` \| `null` | Shared `%`-bin layout for `range_pct_hist`: `[10,20,...,100,120]`, last bin `>120%` (past book range). `null` on v1 and on matches with no usable max range. |
+| `match.weapon_ranges` | `{display: number}` \| `null` | Hit-weighted theoretical max range in meters per weapon display name, from ODF `shotSpeed * lifeSpan`. Drives the meters view's max-range marker and tooltips. |
+| `weapon_breakdown[w].range_pct_hist` | `{pvp?: number[], pve?: number[]}` | Per-weapon histogram of `100 * distance / ordnance_max_range`, per channel. Only hits whose ordnance has a usable (non-lobbed) max range. |
+| `match.bullet_hit_distance.with_max_range` | `number` | Distance-bearing hits that also had a usable max range (they fed the `%` histograms). Coverage figure next to `with_distance`. |
+
+Dividing by each round's own max range removes the weapon-choice effect that raw meters carry. The view drives the card's `Meters | % of max` toggle and the table's Envelope column (mean `%` of max over the player's hits, median in the tooltip). `MAX_REASONABLE_RANGE = 2000` excludes lobbed and timed ordnance (`lifeSpan ~ 1e30`), which still counts in meters.
+
+**Death-tick placeholder guard.** Present from `match.schema_version` 28. On the tick a unit dies, the engine writes its `PlayerState` at `position == (0,0,0)` with negative `health`. A `BulletHit` landing on that tick measures `distance_to_target` to the world origin, which reads 300-800 m on VSR maps. Two guards drop that range sample. The hit still counts, so `hits`, `shots_hit` and every accuracy figure are unchanged.
+
+| Field | Type | Description |
+|---|---|---|
+| `match.bullet_hit_distance.rejected_implausible` | `number` | Range samples the guards dropped. Not subtracted from `count`, because the hit happened. Expect a fraction of a percent of distance-bearing hits. A spike means a guard is misfiring or the collector regressed. |
+
+- **Guard A** drops `distance > book_max * DIST_SANITY_BOOK_FACTOR` (1.5). `shotSpeed * lifeSpan` is a hard ceiling. Real overshoot tops out near +33%, while artifacts run 3-8x.
+- **Guard B** drops a distance that matches `dist(shooter, origin)` within `DIST_ORIGIN_REL_TOL` / `DIST_ORIGIN_ABS_TOL` (0.02 / 5 m) and is already outside the book envelope. The second condition rules out false positives for ordnance with a book range.
+
+The evidence chain and the same fix for positioning and `hp_efficiency` are in `.cursor/rules/data-schema.mdc`, "Death-tick (0,0,0) position placeholder".
+
+**Player-laid mine attribution.** Present from `match.schema_version` 35. A laid mine detonates as its own entity, so its `DamageDealt` carries `shooter = 0` and names the layer only through `shooter_team`. The pipeline credits that damage to the slot's human when they had piloted a carrier of the mine: on v2+ the `shooter_odf` is a `Mine`-bucket stem, and v1 (no `shooter_odf`) uses the mine-only ordnance stems from `build_mine_ordnance_odfs_v1`. A `UnitDestroyed` whose `killer_odf` is a Mine entity is credited the same way. Uncredited mine damage stays in `assets.dealt`, which `enemy_damage_share` does not read.
 
 | Field | Type | Description |
 |---|---|---|
 | `match.mine_attribution.events` | `number` | Damage events moved from the asset pool to the layer. |
-| `match.mine_attribution.damage` | `number` | Damage moved. **Invariant: `Σ personal.dealt + Σ assets.dealt` per match is unchanged.** |
+| `match.mine_attribution.damage` | `number` | Damage moved. Invariant: `Σ personal.dealt + Σ assets.dealt` per match is unchanged. |
 | `match.mine_attribution.kills` | `number` | Kills credited to layers. Sums `by_player[].kills`, including a mine that killed the layer's own ship. Pilot victims are not counted. |
 | `match.mine_attribution.odfs` | `string[]` | Sorted mine stems seen in this match (the entity on v2+, the ordnance stem on v1). |
 | `match.mine_attribution.by_player` | `object` | Steam64 → `{dealt, pvp_dealt, self_dealt, kills}`, plus `self_kills` when non-zero. Sums to `damage` and `kills` within rounding. The raw-browser Reconcile view adds these because the wire shooter is still 0. |
-| `match.mine_attribution.guard_rejected` | `object` | `{events, damage, kills}` left as assets: a mine whose slot had no human, or one who had not flown a carrier. A jump means AI is laying mines or the carrier set is too narrow. |
+| `match.mine_attribution.guard_rejected` | `object` | `{events, damage, kills}` left as assets: a mine whose slot had no human, or whose human had not flown a carrier. A jump means AI is laying mines or the carrier set is too narrow. |
 | `kills.feed[].killer_via_mine` | `bool` | Present and true only when this kill was reattributed from a mine entity. The dashboard draws a `mine` chip. Omitted otherwise. |
 
 Direct-fire weapons, turrets and wreck explosions stay in `asset_dealt`. Full derivation: `.cursor/rules/data-schema.mdc` "Player-laid mine damage and kills".
 
+History: v35 (`match.schema_version` 35) moved laid-mine damage and kills off `asset_dealt` onto the layer, 346,964.5 damage and 20 kills on the 312-match reprocess. v28 added the death-tick guards, which rejected 1,976 range samples (0.40% of distance-bearing hits) on the corpus at the time.
+
 #### Aggregate shape (built in-memory by `VTAggregate.build()`)
 
-After summation, the aggregator drops any `career_stats[]` row whose `matches_played < MIN_CAREER_MATCHES` (currently `5`) and cascade-filters `global_rivalries[]` to the kept names. `global_weapon_meta` and `meta.*` totals are unaffected — the threshold is exclusively about cross-match player identity. Per-match views (`<match_id>.json` → Player Leaderboard, kill feed, per-match rivalries) are unaffected.
+`build()` sums the contributions named in `fileIds`, skipping voided matches and unknown ids. A row flagged `is_campod`, `is_low_activity` or `is_zero_damage` adds nothing to any per-player tally (§10.2). Match-level rollups (`meta`, `global_weapon_meta`, the `global_rivalries` sums, `faction_stats`, `meta_charts`) count every non-void match.
 
-The threshold is **scope-aware**: it reads `matches_played` *in the current scope*, so a player with 30 career matches who appears in only 3 of the picker-filtered subset is hidden in that view (semantics: "show me players with meaningful presence in this view").
+**Career-roster threshold.** After summing, `build()` drops every `career_stats[]` row whose `matches_played` in this scope is below the threshold, so a player with 30 career matches who appears in 3 of the passed `fileIds` is dropped. The kept names then filter `global_rivalries[]`, `commander_stats` and the player-rooted `career_highlights` cards. The threshold is `MIN_CAREER_MATCHES` (5) unless the caller passes `opts.minMatchesThreshold`. The Players hub, player profiles and the ELO page pass `0` and apply their own 5-match floors in page code. The Meta page uses the default. `global_weapon_meta`, the `meta` totals and per-match views ignore the threshold.
+
+**Row filter.** `opts.rowFilter(row, entry)` is an optional predicate. A row it rejects is omitted from every per-player tally (career rows, commander economy, awards), the same way the exclusion flags omit rows. Match-level rollups ignore it. `js/perf-axes.js::rowFilter(filters)` builds it from the Players hub and Performance tab facets: faction via `team_factions[row.team].code`, ship via `loadout.primary_ship`, weapon when it carried `PERF_WEAPON_MIN_SHARE` (20%) of the row's damage, role via `is_commander`. Period and format select `fileIds` instead (`fileIdsFor()`).
+
+**Commander economy averages.** §12 documents `commander_stats`. Each row in `commander_stats.rows[]` also carries per-match averages beside the `total_*` / `peak_pools` fields: `avg_scrap_income`, `avg_income_loose` and `avg_peak_pools` over `econ_matches` (matches with resource data), and `avg_ships_built`, `avg_combat_ship_value` and `avg_scrap_spent` over `build_matches` (matches with build data). Each is `null` when its denominator is 0. A commander's slice counts only when their own leaderboard row counted in that match.
 
 #### `meta`
 
 | Field | Type | Description |
 |---|---|---|
-| `match_count` | `number` | Total matches in the current aggregate scope |
-| `total_duration_sec` | `number` | Sum of all match durations |
-| `maps_played` | `string[]` | Sorted list of unique map names |
-| `date_range` | `[string, string]` | Earliest and latest match dates |
-| `submitters` | `string[]` | Sorted list of unique submitter usernames |
-| `matches_with_positioning` | `number` | Count of matches whose top-level `match.has_position_data` is `true` |
-| `matches_with_target_lock_data` | `number` | Count of matches whose top-level `match.has_target_lock_data` is `true` (i.e. at least one player activated target mode at least once during the match) |
-| `total_sentinel_damage_dropped` | `number` | Sum of per-match `sentinel_damage_count` across the aggregate scope (DD+DR pair count). See [§7](#7-sentinel-damage-filter) |
-| `matches_with_sentinel_damage` | `string[]` | List of match IDs whose `sentinel_damage_count > 0` |
-| `min_career_matches` | `number` | Live threshold value (currently `5`). UI labels read this instead of hardcoding "5+" |
-| `players_dropped_by_min_matches` | `number` | Count of `career_stats[]` rows pruned for the current scope (zero when nobody was below threshold) |
+| `match_count` | `number` | Number of `fileIds` passed in, void matches included |
+| `total_duration_sec` | `number` | Sum of match durations, 1 decimal |
+| `maps_played` | `string[]` | Sorted unique map files (`map` on the contribution) |
+| `date_range` | `[string, string]` | Earliest and latest match day (`YYYY-MM-DD`). `[]` when no match counted |
+| `submitters` | `string[]` | Sorted unique submitter usernames |
+| `matches_with_positioning` | `number` | Matches whose `has_position_data` is `true` |
+| `matches_with_target_lock_data` | `number` | Matches whose `has_target_lock_data` is `true` (someone used target mode at least once) |
+| `matches_with_resource_data` | `number` | Matches whose `has_resource_data` is `true` (proto v4 economy) |
+| `matches_with_bullet_hit_data` | `number` | Matches carrying BulletHit data (`has_bullet_hit_data` not `false`) |
+| `total_sentinel_damage_dropped` | `number` | Sum of `sentinel_damage_count`, in logical damage records (one v1 DamageDealt + DamageReceived pair, or one v2+ DamageDealt). See [§7](#7-sentinel-damage-filter) |
+| `matches_with_sentinel_damage` | `string[]` | Match ids whose `sentinel_damage_count > 0` |
+| `min_career_matches` | `number` | Threshold this build used: 5 by default, 0 on the Players hub, player profiles and ELO page |
+| `players_dropped_by_min_matches` | `number` | `career_stats[]` rows the threshold pruned from this build (0 when nobody was below it) |
 
 #### `career_stats[]`
 
-Per-player career totals, sorted by total dealt (descending).
+One row per player in scope, keyed by Steam64 (the name on legacy rows), sorted by `total_dealt` descending, then name. Each row carries the last name seen in `fileIds` order.
 
 | Field | Type | Description |
 |---|---|---|
-| `player_id` | `string` | Player display name |
+| `player_id` | `string` | Player id from the contribution (the display name) |
 | `name` | `string` | Player display name |
-| `matches_played` | `number` | Number of matches this player appeared in |
-| `total_dealt` | `number` | Lifetime personal damage dealt |
-| `total_received` | `number` | Lifetime personal damage received |
-| `total_pvp_dealt` | `number` | Lifetime player-on-player damage dealt (sum of per-match `personal.pvp_dealt`) |
-| `total_pve_dealt` | `number` | Lifetime player-on-AI damage dealt (sum of per-match `personal.pve_dealt`) |
-| `total_pvp_received` | `number` | Lifetime damage received from other humans |
-| `total_pve_received` | `number` | Lifetime damage received from AI units / world |
-| `total_asset_dealt` | `number` | Lifetime asset damage dealt |
-| `overall_accuracy` | `number` | `total_shots_hit / total_shots_fired` across all matches |
-| `total_kills` | `number` | Lifetime kills from real-vehicle `UnitDestroyed` events. Phase 3: powerup pickups, powerup/crate destructions, and deployable destructions no longer count (the four-way classification routes them away from `kills.*` at the source). |
-| `total_deaths` | `number` | Lifetime deaths from real-vehicle `UnitDestroyed` events |
-| `total_pickups` | `number` | Phase 3. Sum of `pickups.by_player[name].count` across all matches the player appeared in. Old-schema matches contribute zero (their `pickups` block is empty). |
-| `fav_weapon` | `string` | Weapon with highest total dealt across all matches |
-| `best_match` | `object` | `{ id, map, dealt }` — match with highest personal dealt |
-| `weapon_breakdown` | `object` | Weapon name → `{ dealt, shots, hits, accuracy }` |
-| `mean_weapons_used` | `number` | Mean count of distinct weapons fired per match (`mean(len(weapon_breakdown_per_match))`). **Valid direct average** — per-match weapon variety is absolute (independent of match volume). Powers axis 6 (Weapon Diversity) of the Career Radar's per-match scale; `len(weapon_breakdown)` powers the same axis on the totals scale. `0` when the player has no recorded matches. Rounded to 1 decimal to stay byte-identical with the Python reference in `build_all_matches_aggregate()` |
-| `mean_movement_score` | `number \| null` | Mean `activity_score` across matches where this player had positioning data. `null` when `matches_with_positioning = 0`. Approximation — averages match-relative scores (see Positioning Block Known limitations) |
-| `movement_score_stddev` | `number \| null` | Population stddev of per-match `activity_score`s. 0 when only one match; `null` when no matches contribute |
-| `movement_band_dominant` | `string \| null` | Modal `movement_band` across contributing matches |
+| `steam64` | `string \| null` | First Steam64 seen. `null` only on legacy rows |
+| `matches_played` | `number` | Matches this player counted in (excluded rows skipped) |
+| `total_dealt` / `total_received` | `number` | Personal damage dealt / received |
+| `total_pvp_dealt` / `total_pve_dealt` | `number` | Sums of per-match `personal.pvp_dealt` / `personal.pve_dealt` |
+| `total_pvp_received` / `total_pve_received` | `number` | Damage received from other humans / from AI units and the world |
+| `total_self_dealt`, `total_self_received`, `total_self_kills`, `total_self_deaths`, `total_self_shots_hit` | `number` | Self-inflicted totals (match schema 8). Audit fields that no page reads |
+| `total_asset_dealt` | `number` | Asset damage dealt |
+| `total_shots_fired`, `total_shots_hit`, `total_pvp_shots_hit` | `number` | Shot sums over matches with BulletHit data |
+| `matches_with_bullet_hit_data` | `number` | Denominator for the shot sums |
+| `overall_accuracy` / `pvp_accuracy` | `number` | `total_shots_hit / total_shots_fired` and `total_pvp_shots_hit / total_shots_fired`, 3 decimals |
+| `total_shots_hit_est`, `total_pve_shots_hit_est`, `overall_accuracy_est` | `number` | Reconstructed hits (match schema 32). Matches without BulletHit data still count when they carry `shots_hit_est` |
+| `total_kills` / `total_deaths` | `number` | Real-vehicle kills and deaths. Powerup pickups, powerup and crate destructions, deployables and on-foot pilot victims never count (§8) |
+| `total_pvp_kills`, `total_pve_kills`, `total_pvp_deaths`, `total_pve_deaths` | `number` | PvP / PvE split of kills and deaths |
+| `total_effective_pvp_kills` / `total_pvp_assists` | `number` | Assist-aware PvP kill credit (1 decimal) and assist count (match schema 13). Pre-v13 rows fall back to raw `pvp_kills` |
+| `total_pickups` | `number` | Sum of `pickups.by_player[name].count`. Matches without pickup data add 0 |
+| `total_snipes` / `total_destructions` | `number` | Sums of `snipes_by_player` / `powerup_destructions_by_player` |
+| `matches_as_commander` / `matches_as_thug` | `number` | Role split by `is_commander` |
+| `faction_match_count` | `object` | `{i, e, f}` matches played per faction |
+| `teammates_seen_count` | `number` | Distinct teammates across the scope |
+| `fav_weapon` | `string` | Weapon with the most damage dealt, `"—"` when no weapon dealt damage |
+| `best_match` | `object` | `{ id, map, dealt }` for the match with the highest personal dealt |
+| `weapon_breakdown` | `object` | Weapon name → `{ dealt, shots, hits, hits_est, pve_hits_est, pvp_hits, accuracy, accuracy_est, pvp_accuracy }`, sorted by name. Matches without BulletHit data add only `dealt` |
+| `career_loadout` | `object \| null` | Summed `loadout`: `ships`, `primary_ship` and `secondary_ship` rederived from summed seconds, `ship_diversity`, `active_seconds`. `null` with no ship time |
+| `career_per_ship_combat` | `object[]` | One row per ship with time: summed `per_ship_combat` fields plus `matches`, `pve_kills`, `pve_deaths`, `accuracy`, `pvp_accuracy`, `dpm`, `kd`. Longest time first |
+| `mean_weapons_used` | `number` | Mean distinct weapons per match (`len(weapon_breakdown)`), 1 decimal like `build_all_matches_aggregate()`. A valid direct average (the per-match count is absolute). `0` with no matches. Only the career mode of `js/charts-radar.js` reads it, and no page draws that today |
+| `mean_movement_score` | `number \| null` | Mean `activity_score` over matches with positioning data, `null` when `matches_with_positioning = 0`. An average of match-relative scores, so an approximation (see Positioning Block Known limitations) |
+| `movement_score_stddev` | `number \| null` | Population stddev of per-match `activity_score`. 0 for one match, `null` for none |
+| `movement_band_dominant` | `string \| null` | Most common `movement_band` |
 | `movement_band_distribution` | `object` | Band name → count of matches in that band |
-| `total_path_length` | `number` | Sum of `metrics.path_length` across contributing matches |
-| `matches_with_positioning` | `number` | Denominator for `mean_movement_score` / `total_path_length` — number of matches where this player had a positioning entry |
-| `mean_target_lock_pct` | `number \| null` | Mean `target_lock_pct` across matches where `has_target_lock_data=true` and the player has a positioning entry. **Valid direct average** (target_lock_pct is absolute). `null` when `matches_with_target_lock_data = 0` |
-| `matches_with_target_lock_data` | `number` | Denominator for `mean_target_lock_pct`. Always `<= matches_with_positioning`; the delta is the count of pre-schema or no-T-pressed matches that contributed positioning but no T-key signal |
-| `perf_axes` | `object` | Descriptive performance axes: axis → `{ mean_z, mean_raw, n }` over this player's rated rows in scope (`mean_z` 3 dp, `mean_raw` 4 dp). Only axes with `n > 0` appear. Means of per-match lobby z, so they compare players against the lobbies they were in — never a rating input. Powers the player pages' Performance tab / compare radar and the Players hub percentiles (`VTPerfAxes.percentileOf`) |
+| `total_path_length` | `number` | Sum of `metrics.path_length` across those matches |
+| `matches_with_positioning` | `number` | Matches where this player had a positioning entry. Denominator for `mean_movement_score` / `total_path_length` |
+| `mean_target_lock_pct` | `number \| null` | Mean `target_lock_pct` across matches with `has_target_lock_data=true` and a positioning entry. A valid direct average (the value is absolute). `null` when `matches_with_target_lock_data = 0` |
+| `matches_with_target_lock_data` | `number` | Denominator for `mean_target_lock_pct`. Always `<= matches_with_positioning`. The gap is matches with positioning but no T-key signal |
+| `perf_axes` | `object` | axis → `{ mean_z, mean_raw, n }` over this player's rated rows in scope (`mean_z` 3 dp, `mean_raw` 4 dp), axes with `n > 0` only. Means of per-match lobby z, so they compare players against the lobbies they were in. Never a rating input. Feeds the Performance tab, compare radar and hub percentiles (`VTPerfAxes.percentileOf`) |
 | `award_counts` | `object` | Awards cabinet: per-match Highlights category → `{ wins, runner_ups, last_win_id, last_win_date }`, credited only when the player's row counted in that match (exclusion flags and `rowFilter` apply) |
-| `format_counts` | `object` | `{ "1v1", "2v2", team, other }` appearance counts from the contribution `match_format` |
-| `wins` / `losses` | `object` | `{ total, as_commander, as_thug }` on determined-winner matches (`winner.team` 1 / 2) |
+| `format_counts` | `object` | `{ "1v1", "2v2", team, other }` appearance counts from the contribution `match_format`. A missing format counts as `other` |
+| `wins` / `losses` | `object` | `{ total, as_commander, as_thug }` on determined-winner matches (`winner.team` 1 / 2, `decided_by` not `unclear`) |
 | `matches_with_determined_winner` | `number` | Denominator for the W–L split |
 
-`VTAggregate.build(contributions, fileIds, elo, { rowFilter })` — the optional `rowFilter(row, entry)` predicate omits leaderboard rows from every per-player tally (career rows, commander economy, awards) with the same pure-omission semantics as the exclusion flags; match-level rollups are untouched. Built by `js/perf-axes.js::rowFilter(filters)` from the Players hub / Performance tab facets (faction via `team_factions[row.team].code`, ship via `loadout.primary_ship`, weapon when it carried `PERF_WEAPON_MIN_SHARE` (20%) of the row's damage, role via `is_commander`); period and format select `fileIds` instead.
+#### `global_weapon_meta[]`
 
-`commander_stats.rows[]` additionally carries the per-match economy averages `avg_scrap_income`, `avg_income_loose`, `avg_ships_built`, `avg_combat_ship_value`, `avg_scrap_spent`, `avg_peak_pools` beside the `total_*` / `peak_pools` fields (each `null` below its half's telemetry denominator).
+Per-weapon totals summed from every non-void contribution's `weapon_meta`, keyed by display name: `{weapon, total_damage, total_shots, total_hits, total_hits_est, accuracy, accuracy_est}`. Same structure as per-match `weapon_meta`, without its `odf` and `users` fields. Sorted by `total_damage` descending, then name. Exclusion flags, `rowFilter` and the career threshold do not touch it.
 
-#### `global_weapon_meta[]` — same structure as per-match `weapon_meta` but summed across all matches.
+#### `global_rivalries[]`
 
-#### `global_rivalries[]` — same structure as per-match `top_rivalries` but aggregated across all matches (top 10 pairs).
+Damage pairs summed from every non-void contribution's `rivalry_matrix`: `{a, b, a_steam64, b_steam64, a_to_b, b_to_a, total}`, with `a` and `b` in sorted order. Same structure as per-match `top_rivalries` plus the two Steam64 fields, joined from the kept career rows. Pairs touching a player below the career threshold are dropped, then the list keeps the top 10 by `total`.
 
 ---
 
 ## 6. Datapoint Glossary
 
-Alphabetical reference of every statistic displayed in the dashboard.
+Short definitions of the terms on the dashboard and in the processed JSON, A to Z. Each row names the source and the computation, and the owning section in §2-§5 holds the detail. The Match Highlights cards follow that row in render order.
 
-| Datapoint | Definition | Source Events | Formula |
+| Datapoint | Definition | Source | Computation |
 |---|---|---|---|
-| **Accuracy (Player)** | Human hit rate. `BulletHit` is written only when both shooter and victim are players, so rounds into extractors are not hits. | `BulletInit`, `BulletHit` | `shots_hit / shots_fired` |
-| **Accuracy (estimated)** | Human hits plus non-human hits reconstructed from damage events. Marked `~` in the UI. | `BulletInit`, `BulletHit`, `DamageDealt` | `shots_hit_est / shots_fired`, with `pve_hits_est = min(DD_nonhuman / r, shots − pvp_hits − self_hits)` and `r = DD_pvp / BH_pvp` |
-| **Accuracy (Weapon)** | Per-weapon human hit rate across all users | `BulletInit`, `BulletHit` | `total_hits / total_shots` per ODF |
-| **Asset Damage Dealt** | Damage credited to a player's AI units or structures | `DamageDealt` where `shooter = 0` | Sum of `amount` grouped by owning slot (`team` field) |
-| **Asset Damage Received** | Damage taken by a player's AI units or structures | `DamageReceived` where `victim = 0` | Sum of `amount` grouped by owning slot (`team` field) |
-| **Base-to-Base Distance** | Raw horizontal distance between Team 1 and Team 2 spawn centroids (no floor applied) | `UpdateTick.players[].position` (first 3 kept samples per player) | Median of first-3 samples per player → per-team centroid of (x, z) → `sqrt(dx² + dz²)`. `null` if either team empty. See `positioning.base_to_base_distance` and the mirrored `match.base_to_base_distance`. Hero banner shows empirical as primary with a tooltip comparing to the canonical value |
-| **Base-to-Base Distance (Canonical)** | Map-design reference base-to-base distance | `BZ2API.VSR_MAP_DATA[<mapKey>].baseToBase` | Baked-in library value from the VSR map catalog (sevsunday/bz2vsr). Differs from empirical by a few units: canonical reflects the designed recycler-to-recycler distance while empirical is the median of first-3 kept spawn samples (players may have drifted slightly). Both shipped side-by-side in the hero base-to-base tooltip |
-| **Canonical Map Size** | Map edge length in world units, from the map-design reference | Preferred: `data/map-registry.json[<mapKey>].formatted_size` (vsrmaplist's `Size.formattedSize` string, e.g. `"1024x1024"`). Fallback: `data/map-registry.json[<mapKey>].canonical_size` (numeric edge length) ∪ `BZ2API.VSR_MAP_DATA[<mapKey>].size * 2` (library stores half-edge; full-edge = size × 2) | Map Info Modal's "Canonical size" row renders `formatted_size` directly when present, else falls back to `~Nm` from `canonical_size`. Note: cached entries built before the vsrmaplist vendor may have `canonical_size` from the legacy bz2api `* 2` doubling that disagrees with `formatted_size`'s parsed value; the renderer's `formatted_size`-first preference makes the discrepancy invisible in the UI. Also present as `canonical_size` / `formatted_size` on `data/maps/<mapFile>.json` |
-| **Formatted Map Size** | Display-ready string form of the canonical map size (e.g. `"1024x1024"`) | `data/map-registry.json[<mapKey>].formatted_size` ← `data/vsrmaplist.json[].Size.formattedSize` | Vsrmaplist-only field. Preferred display source for the Map Info Modal's "Canonical size" row. Absent on maps that fall through to the iondriver-only or `VSR_MAP_DATA`-only path; row falls back to `~Nm` from `canonical_size` in that case. Match-global, always-unfiltered |
-| **Map Image** | Top-down map image (PNG/JPG) downloaded by the pipeline | Primary URL: iondriver `getdata.php` `data.image`. Fallback URL: `data/vsrmaplist.json[].Image` (same SHA-content-addressed `assets/<sha>.png` URL on the iondriver host). Local copy: `data/maps/<mapFile>.<ext>` | Downloaded at pipeline time by `scripts/build_map_registry.py`; content-addressed filenames on the source side guarantee cache stability. Surfaces: hero 70×70 thumbnail (clickable, opens Map Info Modal), Map Info Modal full-size image, match-picker 96×96 card thumbnails, heatmap background (`js/positioning-charts.js`) |
-| **Map Pools** | Number of designed scrap-pool spawn locations on the map | `data/map-registry.json[<mapKey>].pools` ← `data/vsrmaplist.json[].Pools` | Integer (typical range 3–9; observed mode = 7). Vsrmaplist-only field. Surfaced as the "Pools" row in the Map Info Modal; row omitted when absent. Match-global, always-unfiltered |
-| **Map Loose Scrap** | Designed loose-scrap budget (units of scrap scattered across the map outside of pools) | `data/map-registry.json[<mapKey>].loose` ← `data/vsrmaplist.json[].Loose` | Integer. Upstream sentinel `< 0` ("unlimited" loose scrap) is preserved in the JSON and rendered as `Unlimited` in the modal. Vsrmaplist-only field. Surfaced as the "Loose scrap" row in the Map Info Modal; row omitted when absent. Match-global, always-unfiltered |
-| **Map Tags** | Curator-assigned tags from the upstream BZCC-Website index | `data/map-registry.json[<mapKey>].tags` ← `data/vsrmaplist.json[].Tags` (comma-separated string, split + trimmed + empty-filtered into a string array) | Observed values: `"popular"`, `"played"`. Vsrmaplist-only field. Rendered as `.vt-map-info-tag` chips in the Map Info Modal's "Tags" row; row omitted when array is empty (16 of 34 maps in the current corpus carry at least one tag). Match-global, always-unfiltered |
-| **Map Registry** | Consolidated metadata dict for every distinct map in the corpus | `data/map-registry.json` | `{ <mapFile>: { title, description, image_path, image_hash_origin, image_calibration, net_vars, author, canonical_size, canonical_b2b, formatted_size, pools, loose, tags, mod_resolved, attribution: { source, map_author }, fetched_at } }`. Keyed by lowercase `<mapFile>` (stripped `.bzn` extension). Built by `scripts/build_map_registry.py` from `data/vsrmaplist.json` (primary), iondriver `getdata.php` (per-map enrichment for `net_vars` + title/description fallback), and `BZ2API.VSR_MAP_DATA` (legacy fallback). Consumed by `js/app.js` for the hero banner + Map Info Modal + `js/positioning-charts.js` for overlays. External reference data; match-global; always-unfiltered |
-| **Image Calibration** | Optional per-map override telling the frontend what world-space rectangle the map image covers | `data/maps/<mapFile>.json` → `image_calibration.image_bounds_world = { min:{x,z}, max:{x,z} }` | When `null` (default), frontend projection falls back to `match.terrain_bounds` (2D xz). When populated, `image_bounds_world` becomes the authoritative image-to-world mapping for heatmap + trail overlays, hero thumbnail projection, and the match-picker thumb. Preserved across `scripts/build_map_registry.py` reruns (additive on cache-hit). Tuning workflow in `DEVELOPER_GUIDE.md` §10 |
-| **Overlay Projection** | The pixel-to-world contract shared by map image and every data point drawn on top of it | `imageBounds` (from calibration or terrain_bounds) | `px = (worldX − min.x) / (max.x − min.x) × canvasW` ; `py = (max.z − worldZ) / (max.z − min.z) × canvasH`. Axis convention: +X East, +Z North, image top = north. Guarantees images + heatmap cells + trails stay co-aligned regardless of calibration. See `_drawMapImageLayer()` in `js/positioning-charts.js` |
-| **Best Match** | The match where a player dealt the most personal damage | `leaderboard[].personal.dealt` | Max dealt across matches (career view only) |
-| **Bucket Spotlight (Replay)** | Biggest contributor in the current playback bucket | `timeline.by_player[name][currentIndex]` | `argmax` of per-player damage at `currentIndex` |
-| **Config Mod** | Server configuration identifier | `StatHeader.active_config_mod` | Direct from header |
-| **Date** | When the match started | `StatHeader.start_time` | Protobuf Timestamp → ISO datetime |
-| **Deaths** | Times a player's unit was destroyed | `UnitDestroyed` where `victim` = player Steam64 | Count per player. Phase 3: powerup pickups, powerup/crate destructions, and deployable destructions are routed away from `kills.*` by the four-way classification (see [§8](#8-unitdestroyed-classification-powerup-economy)) — only real-vehicle destructions count. |
-| **Deployable Destruction** | Mine / deployable-utility destruction (self-detonate, expire, or shot down) | `UnitDestroyed` where `victim_odf` is in `KNOWN_DEPLOYABLE_ODFS` (currently just `fball2c.odf` flame mine) | Routed to `deployable_destructions.{by_player, by_odf, totals}` (no `feed` — too noisy). Suppressed from `kills.*`. See [§8](#8-unitdestroyed-classification-powerup-economy) |
-| **Duration** | How long the match lasted | All events with `tick` | `(max_tick - min_tick) / tick_rate` |
-| **Faction Accuracy** | Team-wide hit rate | `BulletInit`, `BulletHit` grouped by faction | `faction_hits / faction_shots` |
-| **Hit Distribution** | Per-player breakdown of which targets were hit most, with damage context | `BulletHit` (hits) + `DamageDealt` rivalry (damage) | `{ hits: count, damage: total }` per shooter → victim pair. Dmg/Hit = `damage / hits` |
-| **Faction Total Dealt** | All damage dealt by a team (players + assets) | `DamageDealt` grouped by faction | Running accumulator across all `DamageDealt` events |
-| **Faction Total Received** | All damage received by a team (players + assets) | `DamageReceived` grouped by faction | Running accumulator across all `DamageReceived` events |
-| **Favorite Weapon** | Weapon a player dealt the most damage with | `DamageDealt` per player per ODF | Weapon name with `max(dealt)` |
-| **Kill Rivalry** | How many times one player killed another | `UnitDestroyed` where both `killer > 0` and `victim > 0` | Count grouped by killer → victim pair |
-| **Kills** | Times a player destroyed a unit | `UnitDestroyed` where `killer` = player Steam64 | Count per player |
-| **Map** | The BZCC map played | `StatHeader.map` | Direct from header |
-| **Match Highlights** | Per-match award catalog rendered below the Faction Scoreboard. A fixed 12-card slate (The Bully, Grim Reaper, Bullet Sponge, Hustler, Sharpshooter, Gunner, Puppeteer, Frenemies, Roadrunner, Pod Goblin, Chris Kyle, Locksmith) plus four proto-v4 commander cards (Elon Musk, Loose Collector, Conveyor Belt, First Upgrade). Cards self-omit when their data gates fail (positioning / pickups / T-key gates, no snipes, no resource/build telemetry, etc.) — the renderer reflows around the gap | Per-match `highlights.cards[]` produced by `compute_highlights()` in `scripts/process_stats.py` | Sourced from already-built per-match blocks (`leaderboard`, `top_rivalries`, `pickups`, `powerup_destructions`, `snipes`, `positioning`, `economy`, `builds`). Match-global, always-unfiltered (read directly from `currentData.highlights`, not the filtered view). New top-level field added at `meta.schema_version = 2`; pre-v2 matches have no block and the section is hidden. See §5 `highlights` and the canonical card catalog there |
-| **The Bully (Highlight)** | Player who dealt the most player-on-player damage in the match (PvE excluded) | `leaderboard[].personal.pvp_dealt` | `argmax`. Tiebreak: higher `personal.dealt` total, then `kills`. No floor. **Schema-v2 change:** previously ranked on `personal.dealt`; pivoted to `pvp_dealt` so a future "Domination" card can claim the directional argmax-rivalry story. **Asymmetric to Bullet Sponge on purpose** — Bully is humans-only ("bullying" is a thing you do to people); Sponge is total-incl-PvE. `value_breakdown` carries `top_victim` / `top_victim_damage` from `hit_targets` |
-| **Grim Reaper (Highlight)** | Player with the most kills in the match | `leaderboard[].kills` | `argmax`, floor `kills > 0`. Tiebreak: higher `kd_ratio`, then higher `dealt` |
-| **Bullet Sponge (Highlight)** | Player who absorbed the most damage in the match (humans **and** AI / turrets / scavs / mines / world) | `leaderboard[].personal.received` | `argmax`. Tiebreak: higher `pvp_received` (so a true tie resolves toward whoever took more of their damage from real opponents). **Asymmetric to The Bully on purpose** — Sponge counts everything that hits you; Bully is humans-only. `value_breakdown` carries `top_tormentor` / `top_tormentor_damage` from a `rivalry_matrix` column scan (still PvP-side — names the worst single human shooter, while the delta between value and breakdown surfaces the PvE share implicitly) |
-| **The Hustler (Highlight)** | Best K/D trade ratio with a meaningful sample size | `leaderboard[].kd_ratio` | `argmax`, floor `kills >= 3`. Tiebreak: higher `kills`. 0-death runs use `kills` as a synthetic-high sort key; renderer surfaces "(perfect)" in the breakdown line. `value_format = "kd"`, `value_breakdown = {kills, deaths}` |
-| **Sharpshooter (Highlight)** | Highest shot-to-hit accuracy with a meaningful sample size | `leaderboard[].personal.accuracy` | `argmax`, floor `shots_fired >= 100`. Tiebreak: higher `shots_hit`. `value_breakdown = {shots_hit, shots_fired}` so the breakdown line shows the denominator |
-| **Gunner (Highlight)** | Most rounds put downrange | `leaderboard[].personal.shots_fired` | `argmax`. Tiebreak: higher `accuracy`. `value_breakdown = {accuracy}` so the breakdown line shows hit-rate context |
-| **Puppeteer (Highlight)** | Most damage credited to player-owned AI / structures (turrets, scavs, deployables) | `leaderboard[].assets.dealt` | `argmax`, floor `assets.dealt > 0`. Tiebreak: higher `personal.dealt`. `value_breakdown = {personal_dealt}` for contrast |
-| **Frenemies (Highlight)** | Pair card — the rivalry pair that traded the most mutual damage | `top_rivalries[0]` (`a`, `b`, `total`) | Floor: `top_rivalries.length > 0 && total > 0`. Pair-typed winner (`type: "pair"`); no Steam64 emitted. `value_breakdown = {a_to_b, b_to_a}` so the breakdown line surfaces the directional split |
-| **Roadrunner (Highlight)** | Most active player on the map (Movement Profile) | `positioning.players[].metrics.activity_score` | `argmax`. Gate: `match.has_position_data && score != null`. Tiebreak: higher `path_length`. `value_breakdown = {movement_band, path_length}` so the abstract 0-100 score is paired with its qualitative band + raw path coverage |
-| **Pod Goblin (Highlight)** | Most powerup activity (pickups + denials) | `pickups.by_player[name].count + powerup_destructions.by_player[name].count` | `argmax` of the combined sum. Gate: combined `> 0` (one half can be zero). Tiebreak: higher pickups count. `value_breakdown = {pickups, destructions}` (promoted to a visible breakdown line in v2 — was xl-tooltip-only in v1) |
-| **Chris Kyle (Highlight)** | Most pilot snipes in the match | `snipes.by_player[].count` | `argmax`. Gate: `snipes.totals.total > 0`. Tiebreak: higher `kills`. `value_breakdown = {top_victim, top_victim_count}` from a counter over `snipes.feed[]` filtered to the winning sniper |
-| **The Locksmith (Highlight)** | Highest T-key (target-lock) usage ratio | `positioning.players[].metrics.target_lock_pct` | `argmax`. Gate: `match.has_target_lock_data && target_lock_pct >= 0.10`. Tiebreak: longer presence (`sample_count`). `value_breakdown = {seconds_locked, total_seconds}` so the percentage is anchored to absolute time |
-| **Highlight Narrative Bucket** | Discrete copy-template bucket per card, keyed off `delta_pct` (winner-vs-runner-up margin) | `highlights.cards[].narrative` | `"dominant"` if `delta_pct >= 0.50` (winner ≥ 1.5× runner-up), `"clear"` if `delta_pct >= 0.15`, `"close"` otherwise. `null` `delta_pct` (solo standout) reads as `"clear"`. Renderer picks one of three deterministic copy variants per `(category, narrative)` via FNV-1a hash over `match.id + category` so re-renders are byte-identical. The renderer skips templates whose `{token}` placeholders would interpolate to empty (e.g. a `{top_victim}`-flavored line on a legacy match with no kill data) and walks the bucket to the next viable variant |
-| **Highlight Breakdown** | Per-card contextual sub-line (schema v2) that gives the headline `value` interpretable units / paired comparisons | `highlights.cards[].value_breakdown` | Per-category dispatch in `formatHighlightBreakdown()` (`js/app.js`). Examples: Hustler "12K / 3D (4.00)", Sharpshooter "482 / 1,758 shots", Bully "most on Viv: 38,420 dmg", Sponge "most from VTrider: 7,500 dmg", Reaper "3 kills on F9bomber", Chris Kyle "4 snipes on Team 2", Puppeteer "vs 364,502 personal dmg", Roadrunner "Aggressive · 24,500u path", Locksmith "~373s of 1,126s". Each breakdown line includes the relevant unit word inline so it self-labels even on a dense xl tile. The breakdown line stays visible at every breakpoint (xl included), unlike the flavor copy which xl hides behind a tooltip |
-| **Matches Played** | Number of matches a player appeared in | Match presence | Count of matches containing this `player_id` |
-| **Momentum (Replay)** | Which faction is dominating the current phase of playback | `timeline.by_faction` rolling 3-bucket sums | Faction ahead by >10% drives the arrow direction; otherwise "Even" or "Quiet" |
-| **Movement Profile / Activity Score** | 0-100 per-player number summarizing how active a player was on the map (0 = stayed at base, 100 = covered most of the map) | `UpdateTick.players[].position` (downsampled to 1 Hz) | `round(100 × (0.5 × (1 − time_in_base_pct) + 0.3 × normalized_max_dist + 0.2 × normalized_path_per_sec))`. Both normalizers are match-relative p95 (computed across all players in the match), so the score self-calibrates per match. Bands: 0-20 Defensive, 21-40 Territorial, 41-60 Balanced, 61-80 Mobile, 81-100 Aggressive. Career aggregate `career_stats[].mean_movement_score` is an average-of-relatives — labeled as an approximation. See `positioning` block in §5 |
-| **Net Damage** | Difference between damage dealt and received | `DamageDealt`, `DamageReceived` | `personal_dealt - personal_received` |
-| **Picker Filter** | Cross-match filter modifying the All Matches aggregate's scope (separate axis from the per-match Player Filter). Facets: duration band, faction (unordered Any vs Any), player count, submitter, full-roster Players (with Match-mode and Role toggles; chip cloud starts collapsed) | `pickerState` in `js/app.js`, persisted in `sessionStorage` under `vt.picker.filters.v2` | When the user is on the All Matches view and toggles a chip, `applyPickerFilters()` debounce-reruns `loadAllMatches()` so the career table / radar / global meta reflect only the filtered subset. The 5-match career-roster minimum is applied **after** picker scoping, so `meta.players_dropped_by_min_matches` reflects pruning *within the current scope*. See "Match Picker Modal" subsection in §4 |
-| **Pickup** | Crate / pod pickup event (Phase 3 — new-schema sessions only) | `PickupPowerup` events: `{ tick, picker, picker_team, picker_odf, powerup_team, powerup_odf }` | Routed to `pickups.{feed, by_player, by_odf, totals}`. The synthetic `UnitDestroyed` companion the engine still emits at the same tick is suppressed by the four-way classification (see [§8](#8-unitdestroyed-classification-powerup-economy)). `match.has_pickup_data` is `true` iff at least one `PickupPowerup` event was observed |
-| **Player Count** | Number of named players in a match | `StatHeader.player_count` | Direct from header (fallback: `len(nick_map)`) |
-| **Playhead (Replay)** | Continuous playback position expressed in buckets | `timeline.labels`, `timeline.bucket_seconds` | `progressBuckets` is a float 0.0 (empty: "0:00") → `totalBuckets` (full match), driven by `requestAnimationFrame` so the chart line, scrub thumb, time readout, and faction tug-of-war move continuously. Numeric panels (running leaderboard, bucket spotlight, momentum chip) snap per whole bucket so values stay readable. `prefers-reduced-motion` users get a fallback that steps per whole bucket via `setInterval` |
-| **Powerup Destruction** | Powerup pod / crate a real player destroyed before someone could pick it up — denying the enemy economy | `UnitDestroyed` where `victim_odf` is in the DB-derived powerup set AND `killer_team != 0` | Routed to `powerup_destructions.{feed, by_player, by_odf, totals}`. Suppressed from `kills.*`. The Combat tab's Powerup Destruction Breakdown chart auto-hides when totals are zero. See [§8](#8-unitdestroyed-classification-powerup-economy) |
-| **Ratio** | Damage dealt relative to damage received | `DamageDealt`, `DamageReceived` | `dealt / received`. Infinite (∞) when received = 0 and dealt > 0. |
-| **Replay Speed** | How fast the Replay tab plays relative to real match time | `timeline.bucket_seconds` | `intervalMs = (bucket_seconds × 1000) / speed`; options 0.5x (slow-mo), 1x, 2x (default), 5x, 10x, 20x |
-| **Rivalry** | Bidirectional damage between two specific players | `DamageDealt` + `DamageReceived` pairs where both `shooter > 0` and `victim > 0` | Sum of mutual damage in both directions |
-| **Shots Fired** | Number of projectiles a player launched | `BulletInit` | Count per player |
-| **Shots Hit** | Number of projectiles that connected | `BulletHit` | Count per player |
-| **Sentinel Event** | Engine-emitted damage event dropped by the pipeline's sentinel filter. Observed value exactly `268,435,456.0` (= 2^28 = `0x4d800000` as IEEE-754 float bits) from BZCC's `DAMAGE_TYPE_UNKNOWN` force-kill pathway via `misnexport2 + 0x1c`. Not real combat damage. | `DamageDealt` / `DamageReceived` where `amount > 1e6` | Skipped at ingest (pipeline and timeline recompute) before any accumulator touches the value. Both DD and paired DR are consumed together. Full evidence chain, struct layout, and decompile in [§7 Sentinel Damage Filter](#7-sentinel-damage-filter) |
-| **Sentinel Damage (match)** | Per-match telemetry for sentinel events dropped | `match.sentinel_damage = { count, total_amount, first_tick, last_tick }` | `count` is number of DD+DR pairs (not individual events). `total_amount` is the sum of DD-side amounts. `first_tick`/`last_tick` are `null` on clean matches. Present on every match (zeros when clean). Match-global, always-unfiltered |
-| **Sentinel Damage (meta)** | Corpus-wide sentinel rollup | In-memory aggregate `meta.total_sentinel_damage_dropped` (pair count sum) + `meta.matches_with_sentinel_damage` (list of affected match IDs); built client-side by `VTAggregate.build()` from `match_contributions.json` | Enables regression detection if a future session reintroduces sentinels after upstream fix |
-| **Snipe Count** | Number of snipe events in a match | `UnitSniped` | Count per match |
-| **Snipe Feed (Phase 3)** | Per-snipe entries with sniper / victim context | `UnitSniped` events with `shooter_team`, `shooter_odf`, `victim_team`, `victim_odf` (Phase 3-enriched fields). The wire-level `shooter` / `victim` Steam64 fields were collector-bug poisoned through ~2026-05-04 — pipeline ignores them and slot-derives identity from `header.teamnum_to_s64[shooter_team]` / `[victim_team]`; see [`§ UnitSniped`](#unitsniped) for the erratum | Routed to `snipes.{feed, by_player, totals}`. Pre-Phase-3 sessions render with empty `sniper_odf` / `victim_odf` (protobuf defaults). Combat-tab card auto-hides when feed is empty |
-| **Submitter** | Who submitted the session data | Filesystem | Parent folder name of the `.binpb.gz` file |
-| **T-Key Usage / Target Lock** | Per-player ratio of kept positioning samples where the player had a target lock active (the T-key activates a tap-to-toggle target mode against the nearest enemy; gives a small tracking / aim-assist advantage). **Absolute 0-1 ratio** — directly comparable across matches | `UpdateTick.players[].has_target` (downsampled to 1 Hz) | `metrics.target_lock_pct = sum(has_target) / sample_count`, rounded to 3 decimals. Match-global flag `positioning.has_target_lock_data` (mirrored on `match.has_target_lock_data` and manifest entries) is `true` iff any `has_target=true` sample was observed; distinguishes "no data" (pre-schema or never-pressed) from "0% lock" in radar tooltips. Career aggregate `career_stats[].mean_target_lock_pct` is a valid direct average. Powers the 8th "T-Key Usage" axis of the Player Performance Radar (not a VSR-T axis) plus the per-match Accuracy & Range T-Key column and the All Matches Career Accuracy & T-Key table |
-| **Terrain Bounds** | Full 3D world-space extents of the map | `StatHeader.terrain_min_*` / `terrain_max_*` (fields 12-17) | `{min:{x,y,z}, max:{x,y,z}}`, axis convention +X East / +Y Up / +Z North. `null` for pre-schema sessions (all-zero fallback). Surfaced on `positioning.terrain_bounds` and mirrored to `match.terrain_bounds`. Drives `positioning.map_bounds` when present (`map_bounds_source = "terrain"`); observed player extents fallback otherwise |
-| **Timeline** | Damage over time in 10-second windows | `DamageDealt` | Damage per bucket = `(tick - min_tick) / (bucket_seconds * tick_rate)` |
-| **Tug-of-War (Replay)** | Cumulative faction damage as a two-segment bar during playback | `timeline.by_faction["1" / "2"]` | Segment width = `cumulative_faction_total / combined_total × 100%` |
-| **Vehicle Kills** | How many times each vehicle type was destroyed | `UnitDestroyed` grouped by `victim_odf` | Count per vehicle ODF |
-| **Total Dealt (Career)** | Lifetime personal damage dealt across all matches | `leaderboard[].personal.dealt` | Sum across all matches |
-| **Total Received (Career)** | Lifetime personal damage received across all matches | `leaderboard[].personal.received` | Sum across all matches |
-| **Weapon Breakdown** | Per-weapon stats for a player | `DamageDealt`, `BulletInit`, `BulletHit` per player per ODF | `{ dealt, received, shots, hits, accuracy }` per weapon |
-| **Weapons Used** | Count of distinct weapons a player dealt damage with | `DamageDealt` per player | Count of unique ODFs with `dealt > 0` |
+| **Accuracy (Player)** | Share of a player's shots that hit another player. The collector writes `BulletHit` only when shooter and victim are both players, so rounds into extractors, AI units and buildings are not hits. | `BulletInit`, `BulletHit` | `personal.accuracy = shots_hit / shots_fired`, 3 dp. Accuracy surfaces show Accuracy (estimated) instead when it exists. |
+| **Accuracy (estimated)** | Human hits plus non-human hits rebuilt from damage events. Marked `~` in the UI. | `BulletInit`, `BulletHit`, `DamageDealt` | `personal.accuracy_est = shots_hit_est / shots_fired`. Per weapon, `pve_hits_est = min(DD_nonhuman / r, shots − pvp_hits − self_hits)`, where `DD_nonhuman` counts the player's damage events on non-players and `r = DD_pvp / BH_pvp` is that weapon's damage events per PvP hit in this match (else the match's hit-weighted median across weapons). `hits_est_source` names the method (§5 `leaderboard[]`). |
+| **Accuracy (Weapon)** | One weapon's hit rate across every player who fired it. | `BulletInit`, `BulletHit` per ODF | `weapon_meta[].accuracy = total_hits / total_shots`. The dashboard shows `accuracy_est` (`total_hits_est / total_shots`) when present. |
+| **Asset Damage Dealt** | Damage dealt by a player's AI units and buildings. | `DamageDealt` where `shooter = 0` | Sum of `amount` by owning slot (`shooter_team`, `team` on v1) into `leaderboard[].assets.dealt` and `asset_damage`. A mine the player laid counts as personal damage when they had flown its carrier (§2 Attribution Logic). |
+| **Asset Damage Received** | Damage taken by a player's AI units and buildings. | `DamageDealt` where `victim = 0` (v1: `DamageReceived`) | Sum of `amount` by owning slot (`victim_team`) into `assets.received` and `asset_damage`. |
+| **Base-to-Base Distance** | How far apart the two teams spawned in this match. | `UpdateTick.players[].position` | Each spawn is the median of a player's first 3 kept 1 Hz samples. Team centroids in (x, z), then `sqrt(dx² + dz²)`, with no floor (unlike `base_separation`). `null` when a team has no spawns. `positioning.base_to_base_distance`, mirrored on `match`, shown as Empirical base-to-base in the Map Info Modal. |
+| **Base-to-Base Distance (Canonical)** | The designed recycler-to-recycler distance from the map catalog. | `data/map-registry.json[<mapKey>].canonical_b2b` (vsrmaplist `Size.baseToBase`), else `BZ2API.VSR_MAP_DATA[<mapKey>].baseToBase` | Shown as Canonical base-to-base in the Map Info Modal, in the same modal as the empirical value. The two differ by a few units because players drift in their first samples. |
+| **Best Match** | The match where a player dealt the most personal damage. | `leaderboard[].personal.dealt` across contributions | `career_stats[].best_match = { id, map, dealt }`, built by `VTAggregate.build()`. No page draws it today. |
+| **Canonical Map Size** | Map edge length from the catalog. | `data/map-registry.json[<mapKey>].formatted_size`, else `canonical_size`, else `BZ2API.VSR_MAP_DATA[<mapKey>].size * 2` (the library stores half the edge) | The Map Info Modal's Canonical size row prints `formatted_size` as-is (e.g. `"1024x1024"`), otherwise `~Nm`. vsrmaplist `Size.size` is already the full edge. The same fields sit on `data/maps/<mapFile>.json`. |
+| **Config Mod** | Server configuration mod. | `StatHeader.active_config_mod` | `match.config_mod`, copied from the header. |
+| **Date** | When the match started. | `StatHeader.start_time` | Protobuf Timestamp to ISO datetime in `match.date`. The match ID comes from the same timestamp. |
+| **Deaths** | Times a player's unit was destroyed. | `UnitDestroyed` where `victim` = player Steam64 | Count per player (`leaderboard[].deaths`). Only real-vehicle destructions count: the four-way classification ([§8](#8-unitdestroyed-classification-powerup-economy)) removes pickups, powerup destructions and deployables first, and dying on foot as a pilot is not a death. |
+| **Deployable Destruction** | A mine or deployable utility that self-detonated, expired or was shot. | `UnitDestroyed` where `victim_odf` is in `KNOWN_DEPLOYABLE_ODFS` (only the flame mine `fball2c.odf`) | Counted in `deployable_destructions.{by_player, by_odf, totals}`, with no feed. Kept out of `kills.*`. See [§8](#8-unitdestroyed-classification-powerup-economy). |
+| **Duration** | How long the match lasted. | Every event with a `tick` | `match.duration_sec = (max_tick - min_tick) / tick_rate`. |
+| **Faction Accuracy** | A team's hit rate. | `BulletInit`, `BulletHit` by team | `faction_totals[n].accuracy = hits / shots`. The Outcome card shows `accuracy_est` (`hits_est / shots`) when present. |
+| **Faction Total Dealt** | All damage a team dealt, players and AI units. | `DamageDealt` by shooter slot | `faction_totals[n].total_dealt`, summed during the event pass. |
+| **Faction Total Received** | All damage a team took, players and AI units. | `DamageDealt` by victim slot (v1: `DamageReceived`) | `faction_totals[n].total_received`, summed during the event pass. |
+| **Favorite Weapon** | The weapon a player dealt the most damage with. | `DamageDealt` per player per ODF | `personal.fav_weapon`: the display name with the largest dealt total, `"—"` when nothing dealt damage. |
+| **Formatted Map Size** | The catalog map size as a display string, e.g. `"1024x1024"`. | `data/map-registry.json[<mapKey>].formatted_size` from vsrmaplist `Size.formattedSize` | First choice for the Map Info Modal's Canonical size row. Absent when the map has no vsrmaplist entry, and the row then falls back to `~Nm`. Match-global. |
+| **Hit Distribution** | Which players a shooter hit most, with the damage behind it. | `BulletHit` (hits), `rivalry_matrix` (damage) | `leaderboard[].hit_targets[victim] = { hits, damage }`, self excluded. Damage per hit = `damage / hits`. The Overview profile card lists the top 3 as Most Hit. |
+| **Image Calibration** | Optional hand-tuned rectangle saying which world area a map image covers. | `data/maps/<mapFile>.json` → `image_calibration.image_bounds_world = { min:{x,z}, max:{x,z} }` | `null` by default. `getMapMeta()` in `js/app.js` resolves `imageBounds` from it, else from `match.terrain_bounds` (2D xz). `scripts/build_map_registry.py` keeps it across reruns. Tuning workflow in `DEVELOPER_GUIDE.md` §10. |
+| **Kill Rivalry** | How many times one player killed another. | `UnitDestroyed` where both `killer > 0` and `victim > 0` | `kills.kill_rivalry_matrix[killer][victim]`. Self-kills and on-foot pilot victims are left out. |
+| **Kills** | Times a player destroyed a unit. | `UnitDestroyed` where `killer` = player Steam64 | Count per player (`leaderboard[].kills`), real-vehicle destructions only ([§8](#8-unitdestroyed-classification-powerup-economy)). Includes self-kills and, from `match.schema_version` 35, kills by a mine the player laid. Killing an on-foot pilot earns nothing. |
+| **Map** | The BZCC map played. | `StatHeader.map` | `match.map`, copied from the header. The match name comes from the registry title (§4 Match Info Banner). |
+| **Map Image** | The map's top-down picture. | iondriver `getdata.php` `data.image`, else `data/vsrmaplist.json[].Image` (the same content-addressed `assets/<sha>.png` on the iondriver host). Saved as `data/maps/<mapFile>.<ext>` | Downloaded by `scripts/build_map_registry.py`. Shown as the 70×70 banner thumbnail (opens the Map Info Modal), the modal's full image, match-picker card thumbnails and the map pages. `luma_band` brightens dark images. |
+| **Map Loose Scrap** | The map's designed loose-scrap budget outside the pools. | `data/map-registry.json[<mapKey>].loose` ← `data/vsrmaplist.json[].Loose` | Integer. A value below 0 is the upstream "unlimited" sentinel, kept in the JSON and shown as `Unlimited`. The Map Info Modal's Loose scrap row, left out when absent. |
+| **Map Pools** | Number of scrap pools the map was designed with. | `data/map-registry.json[<mapKey>].pools` ← `data/vsrmaplist.json[].Pools` | Integer, shown as the Map Info Modal's Pools row (left out when absent). |
+| **Map Registry** | One metadata entry per map. | `data/map-registry.json` | `{ <mapFile>: { map_file, title, description, image_path, image_hash_origin, image_calibration, mean_luminance, luma_band, net_vars, author, canonical_size, canonical_b2b, formatted_size, pools, loose, tags, mod_resolved, attribution: { source, map_author }, fetched_at } }`, keyed by the lowercased map file without `.bzn`. `scripts/build_map_registry.py` builds it from the vendored `data/vsrmaplist.json`, iondriver `getdata.php` (`net_vars`, and title and description when it has them) and `BZ2API.VSR_MAP_DATA` (fallback). Read by the banner, the Map Info Modal, the picker thumbnails and the map pages. Match-global. |
+| **Map Tags** | Curator tags from the BZCC-Website map index. | `data/map-registry.json[<mapKey>].tags` ← `data/vsrmaplist.json[].Tags` (comma-separated, split, trimmed, empties dropped) | String array. Seen values: `"popular"`, `"played"`. Drawn as `.vt-map-info-tag` chips in the Map Info Modal's Tags row, left out when empty. |
+| **Match Highlights** | The per-match award cards under the Outcome card: 12 cards for any match with the data, plus four commander-economy cards on proto v4 matches (Elon Musk, Loose Collector, Conveyor Belt, First Upgrade). A card whose data gate fails is left out. | Per-match `highlights.cards[]` from `compute_highlights()` in `scripts/process_stats.py` | Built from blocks the match already has (`leaderboard`, `top_rivalries`, `pickups`, `powerup_destructions`, `snipes`, `positioning`, `economy`, `builds`). Match-global: the dashboard reads `currentData.highlights`. Present from `match.schema_version` 2. Tiebreaks and `value_breakdown` keys: §5 `highlights`. |
+| **The Bully (Highlight)** | Most damage dealt to other players. PvE does not count, unlike Bullet Sponge. | `leaderboard[].personal.pvp_dealt` | Highest value, no floor. |
+| **Grim Reaper (Highlight)** | Most kills. | `leaderboard[].kills` | Highest value, floor `kills > 0`. |
+| **Bullet Sponge (Highlight)** | Most damage absorbed from everything: players, AI units, turrets, mines and the world. | `leaderboard[].personal.received` | Highest value, no floor. The breakdown names the single human who dealt the most. |
+| **The Hustler (Highlight)** | Best kill/death trade. | `leaderboard[].kd_ratio` | Highest value, floor `kills >= 3`. A death-free run sorts by its kill count and shows "(perfect)". |
+| **Sharpshooter (Highlight)** | Best accuracy over a real sample. | `leaderboard[].personal.accuracy_est`, else `leaderboard[].personal.accuracy` | Highest value, floor `shots_fired >= 100`. |
+| **Gunner (Highlight)** | Most shots fired. The UI labels it Trigger Happy. | `leaderboard[].personal.shots_fired` | Highest value, no floor. |
+| **Puppeteer (Highlight)** | Most damage dealt by the player's own turrets, scavengers and deployables. | `leaderboard[].assets.dealt` | Highest value, floor `assets.dealt > 0`. |
+| **Frenemies (Highlight)** | The pair that traded the most damage both ways. A pair card with no Steam64. | `top_rivalries[0]` | Value is its `total`, gate `total > 0`. |
+| **Roadrunner (Highlight)** | Most active player on the map. | `positioning.players[].metrics.activity_score` | Highest score. Needs `match.has_position_data`. |
+| **Pod Goblin (Highlight)** | Most powerups grabbed plus denied. | `pickups.by_player[name].count + powerup_destructions.by_player[name].count` | Highest combined count, gate `> 0`. |
+| **Chris Kyle (Highlight)** | Most pilot snipes. | `snipes.by_player[].count` | Highest count, gate `snipes.totals.total > 0`. |
+| **The Locksmith (Highlight)** | Largest share of time with a T-key target lock. | `positioning.players[].metrics.target_lock_pct` | Highest value, gate `match.has_target_lock_data && target_lock_pct >= 0.10`. |
+| **Highlight Narrative Bucket** | Which copy bucket a card uses, from the winner's margin over the runner-up. | `highlights.cards[].narrative` | `"dominant"` if `delta_pct >= 0.50` (winner at least 1.5× the runner-up), `"clear"` if `delta_pct >= 0.15`, `"close"` otherwise. A `null` `delta_pct` (no runner-up) reads as `"clear"`. A hash of `match.id` and the category picks one of three lines from `HIGHLIGHT_COPY` in `js/highlights-render.js`, so re-renders are identical. |
+| **Highlight Breakdown** | The sub-line under a card's headline that gives the number its units or a comparison. | `highlights.cards[].value_breakdown` | `formatHighlightBreakdown()` in `js/highlights-render.js`, per category: Hustler "12K / 3D (4.00)", Bully "most on Viv: 38,420 dmg", Locksmith "~373s of 1,126s". It shows at every breakpoint. The flavor copy is hidden on xl and stays in the tile's tooltip. |
+| **Matches Played** | Matches a player counted in. | `match_contributions.json` rows | `career_stats[].matches_played`. Rows flagged `is_campod`, `is_low_activity` or `is_zero_damage` do not count, and the number depends on the scope passed to `VTAggregate.build()` (§5 `career_stats[]`). |
+| **Movement Profile / Activity Score** | A 0-100 score for how active a player was on the map: 0 stayed at base, 100 covered most of it. | `UpdateTick.players[].position` (downsampled to 1 Hz) | `round(100 × (0.5 × (1 − time_in_base_pct) + 0.3 × normalized_max_dist + 0.2 × normalized_path_per_sec))`. Both normalizers are this match's p95, so the score is match-relative. Bands (`POSITIONING_BANDS`): 0-20 Garden Gnome, 21-40 Territorial, 41-60 Balanced, 61-80 Mobile, 81-100 Aggressive. `career_stats[].mean_movement_score` averages relative scores, so it is approximate. Derivation and worked example: §5 `positioning`. |
+| **Net Damage** | Damage dealt minus damage taken. | `DamageDealt` | `personal.net = dealt − received`. |
+| **Overlay Projection** | The pixel-to-world rule for drawing data over a map image. | `imageBounds` (from calibration or terrain_bounds) | `px = (worldX − min.x) / (max.x − min.x) × canvasW`, `py = (max.z − worldZ) / (max.z − min.z) × canvasH`. +X East, +Z North, image top = north. `getMapMeta()` still resolves `imageBounds`, but no dashboard card draws on the map image today: the Movemint heatmaps are grid-native. |
+| **Picker Filter** | The match picker's facets, which choose the matches the `/matches/` gallery and the in-match picker list. Separate from the per-match player filter. | `pickerState` in `js/app.js`, persisted in `sessionStorage` under `vt.picker.filters.v2` | `applyPickerFilters()` hides and sorts match cards and writes picker keys to the URL. It never recomputes a career aggregate or a rating. Facets: Match Picker and Gallery in §4. |
+| **Pickup** | A crate or pod picked up. Recorded from April 2026. | `PickupPowerup` events: `{ tick, picker, picker_team, picker_odf, powerup_team, powerup_odf }` | `pickups.{feed, by_player, by_odf, totals}`, keeping one event per picker and powerup within `PICKUP_DEDUP_GAP_TICKS` (60 ticks). On recordings older than 2026-04-30 the four-way classification drops the collector's companion `UnitDestroyed` ([§8](#8-unitdestroyed-classification-powerup-economy)). `match.has_pickup_data` is `true` when at least one `PickupPowerup` was seen. |
+| **Player Count** | Occupied slots in the match. | `StatHeader.player_count` (v1/v2), else the identity shim's roster | `match.player_count`: the header value, or `len(nick_map)` when it is absent (always on v3+, where the field is reserved). Campod and partial players count. The rating gates count non-campod leaderboard rows instead. |
+| **Powerup Destruction** | A powerup or crate a player shot before anyone picked it up, denying the enemy economy. | `UnitDestroyed` where `victim_odf` is in the powerup set from `_load_known_powerup_odfs()` and `killer_team != 0` | `powerup_destructions.{feed, by_player, by_odf, totals}`. Kept out of `kills.*`. No card draws the block, and its `by_player` counts feed Pod Goblin. See [§8](#8-unitdestroyed-classification-powerup-economy). |
+| **Ratio** | Damage dealt per point of damage taken. | `DamageDealt` | `personal.ratio = dealt / received`, 2 dp. `null` (shown as ∞) when received is 0 and dealt is above 0, `0` when both are 0. |
+| **Rivalry** | Damage traded between two players, in both directions. | `DamageDealt` where both `shooter > 0` and `victim > 0` | `rivalry_matrix[shooter][victim]`, self-damage excluded. `top_rivalries[].total = a_to_b + b_to_a`. |
+| **Sentinel Damage (match)** | Per-match count of dropped sentinel events. | `match.sentinel_damage = { count, total_amount, first_tick, last_tick }` | `count` is logical damage records: a v1 DamageDealt + DamageReceived pair counts once, as does one v2+ DamageDealt. `total_amount` sums the dealt side. `first_tick`/`last_tick` are `null` and the rest 0 on a clean match. Match-global. |
+| **Sentinel Damage (meta)** | Corpus sentinel rollup, so a regression shows if sentinels come back. | `match_contributions.json`, summed by `VTAggregate.build()` | `meta.total_sentinel_damage_dropped` (sum of per-match counts) and `meta.matches_with_sentinel_damage` (affected match IDs). |
+| **Sentinel Event** | A fake damage event from BZCC's `DAMAGE_TYPE_UNKNOWN` force-kill path via `misnexport2 + 0x1c`. The observed value is exactly `268,435,456.0` (2^28, float bits `0x4d800000`). Not real combat damage. | `DamageDealt` / `DamageReceived` where `amount > 1e6` | Dropped before any accumulator, in the main pass and the timeline rebuild. A v1 pair is dropped together. Evidence chain, struct layout and decompile: [§7 Sentinel Damage Filter](#7-sentinel-damage-filter). |
+| **Shots Fired** | Rounds a player launched. | `BulletInit` | `personal.shots_fired`, count per player. |
+| **Shots Hit** | Rounds that hit another player. | `BulletHit` | `personal.shots_hit`, count per player. Hits on AI units and buildings exist only as estimates (`shots_hit_est`). |
+| **Snipe Count** | Pilot snipes in a match. | `UnitSniped` | `match.snipe_count`, every event counted. |
+| **Snipe Feed** | One row per snipe, with sniper and victim. | `UnitSniped` (`shooter_team`, `shooter_odf`, `victim_team`, `victim_odf`) | `snipes.{feed, by_player, totals}`. Names come from the slots: sniper = `slot_to_s64[shooter_team]`, victim = `slot_to_s64[victim_team]`. The pipeline ignores the wire Steam64s, which a collector bug corrupted through about 2026-05-04 (see [`§ UnitSniped`](#unitsniped)). Recordings before April 2026 carry only `tick`, so their ODFs are empty. |
+| **Submitter** | Who submitted the recording. | Filesystem | `match.submitter`, the parent folder name of the `.binpb.gz` file. Other clients that recorded the same game are in `match.also_recorded_by`. |
+| **T-Key Usage / Target Lock** | Share of a player's time with a T-key target lock on (a tap-to-toggle lock on the nearest enemy, a small aim aid). An absolute 0-1 ratio, so it compares across matches. | `UpdateTick.players[].has_target` (downsampled to 1 Hz) | `metrics.target_lock_pct = sum(has_target) / sample_count`, 3 dp. `has_target_lock_data` (on `positioning`, `match` and manifest entries) separates "no data" from 0%. Shown per match on the Player Performance Radar and the Weapons & Accuracy table, and across matches as a Players hub perf axis and `career_stats[].mean_target_lock_pct`. Not a VSR-T input. Details: §5 `positioning`. |
+| **Terrain Bounds** | The map's full 3D extents. | `StatHeader.terrain_min_*` / `terrain_max_*` (fields 12-17) | `{min:{x,y,z}, max:{x,y,z}}`, +X East, +Y Up, +Z North. `null` on sessions recorded before the header carried it (all-zero fields). On `positioning.terrain_bounds`, mirrored to `match.terrain_bounds`. Sets `positioning.map_bounds` when present (`map_bounds_source = "terrain"`), otherwise observed player extents do. |
+| **Timeline** | Damage dealt over time in 10-second buckets. | `DamageDealt` | Bucket index = `(tick - min_tick) // (bucket_seconds * tick_rate)`. `timeline.by_player` per player, and `timeline.by_faction` per team with AI damage included. |
+| **Total Dealt (Career)** | Lifetime personal damage dealt. | `leaderboard[].personal.dealt` | `career_stats[].total_dealt`: sum over the matches in scope where the row counted. |
+| **Total Received (Career)** | Lifetime personal damage taken. | `leaderboard[].personal.received` | `career_stats[].total_received`: sum over the matches in scope where the row counted. |
+| **Vehicle Kills** | How often each unit type was destroyed. | `UnitDestroyed` grouped by `victim_odf` | `kills.by_vehicle[] = { odf, name, count }`, top 15 after dropping `VEHICLE_DESTRUCTION_IGNORE_ODFS`. Pilot victims are not counted. Match-global. |
+| **Weapon Breakdown** | A player's stats for each weapon. | `DamageDealt`, `BulletInit`, `BulletHit` per player per ODF | `leaderboard[].weapon_breakdown[weapon] = { dealt, received, shots, hits, pvp_hits, self_hits, accuracy, pve_hits_est, hits_est, accuracy_est }` (§5 `leaderboard[]`). |
+| **Weapons Used** | Distinct weapons a player dealt damage with. | `DamageDealt` per player | `personal.weapons_used`, count of distinct ODFs. |
+
+### History
+
+- The 2D Replay tab's datapoints (Playhead, Replay Speed, Momentum, Tug-of-War, Bucket Spotlight) went with that tab when the 3D replay replaced it.
+- The match picker used to rescope the All Matches career aggregate. That view is gone, and the picker only filters match cards.
+- The Movemint heatmaps used to draw the map image under the grid (`_drawMapImageLayer()` in `js/positioning-charts.js`).
 
 ---
 
 ## 7. Sentinel Damage Filter
 
-Reference for the `amount > 1e6` sentinel damage filter applied in
-`scripts/process_stats.py` and mirrored in `js/raw-browser.js` Reconcile.
-The canonical observed value is `268,435,456` (= `2^28` =
-`0x4d800000` as IEEE-754 float bits), emitted by the BZCC engine's
-internal force-kill pathway. These events are not real combat damage
-and are dropped before aggregation.
+The pipeline drops every damage event whose `amount` is above `SENTINEL_DAMAGE_THRESHOLD = 1e6`. The BZCC engine's force-kill path writes these with `amount = 268,435,456` (`2^28`, float bits `0x4d800000`). They are not combat damage. `scripts/process_stats.py` skips them before any accumulator, and the Raw Browser's Reconcile view in `js/raw-browser.js` applies the same rule.
 
-### TL;DR
+### Rule and counters
 
-Any damage event with `amount > 1e6` is skipped at ingest:
-- **v1**: the legacy two-event pair (`DamageDealt` + adjacent `DamageReceived`) is dropped as a single unit — one logical record.
-- **v2**: the unified `DamageDealt` (which carries both sides) is dropped — also one logical record.
+One in-game damage event is one logical record, and the filter drops it whole:
+- **v1:** the `DamageDealt` + adjacent `DamageReceived` pair. Either amount above the threshold drops both.
+- **v2 and later:** the unified `DamageDealt`, which carries both sides.
 
-The on-the-wire shape differs but the in-game damage event count is identical, so the same `match.sentinel_damage.count` integer is comparable across schemas. Tooling that reports "sentinel pairs" is now reporting "sentinel logical records" — same number, schema-agnostic name.
+The wire shape differs but the number of in-game events does not, so `match.sentinel_damage.count` compares across schemas. Older tooling called these "sentinel pairs". It is the same number.
 
-Counters + diagnostics flow through:
+Counters and diagnostics:
 
-- `match.sentinel_damage = { count, total_amount, first_tick, last_tick }` — `count` is logical-records (v1: pairs, v2: events)
-- `meta.total_sentinel_damage_dropped` (aggregate logical-record count)
-- `meta.matches_with_sentinel_damage` (list of affected match IDs)
-- Per-match pipeline log lines, deduped by `(tick, shooter_team, amount)`
-- Raw Browser Reconcile view: inline badge + reconcile summers mirror the filter (schema-agnostic)
-- `scripts/audit_sentinel_events.mjs` emits `total_sentinel_logical_records` as its primary metric; `total_sentinel_dd` / `total_sentinel_dr` retained as breakdown diagnostics (`sentinel_dr` is always 0 on v2)
+- `match.sentinel_damage = { count, total_amount, first_tick, last_tick }`. `count` is logical records, `total_amount` sums the `DamageDealt` side only, and both ticks are `null` on a clean match. Always present. Match-global.
+- `sentinel_damage_count` on each `match_contributions.json` entry. `VTAggregate.build()` sums it into `meta.total_sentinel_damage_dropped` and lists the affected ids in `meta.matches_with_sentinel_damage` (voided matches are skipped).
+- One console line per sentinel, deduped by `(tick, shooter_team, amount)`, plus a per-match summary line.
+- The Raw Browser Reconcile badge.
+- The audit script's `total_sentinel_logical_records` (see "Re-running the audit").
 
-Threshold `1e6` matches the upstream collector's `record_damage()`
-`unusual_damage.txt` diagnostic threshold. Real BZCC combat per-event
-amounts top out in the low tens of thousands, so the guard is ~100x
-above any legitimate event.
+The 1e6 threshold is the one VTrider's collector used for its short-lived `unusual_damage.txt` log (`dmg.value > 1e6`, statsgate commit `25bbfa3`, 2026-04-22, removed the same day). Real BZCC combat events top out in the low tens of thousands, so the guard sits about 100x above any legitimate event. A threshold instead of the exact value also catches a future variant.
 
 ### Evidence chain
 
-#### 1. The raw events have a perfectly clean signature
+#### 1. The raw events share one wire signature
 
-Across 13 matches / 1,960,518 events at time of investigation, exactly 10
-events (5 paired `DamageDealt` + `DamageReceived`) carried
-`amount == 268435456`. All 10 share the identical wire profile:
+At the time of the investigation, 13 matches held 1,960,518 events. Exactly 10 of them (5 `DamageDealt` + `DamageReceived` pairs) carried `amount == 268435456`, all with the same profile:
 
 ```
 damageDealt    | no_shooter | no_victim | no_ordnance | team=9    -> 5
 damageReceived | no_shooter | no_victim | no_ordnance | team=9    -> 5
 ```
 
-Wire format (verbatim, protobufjs `defaults: false` so absent fields are
-genuinely absent on the wire):
+Wire format, verbatim (protobufjs `defaults: false`, so absent fields are absent on the wire):
 
 ```json
 { "damageDealt":   { "tick": 70099, "team": 9, "amount": 268435456 } }
 { "damageReceived":{ "tick": 70099, "team": 9, "amount": 268435456 } }
 ```
 
-No `shooter`. No `victim`. No `ordnanceOdf`. These are not a projectile
-hit and not an ODF-driven explosion.
+No `shooter`, no `victim`, no `ordnanceOdf`. These are neither a projectile hit nor an ODF-driven explosion.
 
 #### 2. Only one match in the corpus was affected
 
-12 of 13 matches had zero sentinel events. Only `2026-04-22T01-58-26`
-(Vegan) contained the 5-pair cluster. This rules out "normal death
-cascade" — if the sentinel fired on every unit death it would be seen
-hundreds of times per match.
+Twelve of the 13 matches had none. Only `2026-04-22T01-58-26` (Vegan) held the 5-pair cluster. If the sentinel fired on every unit death, it would appear hundreds of times per match.
 
 #### 3. The events cluster into two short bursts tied to a single player's deaths
 
-All 5 sentinels occurred within a 63-tick window (~3.15 s @ 20 Hz):
+All 5 sentinels fall in a 63-tick window (about 3.15 s at 20 Hz):
 
 | Tick | Context |
 |---|---|
@@ -1921,26 +2086,17 @@ All 5 sentinels occurred within a 63-tick window (~3.15 s @ 20 Hz):
 | 70160 | 15 ticks after `UnitDestroyed{ victim=Danya, victimOdf=esuser_m.odf (pilot), killerTeam=7 }` at tick 70145 |
 | 70162 | 2 ticks after 70160 |
 
-The cluster brackets Danya's vehicle death and her subsequent pilot
-death. Between 70099 and 70162 there are no other `UnitDestroyed`
-events, and nearby deaths for other players do not trigger sentinels —
-so "a death happened" is necessary but not sufficient.
+The cluster brackets Danya's vehicle death and her pilot death. No other `UnitDestroyed` falls between 70099 and 70162, and nearby deaths of other players raise no sentinel, so a death is necessary but not sufficient. Danya (slot 3) saw the same pattern: "interesting how these freak events revolve around me dying lol" and "this only happened in that one game lol".
 
 #### 4. `team=9` is the owning slot of the force-killed object
 
-All 10 sentinels have `team=9`. The decompile (below) reads the target
-handle from `piVar1[0xb8]` of the object being force-killed, supporting
-"owner of the object being force-killed" over any alternate "fallback
-to local player's slot". Either way, downstream the effect is the same:
-one slot's `assets.dealt` / `assets.received` column is inflated by
-`N × 2^28`.
+All 10 sentinels carry `team=9`. The decompile below reads the target handle from `piVar1[0xb8]` on the object being force-killed, which favors "owner of that object" over "fallback to the local player's slot". Either reading has the same effect downstream: one slot's `assets.dealt` / `assets.received` grows by `N × 2^28`.
 
-#### 5. Dev decompile + struct layout confirm an engine-level magic constant
+#### 5. Decompile and struct layout confirm an engine constant
 
-The struct layout and the decompiled call site line up exactly.
+The engine's `DAMAGE` struct and the decompiled call site line up exactly.
 
-**DAMAGE struct** (engine source, annotated with what the decompiled
-path writes at each offset):
+**DAMAGE struct** (engine source, with what the decompiled path writes at each offset):
 
 | Offset | Type | Field | Written by the decompiled path |
 |---|---|---|---|
@@ -1949,7 +2105,7 @@ path writes at each offset):
 | 8  | float | `base` | 0 |
 | 12 | float | `armor` | 0 |
 | 16 | float | `shield` | 0 |
-| 20 | float | `value` | **`0x4d800000` = 2^28** |
+| 20 | float | `value` | `0x4d800000` = 2^28 |
 | 24 | byte + 2 bools (bitpacked) | `type` + `friendly_fire` + `self_damage` | type = `DAMAGE_TYPE_UNKNOWN` (0); both flags cleared |
 
 **`DAMAGE_TYPE` enum** (engine source):
@@ -1967,11 +2123,7 @@ enum DAMAGE_TYPE : byte {
 };
 ```
 
-The engine explicitly categorises the force-kill path as
-`DAMAGE_TYPE_UNKNOWN` — **not** the same code path as script-invoked
-`SelfDamage` (which uses `DAMAGE_TYPE_ORDNANCE` + the `self_damage`
-flag). This matches the wire-format observation: no ordnance_odf on
-sentinel events.
+The engine files the force-kill path under `DAMAGE_TYPE_UNKNOWN`. Script-invoked `SelfDamage` is a different path (`DAMAGE_TYPE_ORDNANCE` plus the `self_damage` flag). That matches the wire: sentinel events carry no `ordnance_odf`.
 
 **Decompiled call site**:
 
@@ -1999,44 +2151,18 @@ local_10 = 1;
 (**(code **)(*piVar1 + 0xb0))(&local_28);  // vtable method on target (Kill?)
 ```
 
-Bit-pattern check: IEEE-754 `0x4d800000` has sign 0, exponent `0x9B - 127 = 28`,
-mantissa 0 → `1.0 × 2^28 = 268,435,456.0f` exactly. Confirmed.
+Bit check: IEEE-754 `0x4d800000` has sign 0, exponent `0x9B - 127 = 28` and mantissa 0, so it is `1.0 × 2^28 = 268,435,456.0f` exactly.
 
-The compiler emits a single dword-wide MOV to zero the three 1-byte
-flag slots at offset 24 (hence `local_10 = 1` looking like a whole-dword
-write). The engine is explicitly constructing a `DAMAGE_TYPE_UNKNOWN`
-event with `value = 2^28`, pushing it through the mission DLL's damage
-callback at `misnexport2 + 0x1c`, then calling the target's vtable
-method at `+0xb0` (almost certainly its `Kill`/`Destroy` handler).
-Statsgate hooks that very callback, so the sentinel arrives verbatim in
-the binpb wire stream.
+The compiler zeroes the three 1-byte flag slots at offset 24 with one dword-wide MOV, which is why `local_10 = 1` looks like a whole-dword write. The engine builds a `DAMAGE_TYPE_UNKNOWN` event with `value = 2^28`, passes it to the mission DLL's damage callback at `misnexport2 + 0x1c`, then calls the target's vtable method at `+0xb0` (almost certainly its `Kill` / `Destroy` handler). Statsgate hooks that callback, so the sentinel lands verbatim in the binpb stream.
 
-#### 5b. Player observation lines up
+#### 6. How the sentinels inflated the output
 
-Danya (slot 3, the victim of the deaths bracketing the sentinels):
-"interesting how these freak events revolve around me dying lol" /
-"this only happened in that one game lol ... even the code gets hazey
-in the late game". Consistent with the tick-cluster analysis above —
-the 5 sentinels bracket successive vehicle+pilot deaths in a specific
-late-game state.
-
-#### 6. Pipeline inflation, explained
-
-`scripts/process_stats.py` previously summed `dd.amount` into
-`asset_dealt[dd.team]` whenever `shooter == 0`, and `dr.amount` into
-`asset_received[dr.team]` whenever `victim == 0`. With 5 DD + 5 DR at
-`2^28` each and `team == 9`:
+Before the filter, `scripts/process_stats.py` summed `dd.amount` into `asset_dealt[dd.team]` whenever `shooter == 0`, and `dr.amount` into `asset_received[dr.team]` whenever `victim == 0`. Five pairs at `2^28` with `team == 9` give:
 
 - `asset_dealt[9]  += 5 × 268,435,456 = 1,342,177,280`
 - `asset_received[9] += 5 × 268,435,456 = 1,342,177,280`
 
-Which matches the ~63k delta seen on the Vegan match's processed JSON
-(`asset_dealt = 1,342,614,569`, `asset_received = 1,342,783,249`): the
-residual ~437k and ~606k is ordinary asset damage that survives the
-filter. The spike in `timeline.by_faction["2"]` at bucket 350 (~58:20)
-similarly accumulates `5 × 2^28 = 1,342,177,280`, matching the observed
-`1,342,184,712.2` (the residual 7,432 is one bucket's worth of real
-combat).
+The Vegan match's processed JSON showed `asset_dealt = 1,342,614,569` and `asset_received = 1,342,783,249`. The remainders, about 437k and 606k, are ordinary asset damage that survives the filter. The spike in `timeline.by_faction["2"]` at bucket 350 (~58:20) was `1,342,184,712.2`: the same `5 × 2^28` plus 7,432 of real combat in that bucket.
 
 ### Implementation
 
@@ -2051,36 +2177,23 @@ def _is_sentinel_damage(amount):
     return amount is not None and amount > SENTINEL_DAMAGE_THRESHOLD
 ```
 
-At the top of the `damage_dealt` event branch (before the existing
-`skip_shooter` check), peek at the paired DR. If either side is
-sentinel, advance past both events, update
-`match.sentinel_damage.{count,total_amount,first_tick,last_tick}`, log
-a deduped line, and `continue`. The timeline-recompute loop applies the
-same check.
+The check runs in three places:
+
+- **`damage_dealt` branch of `process_match()`.** It runs after the v1 and v2 layouts are normalized into one `de_*` event, and before damage scaling, engagement capture and every damage accumulator. A hit bumps `match.sentinel_damage`, prints the deduped log line and moves on, with the v1 pair already consumed.
+- **Timeline recompute loop.** `timeline` drops the same events.
+- **`_calibrate_damage_events()`.** The `DamageDealt`-to-`BulletHit` ratio behind `match.event_calibration` ignores them too.
 
 #### Raw Browser Reconcile
 
-[js/raw-browser.js](../js/raw-browser.js) mirrors with
-`isSentinelDamage(amount)` applied in `computePersonalDealt`,
-`computePersonalReceived`, `computePersonalPvpDealt`. The Reconcile
-view shows an inline badge with the literal dropped total when any
-sentinel events are present in the current match. The raw events table
-(virtualized) still displays the sentinel values verbatim — the raw
-tier's job is to show what's on the wire.
+[js/raw-browser.js](../js/raw-browser.js) keeps its own `SENTINEL_DAMAGE_THRESHOLD = 1e6` and `isSentinelDamage(amount)`, applied in `computePersonalDealt`, `computePersonalReceived`, `computePersonalPvpDealt` and `computePersonalSelfDealt`. `computeSentinelSummary()` counts logical records for the `#reconcile-sentinel-badge` badge, which shows the count (labelled "sentinel pairs") and the literal dropped total. The raw events table still shows sentinel values verbatim, because the raw tier shows what is on the wire.
 
 ### Upstream (VTrider's collector)
 
-VTrider indicated he intends to filter `DAMAGE_TYPE_UNKNOWN` events in
-the collector itself. That would make our pipeline-side filter a no-op
-guardrail on new sessions while keeping it relevant for the
-already-archived sentinel-bearing `.binpb.gz` files on disk.
+VTrider's collector now drops these events at the source. Since statsgate commit `8453b9b` ("ignore unknown damage", 2026-04-22), `record_damage()` in `statsgate/statsrecorder/stat_client.cpp` returns early on `DAMAGE_TYPE_UNKNOWN`, beside its existing `DAMAGE_TYPE_COLLISION` drop. Recordings from collector builds with that change should carry no sentinels. The pipeline filter stays for the archived `.binpb.gz` files recorded before it, and as a guard.
 
 ### Future schema enhancement (proposed upstream)
 
-Propagating `DAMAGE_TYPE` on the wire would let us filter
-`DAMAGE_TYPE_UNKNOWN` defensively without needing an amount-based
-heuristic, and would enable future breakdowns by damage source type
-(script vs ordnance vs collision vs water etc.). Rough shape:
+Still unshipped: `scripts/statsgate.proto` has no damage-type field. Putting `DAMAGE_TYPE` on the wire would let the pipeline filter on the type instead of the amount, and would allow breakdowns by source (script, ordnance, collision, water and so on). Rough shape, appended after the current `DamageDealt` fields:
 
 ```proto
 enum DamageType {
@@ -2094,412 +2207,186 @@ enum DamageType {
 }
 
 message DamageDealt {
-  uint32 tick = 1;
-  uint64 shooter = 2;
-  int32  team = 3;
-  string ordnance_odf = 4;
-  float  amount = 5;
-  DamageType damage_type = 6;  // new, default 0
+  // existing fields 1-11 unchanged
+  DamageType damage_type = 12;  // new, default 0
 }
 ```
 
-Backwards-compatible (default 0 = `UNKNOWN`). Not needed for the current
-filter; recorded here so it can be picked up the next time the upstream
-proto is touched.
+Backwards-compatible: older files read as 0 (`UNKNOWN`). The current filter does not need it. It is recorded here for the next time the upstream proto changes.
 
 ### Re-running the audit
 
-The promoted `scripts/audit_sentinel_events.mjs` scans all
-`data/sessions/**/*.binpb.gz` and prints + writes a histogram to
-`_investigation/output/sentinel_histogram.{json,txt}`. Requires
-`npm install --no-save protobufjs@7` once; the `_investigation/` folder
-is gitignored so repeated runs don't pollute the tree.
+`scripts/audit_sentinel_events.mjs` scans every `data/sessions/**/*.binpb.gz` (current descriptor first, the v1 descriptor on a wire-type error) and writes a histogram to `_investigation/output/sentinel_histogram.{json,txt}`. The `_investigation/` folder is gitignored, so repeated runs leave the tree clean. It needs `npm install --no-save protobufjs@7` once.
 
 ```bash
 node scripts/audit_sentinel_events.mjs
 ```
 
-Primary metric: `total_sentinel_pairs`. Must match the All Matches
-aggregate's `meta.total_sentinel_damage_dropped` (built client-side by
-[js/all-matches-aggregator.js](../js/all-matches-aggregator.js) from
-`data/processed/match_contributions.json`) after each pipeline rerun.
+The primary metric is `total_sentinel_logical_records`, with `total_sentinel_dd` / `total_sentinel_dr` as breakdowns (`sentinel_dr` is always 0 on v2). After each pipeline run it should equal `meta.total_sentinel_damage_dropped`, which [js/all-matches-aggregator.js](../js/all-matches-aggregator.js) builds from `data/processed/match_contributions.json`.
 
-`scripts/dump_events_window.mjs` dumps arbitrary tick windows for any
-match — useful for investigating future anomalies beyond just sentinels.
+`scripts/dump_events_window.mjs` dumps any tick window of any match, for anomalies beyond sentinels.
 
 ---
 
 ## 8. UnitDestroyed Classification & Powerup Economy
 
-Reference for the four-way classification of `unit_destroyed` events that
-the pipeline applies to disentangle real combat kills from powerup pickups,
-powerup/crate destructions, and deployable detonations.
-
-Linked from:
-
-- [.cursor/rules/data-schema.mdc](../.cursor/rules/data-schema.mdc)
-- [DEVELOPER_GUIDE.md](../DEVELOPER_GUIDE.md)
-- [scripts/process_stats.py](../scripts/process_stats.py) helper `_load_known_powerup_odfs(odf_db)` + constant `KNOWN_DEPLOYABLE_ODFS`
-- [scripts/audit_pickup_powerup.mjs](../scripts/audit_pickup_powerup.mjs) (verification tool)
+`scripts/process_stats.py` sorts every `UnitDestroyed` event into one of four buckets before any kill or vehicle-destruction accumulator sees it: deployable destruction, powerup pickup, powerup destruction, or real vehicle. Only real vehicles reach `kills.*`, and on-foot pilot victims are then dropped from kill and death counts ([§8.1](#81-pilot-victim-exclusion-v29)). Pickups themselves are counted from `PickupPowerup` events, with repeats inside 3 s collapsed into one.
 
 ### Background
 
-The `statsgate.proto` schema added a `PickupPowerup` event in April 2026 that
-records crate / pod pickups with picker + powerup context. Before that
-addition, the BZCC engine emitted a synthetic `UnitDestroyed` event when a
-player picked up a crate, with `killer_team == 0` (no real "killer") and
-`victim_odf` set to the powerup's ODF string. The new `PickupPowerup` event
-*supplements* but does not *replace* this synthetic destruction: in
-new-schema sessions, the engine still emits the fake `UnitDestroyed` for the
-same tick.
+Two collector signals mark a pickup:
 
-This section captures the empirical evidence and the resulting classification
-rule the pipeline applies uniformly to old AND new sessions.
+- A synthetic `UnitDestroyed` with `killer_team == 0`, `killer == 0` and `victim_odf` set to the powerup's ODF. Before April 2026 this was the only pickup signal.
+- A `PickupPowerup` event with picker and powerup context, added to `statsgate.proto` in April 2026.
+
+Which of the two a recording carries depends on the collector build (see the era table under "Pickup events and the dedup gate"). The classification handles every era the same way.
 
 ### The four buckets
 
-Every `unit_destroyed` event is classified in the
-[scripts/process_stats.py](../scripts/process_stats.py) event loop into one
-of four categories. The classification happens at the very top of the
-`unit_destroyed` branch, before any kill / vehicle-destruction accumulator
-touches the event:
+The classification runs at the top of the `unit_destroyed` branch in `process_match()`:
 
 ```mermaid
 flowchart TD
   Start[unit_destroyed event] --> InDep{victim_odf in<br/>KNOWN_DEPLOYABLE_ODFS?}
   InDep -- yes --> Dep[deployable_destructions block<br/>SKIP all kill aggregations]
-  InDep -- no --> InPow{victim_odf in<br/>KNOWN_POWERUP_ODFS?}
-  InPow -- no --> IsPilot{"is_pilot_odf(victim_odf)?<br/>(v2.9)"}
+  InDep -- no --> InPow{victim_odf in<br/>known_powerup_odfs?}
+  InPow -- no --> IsPilot{"is_pilot_odf(victim_odf)?"}
   InPow -- yes --> KT{killer_team == 0?}
-  KT -- yes --> Pickup[Powerup pickup<br/>SKIP. New-schema gets<br/>rich pickup_powerup data]
+  KT -- yes --> Pickup[Powerup pickup<br/>SKIP. Pickups come from<br/>PickupPowerup events]
   KT -- no --> Destruction[powerup_destructions block<br/>SKIP all kill aggregations]
   IsPilot -- yes --> PilotVic["Pilot victim<br/>SKIP kill/death aggregation;<br/>KEEP flagged kill_feed row"]
-  IsPilot -- no --> Vehicle[Real vehicle<br/>FLOW THROUGH to existing<br/>kills accumulators]
+  IsPilot -- no --> Vehicle[Real vehicle<br/>FLOW THROUGH to<br/>kills accumulators]
 ```
 
-Categorical effect on per-match output:
+Effect on per-match output:
 
-| Bucket | `kills.*` | New JSON block | Notes |
+| Bucket | `kills.*` | JSON block | Notes |
 |---|---|---|---|
-| Real vehicle | full passthrough | none | Kill credit can be reassigned from a mine entity to its layer (schema 35); accumulators otherwise unchanged |
-| Pilot victim (v2.9) | suppressed for kills/deaths; kept in `kills.feed[]` flagged `is_pilot_victim: true` | none | On-foot pilot ODF (`is_pilot_odf`). Victim-only gate -- a pilot who destroys a *ship* still scores normally. See [§8.1](#81-pilot-victim-exclusion-v29) |
-| Powerup pickup | suppressed | `pickups.feed[]` (new-schema only, populated from real `pickup_powerup` events) | Synthetic `unit_destroyed` companion is silently dropped |
-| Powerup/crate destruction | suppressed | `powerup_destructions.{feed,by_player,by_odf,totals}` | Real player shot the powerup before someone picked it up, effectively denying the enemy economy |
-| Deployable destruction | suppressed | `deployable_destructions.{by_player,by_odf,totals}` | No `feed` (too noisy) |
+| Real vehicle | full passthrough | none | Kill credit can move from a mine entity to the player who laid it (`match.schema_version` 35) |
+| Pilot victim | suppressed for kills and deaths; kept in `kills.feed[]` with `is_pilot_victim: true` | none | On-foot pilot ODF (`is_pilot_odf`). Victim-only gate: a pilot who destroys a ship still scores. See [§8.1](#81-pilot-victim-exclusion-v29) |
+| Powerup pickup | suppressed | `pickups.feed[]`, filled from `PickupPowerup` events | The synthetic `unit_destroyed` is dropped |
+| Powerup/crate destruction | suppressed | `powerup_destructions.{feed,by_player,by_odf,totals}` | A player shot the powerup before anyone picked it up, denying it to the other side |
+| Deployable destruction | suppressed | `deployable_destructions.{by_player,by_odf,totals}` | No `feed` (too noisy). Counted whatever the `killer_team` |
 
-**Laid-mine kills (schema 35).** Inside the real-vehicle bucket, a `UnitDestroyed` with `killer == 0` whose `killer_odf` is a Mine entity is credited to the slot's human when they had piloted a carrier of that mine. The feed row sets `killer_via_mine: true` (omitted otherwise). Pilot victims stay excluded from kill totals. Damage from the same mine is the `match.mine_attribution` block.
+Inside the real-vehicle bucket, three steps run in order:
+
+1. A row with every attribution field empty (both Steam64s 0, both teams 0, both ODFs empty) is dropped as noise.
+2. **Laid-mine kills.** A `UnitDestroyed` with `killer == 0` whose `killer_odf` is a Mine entity is credited to the slot's human when they had piloted a carrier of that mine. The feed row sets `killer_via_mine: true` (omitted otherwise). Damage from the same mine is the `match.mine_attribution` block.
+3. The pilot-victim gate ([§8.1](#81-pilot-victim-exclusion-v29)).
+
+Three sets drive the routing:
+
+- **Powerups** come from `_load_known_powerup_odfs(odf_db)`: every key in the `Powerup` bucket of `data/odf.min.json`, plus a `<stem>vsr.odf` and a `<stem>_vsr.odf` variant of each. VSR-mod ODFs inherit from stock parents through `baseName`, and the flattened DB does not record that. `main()` builds the frozenset once per run and passes it to `process_match()` as `known_powerup_odfs`. There is no `KNOWN_POWERUP_ODFS` module constant. `scripts/audit_pickup_powerup.mjs` mirrors the set under that name. On 2026-11-28 the bucket held 243 entries (681 with variants). Without a `Powerup` bucket the set is empty and nothing is suppressed.
+- **`KNOWN_DEPLOYABLE_ODFS`** is a hand-curated module frozenset with one entry, `fball2c.odf` (flame mine). See "Deployables need domain knowledge".
+- **`VEHICLE_DESTRUCTION_IGNORE_ODFS`** (`apserv_vsr.odf`) hides an ODF from `kills.by_vehicle` only. `apserv_vsr.odf` already sits in the powerup set through `apserv.odf`, so it never reaches the vehicle bucket and the list filters nothing today. It stays as a guard for the Vehicle Destruction Breakdown chart.
 
 ### 8.1 Pilot-victim exclusion (v2.9)
 
-`match.schema_version 14` / `PIPELINE_VERSION 26`. Within the real-vehicle
-branch, the pipeline applies one more **victim-only** gate before any kill /
-death accumulator runs: if `is_pilot_odf(victim_odf)` (substring `user_m` --
-catches `isuser_m` / `esuser_m` / `fsuser_m` plus VSR-mod pilot variants),
-the event is a **pure omission**:
+Inside the real-vehicle bucket, one more **victim-only** gate runs before any kill or death accumulator. When `is_pilot_odf(victim_odf)` is true (substring `user_m`, which catches `isuser_m` / `esuser_m` / `fsuser_m` and VSR-mod pilot variants), the event is a pure omission:
 
 - No `player_kills` for the killer, no `player_deaths` for the victim.
-- No `kill_rivalry`, no `per_ship_combat` kill/death/pvp credit.
-- No `pvp_kill_log` entry (so it never enters `effective_pvp_kills`).
-- No `vehicle_destruction_count` (so the pilot ODF never appears in `kills.by_vehicle`).
+- No `kill_rivalry`, no `per_ship_combat` kill, death or PvP credit.
+- No `pvp_kill_log` entry, so it never enters `effective_pvp_kills`.
+- No `vehicle_destruction_count`, so the pilot ODF never appears in `kills.by_vehicle`.
 
-Rationale: ejected on-foot pilots are near-harmless, so farming them earned
-trivial-but-real kill credit, and dying as a pilot (e.g. artillery spam)
-imposed unearned death penalties. Excluding the event from both sides fixes
-both at once.
+Ejected pilots are near-harmless. Farming them earned small but real kill credit, and dying on foot (to artillery spam, for example) cost an unearned death. Dropping the event from both sides fixes both.
 
-**The gate inspects only the victim.** A pilot who *destroys a ship* (pulse
-rifle / low-damage sniper finish during the ejection window) generates an
-`UnitDestroyed` whose `victim_odf` is a **vehicle**, so it flows through
-normally and the on-foot killer keeps full credit (attributed to the pilot
-ODF in `per_ship_combat`, i.e. their Loadout). Pilot-vs-pilot kills are
-excluded (victim is a pilot regardless of killer).
+**The gate inspects only the victim.** A pilot who destroys a ship (a pulse rifle or low-damage sniper finish during the ejection window) produces a `UnitDestroyed` whose `victim_odf` is a vehicle. It flows through normally, and the on-foot killer keeps full credit, filed under the pilot ODF in `per_ship_combat` (their Loadout). Pilot-vs-pilot kills are excluded, since the victim is a pilot.
 
-The event is still appended to `kills.feed[]` with `is_pilot_victim: true`
-for display transparency (the dashboard renders a muted `pilot` badge); ODF
-registration (`odf_map`) and faction-detection votes still run. Snipes
-(`UnitSniped`, separate event, vehicle `victim_odf`), all damage buckets, and
-`net_damage_share` are unaffected. No `scripts/elo.py` axis-math change --
-the corrected per-row `personal.*` kill/death values flow into the existing
-`thug_kill_rate` (effective kills) and K/D-derived surfaces automatically.
-Bumps `ELO_SCHEMA_VERSION 8 -> 9`; **pre-v9 `peak_vtsr` is no longer
-comparable** (corpus re-rated).
+The event still goes into `kills.feed[]` with `is_pilot_victim: true`, and the dashboard draws a muted `pilot` badge (`.vt-pilot-badge`). `odf_map` registration and faction-detection votes still run. Snipes (`UnitSniped` is a separate event with a vehicle `victim_odf`) and every damage bucket are unaffected. `scripts/elo.py` needed no change: the corrected `personal.*` kill and death values flow into K/D displays and career totals. VSR-T has read only `enemy_damage_share` since `ELO_SCHEMA_VERSION` 18, so the gate no longer moves VSR-T.
 
-### Evidence
+History: v2.9 (`match.schema_version` 14, `PIPELINE_VERSION` 26, `ELO_SCHEMA_VERSION` 9) added the gate. `thug_kill_rate` was a VSR-T axis then, so the corpus was re-rated. Pre-v9 `peak_vtsr` is not comparable.
 
-Audit script [scripts/audit_pickup_powerup.mjs](../scripts/audit_pickup_powerup.mjs)
-walks every `data/sessions/**/*.binpb.gz` and histograms `unit_destroyed`
-events by `(victim_odf, killer_team == 0)`.
+### Powerup names
 
-Headline findings from the initial corpus (47 sessions, 24 new-schema +
-23 old-schema):
+Every `Powerup` bucket entry has a `GameObjectClass.unitName` (`apserv.odf` is "Service Pod"). The `powerup_display_name(odf)` closure in `process_match()` takes the first name it finds:
 
-- `killer_team == 0` is a near-perfect pickup discriminator. 18 distinct
-  ODFs show >=80% team-zero (mostly 87-100%), all matching the BZCC
-  powerup naming convention (`ap*` American, `ep*` Erstwhile, `fp*` Furie).
-- Real combat ODFs (`*scout*`, `*tank*`, `*scav*`, structures) all sit at
-  0-5% team-zero (noise floor).
-- The engine continues to double-emit in new-schema matches:
-  `apserv_vsr.odf` shows 89% team-zero in NEW-schema matches (vs 87% in
-  OLD-schema). The classification flow's powerup-pickup branch
-  transparently handles this; no separate dedup needed.
-- Real-combat powerup destructions (~10-15% of powerup
-  `unit_destroyed` events) have a non-zero killer_team. These are the
-  data behind the `powerup_destructions` block.
+1. `unit_name(odf)`
+2. `unit_name` of `_strip_vsr_suffix(odf)`
+3. `wpn_name(odf)`, when it is not the raw stem
+4. `wpn_name` of the stripped ODF, under the same condition
+5. the title-cased stem
 
-#### IMPORTANT: domain knowledge required
+It then appends " Powerup" unless the name already ends in it. The result labels `pickups.feed[].powerup_name`, `pickups.by_odf[].name`, `powerup_destructions.feed[].powerup_name` and `powerup_destructions.by_odf[].name`. The suffix keeps the pod apart from the weapon it grants: `apchainvsr.odf` reads "Chain Gun Powerup", while the Chain Gun weapon keeps "Chain Gun" through `prettify_odf` in the kill feed and weapon tables. `deployable_destructions.by_odf[].name` uses `prettify_odf`.
 
-`fball2c.odf` (a deployable flame mine) shows **79% team-zero** in the
-audit. By the team-zero threshold alone it looks powerup-shaped, but it is
-**NOT** a powerup -- it's a ground-deployed utility that self-detonates,
-expires, or gets shot. It belongs in `KNOWN_DEPLOYABLE_ODFS`, not the DB
-Powerup bucket. (Verified: `fball2c.odf` is absent from
-`data/odf.min.json -> Powerup` -- the DB and domain knowledge agree it's
-not a powerup.)
+`_strip_vsr_suffix(odf)` maps `apserv_vsr.odf` to `apserv.odf` and `apchainvsr.odf` to `apchain.odf`, standing in for runtime `baseName` inheritance. The Service Pod `apserv_vsr.odf`, by far the most common pickup ODF, is not in the bucket under its own name, so it resolves through this fallback to "Service Pod Powerup".
 
-Future maintainers extending the deployable set or recommending DB updates
-must apply domain knowledge about the BZCC entity in question:
+### Deployables need domain knowledge
 
-- **Collectible item** (gives the picker a powerup / weapon): should be in
-  `data/odf.min.json -> Powerup`. The pipeline picks it up automatically.
-  If a real powerup is missing from the DB, extend the DB upstream.
-- **Deployable utility** (mine, decoy, smoke pot): goes into
-  `KNOWN_DEPLOYABLE_ODFS` in [scripts/process_stats.py](../scripts/process_stats.py).
-  Cross-reference [data/odf.min.json](../data/odf.min.json) for `wpnName`
-  containing "Mine", "Bait", "Decoy".
-- **Real combat unit** (vehicle, structure, soldier): leave it out of both
-  sets. The pipeline routes it through existing kill accumulators.
+`fball2c.odf` (a flame mine) showed 78.7% team-zero over 705 events in the audit. By that signal alone it looks like a powerup. It is a ground-deployed utility that detonates, expires or gets shot, and it is absent from the DB's `Powerup` bucket, so it lives in `KNOWN_DEPLOYABLE_ODFS`.
 
-Do **not** auto-promote based on the team-zero signal alone.
+Do not promote an ODF on the team-zero signal alone. Decide by what the object is:
 
-### Authoritative source: `data/odf.min.json -> Powerup`
+- **Collectible item** (gives the picker a powerup or weapon): belongs in the `Powerup` bucket of `data/odf.min.json`. If a real powerup is missing, extend the DB upstream. `_load_known_powerup_odfs` picks it up on the next run.
+- **Deployable utility** (mine, decoy, smoke pot): add it to `KNOWN_DEPLOYABLE_ODFS` in [scripts/process_stats.py](../scripts/process_stats.py), and to the literal set of the same name in `scripts/audit_pickup_powerup.mjs`. Search [data/odf.min.json](../data/odf.min.json) for a `wpnName` containing "Mine", "Bait" or "Decoy".
+- **Real combat unit** (vehicle, structure, soldier): leave it out of both sets. It flows through the kill accumulators.
 
-`KNOWN_POWERUP_ODFS` is built by `_load_known_powerup_odfs(odf_db)` in
-[scripts/process_stats.py](../scripts/process_stats.py) on every pipeline
-run from the same DB the dashboard uses. The current DB carries **159
-Powerup entries** (run `Get-Content data/odf.min.json | ConvertFrom-Json |
-ForEach-Object { $_.Powerup.PSObject.Properties.Name.Count }` to verify).
+### Pickup events and the dedup gate
 
-Every entry has a `GameObjectClass.unitName` field that yields the
-friendly display name (e.g. `apchain.odf` -> "Chain Gun",
-`apserv.odf` -> "Service Pod"). The `powerup_display_name(odf)` closure in
-`process_match` consumes these names and suffixes " Powerup" to
-disambiguate from the same-named weapon ordnance:
+The collector (`record_pickup_powerup` in `statsgate/statsrecorder/stat_client.cpp`) hooks the engine's pickup-volume callback, which fires on contact with a pod, not on consumption. A ship at full health, ammo and shield sitting on a Service Pod pad produces a `PickupPowerup` each time the engine re-checks the volume, and the pod stays on the map. In match `2026-05-05T02-23-38`, one player logged 8,304 "pickups" of `apserv_vsr.odf`. That ODF made up 98.2% of the match's pickup events, against 16 real Service Pod destructions.
 
-- `apchainvsr.odf` (powerup pod) -> "Chain Gun Powerup"
-- `apchain.odf` (the weapon ordnance the pod grants) -> "Chain Gun"
-  (unchanged via `prettify_odf` for kill feeds)
+The `pickup_powerup` branch of `process_match()` collapses events that share `(picker, powerup_odf lowercased, powerup_team)`. An event within `PICKUP_DEDUP_GAP_TICKS = 60` ticks (3 s at 20 Hz) of the last kept event with that key is dropped. Service Pod spam arrives 0-10 ticks apart, while separate visits are usually 100+ ticks apart. The gap runs from the last kept event, so unbroken contact longer than 3 s counts again.
 
-#### Why the hand-curated 18-entry set was insufficient
+The gate gives the same result on every collector era:
 
-The audit-derived set used a `total >= 5, team_zero >= 80%` threshold and
-missed 5 ODFs the engine itself emitted `pickup_powerup` events for in the
-new-schema sessions:
+| Era | Recorded | `pickup_powerup` events | Synthetic `unit_destroyed` (`killer_team=0`, powerup `victim_odf`) |
+|---|---|---|---|
+| 1 | Through ~2026-04-26 | None (the event did not exist) | Many (the only pickup signal) |
+| 2 | ~2026-04-26 to ~2026-04-30 | Many, with contact spam | Many (one per real consume) |
+| 3 | ~2026-05-01 onward | Many, with contact spam | None |
 
-| ODF | Pickup events | DB unit_name |
-|---|---:|---|
-| `apshellgun.odf` | 5 | (in DB) |
-| `applasvsr.odf` | 3 | (in DB) |
-| `apdefl.odf` | 2 | "Deflection" |
-| `apmdmgvsr.odf` | 2 | "MDM Mortar" |
-| `apsplasmavsr.odf` | 2 | (in DB) |
-| `apquilvsr.odf` | 2 | (in DB) |
-| `apfafmvsr.odf` | 2 | "FAF Missile" |
+Era 3 matches statsgate commit `b089bad` (2026-04-30), after which `record_unit_destroyed` skips any destruction whose `killer_team` is 0 and `killer_odf` is empty. Era 1 has nothing to dedup. On eras 1 and 2 the synthetic companion lands in the pickup bucket and is suppressed. Nothing pairs it with a `PickupPowerup`.
 
-These are now correctly classified by the DB-derived approach without any
-manual constant edit.
+`has_pickup_data` (on `match`, on `pickups` and on the manifest entry) turns true on the first `PickupPowerup` event, kept or dropped. It means "recorded by a collector that writes `PickupPowerup`" and drives the "no pickup data" badge. ODF registration also runs for dropped events, so the Raw Data Browser can still resolve their ODFs. On era-1 recordings `pickups.feed` is empty and `pickups.has_pickup_data` is false, while `powerup_destructions` still fills from destructions with a real killer.
 
-#### `_strip_vsr_suffix` fallback
+If the collector ever fires `PickupPowerup` only on consumption, the gate becomes a near no-op for single-use crates and can stay. Neither change needs a proto, schema or frontend edit.
 
-VSR-mod ODFs typically inherit from stock parents at runtime via the
-`[GameObjectClass]\nbaseName` ODF directive, but the flattened DB doesn't
-capture inheritance. `_load_known_powerup_odfs` synthesizes both `*vsr.odf`
-and `*_vsr.odf` variants for every Powerup-bucket entry, expanding 159 ->
-~437 entries. `powerup_display_name` additionally falls back to
-`_strip_vsr_suffix(odf)` lookup when the variant isn't in the bucket
-directly.
+### Audit and maintenance
 
-**Highest-volume case**: `apserv_vsr.odf` is absent from `Powerup` directly,
-but the strip-vsr fallback resolves it via stock `apserv.odf` ->
-"Service Pod" -> "Service Pod Powerup". This single ODF accounts for
-**110,589 `pickup_powerup` events** in the current corpus -- by far the
-dominant pickup ODF -- so the fallback is the highest-volume code path.
-
-### Current `KNOWN_DEPLOYABLE_ODFS` (1 entry, hand-curated)
-
-| ODF | Team-zero % | Total | Notes |
-|---|---:|---:|---|
-| `fball2c.odf` | 78.7% | 705 | Flame mine. Curated by domain knowledge; absent from DB Powerup bucket. |
-
-### Reproducibility
+[scripts/audit_pickup_powerup.mjs](../scripts/audit_pickup_powerup.mjs) decodes every `data/sessions/**/*.binpb.gz` and histograms `unit_destroyed` events by `(victim_odf, killer_team == 0)`. It counts a match as new-schema when it holds any `PickupPowerup` event.
 
 ```sh
 npm install --no-save protobufjs@7   # one-off, gitignored
 node scripts/audit_pickup_powerup.mjs
 ```
 
-Outputs:
-- `_investigation/output/pickup_powerup_histogram.json` (machine-readable)
-- `_investigation/output/pickup_powerup_histogram.txt` (human-readable)
+It writes `_investigation/output/pickup_powerup_histogram.json` (machine-readable) and `_investigation/output/pickup_powerup_histogram.txt` (human-readable).
 
-### Maintenance trigger
+The first audit (47 sessions, 24 new-schema and 23 old) set the rule:
 
-Re-run the audit when:
+- `killer_team == 0` separates pickups almost perfectly. 18 ODFs showed at least 80% team-zero (mostly 87-100%), all following the BZCC powerup naming convention (`ap*` American, `ep*` Erstwhile, `fp*` Furie).
+- Combat ODFs (`*scout*`, `*tank*`, `*scav*`, structures) sat at 0-5% team-zero, the noise floor.
+- About 10-15% of powerup `unit_destroyed` events had a non-zero `killer_team`. Those feed `powerup_destructions`.
 
-- A new map / mod ships and the dashboard surfaces unfamiliar ODFs in
-  `kills.by_vehicle` or in player K/D rankings that "shouldn't be there".
-- The reprocessing diff shows large unexplained `kills.by_vehicle` totals.
+Era-3 recordings carry no team-zero pickup rows, so only older sessions feed that signal.
 
-Procedure:
+Re-run the audit when a new map or mod ships and unfamiliar ODFs show up in `kills.by_vehicle` or the K/D rankings, or when a reprocess shows large unexplained `kills.by_vehicle` totals. Then:
 
-1. Run the audit script. It surfaces "promotion candidates" -- ODFs with
-   team-zero >= 80% and total >= 5 that are NOT in either set (DB-derived
-   or hand-curated).
-2. For each candidate, apply domain knowledge:
-   - **Collectible powerup**: extend `data/odf.min.json -> Powerup`
-     upstream so the DB picks it up. The pipeline's
-     `_load_known_powerup_odfs` will pick up the change on next run.
-   - **Deployable utility (mine, decoy)**: add to `KNOWN_DEPLOYABLE_ODFS`
-     in [scripts/process_stats.py](../scripts/process_stats.py).
-   - **Real combat unit**: leave it alone -- the audit threshold is just
-     a heuristic; some weird edge cases are legitimately combat events.
+1. Run the script. It lists **promotion candidates**: ODFs with team-zero ≥ 80% and total ≥ 5 (`TEAM_ZERO_PROMOTE_THRESHOLD`, `TEAM_ZERO_PROMOTE_MIN_TOTAL`) that are in neither set.
+2. Sort each candidate with the three rules in "Deployables need domain knowledge". Leave a combat unit alone: the threshold is a heuristic, and some edge cases are real combat.
 3. Run `python scripts/process_stats.py` to reprocess.
 
-### Engine emission semantics (verified by audit)
+### History
 
-For powerups in NEW-schema sessions:
+- `PIPELINE_VERSION` 2 (May 2026): the 60-tick pickup dedup. Before it every `PickupPowerup` counted, which inflated `pickups.by_player` and the Pod Goblin card by orders of magnitude (one player's ~8,300 Service Pod events in the 2026-05-05 match became 23 visits). Every era-2 and era-3 match was corrected on the next reprocess.
+- An earlier fix paired each `PickupPowerup` with a same-tick synthetic `UnitDestroyed`, on the belief that the engine still double-emitted. On era-3 recordings, which have no companion, it dropped every pickup. The audit's "89% team-zero in new-schema matches" behind that belief was an average dominated by era-1 and era-2 matches.
+- The first powerup set was 18 ODFs picked from the audit (`total >= 5`, team-zero ≥ 80%). It missed low-volume powerups the engine did emit pickups for, such as `apdefl.odf`, `apmdmgvsr.odf` and `apfafmvsr.odf`, so the set now comes from the DB.
 
-```
-tick T: PickupPowerup { picker, powerup_odf, ... }      <-- new event, real data
-tick T: UnitDestroyed { victim_odf=powerup_odf, killer_team=0, killer=0 }  <-- synthetic companion
-```
-
-The pipeline classifies the synthetic `UnitDestroyed` into the powerup-pickup
-branch (suppressed) and consumes the real `PickupPowerup` event for
-`pickups.feed`. No deduplication state machine is required.
-
-For powerups in OLD-schema sessions:
-
-```
-tick T: UnitDestroyed { victim_odf=powerup_odf, killer_team=0, killer=0 }  <-- only signal
-```
-
-The classification rule applies identically. `pickups.feed` is empty
-(`pickups.has_pickup_data == false`) but `powerup_destructions` still
-populates from the ~10-15% of powerup destructions that had a real killer.
-
-### Collector-bug erratum: rejected-pickup over-count (Phase 3 through ~2026-05-05)
-
-**Supersedes the "no deduplication state machine is required" claim above
-and the "engine continues to double-emit in new-schema matches" claim in
-[Evidence](#evidence).** Until `PIPELINE_VERSION = 2` (May 2026), the
-pipeline assumed that every `PickupPowerup` event represented an actual
-consumption — i.e. that the new event was 1:1 with real pickups. That
-assumption is **wrong**. The upstream collector
-(`statsgate/src/stat_client.cpp`) hooks the engine's pickup-volume
-callback, which fires on **contact** with the pod, not on **consumption**.
-A vehicle at full HP / ammo / shield rolling through a Service Pod's
-volume generates a `PickupPowerup` event each time the engine re-checks
-the volume — but no consumption occurs and the pod stays alive on the map.
-
-Empirical impact on the corpus: in match `2026-05-05T02-23-38`, a single
-player accumulated **8,304 "pickups"** of `apserv_vsr.odf` (Service Pod) —
-98.2% of the entire match's pickup count came from this one ODF, against
-only 16 real Service Pod destructions in the same match. Players sitting
-on a repair pad were inflating both the per-match `pickups.by_player`
-column and the cross-match Pod Goblin highlight by orders of
-magnitude.
-
-#### Three-era collector behavior model
-
-A corpus-wide scan reveals the upstream collector evolved through three
-distinct emission behaviors (verified against every `data/sessions/**/*.binpb.gz`):
-
-| Era | Date range | `pickup_powerup` events | Synthetic `unit_destroyed` (`killer_team=0`, powerup `victim_odf`) |
-|---|---|---|---|
-| **1. Pre-Phase-3** | Through ~2026-04-26 | 0 (event didn't exist) | Many (the only pickup signal) |
-| **2. Transitional** | ~2026-04-26 through ~2026-04-30 | Many (with rejection-spam) | Many (1 per real consume) |
-| **3. Post-2026-05-01** | ~2026-05-01 onward | Many (with rejection-spam) | **Zero** |
-
-The original docs (and the original fix attempt) keyed off the era-2
-double-emit pattern, which by the time the bug was discovered had been
-deprecated for ~5 days of new sessions. The "89% team-zero in new-schema
-matches" figure quoted earlier was a corpus-wide average dominated by
-era-1 + era-2 matches; era-3 matches contribute zero to that ratio.
-
-#### Fix (pipeline-side, applied in `PIPELINE_VERSION = 2`)
-
-Per-`(picker, powerup_odf, powerup_team)` tick-cooldown deduplication.
-The `pickup_powerup` branch in `process_match()` collapses PP events
-sharing that key within `PICKUP_DEDUP_GAP_TICKS = 60` (3 seconds at 20
-Hz) of the previous kept event into one logical pickup. Effect: each
-"pad visit" or "crate touch" registers as a single pickup regardless
-of how many engine re-checks fire during contact. Works uniformly
-across all three collector eras (era 1 has no PP events to dedup,
-eras 2 and 3 both produce identical accept/reject-collapsed outputs).
-
-The 60-tick cooldown was chosen to be conservative against the dominant
-problem (Service Pod sit-on-pad spam where consecutive events are 0–10
-ticks apart) while preserving distinct visits separated by a vehicle
-leaving and re-entering the pickup zone (typically separated by 100+
-ticks of repositioning). Empirical session counts at this cutoff for
-the screenshot match's apserv events: Lithium 8,301 → 23 visits;
-Certified Bad Guy 1,436 → 15; VTrider 812 → 20; Domakus 774 → 30.
-
-The Category 2 branch in the four-way classification is unchanged: era-1
-and era-2 synthetic UDs are still suppressed from kill aggregation. The
-synthetic-UD signal is no longer used as a pairing input.
-
-#### Forward compatibility
-
-When/if the upstream collector is fixed to relocate `PickupPowerup`
-emission from the volume-entry hook to the consume hook (so PP only
-fires on real pickups), the cooldown gate becomes a near-no-op for
-single-consume crates and would still correctly merge any per-tick
-emission for continuous-effect structures. Safe to leave in place
-permanently as defense-in-depth. No proto / schema / frontend changes
-are required for either the pipeline-side fix or a future collector fix.
-
-#### `match_has_pickup_data` flag
-
-Stays loose by design: it flips `True` on the first `PickupPowerup`
-event seen, regardless of whether that event passed the dedup gate. The
-flag's contract is "match was recorded by a new-schema collector" (used
-by UI gates for the "no pickup data" badge), not "match has interesting
-pickup data." Tightening to "any *kept* pickup" would risk legit matches
-where every touch happened to land within the cooldown window of a
-prior event showing as "no pickup data."
-
-#### Affected corpus
-
-Every era-2 and era-3 match. The pipeline-side gate corrects the corpus
-on next reprocess (`--force` or the `PIPELINE_VERSION` bump alone).
-Era-1 (pre-Phase-3) sessions are unaffected because they have no
-`PickupPowerup` events to dedup.
+---
 
 ## 9. Team Faction Detection
 
-BZCC matches are played by three asymmetric factions: **ISDF**, **Hadean**,
-and **Scion**. The current proto schema (v2) carries explicit `Race`
-enum values on the header (`StatHeader.team1_race`, `team2_race`), which
-authoritatively label each team's faction. v1 sessions and rare v2
-sessions that left the field as `RACE_UNSPECIFIED` fall back to the
-algorithmic inference below — preserved verbatim so the pipeline
-continues to label legacy sessions correctly. Each unit ODF in the match
-data still encodes its owning faction in its first letter:
+BZCC has three asymmetric factions: ISDF, Hadean and Scion. `match.team_factions` labels each team with one. From proto v2 on, the header carries each team's race and the pipeline uses it. Otherwise (v1, or a race left at `RACE_UNSPECIFIED`) `detect_team_factions()` infers it from the first letter of the unit ODFs each slot used:
 
-- `i*` (e.g. `ivtank.odf`, `ibrecy_vsr.odf`, `isuser_m.odf`) → ISDF
-- `e*` (e.g. `evtank.odf`, `ebrecym_vsr.odf`, `esuser_m.odf`) → Hadean
-- `f*` (e.g. `fvscav_vsr.odf`, `fbrecy_vsr.odf`, `fsuser_m.odf`) → Scion
+- `i*` (`ivtank.odf`, `ibrecy_vsr.odf`, `isuser_m.odf`) → ISDF
+- `e*` (`evtank.odf`, `ebrecym_vsr.odf`, `esuser_m.odf`) → Hadean
+- `f*` (`fvscav_vsr.odf`, `fbrecy_vsr.odf`, `fsuser_m.odf`) → Scion
 
-The pipeline's `detect_team_factions()` helper combines two complementary
-algorithms to derive each team's faction reliably enough to surface in
-the UI, even on adversarial inputs (brief vehicle hijacks, pilot-only
-events, AI-only slots).
+Two vote sources feed the inference, so a brief hijack, a pilot-only stretch or an AI-only slot does not flip the result.
 
-### Header override (v2 only)
+### Header override (proto v2 and later)
 
-After `detect_team_factions()` returns its inference, `process_match()`
-overrides per team when the v2 header carries a definite `Race`:
+`process_match()` runs the inference, then overrides each team whose header race is set. v1 sessions have no race fields and skip this step.
 
 | `StatHeader.team{1,2}_race` enum | Faction code | Faction name |
 |---|---|---|
@@ -2508,14 +2395,7 @@ overrides per team when the v2 header carries a definite `Race`:
 | `RACE_SCION` (2) | `"f"` | Scion |
 | `RACE_HADEAN` (3) | `"e"` | Hadean |
 
-Mapping is `RACE_TO_FACTION_CODE` in `scripts/process_stats.py`. The
-override path always preserves the inference for non-overridden teams.
-When the inferred code disagrees with the header code, the pipeline
-logs a one-line `faction header/algo mismatch teamN: header=X algo=Y
-(using header)` diagnostic to stdout but never blocks. The header wins
-by design: the engine itself authored the value. v1 sessions have no
-race fields in the proto, so they always fall back to the algorithmic
-inference described below.
+The mapping is `RACE_TO_FACTION_CODE` in `scripts/process_stats.py`. When the inference disagrees, the pipeline prints `faction header/algo mismatch teamN: header=X algo=Y (using header)` and keeps the header, which the engine wrote. It never blocks.
 
 ### Output: `match.team_factions`
 
@@ -2529,30 +2409,19 @@ inference described below.
 }
 ```
 
-Per-team value is `null` when no slot in that team produced any faction
-signal — sandbox / pure-AI / corrupt match. Faction is fixed per match,
-so this field is **match-global, always-unfiltered** (the global player
-filter in `js/app.js` does not narrow it).
+A team is `null` when none of its slots produced a faction signal (sandbox, pure-AI or corrupt match), and the UI hides its badge. Match-global.
 
 ### Algorithm A: Starting Ship
 
-For each slot, capture the **first non-empty `PlayerState.odf`** observed
-in `UpdateTick` events. This is the closest analogue we have to a
-match-start roster check absent an explicit "MatchStarted" event in the
-proto. Stored in `slot_first_odf` during the event loop, weighted as one
-extra vote on top of Algorithm B's tally.
+For each slot, `slot_first_odf` holds the first non-empty `PlayerState.odf` seen in `UpdateTick` events. The proto has no match-start event, so this is the closest thing to a starting-roster check. It adds one vote on top of Algorithm B.
 
 Limitations:
-- AI-only slots have no Steam64, so they never appear in `UpdateTick`
-  (the pipeline filters them out via `s64 not in s64_to_nick`). Their
-  faction signal flows from Algorithm B instead.
-- A player who hijacked an enemy vehicle on tick 0 would mis-vote on
-  Algorithm A, but Algorithm B's continuous-time vote will dominate.
+- AI-only slots have no Steam64, and the `UpdateTick` loop skips players not in `s64_to_nick`. Their signal comes from Algorithm B only.
+- A player who hijacked an enemy vehicle on tick 0 casts a wrong vote here. Algorithm B's match-long votes outweigh it.
 
 ### Algorithm B: Event-Stream Votes
 
-Accumulate first-letter votes for each slot from every team-attributed
-**vehicle / structure / pilot ODF** observed in the event stream. Sources:
+Every team-attributed vehicle, structure or pilot ODF in the event stream adds a first-letter vote to its owning slot:
 
 | Event | Slot source | ODF source | Notes |
 |---|---|---|---|
@@ -2562,140 +2431,82 @@ Accumulate first-letter votes for each slot from every team-attributed
 | `UnitDestroyed` (Cat 4) | `victim_team` | `victim_odf` | Their own vehicle/structure |
 | `UpdateTick` `players[]` | `s64_to_slot[player]` | `odf` | Continuous-time vehicle/pilot signal |
 | `PickupPowerup` | `picker_team` | `picker_odf` | Their own vehicle/pilot |
-| `UnitSniped` | `shooter_team` | `shooter_odf` | Sniper's vehicle (slot fields reliable under both buggy and fixed collectors — see UnitSniped notes in §2) |
+| `UnitSniped` | `shooter_team` | `shooter_odf` | Sniper's vehicle. Slot fields are correct under both the buggy and the fixed collector (UnitSniped notes in §2) |
 | `UnitSniped` | `victim_team` | `victim_odf` | Victim's vehicle/pilot |
 
-**Excluded vote sources:** weapon ordnance ODFs (`BulletInit`,
-`BulletHit.ordnance_odf`, `DamageDealt.ordnance_odf`) and powerup ODFs
-(`PickupPowerup.powerup_odf`). Weapon ordnance prefixes do not follow the
-i/e/f convention reliably (`gauss_a.odf`, `cphcg_c.odf`, `pulsei.odf` —
-faction encoding lives in the suffix, not the first letter). Powerup
-prefixes use a distinct `ap*` / `ep*` / `fp*` convention that overlaps
-the unit prefixes only by coincidence.
+Weapon ordnance ODFs (`BulletInit`, `BulletHit.ordnance_odf`, `DamageDealt.ordnance_odf`) and powerup ODFs (`PickupPowerup.powerup_odf`) never vote. Ordnance carries its faction in the suffix, not the first letter (`gauss_a.odf`, `cphcg_c.odf`, `pulsei.odf`). Powerups use their own `ap*` / `ep*` / `fp*` prefixes, which match unit prefixes only by coincidence.
 
-Votes are stored in `slot_faction_votes[slot]: Counter[faction_code]`
-where each vote is a single-character code (`'i'` / `'e'` / `'f'`).
+Votes accumulate in `slot_faction_votes[slot]`, a `Counter` of the codes `'i'` / `'e'` / `'f'`.
 
 ### Combining + Winning
 
-For each slot:
-
-1. Take the slot's `slot_faction_votes` Counter.
-2. Add `+1` to the bucket matching `faction_from_odf(slot_first_odf[slot])`
-   (Algorithm A weight).
-3. The slot's faction is the mode of this combined Counter.
-
-For each team (1: slots 1-5; 2: slots 6-10):
-
-1. Tally the slot-factions of every slot in the team that produced any signal.
-2. The team's faction is the mode of that tally.
-3. If no slot in the team produced any signal, the team's faction is `null`.
+A slot's faction is the mode of its `slot_faction_votes` Counter plus one vote for `faction_from_odf(slot_first_odf[slot])` (the Algorithm A weight). A team's faction (team 1 is slots 1-5, team 2 is slots 6-10) is the mode over the slots that produced any signal, or `null` when none did.
 
 ### Edge cases
 
-- **Symmetric matchups** (ISDF vs ISDF, Scion vs Scion): both teams'
-  `code` matches; the badges show the same color for both teams. This is
-  a real game configuration, not a detection error.
-- **AI-only teams**: votes come exclusively from Algorithm B sources
-  carrying slot fields (`UnitDestroyed`, `BulletHit`, `PickupPowerup`,
-  `UnitSniped`), since `UpdateTick` skips AI slots. Detection still
-  succeeds when the team produced any team-attributed event.
-- **Corrupt / sandbox matches**: zero signal means `null` for that team;
-  the UI hides the badge.
-- **Brief hijacks**: a player who pilots a few enemy vehicles for a
-  short window contributes a small number of opposite-faction votes,
-  outweighed by their own match-long vehicle/pilot stream.
+- **Mirror matchups** (ISDF vs ISDF): both teams get the same `code` and badge colour. That is a real game setup, not a detection error.
+- **AI-only teams**: votes come only from sources with a slot field (`UnitDestroyed`, `PickupPowerup`, `UnitSniped`), since `BulletHit` and `UpdateTick` need a Steam64. One team-attributed event is enough.
+- **Corrupt or sandbox matches**: no signal, so the team is `null` and the badge hides.
+- **Brief hijacks**: a few opposite-faction votes lose to the player's own match-long vehicle and pilot votes.
 
 ### Source files
 
-- `scripts/process_stats.py`: `RECYCLER_ODFS` / `FACTORY_ODFS` /
-  `FACTION_BY_PREFIX` / `PILOT_ODFS` constants, `faction_from_odf()` and
-  `detect_team_factions()` helpers, per-event branch instrumentation.
-- `js/app.js`: `renderFactionScoreboard()` injects the badge from
-  `currentData.match.team_factions`; `renderKillFeed()` resolves ODFs
-  via `currentData.odf_map`.
-- `css/vtstats-theme.css`: `.vt-faction-badge[data-faction-code]` color
-  variants (`i` → `--kb-primary`, `e` → `--kb-warning`, `f` → `--kb-accent`).
+- `scripts/process_stats.py`: `RECYCLER_ODFS`, `FACTORY_ODFS`, `FACTION_BY_PREFIX`, `PILOT_ODFS`, `RACE_TO_FACTION_CODE`, `faction_from_odf()`, `detect_team_factions()`, and the vote lines in each event branch.
+- `js/app.js`: `renderFactionScoreboard()` draws the badge from `currentData.match.team_factions`. `renderKillFeed()` resolves ODFs through `currentData.odf_map`.
+- `css/vtstats-theme.css`: `.vt-faction-badge[data-faction-code]` colours come from `--kb-faction-i` / `-e` / `-f`, which default to `--kb-primary` (ISDF), `--kb-warning` (Hadean) and `--kb-accent` (Scion).
 
-## 10. Match Winner Resolution (inference + v15 attestation)
+History: `match.team_factions` arrived at `match.schema_version` 3.
 
-Two complementary sources determine each match's winner:
+---
 
-1. **Kill-feed inference** (all schemas): the proto has no explicit
-   "MatchEnded" event, so the pipeline infers the winner from the cleaned
-   `kill_feed[]` using a conservative toggle model on recycler/factory
-   destruction events (`compute_match_winner()`).
-2. **Host attestation** (proto v3+, `match.schema_version` 15): the v3
-   collector shows the host an end-of-game dialog ("Team 1 Win / Team 2
-   Win / Draw / Game Cancelled") and records the click as
-   `StatHeader.game_outcome`.
+## 10. Match Winner Resolution
 
-`resolve_match_outcome()` combines them through an **evidence-first
-trust ladder** (the first real v3 batch proved attestation is noisy
-human input — 1 of 3 outcomes contradicted overwhelming physical
-evidence, a mis-clicked "Team 2 Win" in a match Team 1 won 115–59 on
-kills while razing Team 2's entire base):
+`match.winner` says who won and on what evidence. Three sources feed it, weakest first:
+
+1. **Kill-feed inference** (every schema). With no match-end event in the proto, `compute_match_winner()` runs a toggle model over recycler and factory destructions in the cleaned `kill_feed[]`. It always runs, because it supplies `evidence` and the milestone tick.
+2. **Host attestation** (proto v3+). The collector asks the host "Team 1 Win / Team 2 Win / Draw / Game Cancelled" at game end and records the click as `StatHeader.game_outcome`.
+3. **Human adjudication** by the pipeline operator, which outranks both.
+
+`resolve_match_outcome()` combines the first two through an evidence-first trust ladder. Attestation is human input: in the first real v3 batch, 1 of 3 outcomes contradicted the evidence, a mis-clicked "Team 2 Win" in a match Team 1 won 115–59 on kills while razing Team 2's entire base.
 
 | Inference | Attestation | Result |
 |---|---|---|
-| any | `GAME_CANCELLED` | `decided_by: "cancelled"`, team null — validity statement, always wins; ELO-excluded (`matches_excluded_cancelled`) |
+| any | `GAME_CANCELLED` | `decided_by: "cancelled"`, team null. A validity statement, so it always wins. Not rated (`matches_excluded_cancelled`) |
 | `clean_win` T=x | team win T=x | `decided_by: "attested"`, `agreement: true` |
-| `clean_win` T=x | team win T=y / draw | **inference wins**: `decided_by: "clean_win"`, `disputed: true`, `agreement: false`, WARN + UI warning glyph |
-| `clean_win` T=x | absent / `UNSPECIFIED` / out-of-enum | `decided_by: "clean_win"` (pre-v15 behavior verbatim) |
+| `clean_win` T=x | team win T=y / draw | **Inference wins**: `decided_by: "clean_win"`, `disputed: true`, `agreement: false`, console WARN |
+| `clean_win` T=x | absent / `UNSPECIFIED` / out-of-enum | `decided_by: "clean_win"` |
 | `contested` / `unclear` | team win T=y | `decided_by: "attested"`, team = y (borrows the inference tick only when the contested guess agrees) |
 | `contested` / `unclear` | `DRAW` | `decided_by: "draw"`, team null |
-| `contested` / `unclear` | absent / `UNSPECIFIED` / out-of-enum | unchanged legacy behavior |
+| `contested` / `unclear` | absent / `UNSPECIFIED` / out-of-enum | inference unchanged |
 
-Out-of-enum values are real: ESCing the TaskDialog yields `IDCANCEL = 2`.
-Python must access the field via `getattr(header, "game_outcome", 0)` —
-the v1/v2 descriptor classes lack the attribute entirely.
+Out-of-enum values are real: Esc on the dialog records `IDCANCEL = 2`, which the pipeline warns about and treats as no attestation. Python reads the field with `getattr(header, "game_outcome", 0)` because the v1/v2 descriptor classes lack it.
 
-### Human adjudication (v16 — precedence level 0)
+**Which outcomes rate.** Every ladder rates a match only when `decided_by` is `attested`, `clean_win`, `contested` or `adjudicated` and `winner.team` is 1 or 2 (`WINS_DETERMINED_DECIDED_BY` in `scripts/elo.py`). `scripts/elo.py` excludes the others with reason `cancelled`, `draw` or `no_winner` (an operator void is `void`), each counted in a `matches_excluded_*` key on `elo_current.json`. Match length is not a gate.
 
-Above the entire ladder sits the **pipeline operator's sign-off**: every
-proto v3+ match prompts once in `python scripts/process_stats.py` for
-outcome confirmation (console prompt showing both teams with canonical
-Steam names + leaders, the host's dialog choice, the kill-feed evidence,
-the current resolution, and duration/top-kills memory joggers). Options
-mirror the collector dialog — `1: Team 1`, `2: Team 2`, `3: Draw`,
-`4: Cancelled` — plus `Enter` (confirm current), `u` (Unknown: sign off
-as permanently unclear), `d` (defer: publish with the interim ladder
-resolution and re-prompt next run).
+### Human adjudication
 
-Answers persist in **`data/match_outcome_adjudications.json`**
-(committed; keyed by match id; flushed after every prompt so Ctrl+C keeps
-progress). Two clients who recorded one game do not share a match id — the
-id is the start time to the second. `collapse_duplicate_recordings()`
-publishes one recording and drops the other's adjudication key before this
-store is applied. Application
-is a pure winner-block rewrite by `scripts/adjudication.py::apply_outcome`:
+During `python scripts/process_stats.py`, every proto v3+ match without a stored answer prompts once. The console shows both teams (canonical Steam names, `[aka "nick"]` hints, leaders marked), the host's choice, the kill-feed evidence, an [F9bomber](https://f9bomber.com) ledger hint when one exists, the current resolution, and duration and top-kills memory joggers. Keys `1` / `2` / `3` / `4` answer Team 1 / Team 2 / Draw / Cancelled like the collector dialog. `Enter` confirms the current resolution, `v` voids the game, `u` signs it off as permanently unclear, and `d` defers it to the next run.
 
-- **Confirmed** the current resolution → `decided_by` unchanged
-  (`attested` / `clean_win` / `contested` stay meaningful for the
-  source-accuracy funnel), `adjudicated: true` added.
-- **Overrode / supplied** a team win → `decided_by: "adjudicated"`,
-  `decided_at_tick` kept only when the kill-feed inference agrees on the
-  same team.
-- **Draw / Cancelled** → reuse the existing `"draw"` / `"cancelled"`
-  values + the flag (the ELO cancelled-exclusion needs no changes).
-- **Unknown** → flag only; the block stays `unclear` (the UI badge
-  distinguishes reviewer-confirmed-unknown from not-yet-reviewed).
-- Provenance fields (`attested`, `disputed`, `agreement`, `inferred`,
-  `evidence`) are **never rewritten**.
+Answers live in `data/match_outcome_adjudications.json` (committed, `{schema_version: 1, adjudications: {<match_id>: entry}}`, keys sorted), written after every answer so Ctrl+C keeps progress. An entry holds `outcome` (`team1` / `team2` / `draw` / `cancelled` / `unknown`), `confirmed_existing`, `prior`, `map`, `date`, `adjudicated_at`, `note`, and `void: true` when voided. Two clients who recorded one game do not share a match id (the id is the start time to the second). `collapse_duplicate_recordings()` publishes one recording and drops the other's key before the store applies.
 
-A reconciliation pass re-applies every entry each run (idempotent), so
-hand-editing the adjudications file — fixing an answer, or deleting an
-entry to force a re-prompt — takes effect on the next run without
-`--force`. Pipeline flags: `--no-prompt` (automation: skip prompting,
-warn, publish interim resolutions), `--force-prompt` (prompt from piped
-stdin — testing), `--adjudicate-all` (optional pre-v3 legacy backfill).
-Manifest mirror: `winner_adjudicated: bool`.
+`scripts/adjudication.py::apply_outcome` rewrites only the resolution fields:
 
-The result is emitted as `match.winner` and is **match-global,
-always-unfiltered** — the renderer reads the block directly from
-`currentData.match.winner` and never from the (possibly narrowed)
-`data.kills.feed`, so a player filter that hides the loser's
-recycler/factory destruction events cannot corrupt the result.
+- **Confirmed** current team result: `decided_by` stays (`attested` / `clean_win` / `contested` stay meaningful for the source-accuracy funnel) and `adjudicated: true` is added.
+- **Overrode or supplied** a team win: `decided_by: "adjudicated"`. `decided_at_tick` survives only when the inference picked the same team.
+- **Draw / Cancelled**: the existing `"draw"` / `"cancelled"` values plus the flag, so rating exclusions need no special case.
+- **Unknown**: flag only. The block stays `unclear`, and the badge can tell reviewed-unknown from not reviewed.
+- `attested`, `disputed`, `agreement`, `inferred` and `evidence` are never rewritten.
+
+A void keeps the recorded winner and stamps `match.void: true` with `void_reason: "operator void"`. The match then drops out of ratings, career totals, commander records and map counts. Removing the key puts it back.
+
+Every run re-applies every entry (idempotent), restamps the winner-dependent storyline fields when a block changes, and rewrites that per-match JSON. A hand-edited answer, or a deleted entry that forces a re-prompt, takes effect on the next run without `--force`. Flags:
+
+- `--no-prompt`: never prompt (automation). Unreviewed matches publish with their interim resolution and prompt on the next interactive run. A stdin that is not a TTY behaves the same.
+- `--force-prompt`: prompt from piped stdin, where EOF defers (testing). Exclusive with `--no-prompt`.
+- `--adjudicate-all`: also review the pre-v3 corpus, for optional winner backfill.
+- `--adjudicate-f9`: also review v1/v2 matches that carry an F9bomber ledger hint. The hint is display-only.
+
+The manifest mirrors the sign-off as `winner_adjudicated`. `match.winner` is match-global: the renderer reads `currentData.match.winner`, never the possibly narrowed `data.kills.feed`, so a player filter cannot change the result.
 
 ### Output: `match.winner`
 
@@ -2709,6 +2520,7 @@ recycler/factory destruction events cannot corrupt the result.
     "attested": true,
     "disputed": false,
     "agreement": true,
+    "adjudicated": false,
     "inferred": { "team": 2, "loser": 1, "decided_by": "clean_win", "decided_at_tick": 47823 },
     "evidence": {
       "rec_dest_count": {"1": 1, "2": 0},
@@ -2722,103 +2534,61 @@ recycler/factory destruction events cannot corrupt the result.
 }
 ```
 
-Schema v3+ (attestation fields at v15; on pre-v15 output they're simply
-absent and consumers default them off). Always emitted. `team` and
-`loser` are `null` for `unclear` / `draw` / `cancelled` outcomes — which
-is what keeps no-winner outcomes out of every win-rate denominator (the
-aggregator's determined check requires `team === 1|2`). The rest of
-the block (including `evidence`, always inference-derived) is always
-present so renderers can read it without absence-checking each field.
-`inferred` preserves the raw inference verbatim whenever an attestation
-was present alongside it (agreeing, resolving, or disputed); `null`
-otherwise.
+Always emitted with every key, so renderers need no absence checks. `team` and `loser` are `null` for `unclear`, `draw` and `cancelled`, which keeps them out of every win-rate denominator (the aggregator counts a match as determined only when `team` is 1 or 2). `evidence` always comes from the inference. `inferred` holds the raw inference whenever an attestation was present and is `null` otherwise.
 
 ### Toggle model
 
-Per team, count `kill_feed` entries whose `victim_odf` is a recycler /
-factory ODF and whose `victim_team` resolves (via `slot_to_faction()`)
-to that team:
+Per team, count the `kill_feed` entries whose `victim_odf` is in `RECYCLER_ODFS` or `FACTORY_ODFS` and whose `victim_team` maps to that team through `slot_to_faction()`:
 
-- `rec_dest_count[team]` and `fac_dest_count[team]` — total destruction
-  events seen.
-- A team's recycler is **dead at match end** iff `rec_dest_count` is
-  odd. Same for factory. Both odd → team is **fully dead**.
-- Even count means the team rebuilt at least once after the last
-  destruction (or was never destroyed). The toggle correctly models
-  "destroyed → rebuilt → destroyed → rebuilt → end of match alive."
+- `rec_dest_count[team]` and `fac_dest_count[team]` are the destruction totals.
+- An odd count means that building is **dead at match end**. Both odd means the team is **fully dead**.
+- An even count means the team rebuilt after its last loss, or never lost it. The toggle handles "destroyed, rebuilt, destroyed, rebuilt, alive at the end."
 
 ### Classification (`decided_by`)
 
+The inference tiers. The final block can also carry `attested`, `draw`, `cancelled` or `adjudicated`.
+
 | State | `decided_by` | Notes |
 |---|---|---|
-| Exactly one team fully dead AND the other has zero rec/fac destructions | `clean_win` | Highest-confidence path — nothing to interpret about rebuilds or commander demos. |
-| Both teams fully dead | `contested` | Loser = whichever fell first (max of last_rec_tick and last_fac_tick is earlier). |
-| Anything else | `unclear` | Includes rebuild ambiguity (one team fully dead but the other has non-zero destructions), zero-destruction matches (premature quit / timeout), and commander self-demolitions that didn't register in the kill feed. |
+| Exactly one team fully dead AND the other has zero rec/fac destructions | `clean_win` | Highest confidence. Nothing to interpret about rebuilds or commander demos. |
+| Both teams fully dead | `contested` | Loser = the team whose last rec/fac destruction (max of `last_rec_tick`, `last_fac_tick`) came first. |
+| Anything else | `unclear` | Rebuild ambiguity (one team fully dead, the other with non-zero destructions), zero-destruction matches (premature quit, timeout), and commander self-demolitions that did not register in the kill feed. |
 
 ### Why "Unclear" exists
 
-There are several real-world game-end states the kill feed alone cannot
-disambiguate:
+The kill feed alone cannot settle these end states:
 
-1. **Rebuild ambiguity** — a player can lose a factory, rebuild it, then
-   lose the recycler. The toggle model says "rec_dead, fac_alive after
-   rebuild" → not fully dead → `unclear` if the other team also took
-   any rec/fac damage. We deliberately do **not** speculate about which
-   destruction was "the final one."
-2. **Commander self-demolition** — any commander can hit `Demo` on their
-   own recycler or factory. These self-demos may emit a `UnitDestroyed`
-   event with `killer_team == victim_team`, but the in-game effect is
-   immediate self-destruction, not a real combat loss. We treat them as
-   ordinary destructions for the toggle (which is mostly correct), but
-   when a self-demo was the *only* rec/fac destruction in a match, the
-   result drops into `unclear`.
-3. **Premature quit / host quit** — the recording session can end before
-   either team's bases fell.
-4. **Timeout** — the match ended via clock without a base loss.
+1. **Rebuild ambiguity.** A team loses its factory, rebuilds it, then loses its recycler. The toggle reads "recycler dead, factory alive", so the team is not fully dead, and the match is `unclear` if the other team lost any recycler or factory. We do not guess which destruction was the final one.
+2. **Commander self-demolition.** A commander can `Demo` their own recycler or factory, which may arrive as a `UnitDestroyed` with `killer_team == victim_team`. The toggle counts it like any loss, which is usually right. When a self-demo was the only recycler/factory destruction in the match, the result is `unclear`.
+3. **Premature or host quit.** The recording ends before either base falls.
+4. **Timeout.** The clock ran out with no base loss.
 
-The renderer surfaces `unclear` via a question-mark badge with a tooltip:
-"Match outcome could not be determined from the kill feed. The game may
-have ended via host quit, timeout, or commander self-demolition of
-recycler/factory. Future stat collection will close these gaps."
+Attestation and adjudication settle most of these. A collector `MatchEnded` event with an `end_reason` (`rec_fac_loss` / `commander_quit` / `commander_demo` / `timeout`) would settle the rest from the data.
 
 ### Renderer integration
 
-- **Kill Feed card header** (`renderKillFeed()` in `js/app.js`): inserts
-  `<span class="vt-winner-badge" data-decided-by="...">` with three
-  visual variants. `clean` and `contested` show a trophy + faction-name
-  label; `unclear` shows a question-circle icon + "Outcome unclear"
-  with a tooltip. Tooltips are wired via `ensureTooltips()` — Bootstrap
-  `data-bs-toggle="tooltip"` on the badge.
-- **Faction Scoreboard** (`renderFactionScoreboard()` in `js/app.js`):
-  the winning team's `.vt-faction-panel` gets the
-  `.vt-faction-panel--winner` class (gold accent) and the team header
-  prefixes a `<i class="bi bi-trophy-fill">` icon. Unclear matches get
-  no panel highlight.
-- **In-feed milestone marker**: a divider row inserted into the kill
-  feed list at the `decided_at_tick` for `clean_win` / `contested`
-  outcomes. Reads the tick from `currentData.match.winner.decided_at_tick`
-  (passthrough), NOT from the filtered `kills.feed`. When a player filter
-  is active and the loser's destruction events are absent from view, the
-  divider falls through to the end of the list rather than disappearing.
+All in `js/app.js`, reading `currentData.match.winner` and `currentData.match.void`:
 
-### Future work
+- **Faction panels** (`renderFactionScoreboard()`): for `adjudicated`, `attested`, `clean_win` or `contested`, the winning `.vt-faction-panel` gets `.vt-faction-panel--winner` (gold accent) and a `bi-trophy-fill` icon. Not on a voided match.
+- **Outcome badge** (`#faction-outcome-badge` in the Outcome card header, `applyWinnerBadge()`): a `.vt-winner-badge[data-decided-by]` shown only when no panel gets a trophy: `unclear` (question-circle, "Outcome unclear", a tooltip naming the likely causes), `draw`, `cancelled` or `void`. `winner.adjudicated` adds a `bi-check2-circle` reviewer mark.
+- **In-feed milestone** (`renderKillFeed()`): for the same four values with a numeric `decided_at_tick`, a `.vt-killfeed-milestone` divider goes before the first kill after that tick. If the player filter or feed search hides the loser's destructions, the divider falls to the end of the list.
 
-The proposed upstream `statsgate.proto` enhancement (a real
-`MatchEnded` event with `end_reason` enum: `rec_fac_loss` /
-`commander_quit` / `commander_demo` / `timeout` etc.) would
-deterministically resolve every "unclear" case. Until then, the toggle
-model is the best the pipeline can do without speculation.
+### History
 
-## 10.1 Proto v2 Capture Fields (`match.schema_version` 5)
+- v16 (`match.schema_version` 16): human adjudication, `adjudicated`, `decided_by: "adjudicated"`, manifest `winner_adjudicated`.
+- v15 (`match.schema_version` 15): host attestation and the trust ladder, adding `attested`, `disputed`, `agreement`, `inferred` and the `attested` / `draw` / `cancelled` values. Older output lacked those keys and consumers defaulted them off.
+- `ELO_SCHEMA_VERSION` 21: only matches with a recorded team winner rate (draws `draw`, the rest `no_winner`). Pre-v21 `peak_vtsr` is not comparable. `ELO_SCHEMA_VERSION` 20 had already dropped the minimum match length.
+- v3 (`match.schema_version` 3): `match.winner` from kill-feed inference.
 
-The proto v2 schema migration added three top-level capture fields on
-every match (regardless of which proto version the source `.binpb.gz`
-was decoded against):
+---
+
+## 10.1 Proto v2 Capture Fields
+
+Every match carries three capture fields, whichever proto version decoded its session:
 
 ```json
 "match": {
-  "schema_version": 5,
-  "proto_schema_version": "v2",          // or "v1" for legacy sessions
+  "proto_schema_version": "v2",          // "v1" through "v5"
   "shutdown_requested": false,            // v1 always false (field absent)
   "bullet_hit_distance": {
     "count": 4252,        // total BulletHit events seen
@@ -2829,49 +2599,25 @@ was decoded against):
 }
 ```
 
-Semantics:
+- **`proto_schema_version`**: debugging telemetry from `load_session()`. The UI never reads it, since every schema normalizes to one output shape. `scripts/adjudication.py` reads it to keep v1/v2 matches out of outcome review, and `scripts/verify_proto_decode.mjs` / `scripts/audit_sentinel_events.mjs` print their own detected schema for cross-checks.
+- **`shutdown_requested`**: `true` when a mission script or console command cancelled the stat session mid-game. v1 lacks the field and reports `false`. Nothing reads it yet.
+- **`bullet_hit_distance`**: a per-match summary of `BulletHit.distance_to_target` (world units, shooter to victim at impact). v1 reports `count=N, with_distance=0, mean=null, max=null`. Two more keys: `with_max_range` counts distance-bearing hits whose ordnance has a usable max range, and `rejected_implausible` counts samples the death-tick guard dropped. A dying unit sits at the world origin for one tick, so a hit then measured the shooter's distance to map centre, and `mean` / `max` / `with_distance` exclude those samples. The Weapon Engagement Range card shows only when `with_distance > 0`.
 
-- **`proto_schema_version`** is debugging telemetry only. Detected at
-  `load_session()` time. UI never branches on it -- the pipeline already
-  normalized every downstream aggregator to a single shape so the
-  output is schema-agnostic. Surfaced in `scripts/verify_proto_decode.mjs`
-  / `scripts/audit_sentinel_events.mjs` summaries for cross-validation.
-- **`shutdown_requested`** is `true` when the match ended because the
-  stat session was cancelled mid-game via mission script or console
-  command. v1 sessions always report `false` (the field doesn't exist
-  in the legacy proto; the v2 collector populates it from the engine's
-  shutdown reason). No UI consumer yet -- capture-only. Future filter:
-  exclude shutdown-requested matches from career ratings.
-- **`bullet_hit_distance`** is a per-match summary of the v2 `BulletHit.distance_to_target`
-  field (world units between shooter and victim at impact). v1 sessions
-  emit `count=N, with_distance=0, mean=null, max=null` because the
-  field is absent from the legacy proto. Capture-only -- see
-  [distance_to_target.txt](../distance_to_target.txt) at the repo root
-  for concrete future uses (VSR-T axes, weapon-meta engagement-range
-  stats, highlight card refinements). As of `match.schema_version` 28 the
-  block also carries `rejected_implausible` and the `mean` / `max` /
-  `with_distance` figures exclude death-tick artifacts -- a dying unit is
-  parked at the world origin for one tick, so hits landing there used to
-  report the shooter's range to map centre (see the engagement-range
-  section above and `.cursor/rules/data-schema.mdc`).
+History: the three fields arrived at `match.schema_version` 5, `with_max_range` at 12, and `rejected_implausible` with the death-tick exclusion at 28.
 
-## 10.2 Spectator-Style Exclusion Flags (`match.schema_version` 6, idle thugs at 30)
+---
 
-Boolean flags plus supporting numeric metrics on every per-match
-`leaderboard[]` row, set by the pipeline. They power the row-level
-exclusion gates in [scripts/elo.py](../scripts/elo.py) and
-[js/all-matches-aggregator.js](../js/all-matches-aggregator.js). Rows
-where any of `is_campod`, `is_low_activity`, or `is_zero_damage` is true
-are **omitted** from VSR-T calculations and from the All Matches career
-aggregator -- pure omission, **no penalty**, no `delta` in `elo_history`,
-no `matches_played` increment. The match simply does not happen for that
-player rating-wise. `player_count` (the VSR ≥6 gate) is unchanged.
+## 10.2 Spectator-Style Exclusion Flags
+
+Three boolean flags plus two supporting metrics on every per-match `leaderboard[]` row. A row with any flag true is omitted from VSR-T in [scripts/elo.py](../scripts/elo.py) (`_rated_lobby()`) and from per-player career tallies in [js/all-matches-aggregator.js](../js/all-matches-aggregator.js). Omission is not a penalty: no `delta` in `elo_history`, no `matches_played` increment, no wins-ladder update.
+
+Match-level gates are separate. The six-player gate counts leaderboard rows with `is_campod` false, so an idle or partial thug does not unrate a real 6-player game. `player_count` stays the raw slot count.
 
 ```json
 "leaderboard": [{
   "is_campod":           false,   // > CAMPOD_MAX_SHARE of match wall-clock in a camera-pod ship
   "is_low_activity":     false,   // event-stream presence covered < LOW_ACTIVITY_MIN_PRESENCE of duration
-  "is_zero_damage":      false,   // thug with personal.dealt == 0; commanders never flagged (schema 30)
+  "is_zero_damage":      false,   // thug with personal.dealt == 0; commanders never flagged
   "campod_share":        0.0,     // 0.0-1.0 share of match.duration_sec spent in a campod
   "presence_window_sec": 1203.4   // (last_event_tick - first_event_tick) / tick_rate
 }]
@@ -2879,35 +2625,20 @@ player rating-wise. `player_count` (the VSR ≥6 gate) is unchanged.
 
 ### `is_campod` (Rule 1)
 
-Set when the player's `loadout.ships` total time in camera-pod ODFs
-divided by `match.duration_sec` exceeds `CAMPOD_MAX_SHARE` (currently
-`0.25`, declared in [scripts/process_stats.py](../scripts/process_stats.py)).
+Set when the player's camera-pod time in `loadout.ships` divided by `match.duration_sec` exceeds `CAMPOD_MAX_SHARE` (`0.25`, [scripts/process_stats.py](../scripts/process_stats.py)). The denominator is wall-clock duration, not `loadout.active_seconds`: 6 minutes in a campod in a 20-minute match is 30% and flagged, no matter how often the player died otherwise.
 
-The CAMPOD_ODFS set is the complete player-flyable camera-pod variant
-list per `data/odf.min.json`:
+`CAMPOD_ODFS` is every player-flyable camera pod in `data/odf.min.json`:
 
-- `evcamr_vsr.odf` (Scion campod)
-- `fvcamr_vsr.odf` (Hadean campod)
+- `evcamr_vsr.odf` (Hadean campod)
+- `fvcamr_vsr.odf` (Scion campod)
 - `ivcamr_vsr.odf` (ISDF campod)
 - `camerapod_vsr.odf` (generic campod)
 
-Other "camera"-named ODFs in the DB are intentionally NOT included:
-`gcamr.odf` is a weapon (grapple-cam) and `apcamr.odf` is a deployable
-artifact -- neither is a player-flyable spectator vehicle.
-
-**Denominator is `match.duration_sec`, not `loadout.active_seconds`**.
-A player who sat in a campod for 6 minutes of a 20-minute match (30%
-wall-clock share) is flagged regardless of how often they died /
-respawned during the rest of the time.
+`gcamr.odf` (a grapple-cam weapon) and `apcamr.odf` (a deployable artifact) are not flyable spectator vehicles and stay out.
 
 ### `is_low_activity` (Rule 2)
 
-Set when the player's event-stream presence window covers less than
-`LOW_ACTIVITY_MIN_PRESENCE` of match duration (currently `0.75`).
-
-The presence window is `(last_event_tick - first_event_tick) / tick_rate`,
-where `first_event_tick` / `last_event_tick` are the min/max ticks across
-every event branch that mentions the player's Steam64:
+Set when the presence window covers less than `LOW_ACTIVITY_MIN_PRESENCE` (`0.75`) of match duration. The window is `(last_event_tick - first_event_tick) / tick_rate` over every event branch that names the player's Steam64:
 
 - `UpdateTick` (every `ps.player` in `ut.players`)
 - `DamageDealt` (shooter + victim)
@@ -2916,114 +2647,60 @@ every event branch that mentions the player's Steam64:
 - `PickupPowerup` (picker)
 - `UnitSniped` (slot-derived sniper + victim)
 
-Catches BOTH late joiners (large `first_event_tick`) and mid-match
-disconnects (small `last_event_tick`) with one window check. Players
-who died often but stayed in the match end-to-end have a full presence
-window and are **not** flagged -- their dead time is correctly NOT a
-participation deficit.
+One check catches late joiners (large `first_event_tick`) and mid-match disconnects (small `last_event_tick`). A player who died often but stayed to the end has a full window and is not flagged. A row with no events at all (a header-only ghost) gets `(True, 0.0)` from `_is_low_activity_row`, so it is omitted rather than treated as present all match.
 
-When `first_event_tick` is `None` (no events at all — a header-only ghost
-that somehow still received a leaderboard row), `_is_low_activity_row`
-returns `(True, 0.0)` so the row is omitted from ELO rather than treated
-as a full-match presence.
+### `is_zero_damage` (Rule 3)
 
-### `is_zero_damage` (Rule 3, `match.schema_version` 30)
+`_stamp_zero_damage_flags()` sets it after the leaderboard is built when all three hold:
 
-Set by `_stamp_zero_damage_flags()` after the leaderboard is built, when
-all three hold:
+- Some row in the match has `personal.dealt > 0`. A recording with no damage at all is not a lobby of spectators, so nobody is flagged.
+- The row is not a commander (`is_commander` false, slots 1 and 6). A commander who never fires still rates on VSR-T and still counts as having commanded.
+- The row's rounded `personal.dealt` is exactly 0. Asset damage does not count. A thug who fired and missed, or died before shooting, is flagged.
 
-- At least one leaderboard row has `personal.dealt > 0`. If every row is
-  0, nobody is flagged (a recording with no damage is not a lobby of
-  spectators).
-- The row is not a commander (`is_commander` is false; slots 1 and 6).
-  A commander who never fires still rates on VSR-T and still counts as
-  having commanded.
-- The row's rounded `personal.dealt` is exactly 0. Asset damage does not
-  count. A thug who fired and missed, or who died before shooting, is
-  flagged: omission, not a penalty.
-
-Independent of `is_campod` / `is_low_activity`. The dashboard shows one
-badge, Campod then Partial then Idle. Pre-v30 rows lack the field;
-consumers default it to false.
+It is independent of the other two flags. The leaderboard shows Campod and Partial badges together when both apply, and Idle only when neither does.
 
 ### Pool-level counters
 
-Surfaced on [`elo_current.json`](#data-processed-elo-current-json):
-
-- `rows_excluded_campod` — total leaderboard rows across the corpus
-  flagged with `is_campod`.
-- `rows_excluded_low_activity` — total leaderboard rows across the corpus
-  flagged with `is_low_activity`.
-- `rows_excluded_zero_damage` — total leaderboard rows across the corpus
-  flagged with `is_zero_damage`.
-
-These are independent counters; a row hitting more than one flag is
-counted in each key but excluded once from the rated lobby.
+[`elo_current.json`](#dataprocessedelo_currentjson) carries three independent corpus-wide counters: `rows_excluded_campod`, `rows_excluded_low_activity` and `rows_excluded_zero_damage`. A row with two flags counts in both but leaves the rated lobby once.
 
 ### Cross-references
 
-- The All Matches aggregator skips rows where any exclusion flag is true
-  (see [js/all-matches-aggregator.js](../js/all-matches-aggregator.js)) so
-  `career_stats[]`, `commander_stats[]`, `global_weapon_meta`,
-  `global_rivalries`, and `meta_charts` all reflect real-participation
-  rows only. Commanders are never `is_zero_damage`, so command counts
-  are unchanged by Rule 3.
-- The per-match dashboard keeps excluded rows VISIBLE in the Player
-  Leaderboard (with `Campod` / `Partial` / `Idle` badges + 55% opacity)
-  for transparency.
-- Backward-compatible: pre-v6 rows lack the campod fields and pre-v30
-  rows lack `is_zero_damage`; consumers default the flags to `False`
-  and treat the row as a normal thug.
+- The career aggregator skips a flagged row in every per-player tally (`career_stats[]`, the `commander_stats` rows, award counts, the commander economy rollup). Match-level sums keep it: `global_weapon_meta` (from `weapon_meta`), `global_rivalries` (from `rivalry_matrix`) and the commander head-to-head (slots 1 and 6). Commanders are never `is_zero_damage`, so Rule 3 does not change command counts.
+- The per-match Player Leaderboard keeps flagged rows visible, with `Campod` / `Partial` / `Idle` badges at 55% opacity (`.vt-row-campod` / `.vt-row-partial` / `.vt-row-idle`).
+- Rows without the flags (pre-v6 campod fields, pre-v30 `is_zero_damage`) default them to `False` and count as a normal thug.
 
-### Terminal bench (`match.schema_version` 31)
+### Terminal bench
 
-Optional `match.bench` and `leaderboard[].bench_prefix`. Absent when the
-pattern does not fire. Not an exclusion flag: the player stays rated, and
-career rollups still use the full match.
+Optional `match.bench` and `leaderboard[].bench_prefix`, absent when the pattern does not fire. Not an exclusion flag: the player stays rated, and career rollups use the full match.
 
-`match.bench` is `{name, steam64, effective_end_sec, active_share,
-leaver_name}`. It fires when all of these hold:
+`match.bench` is `{name, steam64, effective_end_sec, active_share, leaver_name}`. `detect_terminal_bench()` fires when all of these hold (`BENCH_*` constants in `scripts/process_stats.py`):
 
-- Someone's presence window covers under 75% of the match (`is_low_activity`).
-- Exactly one other player is still connected (presence covers at least 98%)
-  and, after time T, has dealt at most 1,500 damage, with at least 10 minutes
-  of match left and at least 5,000 dealt before T.
-- T is no more than 3 minutes before that leave and no more than 15 minutes
-  after it.
-- At the leave, the quiet player's team has strictly more people still
-  present than the other team.
-- `active_share` (`T / duration_sec`) is at least 0.60. A shorter quiet
-  stretch is logged and not applied.
+- Someone's presence window covers under 75% of the match (`is_low_activity`). That is the leaver.
+- Exactly one connected player (presence at least 98%, not campod or partial) goes quiet: after time T they dealt at most 1,500 damage, with at least 10 minutes of match left and at least 5,000 dealt before T.
+- T is no more than 3 minutes before that leave and no more than 15 minutes after it.
+- At the leave, the quiet player's team has strictly more people still present than the other team.
+- `active_share` (`T / duration_sec`) is at least 0.60. A shorter quiet stretch is logged and not applied.
 
-`bench_prefix` on each leaderboard row holds the combat personal, weapon
-shots/hits, snipe count, and movement metrics cut at T. `scripts/elo.py`
-scores the benched player on that prefix lobby and leaves every other
-player's full-match performance in place. The commander handicap does not
-move, because the rated lobby is unchanged.
+`bench_prefix` on each row holds the combat personal, weapon shots/hits, snipe count and movement metrics cut at T. `scripts/elo.py` scores the benched player on that prefix lobby and leaves everyone else's full-match performance in place, so the commander handicap does not move.
 
-A player who disconnects and comes back is not a leaver. A player who goes
-quiet and then deals damage again has no suffix through the end. Neither
-case emits `match.bench`.
+A player who disconnects and comes back is not a leaver. A player who goes quiet and then deals damage again has no quiet stretch through the end. Neither emits `match.bench`. The dashboard shows a `Benched` badge, separate from Partial. `match.bench` is match-global, and `bench_prefix` narrows with its row.
 
-The dashboard shows a `Benched` badge. It is not the Partial badge.
+#### History
 
-## 10.3 Account Reroutes (`match.schema_version` 7)
+- `ELO_SCHEMA_VERSION` 14: the six-player gate counts non-campod rows instead of raw slot occupancy. Pre-v14 `peak_vtsr` is not comparable for players whose peak was a newly excluded match.
+- v31 (`match.schema_version` 31, `PIPELINE_VERSION` 53, `ELO_SCHEMA_VERSION` 13): terminal bench. Pre-v13 `peak_vtsr` is not comparable where the bench match was the peak.
+- v30 (`match.schema_version` 30, `ELO_SCHEMA_VERSION` 12): `is_zero_damage`. Pre-v12 `peak_vtsr` is not comparable.
+- v6 (`match.schema_version` 6): `is_campod`, `is_low_activity`, `campod_share`, `presence_window_sec` and the first two counters.
 
-Pipeline-side identity rewrite for the shared-PC case: when a different
-real player plays on someone else's Steam account, the in-game nick (as
-recorded in `header.s64_to_nick`) carries a signature that lets us
-reattribute the slot to the actual player's Steam64 **before any
-aggregator runs**. Everything downstream (per-match leaderboard, ELO,
-positioning, highlights, kill feed, faction badges, contributions
-extractor, career rollup) is identity-blind on Steam64, so a single
-rewrite at the top of `process_match` cascades correctly without any
-per-consumer changes.
+---
+
+## 10.3 Account Reroutes
+
+A shared-PC fix. When someone plays on another person's Steam account, the in-game nick often gives them away. `ACCOUNT_REROUTES` matches that nick and moves the slot to the real player's Steam64 before any aggregator runs. Everything downstream (leaderboard, ratings, positioning, highlights, kill feed, faction badges, contributions, career rollup) keys on Steam64, so one rewrite reaches all of it.
 
 ### Mechanism
 
-Declared in [scripts/process_stats.py](../scripts/process_stats.py) as a
-module-level `ACCOUNT_REROUTES` dict keyed by **owner Steam64** (the
-account being borrowed). Each entry is a list of rules:
+`ACCOUNT_REROUTES` in [scripts/process_stats.py](../scripts/process_stats.py) is keyed by the owner Steam64 (the borrowed account). Each value is a list of rules:
 
 ```python
 ACCOUNT_REROUTES = {
@@ -3037,28 +2714,14 @@ ACCOUNT_REROUTES = {
 }
 ```
 
-At the top of `process_match()`, `_resolve_account_reroutes()` walks
-every slot in the match, and for each slot whose owner Steam64 is keyed
-in `ACCOUNT_REROUTES`, tests the raw in-game nick against each rule's
-`pattern`. The first rule that matches (and survives the collision
-guard, below) is applied:
+Right after the identity shim (`_build_identity_maps()`), `_resolve_account_reroutes()` tests each owner slot's raw in-game nick (`header.s64_to_nick` on v1/v2, `PlayerInfo.nickname` on v3+) against its rules. The first match that passes the collision guard applies, one per owner per match:
 
-1. The local identity dicts (`slot_to_s64`, `s64_to_slot`, `s64_to_nick`)
-   are rewritten so the slot maps to the target Steam64.
-2. `_apply_account_reroutes_to_events()` walks the full proto event
-   stream and rewrites every player-id field (`shooter`, `victim`,
-   `killer`, `picker`, `update_tick.players[].player`, etc.) to the
-   target Steam64. Handles both v1 and v2 schemas; the only v1/v2
-   difference is `DamageDealt.victim` which exists only in v2.
+1. The working dicts (`slot_to_s64`, `s64_to_slot`, `s64_to_nick`) map the slot to the target Steam64.
+2. `_apply_account_reroutes_to_events()` rewrites every player-id field in the event stream (`shooter`, `victim`, `killer`, `picker`, `update_tick.players[].player`, etc.). It handles every schema. v1's `DamageDealt` has no `victim` (it lives on `DamageReceived`), which the walker checks with `hasattr`.
 
 ### Collision guard
 
-If a rule's `reroute_to` target Steam64 is **already present** in the
-match's `slot_to_s64` (i.e. the target player is in the lobby with their
-own real account), the reroute is **skipped with a warning** to prevent
-collapsing two distinct slots onto the same `player_id`. Audit of the
-current corpus shows zero collisions, but the guard is non-negotiable
-defensive code.
+If the `reroute_to` target is already in the match's `slot_to_s64` (the target played from their own account), the pipeline skips the reroute with a warning rather than collapsing two slots onto one `player_id`. The v7 audit found no collisions. The guard stays as defensive code.
 
 ### Nick pattern semantics
 
@@ -3068,9 +2731,7 @@ The MAX rule uses:
 re.compile(r'(?<![A-Za-z0-9])max(?![A-Za-z0-9])', re.IGNORECASE)
 ```
 
-The lookarounds treat **only letters and digits** as boundary-blockers,
-so punctuation, underscores, brackets, dots, and spaces are all valid
-separators. Examples:
+Only letters and digits block a match, so punctuation, underscores, brackets, dots and spaces all separate words:
 
 | Raw nick                | Verdict       | Why                                  |
 |-------------------------|---------------|--------------------------------------|
@@ -3087,10 +2748,7 @@ separators. Examples:
 
 ### Per-row provenance: `leaderboard[].rerouted_from`
 
-Non-null on rows whose slot was rewritten. Renderer
-[js/app.js](../js/app.js) surfaces a small `via dd` chip
-(`.vt-reroute-badge`) on the row with a tooltip explaining the
-provenance:
+Non-null only on rewritten rows. [js/app.js](../js/app.js) shows a `via dd` chip (`.vt-reroute-badge`) with a tooltip naming the owner and raw nick:
 
 ```json
 "leaderboard": [{
@@ -3103,13 +2761,11 @@ provenance:
 }]
 ```
 
-Pre-v7 rows have no field; consumers default to `null` via
-`.get("rerouted_from")`.
+`name` comes from the known-players map, else `acct <steam64>`. Pre-v7 rows lack the field, and consumers default it to `null` via `.get("rerouted_from")`.
 
 ### Per-match audit log: `match.account_reroutes`
 
-Always emitted (empty list when no reroutes applied) so the JS check is
-`length > 0`, not field existence:
+Always emitted, as an empty list when nothing was rerouted, so the JS check is `length > 0`:
 
 ```json
 "match": {
@@ -3126,8 +2782,7 @@ Always emitted (empty list when no reroutes applied) so the JS check is
 }
 ```
 
-Powers the Raw Data Browser's processed-tier provenance banner
-([js/raw-browser.js](../js/raw-browser.js)).
+It drives the Raw Data Browser's processed-tier provenance banner ([js/raw-browser.js](../js/raw-browser.js)).
 
 ### Provenance contract across the three raw-browser tiers
 
@@ -3137,71 +2792,62 @@ Powers the Raw Data Browser's processed-tier provenance banner
 | 2 (decoded JSON)   | **Source-accurate**: DD's Steam64 + raw `'MAX'` nick |
 | 3 (processed JSON) | **Rewritten**: MAX's Steam64 + matched `rerouted_from` block |
 
-The processed-tier rewrite is announced via a banner above the tree so
-debuggers immediately see why the IDs differ between tiers 2 and 3.
+A banner above the processed-tier tree explains why the IDs differ between tiers 2 and 3.
 
 ### Cache invalidation
 
-Adding, removing, or editing an `ACCOUNT_REROUTES` entry requires
-bumping `PIPELINE_VERSION` to force a full corpus reprocess. Otherwise
-matches cached from a prior run will retain their old attribution.
+Adding, removing or editing an `ACCOUNT_REROUTES` entry requires a `PIPELINE_VERSION` bump. Otherwise cached matches keep their old attribution.
 
 ### Worked example: DD → MAX
 
-- Owner: DD (`76561198088036138`), present in 27 of 98 corpus matches.
-- Audit identified 6 matches where DD's slot had nick exactly `'MAX'`.
-- All 6 reattribute to MAX (`76561198877763773`); 3 of them are
-  commander slots, so the v2.4 commander-axis adjustment now applies to
-  MAX's rating rather than DD's.
-- Before the rewrite, MAX had **zero** corpus presence
-  (`matches_played = 0`); after, MAX clears the `MIN_CAREER_MATCHES = 5`
-  threshold and appears in `career_stats[]` and the VSR-T leaderboard
-  for the first time.
+At the v7 audit, DD (`76561198088036138`) appeared in 27 of 98 corpus matches, and in 6 of them DD's slot had the nick exactly `'MAX'`. All 6 moved to MAX (`76561198877763773`). 3 were commander slots, so the commander adjustment applies to MAX's rating, not DD's. MAX went from zero corpus presence (`matches_played = 0`) to clearing `MIN_CAREER_MATCHES = 5`, and appeared in `career_stats[]` and on the VSR-T ladder for the first time.
 
-## 10.4 Silent Steam64 identity aliases (`PIPELINE_VERSION` 41)
+History: added at `match.schema_version` 7 (`PIPELINE_VERSION` 16 → 17).
 
-Silent aliases merge two Steam accounts that belong to the same person **without any per-match UI provenance**. They are **not** [`ACCOUNT_REROUTES`](#103-account-reroutes-matchschema_version-7) (nick-pattern, `via dd` chip, canonical-name takeover). The table lives in [`scripts/identity_aliases.py`](../scripts/identity_aliases.py) (`STEAM64_ALIASES` + `ALIAS_TARGET_NAMES`).
+---
+
+## 10.4 Silent Steam64 identity aliases
+
+A silent alias merges two Steam accounts that belong to one person, with no per-match UI trace. It is not an [`ACCOUNT_REROUTES`](#103-account-reroutes) rule (nick pattern, `via dd` chip, canonical-name takeover). The table lives in [`scripts/identity_aliases.py`](../scripts/identity_aliases.py): `STEAM64_ALIASES` (source → target) and `ALIAS_TARGET_NAMES` (the target's pinned name).
+
+Current table entry: `76561199317457354` → `76561199066952713`. Both lines stay in `data/steamid_to_name.txt`, and per-match display uses the source's known name.
 
 ### What stays visible vs what merges
 
-Per-match surfaces (leaderboard, kill feed, picker roster, highlights, storyline cast) keep the **source account's display name**. There is no `via` chip, no raw-browser banner, no "also known as", and no `rerouted_from` / `match.account_reroutes` entry.
+Per-match surfaces (leaderboard, kill feed, picker roster, highlights, storyline cast) keep the source account's display name. There is no `via` chip, no raw-browser banner, no "also known as", and no `rerouted_from` or `match.account_reroutes` entry.
 
-Behind that, the source Steam64 is rewritten to the target at ingest (after `ACCOUNT_REROUTES`, before `nick_for_s64`), so:
+Underneath, `process_match()` rewrites the source Steam64 to the target at ingest, after `ACCOUNT_REROUTES` and before `nick_for_s64`. So:
 
-- VSR-T / VSR-C / career / player-profile / Tools VSR links belong to the target.
-- There is no source-account ELO row and no source-account profile unless the alias is removed.
-- Clicking the source display name in a match goes to `/player/<target-slug>/`.
-- The per-match **VSR-T Δ** cell (`lookupEloDelta` in `js/app.js`) joins `elo_history.history[].deltas` by **steam64 first**, then name. After the ingest rewrite the source-named leaderboard row already carries the target's steam64, so the Δ cell and its `before → after` tooltip are the target's career rating with **no extra JS**. Do not add a name-based alias fallback in `lookupEloDelta` — that would leak the pairing on a dual-presence skip match.
+- VSR-T, VSR-C, career, the player profile and Tools VSR links belong to the target.
+- The source account has no rating row and no profile while the alias exists.
+- The source display name in a match links to `/player/<target-slug>/`.
+- The per-match VSR-T verdict cell (`lookupEloDelta` in `js/app.js`) joins `elo_history.history[].deltas` by Steam64 first, then name. The source-named row already carries the target's Steam64, so the cell shows the target's result with no extra JS. Do not add a name-based alias fallback to `lookupEloDelta`: it would leak the pairing on a dual-presence match that skipped the alias.
 
-Current table entry: `76561199317457354` → `76561199066952713`. Both lines stay in `data/steamid_to_name.txt`; the source known-name is what per-match display uses.
-
-Career / ELO names are **pinned** to `ALIAS_TARGET_NAMES` (contribution `name`, rivalry-matrix keys, snipes / powerup-destruction name maps, contribution `team_leaders[].name`, `elo.py` / `elo_commander.py` `display_name`, map `top_commanders[].name`) so the aggregator's last-seen-rename cannot retitle the career row after a source-account appearance.
+Career and rating names are pinned to `ALIAS_TARGET_NAMES` (contribution `name`, rivalry-matrix keys, the snipe and powerup-destruction name maps, contribution `team_leaders[].name`, `elo.py` / `elo_commander.py` `display_name`, map `top_commanders[].name`), so the aggregator's last-seen-name rule cannot retitle the career row.
 
 ### Dual-presence hard stop
 
-If both the source and target Steam64s appear in one lobby, the merge premise is broken. `resolve_silent_aliases()`:
+If both Steam64s appear in one lobby, the merge premise is broken. `resolve_silent_aliases()`:
 
-- Interactive: loud `accept match? (y/n)` — **y** processes the match with identities kept separate (returns `{}` for that match, skips every other alias rewrite too), **n** `sys.exit(1)`.
-- `--no-prompt` / non-TTY: **always abort** with a clear error. Stricter than outcome adjudication's defer-and-continue.
+- Interactive: a banner and `accept match? (y/n)`. **y** processes that match with the identities kept separate and skips every alias rewrite in it. **n** runs `sys.exit(1)`.
+- `--no-prompt` or a non-TTY stdin: always aborts with a clear error, stricter than outcome adjudication's defer-and-continue.
 
-`process_match` takes `no_prompt` so the checkpoint can see `--no-prompt`. Adjudication's `--no-prompt` (defer-and-continue) is unchanged.
+`process_match` takes `no_prompt` so the checkpoint can see `--no-prompt`. Adjudication's `--no-prompt` is unchanged.
 
 ### Additive ELO field
 
-Both `elo_current.json` and `elo_history.json` (and forensic variants that inherit from `compute_elo`) carry:
+`elo_current.json` and `elo_history.json` (and the forensic variants built by `compute_elo`) carry:
 
 ```json
 "steam64_aliases": { "<source>": "<target>" }
 ```
 
-No `match.schema_version` bump (no new per-match fields) and no `ELO_SCHEMA_VERSION` bump (additive, same precedent as leftover `excludes_commanders` sentinels). `PIPELINE_VERSION` 40 → 41.
-
 ### Player pages + Tools
 
-- Sticky slug for the source steam64 is **kept**. `player_slugs.json` stamps `alias_of` on the source entry (including the stale-preserve path). `load_slug_map` round-trips `alias_of`.
-- `/player/<source-slug>/` is overwritten with a silent trampoline (`location.replace` + meta refresh + `noindex`, title "VSR") to `/player/<target-slug>/`. Directory is ratings-driven, so the source card disappears.
-- Runtime `?p=<source>` / `?slug=<source>` / `?compare=<source>,...` resolve to the target and `history.replaceState` the URL. No "this account is linked" copy.
-- Tools: live lobby Steam64 aliases **only for ELO / VSR URL / slug**. Display stays the lobby nick. Steam community URL stays the live account. Alias-source IDs are dropped from the Add-player directory snapshot.
+- The source's sticky slug is kept. `player_slugs.json` stamps `alias_of` on the source entry (including the stale-preserve path), and `load_slug_map` round-trips it.
+- `/player/<source-slug>/` becomes a silent trampoline to `/player/<target-slug>/` (`location.replace`, meta refresh, `noindex`, title "VSR"). The directory is ratings-driven, so the source card disappears.
+- `?p=<source>`, `?slug=<source>` and `?compare=<source>,...` resolve to the target, and `history.replaceState` rewrites the URL. No "this account is linked" copy.
+- Tools aliases a live-lobby Steam64 only for its rating, VSR URL and slug. The display stays the lobby nick and the Steam community URL stays the live account. Alias sources are dropped from the Add-player directory snapshot.
 
 ### Undo
 
@@ -3209,329 +2855,523 @@ No `match.schema_version` bump (no new per-match fields) and no `ELO_SCHEMA_VERS
 2. Bump `PIPELINE_VERSION`.
 3. Re-run `python scripts/process_stats.py`. The source sticky slug was never deleted, so `/player/<source-slug>/` becomes a real profile again on the next generator pass.
 
-## 11. VSR / VSR-T Outputs (`elo_current.json` + `elo_history.json`)
+History: added at `PIPELINE_VERSION` 40 → 41, with no `match.schema_version` bump (no new per-match fields) and no `ELO_SCHEMA_VERSION` bump (`steam64_aliases` is additive).
 
-Pipeline-emitted by [scripts/elo.py](scripts/elo.py) at the end of every `process_stats.py` run. **VSR-T** (VSR Rating — Thug) is the thug-focused rating; the JSON field `vtsr` is the published headline number ($\mathrm{VSR\text{-}T} = \alpha R^W + (1-\alpha) R^T$ — equal to **thug_elo** when $\alpha=0$). Full algorithm and constants are in [§13 of DEVELOPER_GUIDE.md](../DEVELOPER_GUIDE.md#vtsr-methodology).
+---
 
-> **v2.3 rename**: the rating's combat-skill component, previously called *Combat ELO* with JSON field `combat_elo`, is now called **Thug ELO** with JSON field `thug_elo`. Future VSR-C (Commander) follows the same blend shape with its own commander-axis composite.
->
-> **v2.4 — commander role adjustment**: per-match commander rows now get a per-axis additive shift in post-clip space so commanders aren't penalized for their role on the unified VSR-T leaderboard. New top-level fields on `elo_current.json`: `commander_axis_prior` / `commander_baseline_shrinkage` / `commander_baseline_locked_axes` / `commander_baseline_observed`. New per-rating fields: `matches_as_commander` / `matches_as_thug`. New optional sibling block on commander deltas in `elo_history.json`: `axis_contributions_meta`. **All `peak_vtsr` values from v2.3 are no longer comparable to v2.4** — corpus re-rated.
->
-> **v2.5 (current) — row-level exclusion gates**: two new boolean flags on every per-match `leaderboard[]` row (`is_campod`, `is_low_activity`) set by [scripts/process_stats.py](../scripts/process_stats.py); rows where either flag is true are **omitted** from the rated lobby in [compute_performance_index](../scripts/elo.py) (no per-axis contribution, no delta entry in `elo_history`, no `matches_played` bump). Two new pool-level counters on `elo_current.json`: `rows_excluded_campod` and `rows_excluded_low_activity`. **All `peak_vtsr` values are likely shifted for the small set of affected players on the v2.5 re-rate** — players who never had a campod / low-activity row see no change. `ELO_SCHEMA_VERSION` 5 → 6 and `PIPELINE_VERSION` 15 → 16. Full per-row schema in [§10.2](#102-spectator-style-exclusion-flags-matchschema_version-6).
->
-> **v2.7 — retired.** A parallel `elo_*_thugs_only.json` pair plus an `[All matches | Thug-only]` toggle scored VSR-T after dropping commander rows. Product and emit are gone: one canonical `compute_elo()` pass, alt files deleted, `exclude_commanders` removed from `scripts/elo.py`, `/elo` and the dashboard always read `elo_current.json` / `elo_history.json`. Boot nukes the orphaned `vt.elo_mode` localStorage key. Canonical files may still carry leftover `excludes_commanders: false` / `rows_excluded_commander_mode: 0` until the next normal `process_stats.py` run. The v2.7-era lobby-index alignment fix in `compute_elo` (filter `lobby` with the same campod/low-activity predicate as `compute_performance_index`) remains. No `PIPELINE_VERSION` / `ELO_SCHEMA_VERSION` / `match.schema_version` bump for this retirement.
+## 11. VSR-T and VSR-C Outputs
 
-> **v2.8 — low-tier at-base lift (retired in v22, see the next note).** Stopped over-penalizing established-low-tier thugs for shipless time spent **at base** (commander didn't rebuild them). The positioning pass emits `at_base_pilot_sec` / `at_base_pilot_share` per player (on-foot AND within `personal_base_radius` of spawn); for eligible thug rows [scripts/elo.py](../scripts/elo.py) recomputes `thug_kill_rate` over effective (non-at-base) time and applies the gain as an additive post-clip z-shift on that row only (lobby mean/std stay canonical → non-eligible players byte-identical). Eligibility is keyed on the **canonical (no-lift) rating** — `compute_elo` runs two passes (canonical → `eligibility = clip((1460 − vtsr)/60, 0, 1)` → lifted) so the gate can't self-sustain. New top-level `lowtier_lift` block + per-rating `lowtier_lift_factor` on `elo_current.json`. Global scope (dashboard + Player Profile pages + Tools Team Balonce). Constants (`LOWTIER_LIFT_ENABLED` / `_CUTOFF` / `_TAPER` / `_AXIS` / `_MIN_SHIP_MIN`) are tunable without a schema bump; `LOWTIER_LIFT_ENABLED=False` is the kill switch. Schema bumps: `PIPELINE_VERSION 20 → 21`, `match.schema_version 8 → 9` (positioning `at_base_*` metrics), `ELO_SCHEMA_VERSION 7 → 8` (additive). **Pre-v8 `peak_vtsr` no longer comparable** — corpus re-rated. Full derivation: [DEVELOPER_GUIDE.md §13.7.3](../DEVELOPER_GUIDE.md). **Retired in v22** (below).
+[scripts/elo.py](../scripts/elo.py) writes `data/processed/elo_current.json` and `elo_history.json` at the end of every `process_stats.py` run, and [scripts/elo_commander.py](../scripts/elo_commander.py) then writes the VSR-C pair. All four files are corpus-wide: the match picker and the Players hub filters never recompute them, and `load_cache_index()` skips them, so they are not in the pipeline cache key. The method and its constants live in [§13 of DEVELOPER_GUIDE.md](../DEVELOPER_GUIDE.md#vtsr-methodology). These files hold raw rating values. The UI never shows VSR-T as a number: it draws bands, a position bar and verdicts.
 
-> **v22 (current) — interim revision.** Three rule changes in one re-rate ([critique/decisions/vtsr-t-interim-revision.md](../critique/decisions/vtsr-t-interim-revision.md)): the expected score is set against the other team's rated rows only (`EXPECTED_REFERENCE_POOL = "opponents"`), building damage in the last 180 s (`personal.enemy_structure_dealt_late`) leaves `enemy_damage_share` (`ENEMY_DAMAGE_TRIM_LATE_STRUCTURE = True`), and the v2.8 low-tier lift is off (`LOWTIER_LIFT_ENABLED = False`). New top-level `expected_reference_pool` and `trim_late_structure_damage`. `ELO_SCHEMA_VERSION 21 → 22`, `CMDR_ELO_SCHEMA_VERSION 14 → 15` (the thug-mean handicap reads the new ratings). **Pre-v22 `peak_vtsr` is not comparable.** Full derivation: [DEVELOPER_GUIDE.md §13.7.10](../DEVELOPER_GUIDE.md).
+**VSR-T** (VSR Rating, Thug) is the thug performance rating, `ELO_SCHEMA_VERSION` 22. The JSON field `vtsr` is the published value, $\mathrm{VSR\text{-}T} = \alpha R^W + (1-\alpha) R^T$. With `ALPHA = 0.0` it equals `thug_elo` exactly. The rules today:
+
+- One scored axis, `enemy_damage_share`: the player's `personal.enemy_dealt` over the lobby total.
+- The expected score is set against the other team's rated rows only (`EXPECTED_REFERENCE_POOL = "opponents"`).
+- Building damage in the last 180 s (`personal.enemy_structure_dealt_late`) is left out of the axis (`ENEMY_DAMAGE_TRIM_LATE_STRUCTURE = True`).
+- The low-tier at-base lift is off (`LOWTIER_LIFT_ENABLED = False`). Its code stays for `scripts/study_vtsr_t_fairness.py`.
+- A match rates only with a recorded team winner. Match length is not a gate.
+- Rows flagged `is_campod`, `is_low_activity` or `is_zero_damage` are omitted from the rated lobby: no delta, no `matches_played` bump, no wins-ladder update.
+- The wins ladder $R^W$ is real and updates on every rated match. It carries 0% of `vtsr` while `ALPHA` is 0.
+
+The pipeline also writes forensic variants with the same shape for `scripts/validate_elo.py --elo-mode`: `elo_current_{unlocked,max,softmax,ranks,alpha10,alpha25,alpha50,alpha100}.json` plus matching `elo_history_*.json`. No page reads them, and the validator has no mode for the `alpha100` pair. The sentinel fields below tell a variant from the canonical file.
 
 ### `data/processed/elo_current.json`
 
-Current per-player ratings keyed for the All Matches view's VSR-T Leaderboard. Top-level shape:
+One row per rated player plus the constants and counters of the run. The match dashboard, the `/elo/` ladder, the Players hub and profiles, the home page and Tools read it.
 
 ```json
 {
-  "schema_version": 5,
+  "schema_version": 22,
+  "excludes_locked_priors": false,
+  "expected_performance_mode": "median",
+  "expected_performance_softmax_tau": 200.0,
+  "lobby_score_mode": "zclip",
   "alpha": 0.0,
+  "alpha_overridden": false,
   "alpha_pve": 0.5,
+  "wins_k_base": 24.0, "wins_k_floor": 12.0, "wins_provisional_prior": 10.0, "wins_logistic_scale": 400.0,
+  "wins_matches_rated": 292, "wins_matches_skipped_undetermined": 0, "wins_matches_skipped_one_sided": 0,
   "anchor": 1500.0,
   "rating_scale": 2.5,
   "expected_score_logistic_scale": 800.0,
   "k_loss_aversion": 0.85,
   "rating_floor": 1000.0,
   "floor_taper_window": 150.0,
-  "k_base": 40.0,
-  "k_floor": 12.0,
+  "k_base": 40.0, "k_floor": 12.0,
+  "k_inactivity_boost_rate": 0.05, "k_inactivity_boost_max": 20.0,
   "provisional_prior": 10.0,
   "provisional_threshold": 10,
   "leaderboard_min_matches": 25,
   "inactivity_window_days": 90,
   "comeback_games_required": 3,
-  "corpus_latest_date": "2026-09-18",
-  "min_player_count": 6,
-  "min_duration_sec": 0,                 // v20: no length floor (was 240)
-  "computed_at": "2026-05-12T22:00:00Z",
-  "match_count": 57,
-  "matches_excluded_low_player_count": 4,
-  "matches_excluded_short_duration": 0,  // always 0 since v20 (no length floor)
-  "matches_excluded_no_winner": 0,       // v21: no recorded team winner (unclear, or signed off as unknown)
-  "matches_excluded_cancelled": 0,       // v15: host-attested GAME_CANCELLED matches (visible on the dashboard, never rated)
-  "matches_excluded_draw": 0,            // v21: attested / adjudicated draws (never rated, what-if like cancelled)
-  "rows_excluded_campod": 13,            // v2.5: leaderboard rows skipped for is_campod (>25% match in camera-pod)
-  "rows_excluded_low_activity": 0,       // v2.5: leaderboard rows skipped for is_low_activity (presence < 75% of match)
-  "rows_excluded_zero_damage": 0,        // schema 30: thug rows skipped for personal.dealt == 0
-  "weights": { "net_damage_share": 0.20, "thug_kill_rate": 0.20, "thug_efficiency": 0.16,
-               "thug_accuracy": 0.15, "pve_share": 0.12, "mobility": 0.08 },  // v2.11: 6 axes; raw sum 0.91, runtime-renormalized
-  "commander_axis_prior": {
-    "mobility": -0.488, "thug_kill_rate": -0.164, "net_damage_share": -0.131,
-    "thug_efficiency": -0.106, "pve_share": -0.05
-  },
+  "corpus_latest_date": "2026-11-20",
+  "band_config": { "edges": [1150, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200],
+                   "tier_lines": [1300, 1500, 1700, 1900, 2100], "splits": [1150, 1400, 1600, 1800, 2000, 2200],
+                   "tier_width": 200, "floor": 1000, "buffer_pts": 20.0, "on_par_delta_pts": 3.0 },
+  "min_player_count": 6, "min_per_side": 3, "min_duration_sec": 0,
+  "expected_reference_pool": "opponents",
+  "trim_late_structure_damage": true,
+  "computed_at": "2026-11-29T04:21:13Z",
+  "match_count": 292,
+  "matches_excluded_low_player_count": 65,
+  "matches_excluded_short_side": 0,
+  "matches_excluded_short_duration": 0,
+  "matches_excluded_no_winner": 28,
+  "matches_excluded_cancelled": 3,
+  "matches_excluded_draw": 1,
+  "matches_excluded_void": 1,
+  "rows_excluded_campod": 74,
+  "rows_excluded_low_activity": 39,
+  "rows_excluded_zero_damage": 100,
+  "weights": { "enemy_damage_share": 1.0 },
+  "lowtier_lift": { "enabled": false, "cutoff": 1460.0, "taper": 60.0, "axis": "enemy_damage_share",
+                    "min_ship_minutes": 2.0, "eligible_count": 0 },
+  "commander_axis_prior": { "enemy_damage_share": -0.171 },
   "commander_baseline_shrinkage": 30.0,
-  "commander_baseline_locked_axes": ["pve_share"],
-  "steam64_aliases": { "76561199317457354": "76561199066952713" },  // silent identity aliases; see §10.4
+  "commander_baseline_locked_axes": [],
+  "commander_baseline_locked_axes_module_default": [],
   "commander_baseline_observed": {
-    "mobility":         { "n": 116, "running_mean": -0.488, "shrunk_baseline_at_corpus_end": -0.488, "locked": false },
-    "thug_kill_rate":   { "n": 116, "running_mean": -0.164, "shrunk_baseline_at_corpus_end": -0.164, "locked": false },
-    "net_damage_share": { "n": 116, "running_mean": -0.131, "shrunk_baseline_at_corpus_end": -0.131, "locked": false },
-    "thug_efficiency":  { "n": 116, "running_mean": -0.106, "shrunk_baseline_at_corpus_end": -0.106, "locked": false },
-    "pve_share":        { "n": 116, "running_mean":  0.111, "shrunk_baseline_at_corpus_end": -0.05,  "locked": true  }
+    "enemy_damage_share": { "n": 584, "running_mean": -0.1911, "shrunk_baseline_at_corpus_end": -0.1902, "locked": false }
   },
   "ratings": [{
     "name": "VTrider",
     "steam64": "76561197974548434",
-    "vtsr": 2708.9,
-    "thug_elo": 2708.9,
-    "wins_elo": 1500.0,
-    "matches_played": 49,
-    "matches_as_commander": 4,
-    "matches_as_thug": 45,
+    "vtsr": 2205.9,
+    "thug_elo": 2205.9,
+    "wins_elo": 1634.3,
+    "matches_played": 187,
+    "matches_as_commander": 32,
+    "matches_as_thug": 155,
     "matches_provisional": false,
     "leaderboard_eligible": true,
     "inactive_status": "active",
-    "days_since_last_match": 4,
-    "last_seen_date": "2026-09-14",
+    "days_since_last_match": 0,
+    "last_seen_date": "2026-11-27",
     "comeback_games_played": 0,
     "comeback_games_remaining": 0,
-    "last_match_id": "2026-05-04T03-06-22",
-    "last_delta": 12.10,
-    "peak_vtsr": 2708.9,
-    "peak_at": "2026-05-04T03-06-22",
-    "win_history": [12.4, 8.1, -3.2, 5.7],
-    "axis_means": { "net_damage_share": 0.42, "thug_kill_rate": 0.38, "thug_accuracy": 0.21, "thug_efficiency": 0.30, "pve_share": -0.15, "mobility": 0.18 }
-  }]
+    "wins_games": 187,
+    "wins_record": { "w": 110, "l": 77, "d": 0 },
+    "last_match_id": "2026-11-18T05-43-51",
+    "last_delta": 10.63,
+    "peak_vtsr": 2210.5,
+    "peak_at": "2026-11-11T04-02-17",
+    "win_history": [8.49, 12.81, -7.85, 11.25, 16.37, 2.84, -19.4, 11.43, 10.48, 10.63],
+    "axis_means": { "enemy_damage_share": 0.6235 },
+    "lowtier_lift_factor": 0.0,
+    "band_index": 10,
+    "band_tier": 0,
+    "band_half": "lower",
+    "band_label": "Tier 0 · Lower"
+  }],
+  "steam64_aliases": { "76561199317457354": "76561199066952713" }
 }
 ```
 
+**Version and variant sentinels**
+
 | Field | Type | Description |
 |---|---|---|
-| `schema_version` | int | Output shape version. Bump when the JS reader needs to change. **v2 (Phase 12)**: bumped 1 → 2 when the per-match comparison switched from $P_{\text{med}}$ to $E_i$ and `expected_score_logistic_scale` + per-delta `expected` joined the schema. **v2.2 (Phase 13)**: bumped 2 → 3 when the composite changed shape — `asset_multiplier` dropped, `structure_share` + `target_lock_pct` added. **v2.3**: bumped 3 → 4 — axis renames (`kill_rate`→`thug_kill_rate`, `accuracy`→`thug_accuracy`, `pvp_share`→`thug_efficiency`, `structure_share`→`pve_share`); JSON field rename `combat_elo`→`thug_elo`; new `alpha_pve` constant in top-level constants block; new `axis_means` object on every rating row; new `axis_contributions` object on every non-excluded delta in `elo_history.json`. **v2.4**: bumped 4 → 5 — new top-level commander block (`commander_axis_prior` / `commander_baseline_shrinkage` / `commander_baseline_locked_axes` / `commander_baseline_observed`); new per-rating `matches_as_commander` / `matches_as_thug` fields; new optional per-delta `axis_contributions_meta` block on commander rows in `elo_history.json`. **v2.5**: bumped 5 → 6 (row-level `is_campod` / `is_low_activity` exclusion gates + `rows_excluded_*` counters). **v2.8**: bumped 7 → 8 (low-tier at-base lift: `lowtier_lift` block + per-rating `lowtier_lift_factor`). **v2.9**: bumped 8 → 9 (pilot-victim kill/death exclusion — input-only re-rate signal, no shape change). **v2.10**: bumped 9 → 10 — `snipe_bonus` / `target_lock_pct` weights cut to 0.005 each. **Output shape is unchanged** (still 8 weight keys); the bump is purely a re-rate / comparability signal (the `weights` field *values* changed and the corpus is re-rated, so **pre-v10 `peak_vtsr` is no longer comparable**). **v2.11**: bumped 14 → 15 — `snipe_bonus` and `target_lock_pct` leave the composite (6 keys). **v2.12**: bumped 15 → 16 — `thug_accuracy` leaves (5 keys); pre-v16 `peak_vtsr` is not comparable. **v2.13**: bumped 16 → 17 — `thug_efficiency` leaves (4 keys: `net_damage_share`, `thug_kill_rate`, `pve_share`, `mobility`); pre-v17 `peak_vtsr` is not comparable. **v2.14**: bumped 17 → 18 — one key, `enemy_damage_share`, replaces the four; pre-v18 `peak_vtsr` is not comparable. **v19**: laid-mine damage enters `enemy_dealt`. **v20**: the 240 s minimum match length is gone (`min_duration_sec` 0), so games under four minutes rate; pre-v20 `peak_vtsr` is not comparable. The JS reader never branches on this field. |
-| `alpha` | float | Wins ELO blend weight. v1: 0.0 (Thug-only). |
-| `alpha_pve` | float | **v2.3** — PvE-credit fraction. Locked default `0.5`. **v2.14**: no scored axis uses it; it applies only to the retired `thug_kill_rate` axis (replayed by `scripts/vtsr_t_variants.py`). |
-| `anchor` | float | League anchor where every new player starts. 1500.0. |
-| `rating_scale` | float | Per-match outcome scale $S_O$ in $\Delta R = K \cdot S_O \cdot (P_i - E_i)$. 2.5. |
-| `expected_score_logistic_scale` | float | Rating-logistic scale $S_R$ in $E_i = 2/(1 + 10^{(\bar{R}_i - R_i)/S_R}) - 1$. v2.0 shipped at **400.0** but over-compressed our small-population corpus; v2.1 widened to **800.0** (calibrated for continuous $P_i$ scoring + ~25-player league). v2 only. |
-| `k_loss_aversion` | float | Asymmetric loss multiplier. 0.85. |
-| `rating_floor` | float | Soft floor below which losses go to zero. 1000.0. |
-| `floor_taper_window` | float | Width of the linear taper above the floor. 150.0 → full losses resume at 1150. |
-| `k_base`, `k_floor`, `provisional_prior` | float | K-decay curve parameters (40 / 12 / 10). |
-| `provisional_threshold` | int | matches_played below which the row gets a "Provisional" badge (10). Independent of `leaderboard_min_matches`. |
-| `leaderboard_min_matches` | int | Display-only ranked-ladder bar. A player occupies a `#` when `matches_played >=` this (25) **and** `inactive_status == "active"`. UI reads this; do not hardcode. Memo: `critique/decisions/vtsr-t-ladder-eligibility.md`. |
-| `inactivity_window_days` | int | Display-only. Days of no appearance vs `corpus_latest_date` before Unranked. 90. Memo: `critique/decisions/vtsr-inactivity-threshold.md`. |
-| `comeback_games_required` | int | Display-only. Games after a >window gap before rejoining the ranked table. 3. |
-| `corpus_latest_date` | ISO date | Newest corpus match date the clocks are measured against (not wall-clock). |
-| `band_config` | object | Display-only VSR-T band rules from `scripts/vtsr_bands.py`: `edges` (the eleven band edges, ascending: tier lines 1300/1500/1700/1900/2100 plus the half splits 1150/1400/1600/1800/2000/2200), `tier_lines`, `splits`, `tier_width` (200; Tier 0 is open-ended and drawn this wide), `floor` (1000), `buffer_pts` (20 — points past an edge before the sticky band moves), `on_par_delta_pts` (3 — a per-game change smaller than this reads "On par"). `js/vtsr-display.js` reads it; do not hardcode. Canonical file only. |
-| `min_player_count`, `min_duration_sec` | int | ELO-exclusion gates. `min_player_count` is 6 non-campod leaderboard rows (camera-pod spectators do not count; idle thugs and partials do). `min_duration_sec` is 0 since v20 (match length is not a gate; it was 240). |
-| `expected_reference_pool` | string | **v22.** Who a player's expected score is set against: `"opponents"` (the median of the other team's rated rows; current) or `"lobby"` (the median of every other rated row, teammates included; before v22). |
-| `trim_late_structure_damage` | bool | **v22.** `true` when building damage in the last 180 s of the recording (`personal.enemy_structure_dealt_late`) is left out of `enemy_damage_share`. |
-| `computed_at` | ISO8601 | Wallclock time of the run. NOT part of the deterministic output contract. |
-| `match_count` | int | Number of matches that contributed to ratings (i.e. matches that passed both gates). |
-| `matches_excluded_*` | int | Per-reason exclusion counters. Sum + `match_count` reconciles to `len(manifest)`. |
-| `weights` | object | Snapshot of `THUG_WEIGHTS` for transparency. **v2.14 (current)**: 1 key, `enemy_damage_share` 1.0 = `personal.enemy_dealt` / lobby total (`match.schema_version` 33), every enemy target paid the same per point. `axis_means` and `axis_contributions` carry the same single key. Through v2.13 the composite was `net_damage_share` 0.20, `thug_kill_rate` 0.20, `pve_share` 0.12, `mobility` 0.08 (raw sum 0.60, renormalized at runtime). **v2.11** removed `snipe_bonus` and `target_lock_pct`. **v2.12** removed `thug_accuracy`. **v2.13** removed `thug_efficiency`. Snipes, T-key usage, kills and the accuracy column are display stats, not rating inputs. `ELO_SCHEMA_VERSION` 19; pre-v19 `peak_vtsr` is not comparable (laid-mine damage now counts in `enemy_dealt`). Decision: `critique/decisions/vtsr-t-enemy-damage.md`. |
-| `commander_axis_prior` | object | **v2.4** — snapshot of `COMMANDER_AXIS_PRIOR` for transparency. **v2.14**: 1 key, `enemy_damage_share` −0.171 (the observed commander running mean when v2.14 shipped, shrinkage 30). Values are in **post-clip space** (i.e. measured in the same units as `clip(z, -2, +2) / 2`). For commander rows on each listed axis, the per-match shift applied is `-baseline[axis]`, where `baseline` comes from `commander_shrunk_baseline()` (audit-derived axes blend with the running mean; locked axes equal the prior exactly). |
-| `commander_baseline_shrinkage` | float | **v2.4** — shrinkage strength (in pseudo-observations) used for audit-derived axes. Live data takes over the seed prior smoothly as the corpus grows. Default `30.0`. Locked axes ignore this constant. |
-| `commander_baseline_locked_axes` | array<string> | **v2.4** — sorted list of axis names whose baselines are locked at the seed prior (no shrinkage). **v2.14** default `[]`; the locked `pve_share` prior left with its axis. |
-| `commander_baseline_observed` | object | **v2.4** — per-axis snapshot of the rolling baseline state at the end of the corpus walk. Keys match `commander_axis_prior`. Each value: `{ "n": int, "running_mean": float, "shrunk_baseline_at_corpus_end": float, "locked": bool }`. `n` is the number of commander rows that contributed to the running mean across the corpus. `running_mean` is the empirical mean of pre-shift post-clip z-scores observed for commander rows on this axis (visibility only when `locked: true`). `shrunk_baseline_at_corpus_end` is the value `commander_shrunk_baseline()` would return at corpus end — equals the prior exactly when `locked: true`; for unlocked axes it sits between `prior` and `running_mean`, weighted toward `running_mean` as `n` grows past `commander_baseline_shrinkage`. `locked: true` is a clear signal in the JSON that this axis's prior is hand-tuned and not drift-tracking. |
-| `excludes_commanders` | bool | **v2.7 retired — no longer emitted.** Was a sentinel distinguishing the canonical file from a deleted thug-only alt pair. Stale `false` may linger on disk until the next pipeline run. |
-| `rows_excluded_commander_mode` | int | **v2.7 retired — no longer emitted.** Was the alt-file count of commander rows dropped before scoring. Stale `0` may linger on disk until the next pipeline run. |
-| `ratings[]` | array | Per-player rows. Sorted by `vtsr` desc, name asc as tiebreak. |
-| `ratings[].name` | string | Display name. Most-recent-seen across the corpus for renames. |
-| `ratings[].steam64` | string \| null | Stable identity. Null for legacy rows missing steam64. |
-| `ratings[].vtsr` | float | Published headline rating (= **VSR-T** when $\alpha=0$). Rounded to 1 decimal. |
-| `ratings[].thug_elo` | float | **v2.3** — pure Thug-ELO component (was `combat_elo` pre-v2.3). |
-| `ratings[].wins_elo` | float | Wins-ELO component ($R^W$). **Stage E (proto v4 overhaul): REAL ladder values** — updated on every rated match with a determined outcome (see the `wins_*` top-level constants below); anchor 1500 for players with zero wins-rated games. Consequence-free while `alpha = 0.0` (the published `vtsr` is bit-identical to `thug_elo`). The Tools resolver carries it; no page displays it. Pre-Stage-E files carried a flat 1500.0 stub. |
-| `ratings[].wins_games` | int | **Stage E** — count of wins-rated rows for this player (determined-outcome matches only; always ≤ `matches_played`). |
-| `ratings[].wins_record` | object | **Stage E** — `{w, l, d}` tallies over the wins-rated rows. `d` stays 0 since v21 (draws are not rated). |
-| `wins_k_base` / `wins_k_floor` / `wins_provisional_prior` / `wins_logistic_scale` | float | **Stage E** — wins-ladder constants: symmetric K decaying 24 → 12 over the first 10 wins-rated games; classic chess logistic scale 400; team-MEAN reference (Phase 2C rejected MAX/softmax for update rules); no loss aversion, no floor, no inactivity boost. |
-| `wins_matches_rated` | int | **Stage E** — rated matches that scored the wins ladder (determined team win, both sides represented). |
-| `wins_matches_skipped_undetermined` | int | **Stage E** — guard counter; 0 since v21, because a match with no recorded winner is excluded at match level (`matches_excluded_no_winner`) before the wins ladder. |
-| `matches_excluded_no_winner` / `matches_excluded_draw` | int | **v21** — matches excluded because no team winner was recorded (`winner.decided_by` not in `attested` / `clean_win` / `contested` / `adjudicated`, or no `winner.team`), and attested / adjudicated draws. Both rate on no ladder. |
-| `wins_matches_skipped_one_sided` | int | **Stage E** — defensive counter: rated matches where every rated row landed on one side (no duel structure). |
-| `alpha` | float | The EFFECTIVE blend weight this file was computed with (`vtsr = alpha·wins_elo + (1−alpha)·thug_elo`). Canonical: the module `ALPHA` (0.0). |
-| `alpha_overridden` | bool | **Stage E** — `true` only on the forensic `elo_current_alpha{10,25,50}.json` pairs (emitted via `compute_elo(alpha_override=…)`, scored by `validate_elo.py --elo-mode alpha{10,25,50}` against the pre-registered promote rule in `critique/decisions/phase-5-wins-blend.md`). On those pairs the published `vtsr` is the real blend and `peak_vtsr` tracks the blended value per match. |
-| `ratings[].matches_played` | int | Number of rated matches contributing to this rating. Excluded matches don't count. |
-| `lowtier_lift` | object | **v2.8, retired in v22** (`enabled` is `false`, `eligible_count` 0, every `lowtier_lift_factor` 0.0) — metadata for the low-tier at-base lift (§13.7.3). Keys: `enabled` (bool — `true` on the published canonical file when the lift fired; `false` when disabled / nobody eligible), `cutoff` (float, default 1460), `taper` (float, default 60), `axis` (string, `"enemy_damage_share"` since v2.14; `"thug_kill_rate"` before), `min_ship_minutes` (float, small-sample guard, default 2.0), `eligible_count` (int — players with eligibility > 0). The lift recomputes that axis over effective (non-at-base) time for eligible low-tier thug rows (for `enemy_damage_share`: the player's share scaled by match minutes / effective minutes) and applies the gain as an additive post-clip z-shift on that row only; eligibility is keyed on the canonical (no-lift) rating so the gate can't self-sustain. |
-| `ratings[].lowtier_lift_factor` | float | **v2.8** — eligibility factor `clip((cutoff − canonical_vtsr) / taper, 0, 1)` applied to this player's thug rows. `0.0` for mid/high players (never eligible) and when the lift is off. Tapers to 0 as the player's canonical skill climbs out of the low band — the self-closing escape hatch. |
-| `ratings[].matches_as_commander` | int | **v2.4** — count of rated matches where the player held a commander slot (slot 1 / 6 — `is_commander: true` on the leaderboard row). |
-| `ratings[].matches_as_thug` | int | **v2.4** — `matches_played - matches_as_commander`. Sums to `matches_played` exactly. Both fields are 0 for players who only appear in excluded matches. |
-| `ratings[].matches_provisional` | bool | True when `matches_played < provisional_threshold`. |
-| `ratings[].leaderboard_eligible` | bool | Display-only. `matches_played >= leaderboard_min_matches` **and** `inactive_status == "active"`. May occupy a ranked `#`. Does not change the rating. |
-| `ratings[].inactive_status` | string | `"active"` \| `"inactive"` \| `"returning"`. Any-appearance 90-day clock (corpus `leaderboard[]` **or** F9 duel). Lookup miss → `"inactive"`. |
-| `ratings[].days_since_last_match` | int | Whole days from last appearance to `corpus_latest_date`. |
-| `ratings[].last_seen_date` | ISO date | Date of the last any-match appearance (corpus or F9). Empty string when never seen. |
-| `ratings[].comeback_games_played` / `comeback_games_remaining` | int | Meaningful when `inactive_status == "returning"`. |
-| `ratings[].band_index` | int | Display-only sticky VSR-T band, 0 (Tier 5 Lower) … 11 (Tier 0 Upper); five 150-point tiers (0 … 9) before 2026-10-24. Replays the player's chronological post-match ratings; moves to an adjacent band only after clearing its edge by `band_config.buffer_pts`, tier lines included, so it can differ from the raw tier of `vtsr` near a line. Every page shows this band instead of the number (§13.8). Canonical file only (absent on the alpha-override pairs). Does not change the rating. |
-| `ratings[].band_tier` / `band_half` / `band_label` | int / string / string | Same band, decoded: tier 0–5 (0 is the top), `"upper"` \| `"lower"`, and e.g. `"Tier 2 · Upper"`. The UI applies the Provisional gate (`matches_provisional`) on top. |
-| `ratings[].last_match_id` | string | Match id of the player's most recent rated match. |
-| `ratings[].last_delta` | float | The Δ applied at `last_match_id` (negative = loss). |
-| `ratings[].peak_vtsr` | float | Highest headline rating (`vtsr`) this player has ever held. **All `peak_vtsr` values from v2.3 are no longer comparable to v2.4** — the $P_i$ definition changed for commander rows; historical peaks were recomputed from scratch on the v2.4 re-rate. |
-| `ratings[].peak_at` | string | Match id where `peak_vtsr` was set. |
-| `ratings[].win_history` | array<float> | Last 10 deltas (oldest-first), used by the trend sparkline. |
-| `ratings[].axis_means` | object | **v2.3** — per-axis career-average z-scores, keyed by axis name. Each value is the mean of the player's per-match clipped-z (post `clip / 2`, so range $[-1, +1]$) across the rated matches where that axis was available for the lobby. Some keys may be absent if the player has never been in a lobby where that axis fired (e.g. matches with no positioning data → no `mobility` key). Powers the VSR-T leaderboard's "Strong axes" tooltip on the rating cell. |
+| `schema_version` | int | `ELO_SCHEMA_VERSION` (22). A re-rate and comparability signal. The JS reader never branches on it. |
+| `excludes_locked_priors` | bool | `true` only on the `_unlocked` pair, where every commander prior rides the shrunk rolling baseline. |
+| `expected_performance_mode` | string | How opponent ratings combine into the reference: `"median"` (canonical), `"hard_max"` (`_max` pair) or `"softmax_max"` (`_softmax` pair). |
+| `expected_performance_softmax_tau` | float | Temperature for `"softmax_max"` (200.0). Unused on the canonical file. |
+| `lobby_score_mode` | string | `"zclip"` (canonical: lobby z-score, clip to ±2, halve) or `"rank"` (`_ranks` pair). |
+| `alpha` | float | The blend weight this file was computed with, `vtsr = alpha·wins_elo + (1−alpha)·thug_elo`. Canonical: `ALPHA` (0.0). |
+| `alpha_overridden` | bool | `true` only on the `elo_current_alpha{10,25,50,100}.json` pairs from `compute_elo(alpha_override=…)`. There `vtsr` is the real blend and `peak_vtsr` tracks the blended value. The 10 / 25 / 50 pairs are scored against the promote rule in `critique/decisions/phase-5-wins-blend.md`. |
 
-Display-only ranked-ladder gate (no `ELO_SCHEMA_VERSION` bump). A player occupies a ranked `#` when `matches_played >= leaderboard_min_matches` (25) **and** they are globally active (any corpus `leaderboard[]` or F9-duel appearance within `inactivity_window_days` of `corpus_latest_date`, or `comeback_games_required` games after a gap). Lookup miss → inactive, not a free pass. The `?` Provisional badge stays at `matches_played < 10`. Everyone else is Unranked (visible, no `#`). Memos: `critique/decisions/vtsr-t-ladder-eligibility.md`, `critique/decisions/vtsr-inactivity-threshold.md`.
+**Rating constants**
+
+| Field | Type | Description |
+|---|---|---|
+| `anchor` | float | Where every new player starts (1500.0). |
+| `rating_scale` | float | Outcome scale $S_O$ in $\Delta R = K \cdot S_O \cdot (P_i - E_i)$ (2.5). |
+| `expected_score_logistic_scale` | float | $S_R$ in $E_i = 2/(1 + 10^{(\bar{R}_i - R_i)/S_R}) - 1$ (800.0). |
+| `k_loss_aversion` | float | Multiplier on a negative $\Delta R$ (0.85). |
+| `rating_floor` | float | Losses reach zero at this rating (1000.0). |
+| `floor_taper_window` | float | Width of the linear loss taper above the floor (150.0), so full losses resume at 1150. |
+| `k_base`, `k_floor`, `provisional_prior` | float | K curve `k_base · (1 − n/(n + provisional_prior)) + k_floor` (40 / 12 / 10): about 52 for a new player, 32 at 10 matches. |
+| `k_inactivity_boost_rate`, `k_inactivity_boost_max` | float | K added for a returning player: 0.05 per day since their last rated match, capped at 20. |
+| `provisional_threshold` | int | `matches_played` below this (10) sets `matches_provisional`. Independent of `leaderboard_min_matches`. |
+| `alpha_pve` | float | Legacy (0.5). PvE-kill credit on the retired `thug_kill_rate` axis, which only `scripts/vtsr_t_variants.py` replays. No scored axis reads it. |
+
+**Wins ladder ($R^W$)**
+
+| Field | Type | Description |
+|---|---|---|
+| `wins_k_base`, `wins_k_floor`, `wins_provisional_prior` | float | Symmetric K that decays 24 → 12 over the first 10 wins-rated games. No loss aversion, no floor, no inactivity boost. |
+| `wins_logistic_scale` | float | 400.0. The side's expected score comes from the difference in team-mean $R^W$. |
+| `wins_matches_rated` | int | Rated matches that moved the wins ladder. Equals `match_count` when every rated match has rows on both sides. |
+| `wins_matches_skipped_undetermined` | int | Guard counter. Reads 0, because a match without a recorded winner is excluded as `no_winner` before the ladder runs. |
+| `wins_matches_skipped_one_sided` | int | Rated matches whose rated rows all sat on one side. |
+
+**Display gates**
+
+| Field | Type | Description |
+|---|---|---|
+| `leaderboard_min_matches` | int | A player holds a ranked `#` with at least this many rated matches (25) and `inactive_status == "active"`. The UI reads it. Memo: `critique/decisions/vtsr-t-ladder-eligibility.md`. |
+| `inactivity_window_days` | int | Days without any appearance, measured to `corpus_latest_date`, before a player drops to Unranked (90). Memo: `critique/decisions/vtsr-inactivity-threshold.md`. |
+| `comeback_games_required` | int | Games after a gap before a player rejoins the ranked table (3). |
+| `corpus_latest_date` | ISO date | Date of the newest corpus match. The clocks measure against it, not wall-clock time. |
+| `band_config` | object | VSR-T band rules from `scripts/vtsr_bands.py`, read by `js/vtsr-display.js` (do not hardcode): `edges` (the eleven band edges: tier lines 1300 / 1500 / 1700 / 1900 / 2100 plus half splits 1150 / 1400 / 1600 / 1800 / 2000 / 2200), `tier_lines`, `splits`, `tier_width` (200; Tier 0 is open-ended and drawn this wide), `floor` (1000), `buffer_pts` (20, points past an edge before the sticky band moves), `on_par_delta_pts` (3, a per-game change smaller than this reads On par). Canonical file only. |
+
+**Match gates and counters**
+
+| Field | Type | Description |
+|---|---|---|
+| `min_player_count` | int | A match needs at least 6 leaderboard rows with `is_campod` false. Idle thugs and partial rows count toward it. |
+| `min_per_side` | int | Each side needs at least 3 such rows (`ELO_MIN_PER_SIDE`, from `scripts/match_format.py`), or the match is excluded as `short_side`. |
+| `min_duration_sec` | int | 0. Match length is not a gate. |
+| `expected_reference_pool` | string | Who the expected score is set against: `"opponents"` (median of the other team's rated rows, falling back to every other rated row when the other team has none) or `"lobby"` (every other rated row, teammates included). |
+| `trim_late_structure_damage` | bool | `true` when building damage in the last 180 s of the recording is left out of `enemy_damage_share`. |
+| `computed_at` | ISO 8601 | Wall-clock time of the run. Not part of the deterministic output. |
+| `match_count` | int | Rated matches. |
+| `matches_excluded_*` | int | One counter per match-level reason: `void` (the operator voided it during adjudication), `low_player_count`, `short_side`, `short_duration` (always 0), `cancelled` (host-attested `GAME_CANCELLED`), `draw`, `no_winner` (`winner.decided_by` not `attested` / `clean_win` / `contested` / `adjudicated`, or no `winner.team`). `match_count` plus these counters equals `len(history)` in `elo_history.json`, except for `empty_lobby` entries, which have no counter. |
+| `rows_excluded_campod`, `rows_excluded_low_activity`, `rows_excluded_zero_damage` | int | Leaderboard rows omitted from rated lobbies. A row with two flags counts under both. Flag definitions: [§10.2](#102-spectator-style-exclusion-flags). `is_zero_damage` dates from `match.schema_version` 30. |
+| `weights` | object | Snapshot of `THUG_WEIGHTS`: `{"enemy_damage_share": 1.0}`. Every enemy target (player, scavenger, extractor, AI, building) pays the same per point. `axis_means` and `axis_contributions` carry the same key. Weights are renormalized over the axes available in a lobby. Snipes, T-key usage, kills and accuracy are display stats, never rating inputs. Memo: `critique/decisions/vtsr-t-enemy-damage.md`. |
+| `lowtier_lift` | object | Legacy metadata for the retired low-tier at-base lift ([DEVELOPER_GUIDE.md §13.7.3](../DEVELOPER_GUIDE.md)), which rescored low-rated thugs' axis over the time they were not on foot at base (`at_base_pilot_sec`). Keys: `enabled` (`false`), `cutoff` (1460), `taper` (60), `axis` (`"enemy_damage_share"`), `min_ship_minutes` (2.0), `eligible_count` (0). |
+| `steam64_aliases` | object | Silent identity aliases, source Steam64 → target Steam64 (§10.4). |
+
+**Commander role adjustment.** Each commander row is shifted by `−baseline` on each listed axis, in post-clip space (the units of `clip(z, -2, +2) / 2`), then re-clipped to $[-1, +1]$.
+
+| Field | Type | Description |
+|---|---|---|
+| `commander_axis_prior` | object | Snapshot of `COMMANDER_AXIS_PRIOR`: `enemy_damage_share` −0.171, the observed commander mean when that axis shipped. |
+| `commander_baseline_shrinkage` | float | Pseudo-observations behind the prior (30.0). `commander_shrunk_baseline()` returns `(n · running_mean + 30 · prior) / (n + 30)` for unlocked axes. |
+| `commander_baseline_locked_axes` | array\<string\> | Axes pinned to the prior in this run. Empty. |
+| `commander_baseline_locked_axes_module_default` | array\<string\> | The module constant `COMMANDER_BASELINE_LOCKED_AXES` (empty). It differs from the field above only on the `_unlocked` pair. |
+| `commander_baseline_observed` | object | Per axis at the end of the walk: `n` (commander rows seen), `running_mean` (mean pre-shift post-clip z of those rows), `shrunk_baseline_at_corpus_end` (what `commander_shrunk_baseline()` returns now, equal to the prior when locked) and `locked`. |
+
+**Per-player rows (`ratings[]`)**, sorted by `vtsr` descending, then name.
+
+| Field | Type | Description |
+|---|---|---|
+| `name` | string | Most recent name on a rated row. An alias target keeps its pinned name from `ALIAS_TARGET_NAMES`. |
+| `steam64` | string \| null | Stable identity. Null on legacy rows without one. |
+| `vtsr` | float | Published VSR-T, 1 decimal. Equals `thug_elo` while `alpha` is 0. |
+| `thug_elo` | float | The performance ladder $R^T$. |
+| `wins_elo` | float | The wins ladder $R^W$, updated on every rated match. 1500 for a player with no wins-rated game. Only the Tools resolver reads it. No page displays it. |
+| `wins_games` | int | Wins-rated rows. At most `matches_played`. |
+| `wins_record` | object | `{w, l, d}` over those rows. `d` stays 0 because draws are not rated. The `/elo/` ladder sorts its win-rate column on it. |
+| `matches_played` | int | Rated matches. Excluded matches and omitted rows do not count. |
+| `matches_as_commander` | int | Rated rows flagged `is_commander` (slot 1 or 6). |
+| `matches_as_thug` | int | `matches_played − matches_as_commander`. |
+| `matches_provisional` | bool | `matches_played < provisional_threshold`. |
+| `leaderboard_eligible` | bool | `matches_played >= leaderboard_min_matches` and `inactive_status == "active"`. Display-only: it decides who holds a ranked `#` and never changes the rating. Everyone else is Unranked (visible, no `#`). |
+| `inactive_status` | string | `"active"` \| `"inactive"` \| `"returning"` on the 90-day any-appearance clock from `scripts/inactivity.py` (a corpus `leaderboard[]` row or an F9bomber duel). A player missing from the lookup is `"inactive"`. |
+| `days_since_last_match` | int | Whole days from the last appearance to `corpus_latest_date`. |
+| `last_seen_date` | ISO date | Date of the last appearance, recorded or F9bomber. Empty string when never seen. |
+| `comeback_games_played`, `comeback_games_remaining` | int | Meaningful when `inactive_status == "returning"`. |
+| `band_index` | int | Sticky VSR-T band, 0 (Tier 5 Lower) to 11 (Tier 0 Upper). It replays the player's post-match ratings and moves only after clearing an edge by `band_config.buffer_pts`, so near a line it can differ from the raw tier of `vtsr`. Pages show this band, never the number (DEVELOPER_GUIDE §13.8). Canonical file only. |
+| `band_tier`, `band_half`, `band_label` | int, string, string | The same band decoded: tier 0–5 (0 is the top), `"upper"` \| `"lower"`, and a label such as `"Tier 2 · Upper"`. The UI applies the provisional gate on top. |
+| `last_match_id` | string | The player's most recent rated match. |
+| `last_delta` | float | $\Delta R$ at `last_match_id` (negative is a loss). |
+| `peak_vtsr` | float | Highest `vtsr` the player has held. Pre-v22 values are not comparable. |
+| `peak_at` | string | Match id where `peak_vtsr` was set. |
+| `win_history` | array\<float\> | The last 10 deltas, oldest first. The home page form cards and the player profile read it. |
+| `axis_means` | object | Per-axis career mean of the player's post-clip z ($[-1, +1]$), over rated matches where the axis was available. Key `enemy_damage_share` today. The `/elo/` ladder detail panel and the player profile read it. |
+| `lowtier_lift_factor` | float | Legacy. The lift's eligibility factor `clip((cutoff − canonical_vtsr) / taper, 0, 1)`. 0.0 on every row while the lift is off. |
 
 ### `data/processed/elo_history.json`
 
-Per-match rating deltas, chronological. Powers the (deferred) per-match rating-over-time chart, the VSR-T leaderboard's per-axis breakdown popover (v2.3), and the determinism / audit checks.
+Per-match rating deltas in chronological order. The per-match Elo tab, the match leaderboard's VSR-T Δ column, the `/elo/` last-match axis panel, the player profile, the Balonce Meter and the determinism checks read it. `scripts/elo_commander.py` reads the deltas' `before` values for its thug handicap.
 
 ```json
 {
-  "schema_version": 5,
+  "schema_version": 22,
+  "excludes_locked_priors": false,
+  "expected_performance_mode": "median",
+  "lobby_score_mode": "zclip",
+  "alpha": 0.0,
+  "alpha_overridden": false,
   "history": [{
-    "match_id": "2026-04-16T01-27-48",
-    "match_date": "2026-04-16T01:27:48Z",
+    "match_id": "2026-11-18T05-43-51",
+    "match_date": "2026-11-18T05:43:51.000000+00:00",
     "match_excluded": false,
     "deltas": [
-      { "name": "VTrider", "steam64": "...", "before": 1500.0, "after": 1517.2,
-        "delta": 17.2, "performance": 0.42, "expected": 0.05,
-        "axis_contributions": { "net_damage_share": 0.85, "thug_kill_rate": 0.40,
-                                 "thug_accuracy": 0.10, "thug_efficiency": 0.30,
-                                 "pve_share": -0.20, "mobility": 0.50 } },
-      { "name": "Snake", "steam64": "...", "before": 1500.0, "after": 1503.1,
-        "delta": 3.1, "performance": 0.05, "expected": -0.02,
-        "axis_contributions": { "net_damage_share": 0.0, "thug_kill_rate": -0.05,
-                                 "thug_accuracy": 0.10, "thug_efficiency": -0.05,
-                                 "pve_share": 0.16, "mobility": 0.0 },
+      { "name": "VTrider", "steam64": "76561197974548434", "before": 2195.3, "after": 2205.94,
+        "delta": 10.63, "performance": 0.9586, "expected": 0.6557,
+        "axis_contributions": { "enemy_damage_share": 0.9586 },
+        "wins": { "before": 1628.55, "after": 1634.29, "delta": 5.74, "s": 1.0, "e": 0.5215 } },
+      { "name": "mort", "steam64": "76561198005099553", "before": 1660.6, "after": 1652.88,
+        "delta": -7.72, "performance": -0.3096, "expected": -0.05,
+        "axis_contributions": { "enemy_damage_share": -0.3096 },
         "axis_contributions_meta": {
-          "mobility":         { "z_pre_shift": -0.488, "shift": 0.488, "z_post_shift": 0.0 },
-          "thug_kill_rate":   { "z_pre_shift": -0.214, "shift": 0.164, "z_post_shift": -0.05 },
-          "net_damage_share": { "z_pre_shift": -0.131, "shift": 0.131, "z_post_shift": 0.0 },
-          "thug_efficiency":  { "z_pre_shift": -0.156, "shift": 0.106, "z_post_shift": -0.05 },
-          "pve_share":        { "z_pre_shift": 0.111,  "shift": 0.05,  "z_post_shift": 0.161 }
-        } }
+          "enemy_damage_share": { "z_pre_shift": -0.4987, "shift": 0.1891, "z_post_shift": -0.3096 }
+        },
+        "wins": { "before": 1590.12, "after": 1584.38, "delta": -5.74, "s": 0.0, "e": 0.4785 } }
     ]
-  }]
+  }],
+  "steam64_aliases": { "76561199317457354": "76561199066952713" }
 }
 ```
 
+The top-level `schema_version`, sentinels, `alpha`, `alpha_overridden` and `steam64_aliases` mirror `elo_current.json`.
+
 | Field | Type | Description |
 |---|---|---|
-| `history[].deltas[].before` / `after` / `delta` | float | Pre-match rating, post-match rating, and the applied $\Delta R$ (negative = loss). |
-| `history[].deltas[].performance` | float | The 8-axis composite $P_i$ from `compute_performance_index()` (v2.3). Range $[-1, +1]$. **v2.4**: for commander rows, this is the post-shift composite. |
-| `history[].deltas[].expected` | float | **v2+** — the opponent-strength-weighted expected performance $E_i$ (median-of-opponents reference, logistic with $S_R = 800$ as of v2.1). Range $[-1, +1]$. |
-| `history[].deltas[].axis_contributions` | object | **v2.3** — per-axis z-score after clip-and-divide-by-2 (range $[-1, +1]$ per axis), keyed by axis name. Audit invariant: $\sum_a z_a \cdot w'_a \approx \text{performance}$ where $w'_a$ is the redistributed weight (axes absent from this dict had their weight redistributed to the available axes). When an axis was unavailable for the lobby (e.g. no positioning data → no `mobility` key, no PvE damage in the lobby → no `pve_share` key, etc.), the axis is OMITTED from the dict. Powers the VSR-T leaderboard's per-axis breakdown popover on the Last-delta cell. **v2.4**: shape unchanged. For commander rows, each value is `z_post_shift` (i.e. what fed into `performance`); for thug rows the value is the un-shifted post-clip z. The flat shape lets existing JS rendering work without changes. |
-| `history[].deltas[].axis_contributions_meta` | object \| absent | **v2.4** — optional sibling block, present ONLY on commander rows (`is_commander: true` on the source leaderboard row) AND only for axes that were both available for the lobby AND listed in `commander_axis_prior`. Shape: `{axis_name: {z_pre_shift, shift, z_post_shift}}` where `z_pre_shift` is the value before the v2.4 commander shift (post-clip space, range $[-1, +1]$), `shift = -baseline[axis]` (where `baseline` is `commander_shrunk_baseline()` evaluated at the start of this match — frozen at the prior for locked axes), and `z_post_shift` is the final value after re-clipping to $[-1, +1]$. **Audit invariant**: for each shifted axis $a$ on a commander row, `axis_contributions[a] == axis_contributions_meta[a].z_post_shift` exactly (because the post-shift value IS what feeds the rating math). For thug rows, this block is OMITTED entirely. Forensics-only for now; not consumed by the dashboard renderer. |
-| `history[].deltas[].wins` | object \| absent | **Stage E** — per-row wins-ladder audit block, present only on rows of matches that scored the wins ladder: `{before, after, delta, s, e}` where `s` is the raw outcome score (1 / 0 / 0.5) and `e` the side-level expected score from the team-mean $R^W$ logistic. Absent on rows of undetermined / one-sided matches (the wins ladder didn't move). Top-level `alpha` / `alpha_overridden` mirror the current-file fields. |
+| `history[].match_id`, `match_date` | string | Match id and ISO start time. |
+| `history[].match_excluded` | bool | `true` when the match did not rate. |
+| `history[].exclusion_reason` | string \| absent | Present on excluded entries (see below). |
+| `history[].deltas[].name`, `.steam64` | string, string \| null | Identity of the rated row. |
+| `history[].deltas[].before` / `after` / `delta` | float | Pre-match rating, post-match rating and the applied $\Delta R$ (negative is a loss). |
+| `history[].deltas[].performance` | float | The composite $P_i$ from `compute_performance_index()`, in $[-1, +1]$. With one axis it equals that axis's value. For commander rows it is the post-shift value. |
+| `history[].deltas[].expected` | float | Expected performance $E_i$ in $[-1, +1]$: the logistic of the player's rating against the median of the other team's pre-match ratings, $S_R = 800$. |
+| `history[].deltas[].axis_contributions` | object | Per-axis post-clip z ($[-1, +1]$). Commander rows carry the post-shift value, the one that fed `performance`. An axis unavailable for the lobby is omitted and its weight goes to the rest. Audit invariant: $\sum_a z_a \cdot w'_a \approx \text{performance}$, with $w'_a$ the redistributed weight. |
+| `history[].deltas[].axis_contributions_meta` | object \| absent | Commander rows only, for each axis in `commander_axis_prior` that was available: `{z_pre_shift, shift, z_post_shift}`. `shift` is `−baseline` from `commander_shrunk_baseline()` at the start of the match. `axis_contributions[a] == z_post_shift` exactly. The per-match Elo tab shows a commander-cushion note from it and the player profile shows the arithmetic on its axis bars. |
+| `history[].deltas[].wins` | object \| absent | Wins-ladder audit: `{before, after, delta, s, e}`, where `s` is the outcome score (1 or 0) and `e` the side's expected score from team-mean $R^W$. Absent when the match did not move the wins ladder (one-sided). |
 
-Excluded matches still appear in `history[]` with `match_excluded: true`, an `exclusion_reason` string (`"void"` / `"low_player_count"` / `"short_side"` / `"cancelled"` / `"draw"` / `"no_winner"` / `"empty_lobby"`; `"short_duration"` remains in the code but cannot fire since v20), and an empty `deltas[]` array. `"draw"` and `"no_winner"` are v21: a match rates only with a recorded team winner. This makes `match_count + matches_excluded_*` reconcile to `len(history)`. The `"cancelled"` reason (v15) fires when `match.winner.decided_by == "cancelled"` — the host attested `GAME_CANCELLED` on the v3 end-of-game dialog (early RE / crash / restart); real combat may have occurred, so the match stays fully visible on the dashboard but never rates.
+Excluded matches stay in `history[]` with `match_excluded: true`, an empty `deltas[]` and an `exclusion_reason`. `elo.py` tests the reasons in this order: `"void"`, `"low_player_count"`, `"short_side"`, `"short_duration"` (in the code, cannot fire because `min_duration_sec` is 0), `"cancelled"`, `"draw"`, `"no_winner"`. A lobby left empty after the row flags gives `"empty_lobby"`. A cancelled match is one where the host attested `GAME_CANCELLED` (`match.winner.decided_by == "cancelled"`), for example after a crash or a restart. Real combat may have happened, so the dashboard shows it in full, but it never rates.
 
-#### `history[].shadow` — never-applied scoring for cancelled and drawn matches
+#### `history[].shadow`: never-applied scoring for cancelled and drawn matches
+
+A cancelled or drawn game cleared the player-count gates and was really played. Only its result does not rate, so `elo.py` still scores it and publishes the result, marked as never applied. The Outcome card's what-if (`js/balonce-meter.js`), the per-match Elo tab preview and the leaderboard VSR-T Δ column read it.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `history[].shadow` | object \| absent | Present ONLY on entries whose `exclusion_reason` is `"cancelled"` or `"draw"` (v21; `SHADOW_EXCLUSION_REASONS` in [scripts/elo.py](../scripts/elo.py)) and whose would-be-rated lobby was non-empty. A cancelled game is a real, fully-recorded match whose *result* was lost, so the eight-axis composite is still computed and published — clearly labelled as never applied — to power the Balonce Meter's what-if card. Absent on every other exclusion reason and on every rated match. |
-| `shadow.applied` | bool | Always `false`. Exists so a consumer can assert on it rather than infer from the key name. |
-| `shadow.reason` | string | Echoes `exclusion_reason` (`"cancelled"` or `"draw"`). |
-| `shadow.deltas[]` | array | One row per would-be-rated player, same v2.5 row filter as the rated path (campod / low-activity rows omitted). |
-| `shadow.deltas[].name` / `.steam64` / `.is_commander` | string / string \| null / bool | Identity, straight off the leaderboard row. |
-| `shadow.deltas[].before` | float | The rating the player carried INTO this match. Authoritative snapshot — a client reconstructing it by walking prior `deltas[].after` gets the same number, because VSR-T only moves on rated appearances. |
-| `shadow.deltas[].performance` / `.expected` | float | $P_i$ and $E_i$ exactly as the rated path computes them (same `compute_performance_index()` call, same opponent-reference convention including the v2.8 canonical anchoring). |
-| `shadow.deltas[].would_delta` | float | What `delta` WOULD have been, loss aversion and floor taper included. **Deliberately not named `delta`** so no consumer can read it as a real rating move. |
-| `shadow.deltas[].axis_contributions` | object | Per-axis post-clip z, same shape and semantics as a rated delta's — which is why the dashboard's team-level helpers consume shadow rows unchanged. |
+| `history[].shadow` | object \| absent | Present only when `exclusion_reason` is `"cancelled"` or `"draw"` (`SHADOW_EXCLUSION_REASONS` in [scripts/elo.py](../scripts/elo.py)) and the would-be lobby is not empty. Absent on every other exclusion and on every rated match. |
+| `shadow.applied` | bool | Always `false`, so a consumer can assert on it. |
+| `shadow.reason` | string | Echoes `exclusion_reason`. |
+| `shadow.deltas[]` | array | One row per would-be-rated player, with the same row flags as the rated path. |
+| `shadow.deltas[].name` / `.steam64` / `.is_commander` | string, string \| null, bool | Identity, from the leaderboard row. |
+| `shadow.deltas[].before` | float | The rating the player carried into the match. Walking prior `deltas[].after` gives the same number, because VSR-T moves only on rated appearances. |
+| `shadow.deltas[].performance` / `.expected` | float | $P_i$ and $E_i$ from the same `compute_performance_index()` call and opponent reference as the rated path. |
+| `shadow.deltas[].would_delta` | float | What `delta` would have been, loss aversion and floor taper included. It is not named `delta` so no consumer mistakes it for a real move. |
+| `shadow.deltas[].axis_contributions` | object | Same shape as on a rated delta, so the dashboard's team helpers read shadow rows unchanged. |
 
-**Rating-inert by construction and by gate.** The scorer receives rating state as plain-dict snapshots, so it cannot advance `thug_elo`, bump `matches_played`, stamp `last_match_dt`, or accumulate the axis / win-history running state. `_investigation/golden_shadow_inert.py` enforces presence + strip + perturb (see `DEVELOPER_GUIDE.md` §13.9.1). No `ELO_SCHEMA_VERSION` bump: nothing re-rates and no rated-match field changed shape.
+**Rating-inert.** The scorer receives rating state as plain-dict snapshots, so it cannot advance `thug_elo`, bump `matches_played`, stamp `last_match_dt`, or add to the axis and `win_history` running state. `_investigation/golden_shadow_inert.py` checks presence, strip and perturb (see `DEVELOPER_GUIDE.md` §13.9.1).
 
-### `data/processed/elo_commander_current.json` + `elo_commander_history.json` — VSR-C v2 (experimental)
+### VSR-T history
 
-Emitted by [scripts/elo_commander.py](../scripts/elo_commander.py) (own `schema_version`, currently 15, separate from `ELO_SCHEMA_VERSION`; v15 reads VSR-T v22 for the thug-mean handicap, v14 stopped rating draws and v13 dropped the 240 s minimum match length, so pre-v15 `peak_vtsr_c` is not comparable) right after the canonical VSR-T pair. **Outcome-pure win/loss commander ELO with a team-strength handicap** — full derivation in [DEVELOPER_GUIDE.md §13.12](../DEVELOPER_GUIDE.md). Corpus-wide, picker-unaware, NOT in the pipeline cache key (both filenames in the `load_cache_index()` skip set). All UI consumers are 404-safe.
+Comparability warnings refer to `peak_vtsr`. Full write-ups: [DEVELOPER_GUIDE.md §13](../DEVELOPER_GUIDE.md#vtsr-methodology).
 
-**v2 (proto v4 overhaul) adds an economy-performance composite, structurally INERT behind `alpha_c = 1.0`** — formulas frozen in [critique/decisions/vtsr-c-v2-composite.md](../critique/decisions/vtsr-c-v2-composite.md) BEFORE any telemetry corpus accumulated. Axes per telemetry duel (both `has_resource_data` AND `has_build_data` required), amended 2026-10-23: every axis is measured over the **whole game** (every telemetry game carries a recorded outcome). Scored candidates (weight 0.25 each): `pool_lead` (mean `pool_count`), `non_green_share` (share of live-recycler samples with `scrap < 20 × pool_count`; green and the cap count against), `combat_conversion` (combat-ship BUILD scrap excluding the empty starter ships in `starter_ship_stems`, over positive 1 Hz income), `upgrade_time` (mean `upgrade_count`). Weight 0: `replacement_ratio` (combat ships built / human vehicle deaths, cap 3), `replacement_ratio_real` (the same without starter ships built), `loose_share` (`income_loose / max(scrap_income, 1)`, whole match). Normalization is the **within-match differential** (n=2 makes lobby z-scores degenerate): `z = clip(diff / shrunk_std(axis), −2, 2) / 2` with a rolling per-axis RMS (seed prior + shrinkage 10 pseudo-duels, snapshot-before-duel / update-after); `P₁ = Σw·z / Σw`, `P₂ = −P₁`. Blend `S' = alpha_c·S + (1−alpha_c)·(P+1)/2` applies only on telemetry duels — the code branches on `alpha_c < 1.0` so the inert path never routes through blend arithmetic (golden byte-identity gate: `_investigation/golden_vtsrc_v2.py`). Duels without telemetry score outcome-pure S at ANY alpha_c (ratified fallback policy). W/L/D records always tally the RAW outcome. Fields: top-level `alpha_c`, `econ_weights`, `econ_std_prior`, `econ_std_shrinkage`, `thug_supply_cap`, `econ_std_observed {axis: {count, std}}`, `econ_prefix_secs` (`[240, 480, 720]`), `starter_ship_stems`, `econ_semantics_amended_on`; per-rating `duels_with_telemetry`; per-duel `performance {available, p, axes, prefix_diffs}` (team-1 perspective; side 2 = negation) + per-side `score_blend {alpha_c, s_raw, s_blended}`.
+- v22 (`ELO_SCHEMA_VERSION` 22): interim revision ([critique/decisions/vtsr-t-interim-revision.md](../critique/decisions/vtsr-t-interim-revision.md), [DEVELOPER_GUIDE.md §13.7.10](../DEVELOPER_GUIDE.md)). Expected score against the other team only, late building damage out, low-tier lift retired, plus `expected_reference_pool` and `trim_late_structure_damage`. Pre-v22 `peak_vtsr` is not comparable.
+- v21: a match rates only with a recorded team winner, counted in `matches_excluded_no_winner` / `matches_excluded_draw`. Draws get a `shadow` block like cancellations. Pre-v21 `peak_vtsr` is not comparable.
+- v20: the 240 s minimum match length is gone (`min_duration_sec` 240 → 0). Pre-v20 `peak_vtsr` is not comparable.
+- v19: player-laid mine damage counts in `enemy_dealt`. Pre-v19 `peak_vtsr` is not comparable.
+- v2.14 (`ELO_SCHEMA_VERSION` 18): `enemy_damage_share` replaces `net_damage_share` 0.20, `thug_kill_rate` 0.20, `pve_share` 0.12 and `mobility` 0.08. The commander prior became −0.171 and the locked `pve_share` prior left. Pre-v18 `peak_vtsr` is not comparable.
+- v2.13 (`ELO_SCHEMA_VERSION` 17): `thug_efficiency` leaves the composite. Pre-v17 `peak_vtsr` is not comparable.
+- v2.12 (`ELO_SCHEMA_VERSION` 16): `thug_accuracy` leaves. Pre-v16 `peak_vtsr` is not comparable.
+- v2.11 (`ELO_SCHEMA_VERSION` 15): `snipe_bonus` and `target_lock_pct` leave. Pre-v15 `peak_vtsr` is not comparable.
+- v12 (`match.schema_version` 30): idle thugs (`is_zero_damage`) are omitted, counted in `rows_excluded_zero_damage`. Pre-v12 `peak_vtsr` is not comparable.
+- `match.schema_version` 15: host-attested cancellations are excluded as `cancelled`.
+- v2.10 (`ELO_SCHEMA_VERSION` 10): `snipe_bonus` / `target_lock_pct` weights cut to 0.005 each. Pre-v10 `peak_vtsr` is not comparable.
+- v2.9 (`ELO_SCHEMA_VERSION` 9): pilot-victim kills and deaths stop counting. Pre-v9 `peak_vtsr` is not comparable.
+- v2.8 (`ELO_SCHEMA_VERSION` 8): low-tier at-base lift with `lowtier_lift` and `lowtier_lift_factor` (`PIPELINE_VERSION` 20 → 21). Pre-v8 `peak_vtsr` is not comparable.
+- v2.7 (no bump): the thug-only `elo_*_thugs_only.json` pair was retired. `excludes_commanders` and `rows_excluded_commander_mode` are gone, and boot clears the orphaned `vt.elo_mode` key.
+- v2.5 (`ELO_SCHEMA_VERSION` 6): `is_campod` / `is_low_activity` rows omitted in [compute_performance_index](../scripts/elo.py), with `rows_excluded_campod` / `rows_excluded_low_activity`.
+- v2.4 (`ELO_SCHEMA_VERSION` 5): commander role adjustment with the `commander_*` block, `matches_as_commander` / `matches_as_thug` and `axis_contributions_meta`. v2.3 peaks are not comparable with v2.4.
+- v2.3 (`ELO_SCHEMA_VERSION` 4): `combat_elo` renamed `thug_elo` (Combat ELO became Thug ELO). Adds `alpha_pve`, `axis_means` and `axis_contributions`.
+- v2 (`ELO_SCHEMA_VERSION` 2): the comparison switched from $P_{\text{med}}$ to $E_i$, adding `expected_score_logistic_scale` and per-delta `expected`. v2.1 widened $S_R$ from 400 to 800.
+- Wins ladder (no bump): `wins_elo` became real, with the `wins_*` fields and per-delta `wins`. Earlier files carried a flat 1500.0.
+- 2026-10-24: six 200-point tiers (`band_index` 0–11) replaced five 150-point tiers (0–9).
 
-| `performance` field | Type | Meaning |
-|---|---|---|
-| `axes.{axis}.values` | `{"1": number, "2": number}` | Each side's raw whole-game value |
-| `axes.{axis}.diff` / `std` / `z` / `weight` | `number` | Team-1 minus team-2, the shrunk std it was scaled by, the clipped z, the axis weight |
-| `prefix_diffs.{"240"\|"480"\|"720"}.{axis}` | `number` | The same diff measured from 0 to that second; present only when the match runs past it. Diagnostic, never in `p` |
+### `data/processed/elo_commander_current.json` + `elo_commander_history.json` (VSR-C)
 
-Promote rule (2026-10-23 amendment; earlier rules retired): everything up to that day is discovery only. Flip below 1.0 only on duels dated after 2026-10-23, and only when that sample has ≥ 25 duels, ≥ 2 of 4 scored axes have a Wilson lower bound > 0.55 and are above 0.50 in at least one prefix, the close subset (n ≥ 15; `contested` or pre-match expected score within [0.40, 0.60]) is not below 0.50, and log-loss improves by ≥ 0.01 without worse accuracy. `CMDR_ELO_SCHEMA_VERSION` 11; ratings comparable with schema 10.
+`scripts/elo_commander.py` writes this pair after the canonical VSR-T pair, with its own `schema_version` (`CMDR_ELO_SCHEMA_VERSION` 15). VSR-C is an experimental, outcome-pure win/loss rating between the two commanders of every rated match, with a team-strength handicap from the thugs' VSR-T. The derivation is in [DEVELOPER_GUIDE.md §13.12](../DEVELOPER_GUIDE.md). Every UI consumer is 404-safe.
 
-`elo_commander_current.json` top-level shape:
+- **Recorded duels** come from rated matches in `elo_history.json` with `decided_by` in `adjudicated` / `attested` / `clean_win` / `contested` and `winner.team` 1 or 2.
+- **Community duels** come from [F9bomber](https://f9bomber.com)'s match ledger (`data/external/f9_ledger.json`, §15). They score at full K (`k_external_scale` 1.0) and count in the W/L record. A recording of the same game supersedes the ledger row.
+- **Expected score** is $E_A = 1/(1+10^{-((R_A-R_B)+\lambda(T_A-T_B))/400})$, where $T$ is each team's mean pre-match VSR-T over non-commander rated rows and $\lambda$ = `lambda_team_handicap` (1.0). For a community duel, $T$ comes from a running VSR-T snapshot of the resolved thugs.
+- **The economy composite is recorded, not scored.** Telemetry duels (`has_resource_data` and `has_build_data`) record a per-duel `performance` block, but `alpha_c` is 1.0 and the code skips the blend unless `CMDR_ALPHA_C < 1.0`. The formulas, normalization and promote rule are frozen in [critique/decisions/vtsr-c-v2-composite.md](../critique/decisions/vtsr-c-v2-composite.md) and summarized in DEVELOPER_GUIDE §13.12. Only duels dated after `econ_semantics_amended_on` (2026-10-23) count toward a promotion.
+
+`elo_commander_current.json`:
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 15,
   "anchor": 1500.0,
   "k_base": 40.0, "k_floor": 20.0,
   "logistic_scale": 400.0,
   "lambda_team_handicap": 1.0,
   "provisional_prior": 5.0,
   "provisional_threshold": 5,
-  "computed_at": "2026-08-24T02:00:00Z",
-  "rated_match_count": 37,
-  "matches_skipped_undetermined": 74,
+  "leaderboard_min_v4": 8, "leaderboard_min_non_v4": 25,
+  "inactivity_window_days": 90, "comeback_games_required": 3, "command_stale_window_days": 90,
+  "corpus_latest_date": "2026-11-20",
+  "computed_at": "2026-11-29T04:21:14Z",
+  "rated_match_count": 292,
+  "matches_skipped_undetermined": 0,
+  "matches_skipped_draw": 0,
   "matches_skipped_missing_commander": 0,
+  "matches_skipped_duplicate_recording": 0,
+  "k_external_scale": 1.0,
+  "external_duels_rated": 543,
+  "external_skipped_overlap_runtime": 1,
+  "external_provider": { "name": "F9bomber", "url": "https://f9bomber.com" },
+  "alpha_c": 1.0,
+  "econ_weights": { "pool_lead": 0.25, "non_green_share": 0.25, "combat_conversion": 0.25, "upgrade_time": 0.25,
+                    "replacement_ratio": 0.0, "replacement_ratio_real": 0.0, "loose_share": 0.0 },
+  "econ_std_prior": { "pool_lead": 1.3, "non_green_share": 0.24 },
+  "econ_std_shrinkage": 10.0,
+  "econ_prefix_secs": [240.0, 480.0, 720.0],
+  "starter_ship_stems": ["evscout_m", "evscoutm_vsr", "fvscout_m", "fvscoutm_vsr", "ivscout_m", "ivscoutm_12xvsr", "ivscoutm_vsr"],
+  "econ_semantics_amended_on": "2026-10-23",
+  "thug_supply_cap": 3.0,
+  "econ_std_observed": { "pool_lead": { "count": 205, "std": 1.2304 } },
   "ratings": [
-    { "name": "blue", "steam64": "7656119...", "vtsr_c": 1562.8,
-      "matches_commanded_rated": 4, "wins": 4, "losses": 0, "draws": 0,
-      "win_pct": 1.0, "peak_vtsr_c": 1562.8, "peak_at": "2026-07-01T02-11-40",
-      "peak_date": "2026-07-01T02:11:40+00:00",
-      "last_match_id": "2026-07-01T02-11-40", "last_delta": 12.4,
-      "provisional": true }
+    { "name": "Domakus", "steam64": "76561198006115793", "vtsr_c": 1671.15,
+      "matches_commanded_rated": 51, "wins": 38, "losses": 13, "draws": 0, "win_pct": 0.745,
+      "peak_vtsr_c": 1684.48, "peak_at": "2026-10-18T03-42-48", "peak_date": "2026-10-18T03:42:48.971143+00:00",
+      "last_match_id": "2026-10-25T02-13-31", "last_delta": 8.72,
+      "win_history": [6.46, 5.27, 2.46, 2.17, -11.26, -14.47, -13.18, 9.05, 7.8, 8.72],
+      "provisional": false,
+      "duels_with_telemetry": 19, "duels_external": 27, "duels_non_v4": 32,
+      "leaderboard_eligible": true,
+      "inactive_status": "active", "days_since_last_match": 25, "last_seen_date": "2026-10-26",
+      "comeback_games_played": 0, "comeback_games_remaining": 0,
+      "command_status": "active", "days_since_last_command": 25, "last_command_date": "2026-10-26",
+      "command_comeback_games_played": 0, "command_comeback_remaining": 0 }
   ]
 }
 ```
 
+`econ_std_prior` and `econ_std_observed` carry one entry per axis in `econ_weights`. The example shortens them.
+
+**Header fields** (both files carry them)
+
 | Field | Type | Description |
 |---|---|---|
-| `rated_match_count` | int | Determined rated duels walked (adjudicated / attested / clean_win / contested team wins). Draws are not rated since schema 14 (`matches_skipped_draw`). |
-| `matches_skipped_undetermined` | int | Rated VSR-T matches whose outcome is unverifiable (`unclear`, or no winner team) — skipped, zero rating effect. |
-| `matches_skipped_missing_commander` | int | Rated determined matches where either team's commander couldn't be identified (leaderboard `is_commander` + `team_leaders` fallback both failed) or the history entry didn't join back to the corpus. |
-| `ratings[].vtsr_c` | float | Commander rating. Anchor 1500; no floor. Sorted desc. |
-| `ratings[].matches_commanded_rated` | int | Rated duels for this commander. `wins + losses + draws` always equals it. |
-| `ratings[].win_pct` | float | `wins / matches_commanded_rated` (draws count in the denominator). |
-| `ratings[].provisional` | bool | `matches_commanded_rated < provisional_threshold` — UI renders the badge. Independent of `leaderboard_eligible`. |
-| `ratings[].duels_with_telemetry` | int | v4 economy-telemetry duels (both `has_resource_data` and `has_build_data`). |
-| `ratings[].duels_external` | int | F9 ledger duels (counted in `matches_commanded_rated` + W/L). |
-| `ratings[].duels_non_v4` | int | Older rated duels (F9 + pre-v4 corpus). Schema 4. |
-| `ratings[].leaderboard_eligible` | bool | Ranked-ladder inclusion (schema 5). Display-only. Duel-count OR-gate **and** globally active **and** command-recent. |
-| `ratings[].inactive_status` | string | `"active"` \| `"inactive"` \| `"returning"`. Shared 90-day any-appearance clock. |
-| `ratings[].days_since_last_match` / `last_seen_date` | int / ISO date | Global clock. |
-| `ratings[].comeback_games_played` / `comeback_games_remaining` | int | Meaningful when globally `returning`. |
-| `ratings[].command_status` | string | `"active"` \| `"stale"` \| `"returning"`. 90-day command clock. |
-| `ratings[].days_since_last_command` / `last_command_date` | int / ISO date | Command clock. |
-| `ratings[].command_comeback_games_played` / `command_comeback_remaining` | int | Meaningful when command `returning`. |
-| `ratings[].peak_at` / `peak_date` | string | Match id / match date where `peak_vtsr_c` was reached. |
-| `ratings[].win_history` | float[] | The last 10 VSR-C changes, oldest first (telemetry and F9 duels alike), mirroring `elo_current.json`'s `win_history`. Display-only: powers the `C` sparkline row on `/player/` directory cards. Empty for a commander with no rated duel. |
+| `anchor`, `k_base`, `k_floor`, `provisional_prior` | float | Every commander debuts at 1500. K decays linearly from 40 to 20 over the first 5 rated duels. No floor, no loss aversion. |
+| `logistic_scale` | float | 400.0, classic chess. |
+| `lambda_team_handicap` | float | $\lambda$ on the thug-mean difference (1.0). |
+| `provisional_threshold` | int | Fewer rated duels than this (5) sets `provisional`. |
+| `leaderboard_min_v4`, `leaderboard_min_non_v4` | int | Ranked-ladder duel counts: 8 telemetry duels or 25 older duels. Display-only. Memo: `critique/decisions/vtsr-c-ladder-eligibility.md`. |
+| `inactivity_window_days`, `comeback_games_required` | int | The global 90-day clock shared with VSR-T, and 3 games to come back. |
+| `command_stale_window_days` | int | Days since the last command game before `command_status` turns `"stale"` (90). |
+| `corpus_latest_date`, `computed_at` | string | As on `elo_current.json`. |
+| `rated_match_count` | int | Recorded duels rated. Community duels are counted in `external_duels_rated`. |
+| `matches_skipped_undetermined`, `matches_skipped_draw` | int | Rated VSR-T entries with no team winner, or a draw. Both read 0, because VSR-T excludes those matches first. |
+| `matches_skipped_missing_commander` | int | Rated matches where a commander could not be identified (leaderboard `is_commander`, then `match.team_leaders`), or the history entry did not join back to a match. |
+| `matches_skipped_duplicate_recording` | int | History entries whose match id already rated a duel (a dual recording), so one game rates once. |
+| `k_external_scale` | float | K multiplier on community duels (1.0). |
+| `external_duels_rated` | int | F9bomber ledger duels rated. |
+| `external_skipped_overlap_runtime` | int | Ledger duels the runtime overlap guard skipped because a recording of that game rated. |
+| `external_provider` | object \| null | `{name: "F9bomber", url: "https://f9bomber.com"}` for UI credit lines. `null` when no community duel rated. |
+| `alpha_c` | float | Score blend weight $S' = \alpha_c S + (1-\alpha_c)(P+1)/2$. 1.0, so ratings are outcome-pure. |
+| `econ_weights` | object | Axis weights: four scored axes at 0.25, three audit axes at 0. Weight-0 axes never enter `p`. |
+| `econ_std_prior`, `econ_std_shrinkage` | object, float | Seed std per axis and its weight in pseudo-duels (10) for the rolling differential std. |
+| `econ_std_observed` | object | Per axis: `count` (telemetry duels folded in) and `std` (the shrunk std at the end of the walk). |
+| `econ_prefix_secs` | array\<float\> | Diagnostic prefixes `[240, 480, 720]`. |
+| `starter_ship_stems` | array\<string\> | Empty starter craft left out of `combat_conversion` and `replacement_ratio_real`. |
+| `econ_semantics_amended_on` | string | `"2026-10-23"`, the whole-game amendment. Confirmation duels are dated after it. |
+| `thug_supply_cap` | float | Cap on the two replacement-ratio axes (3.0). |
 
-`elo_commander_history.json`: same header constants + `duels[]` (chronological, one entry per rated duel):
+**`ratings[]`**, sorted by `vtsr_c` descending, then name.
+
+| Field | Type | Description |
+|---|---|---|
+| `name`, `steam64` | string, string \| null | Identity. A recording's name wins over a ledger name. |
+| `vtsr_c` | float | Commander rating, 2 decimals. Shown as a number in the UI. |
+| `matches_commanded_rated` | int | Rated duels, recorded and community. `wins + losses + draws` equals it. |
+| `wins`, `losses`, `draws` | int | Raw outcomes, never the blended score. `draws` stays 0. |
+| `win_pct` | float | `wins / matches_commanded_rated`, 3 decimals. |
+| `peak_vtsr_c` | float | Highest `vtsr_c` held. Pre-v15 values are not comparable. |
+| `peak_at`, `peak_date` | string | Match id and date of the peak. A community duel uses the sentinel `f9:<row>` and the ledger date. |
+| `last_match_id`, `last_delta` | string, float | The last rated duel (`f9:<row>` for a community duel) and its change. |
+| `win_history` | array\<float\> | The last 10 VSR-C changes, oldest first, both sources. Draws the `C` sparkline on `/player/` cards. Empty with no rated duel. |
+| `provisional` | bool | `matches_commanded_rated < provisional_threshold`. Independent of `leaderboard_eligible`. |
+| `duels_with_telemetry` | int | Duels with a recorded economy composite. |
+| `duels_external` | int | F9bomber ledger duels. |
+| `duels_non_v4` | int | `matches_commanded_rated − duels_with_telemetry`: community duels and recordings without telemetry. |
+| `leaderboard_eligible` | bool | Display-only. (`duels_with_telemetry >= leaderboard_min_v4` or `duels_non_v4 >= leaderboard_min_non_v4`) and globally active and command-active. |
+| `inactive_status`, `days_since_last_match`, `last_seen_date`, `comeback_games_played`, `comeback_games_remaining` | string, int, ISO date, int, int | The global clock, as on `elo_current.json`. |
+| `command_status` | string | `"active"` \| `"stale"` \| `"returning"` on the 90-day command clock (last command game, not last appearance). |
+| `days_since_last_command`, `last_command_date` | int, ISO date | Command clock. |
+| `command_comeback_games_played`, `command_comeback_remaining` | int | Meaningful when `command_status == "returning"`. |
+
+`elo_commander_history.json` carries the same header plus `duels[]`, one entry per rated duel in walk order:
 
 ```json
 {
   "duels": [{
     "match_id": "2026-08-23T03-25-36",
+    "source": "telemetry",
     "date": "2026-08-23T03:25:36.018223+00:00",
     "decided_by": "attested", "adjudicated": true,
     "outcome": "team2",
     "commanders": {
       "1": { "steam64": "...", "name": "F9bomber", "before": 1457.60, "after": 1447.02,
-             "delta": -10.58, "expected": 0.5292, "k": 20.0, "score": 0.0 },
+             "delta": -10.58, "expected": 0.5292, "k": 20.0, "score": 0.0,
+             "score_blend": { "alpha_c": 1.0, "s_raw": 0.0, "s_blended": 0.0 } },
       "2": { "steam64": "...", "name": "muerte.", "before": 1510.99, "after": 1525.81,
-             "delta": 14.82, "expected": 0.4708, "k": 28.0, "score": 1.0 }
+             "delta": 14.82, "expected": 0.4708, "k": 28.0, "score": 1.0,
+             "score_blend": { "alpha_c": 1.0, "s_raw": 1.0, "s_blended": 1.0 } }
     },
-    "team_handicap": { "t1_thug_mean": 1565.0, "t2_thug_mean": 1491.32, "diff": 73.68, "lambda": 1.0 }
+    "team_handicap": { "t1_thug_mean": 1565.0, "t2_thug_mean": 1491.32, "diff": 73.68, "lambda": 1.0 },
+    "performance": { "available": false }
   }]
 }
 ```
 
 | Field | Type | Description |
 |---|---|---|
-| `duels[].outcome` | string | `"team1"` / `"team2"` (`"draw"` only in pre-schema-14 files; draws are no longer rated). |
-| `duels[].commanders.{1,2}.expected` | float | Handicap-aware expected score. The two values always sum to 1. |
-| `duels[].commanders.{1,2}.k` | float | Effective K after provisional decay (40 → 20 over the first 5 duels). |
-| `duels[].team_handicap.t{1,2}_thug_mean` | float \| null | Mean pre-match VSR-T of the team's non-commander rated rows (from the canonical `elo_history` deltas' `before` values — zero leakage). `null` when the side has no joinable thug rows (handicap term becomes 0). |
-| `duels[].team_handicap.diff` | float | `t1_thug_mean − t2_thug_mean` (0.0 when either side is null). |
+| `duels[].source` | string | `"telemetry"` (a recording) or `"f9"` (the ledger). |
+| `duels[].match_id` | string | The recording's match id. Empty on a community duel. |
+| `duels[].external_row` | int \| absent | Ledger row on a community duel. |
+| `duels[].date` | string | Match start time, or the ledger date (`YYYY-MM-DD`). |
+| `duels[].map` | string \| absent | Map title on a community duel. |
+| `duels[].decided_by`, `adjudicated` | string, bool | The match winner's provenance. Community duels read `"external"` and `false`. |
+| `duels[].outcome` | string | `"team1"` or `"team2"`. |
+| `duels[].commanders.{1,2}` | object | `steam64`, `name`, `before`, `after`, `delta`, `expected`, `k`, `score` and `score_blend`. |
+| `duels[].commanders.{1,2}.expected` | float | Handicap-aware expected score. The two values sum to 1. |
+| `duels[].commanders.{1,2}.k` | float | K after provisional decay, times `k_external_scale` on a community duel. |
+| `duels[].commanders.{1,2}.score_blend` | object | `{alpha_c, s_raw, s_blended}`. Equal scores while `alpha_c` is 1. |
+| `duels[].team_handicap.t{1,2}_thug_mean` | float \| null | Mean pre-match VSR-T of the side's non-commander rated rows, from the `before` values in `elo_history.json`, so the duel's own result never leaks in. `null` when the side has no joinable thug row, which zeroes the handicap. |
+| `duels[].team_handicap.diff`, `lambda` | float | `t1_thug_mean − t2_thug_mean` (0.0 when either is null) and $\lambda$. |
+| `duels[].performance` | object | Economy composite from team 1's view (side 2 is the negation). `{available: false}` on community duels and recordings without telemetry. |
 
-**`validation_summary.json` additions (validator v1.2, additive):** `latest.vtsr_c_n` / `latest.vtsr_c_accuracy` / `latest.vtsr_c_log_loss` headline-trend fields, plus two `latest_detail` blocks — `vtsr_c` (`{available, n_duels, n_scored, n_draws, lambda_canonical, accuracy, accuracy_ci, log_loss, replay_max_abs_diff, per_lambda: [{lambda, canonical, n, accuracy, accuracy_ci, log_loss}]}`) and `axis_outcome` (`{available, n_matches_determined, axes: [{axis, n, sign_agreement, sign_agreement_ci, mean_winner_minus_loser}]}`). Both `{available: false, skipped_reason}` when the commander history is absent; the ELO page's Does-it-work tab self-hides those sections.
+When `performance.available` is true it adds `p` (team 1's composite, the weighted mean of scored `z`), `axes` and `prefix_diffs`:
 
-**`latest_detail.vtsr_c.drivers` (additive, no schema bump):** why the favorite was favored, and how often that held. `duel_drivers()` in `scripts/validate_elo.py` takes every non-draw duel with both commanders' `before` and both `team_handicap` thug means, splits the logit into `cmdr_term = before₁ − before₂` and `thug_term = λ·(t1_thug_mean − t2_thug_mean)`, and classifies it: `even` (both under `even_pts` 25), `commander_edge`, `thug_edge`, `both` (same sign) or `stacked` (terms oppose, the thug term is larger, and the commander gap is at least `gap_min` 50). Shape: `{even_pts, gap_min, lambda, classes: {<class>: {n, favored_wins, favored_win_rate, favored_win_ci}}}`, and `classes.commander_edge.vs_stronger_thugs` carries the same four keys for commander edges that faced stronger thugs. Same block in `report.json` `vtsr_c.drivers`. Read by `VTBalonce.mainReason()` (the corpus record in the main-reason tooltip on the Outcome card, Tools, and the per-match Elo tab) and the ELO page's Does-it-work table. The classifier constants are duplicated in `js/balonce-meter.js` (`DRIVER_*_FALLBACK`); change both together.
+| `performance` field | Type | Meaning |
+|---|---|---|
+| `axes.{axis}.values` | `{"1": number, "2": number}` | Each side's raw whole-game value. |
+| `axes.{axis}.diff` / `std` / `z` / `weight` | number | Team 1 minus team 2, the shrunk std it was scaled by, `clip(diff / std, −2, 2) / 2`, and the axis weight. |
+| `prefix_diffs.{"240"\|"480"\|"720"}.{axis}` | number | The same diff from 0 to that second, for every axis except `loose_share`. Present only when the match runs past it. Diagnostic, never in `p`. |
 
-**`validation_summary.json` additions (validator v1.3 / `report.json` schema 4, additive):** `latest_detail.vtsr_c_perf` — the VSR-C v2 proof sections. `econ_axes` (`{available, n_telemetry_duels, n_scored, axes: [{axis, n, sign_agreement, sign_agreement_ci, mean_winner_minus_loser}]}` — metric #12, THE promote-rule gate) and `alpha_ablation` (`{available, n_duels, n_telemetry_duels, n_telemetry_scored, replay_max_abs_diff, per_alpha: [{alpha_c, canonical, n_telemetry_scored, accuracy, accuracy_ci, log_loss}]}` — metric #13; the walk covers every duel but accuracy counts only telemetry duels so fallback rows never dilute the gate; the `alpha_c = 1.0` row doubles as a replay-integrity check). Both absent-safe; consumed by the ELO page's Does-it-work tab.
+| Axis | Weight | Per-side value |
+|---|---|---|
+| `pool_lead` | 0.25 | Mean `pool_count`. |
+| `non_green_share` | 0.25 | Share of live-recycler samples with `scrap < 20 × pool_count`. Green, the cap included, counts against. |
+| `combat_conversion` | 0.25 | Combat-ship BUILD scrap, starter ships excluded, over positive 1 Hz income. |
+| `upgrade_time` | 0.25 | Mean `upgrade_count`. |
+| `replacement_ratio` | 0 | Combat ships built over human vehicle deaths, capped at `thug_supply_cap`. |
+| `replacement_ratio_real` | 0 | The same without starter ships. |
+| `loose_share` | 0 | `income_loose / max(scrap_income, 1)`. |
 
-**`validation_summary.json` additions (validator v1.5 / `report.json` schema 6, additive; summary `schema_version` stays 1):** optional keys the Does-it-work tab reads when present and ignores when absent. `latest.clean_win_accuracy_recent` — last 30 determined matches, hard-max headline `{window_n, n, since_date, n_correct, accuracy, accuracy_ci, aggregations.{mean,hard_max,softmax_max}}`. `latest.mean_vtsr` / `latest.rating_spread_std` — pool drift, no UI. `latest_detail.accuracy_timeline` — `[{date, correct_hard_max}]` in match order; the page draws cumulative and rolling-30 itself. `latest_detail.winner_funnel.recent` — `{window_n, rated, determined, since_date}` over the last 30 rated matches.
+#### History
 
-## 12. Aggregator output keys (Phase 3 + 6)
+- v15 (`CMDR_ELO_SCHEMA_VERSION` 15): the thug-mean handicap reads VSR-T v22. Pre-v15 `peak_vtsr_c` is not comparable.
+- v14: draws are not rated (`matches_skipped_draw`). Files before it can hold `outcome: "draw"` with 0.5 scores.
+- v13: the 240 s minimum match length is gone. Pre-v13 `peak_vtsr_c` is not comparable.
+- v11: whole-game economy axes under the 2026-10-23 amendment, which reset the promote clock. Ratings comparable with schema 10.
+- v5: display inactivity. `leaderboard_eligible` also needs global and command activity.
+- v4: `duels_non_v4` and the duel-count ladder gate.
+- v3: F9bomber ledger duels (`duels_external`, `source: "f9"`). v3 ratings are not comparable with schema 2.
+- v2: economy composite added, inert at `alpha_c` 1.0. `_investigation/golden_vtsrc_v2.py` proved every duel byte-identical to v1.
 
-`window.VTAggregate.build(contributions, fileIds, elo)` in [js/all-matches-aggregator.js](../js/all-matches-aggregator.js) produces these top-level keys (in addition to the pre-existing `meta` / `career_stats` / `global_weapon_meta` / `global_rivalries`).
+### `validation_summary.json`: rating accuracy fields
+
+`scripts/validate_elo.py` writes the committed `data/processed/validation_summary.json` (summary `schema_version` 1) at the end of every pipeline run. New keys are additive and optional: the ELO page's Does-it-work and Upcoming tabs draw a section when its block is present and hide it otherwise. The VSR-C blocks read `{available: false, skipped_reason}` when the commander history is missing.
+
+- `latest.vtsr_c_n` / `vtsr_c_accuracy` / `vtsr_c_log_loss`: VSR-C headline trend.
+- `latest_detail.vtsr_c`: `{available, n_duels, n_scored, n_draws, lambda_canonical, accuracy, accuracy_ci, log_loss, replay_max_abs_diff, per_lambda, drivers}`. `per_lambda` rows: `{lambda, canonical, n, n_draws, accuracy, accuracy_ci, log_loss, replay_max_abs_diff}`.
+- `latest_detail.vtsr_c.drivers`: why the favorite was favored and how often that held. `duel_drivers()` takes every non-draw duel with both commanders' `before` and both thug means, and splits the logit into `cmdr_term = before₁ − before₂` and `thug_term = λ·(t1_thug_mean − t2_thug_mean)`. Classes: `even` (both terms under `even_pts`, 25), `both` (same sign), `stacked` (they oppose, the thug term is larger and the commander gap is at least `gap_min`, 50), and otherwise `commander_edge` or `thug_edge` by the larger term (`commander_edge` on a tie). Shape: `{even_pts, gap_min, lambda, classes: {<class>: {n, favored_wins, favored_win_rate, favored_win_ci}}}`, and `classes.commander_edge.vs_stronger_thugs` repeats the four keys for commander edges that faced a thug term of at least 25. `report.json` carries the same block at `vtsr_c.drivers`. `VTBalonce.mainReason()` quotes it in the main-reason tooltip (Outcome card, Tools, per-match Elo tab), and the Does-it-work tab tables it. `js/balonce-meter.js` reads `even_pts` / `gap_min` and falls back to `DRIVER_EVEN_PTS_FALLBACK` / `DRIVER_GAP_MIN_FALLBACK`: keep those equal to `DRIVER_EVEN_PTS` / `DRIVER_STACK_GAP_MIN` in `scripts/validate_elo.py`.
+- `latest_detail.axis_outcome`: `{available, n_matches_determined, axes: [{axis, n, sign_agreement, sign_agreement_ci, mean_winner_minus_loser}]}`, the per-axis winner-minus-loser check on `THUG_WEIGHTS`.
+- `latest_detail.vtsr_c_perf`: the economy composite's evidence. `econ_axes` (`{available, n_telemetry_duels, n_scored, axes, sample}`, axes as in `axis_outcome` plus `weight` and `scored`) is the discovery sample. `promote` holds the promote-rule verdict on the confirmation sample. `alpha_ablation` (`{available, n_duels, n_telemetry_duels, n_telemetry_scored, replay_max_abs_diff, per_alpha: [{alpha_c, canonical, n_telemetry_scored, accuracy, accuracy_ci, log_loss}], score_date_after}`) walks every duel but scores only telemetry duels, and its `alpha_c = 1.0` row doubles as a replay check. `prefixes` and `legacy_early_full` are descriptive.
+- `latest.clean_win_accuracy_recent`: the last 30 determined matches, `{window_n, n, since_date, n_correct, accuracy, accuracy_ci, aggregations.{mean, hard_max, softmax_max}}`, with hard max as the headline.
+- `latest.mean_vtsr` / `latest.rating_spread_std`: pool drift. No UI.
+- `latest_detail.accuracy_timeline`: `[{date, correct_hard_max}]` in match order. The page draws the cumulative and rolling-30 lines itself.
+- `latest_detail.winner_funnel.recent`: `{window_n, rated, determined, since_date}` over the last 30 rated matches.
+- `latest_detail.joint_model`: the joint model's switch test (§20.3), plus `agreement`.
+- `latest_detail.faction_term`: the Phase 6 Hadean term's promote status from validator §19, for the Upcoming tab's faction section. `{available, verdict, reasons, since, n_confirmation, min_confirmation, frozen_points, accuracy_delta, log_loss_delta, memo}`. `verdict` is `HOLD`, `HOLD (sample too small)`, `PROMOTE-CANDIDATE`, `DISCARD` or `NOT YET TESTABLE`. `n_confirmation` counts non-mirror duels dated after `since` (the discovery cutoff, `2026-10-04`). `accuracy_delta` and `log_loss_delta` compare the frozen term with the canonical prediction on those duels; positive means the term did better. The fits stay in `report.json`.
+
+History: validator v1.2 (`report.json` schema 3) added the VSR-C headline, `vtsr_c` and `axis_outcome`. v1.3 (schema 4) added `vtsr_c_perf`, and v1.5 (schema 6) the recent-accuracy, drift, timeline and funnel keys. `drivers` came without a schema bump. v1.13 (schema 15) added `joint_model`, and v1.14 (schema 16) `joint_model.agreement`, `joint_model.running.accuracy_live`, `joint_model.withdraw_se` and `faction_term`.
+
+---
+
+## 12. Aggregator output keys
+
+`window.VTAggregate.build(contributions, fileIds, elo, opts)` in [js/all-matches-aggregator.js](../js/all-matches-aggregator.js) sums `match_contributions.json` (§13) over the given match ids. The Players hub, the Meta page and the ELO page load it. The match dashboard does not. Besides `meta`, `career_stats`, `global_weapon_meta` and `global_rivalries`, it returns the four blocks below. Voided matches are skipped, and no block is a rating input.
 
 ### `commander_stats`
 
@@ -3548,14 +3388,23 @@ Promote rule (2026-10-23 amendment; earlier rules retired): everything up to tha
     "avg_kills_as_commander": 3.88, "avg_kills_as_thug": 5.04,
     "faction_distribution": { "i": 15, "e": 3, "f": 24 },
     "favored_faction": "f"
+    /* plus commander-economy fields */
   }, ...],
-  "head_to_head": [{ "a": "VTrider", "b": "Domakus", "matches": 12,
-                     "a_wins": 7, "b_wins": 4, "contested": 1 }, ...],
+  "head_to_head": [{ "a": "Domakus", "b": "VTrider",
+                     "a_steam64": "...", "b_steam64": "...", "matches": 12,
+                     "a_wins": 4, "b_wins": 7, "contested": 1 }, ...],
   "most_commanded_against": [/* same shape as head_to_head, full list, no top-10 cap */]
 }
 ```
 
-`win_pct_*` cells are `null` when `determined_*` is below 5 (UI displays `—` with an explanatory tooltip). `head_to_head` is capped at the top 10 pairs by `matches`. `most_commanded_against` is the full sorted list.
+`rows[]` holds one row per player above the career floor (`meta.min_career_matches`, default 5), sorted by `matches_as_commander`, then name. The slot 1 or 6 row (`is_commander`) is the commander. Campod, low-activity and zero-damage rows do not count, as in `career_stats[]`.
+
+- `determined_*` counts games with `winner.team` 1 or 2 and `decided_by` other than `unclear`, so a contested game with a team winner counts. `win_pct_*` is `null` below 5 determined games in the role, and the UI shows `—`.
+- `avg_dealt_*` / `avg_kills_*` are per-match means in the role. `contested_as_commander` is reserved and always 0.
+- `favored_faction` is the largest `faction_distribution` count (ties go to `i`, `e`, `f` in that order).
+- Commander-economy fields from proto v4 telemetry: `total_*` and `avg_*` scrap, loose and ship figures, `loose_share`, `peak_pools`, over the denominators `econ_matches` (`has_resource_data`) and `build_matches` (`has_build_data`). Each is `null` when its denominator is 0.
+
+`head_to_head` pairs the slot 1 and slot 6 players of each match (different names, both above the career floor). `a` sorts before `b` by name, `a_wins` / `b_wins` count determined wins, and `contested` counts `decided_by: "contested"`. It keeps the top 10 pairs by `matches`. `most_commanded_against` is the full sorted list.
 
 ### `faction_stats`
 
@@ -3572,9 +3421,9 @@ Promote rule (2026-10-23 amendment; earlier rules retired): everything up to tha
 }
 ```
 
-Faction codes are lowercase (`i`/`e`/`f` = ISDF/Hadean/Scion), matching the pipeline's canonical letter codes on `match.team_factions`.
+Faction codes are lowercase (`i`/`e`/`f` = ISDF/Hadean/Scion), as on `match.team_factions`. Both keys count only games with a team winner (`winner.team` 1 or 2, `decided_by` not `unclear`). Draws, cancellations and unclear games stay out, and a contested game with a team winner counts.
 
-`matchups[row][col]` is the row faction's record against the column faction. A game enters only when `winner.team` is 1 or 2 (draws, cancellations, and unclear games stay out; a contested game with a team winner counts) and both `team_factions` codes are known. Off-diagonal, the opposite cell shares `games` and the two `wins` add up to `games`. The diagonal is mirror games: `wins` stays 0 and the Meta page shows the count, never a percent. A determined game with one unknown faction still moves `win_counts` and stays out of `matchups`, so the matchup table and the Faction Win Rate bar do not add up. The Meta page hides a percent under 5 determined games. The page builds this from every contribution (void matches stay out inside the aggregator); the dashboard picker does not scope it. Not a rating input.
+`win_counts` books the win or loss to each side whose faction is known. `matchups[row][col]` is the row faction's record against the column faction and needs both factions known. Off the diagonal, the opposite cell shares `games` and the two `wins` add up to `games`. The diagonal is mirror games: `wins` stays 0 and the Meta page shows the count, never a percent. A game with one unknown faction moves `win_counts` but not `matchups`, so the matchup table and the Faction Win Rate bar do not add up. The Meta page builds it from every contribution, so the match picker does not scope it, and the page hides a percent under 5 games (`MATCHUP_MIN_GAMES`).
 
 ### `meta_charts`
 
@@ -3593,11 +3442,14 @@ Faction codes are lowercase (`i`/`e`/`f` = ISDF/Hadean/Scion), matching the pipe
 }
 ```
 
-`duration_bands` counts every non-void match. The upper edge of each band is exclusive, so a match of exactly 15 minutes is `15to20` and a match of exactly 60 minutes is `60plus`. The Meta Playtime pill draws one bar per key.
+The Meta page builds this block from every contribution. Void matches are skipped.
 
-`maps[]` is sorted by `count` descending. `count` is every non-void game on that map. `factions[code]` is `{wins, games}` for that faction's record on the map against a different known faction: a game counts only when `winner.team` is 1 or 2 (draws, cancellations, and unclear games stay out; a contested game with a team winner counts) and the two faction codes differ. Mirror games and a game with one unknown faction stay out, so the three rates need not sum to 100% and `wins + losses` across factions is not `count`. The Meta page shows the top 15 and hides a percent under 5 determined games. It builds this from every contribution (void matches stay out inside the aggregator); the dashboard picker does not scope it. Not a rating input. The per-map page's own faction win-rate card also counts F9 community games and mirror games, so the two numbers can differ. ISO week ids follow `strftime("%G-W%V")` (the year is the ISO week-numbering year, not the calendar year).
+- `maps[]` is sorted by `count` (every game on the map). `factions[code]` is `{wins, games}` for that faction against a different known faction on the map, with the `faction_stats` winner rule. Mirror games and unknown factions stay out, so the three rates need not sum to 100% and the faction `games` do not add up to `count`. The Meta page shows the top 15 and hides a percent under 5 games. The per-map page's faction card also counts F9 and mirror games, so the numbers can differ.
+- `duration_bands`: each band's upper edge is exclusive, so exactly 15 minutes is `15to20` and exactly 60 is `60plus`. The Meta Playtime pill draws one bar per key, next to a chart of `player_counts` (matches per player count).
+- `submitters[]` and `matches_over_time[]` have no reader today. `week_iso` follows `strftime("%G-W%V")` (the ISO week-numbering year).
+- `start_times` is each match's ISO start instant (`date` on the contribution), in walk order.
 
-`start_times` is the ISO start instant (`date` on the contribution) of every non-void match in the picker scope, in the order the aggregator walked them. The Meta **Start hour**, **Day of week**, and **Month** charts bucket those instants in the viewer's timezone, or in a zone the viewer picks (Central, Eastern, Mountain, Pacific, UTC). Each game counts in the hour it started. The community ledger is not in this list. Its `play_dates` (`YYYY-MM-DD`, no clock time) join the weekday and month charts only, and only while the match picker is clear. Those dates stay on the sheet's calendar day when the timezone changes. Games present in both corpora are already absent from `play_dates`, so a stacked bar counts each game once. Not a rating input.
+The Meta **Start hour**, **Day of week**, **Month** and weekly charts bucket `start_times` in the viewer's timezone or a picked one (`localStorage` `vt.playtime.tz`: Pacific, Mountain, Central, Eastern, London, Germany, Sydney, UTC). F9bomber's `play_dates` (§15) join every chart except the hour chart. They carry no clock time, so they stay on their calendar day in any timezone. Games in both corpora are already absent from `play_dates`, so a stacked bar counts each game once.
 
 ### `career_highlights`
 
@@ -3608,42 +3460,55 @@ Faction codes are lowercase (`i`/`e`/`f` = ISDF/Hadean/Scion), matching the pipe
 }
 ```
 
-Up to 24 cards (12 career-rolled siblings of the per-match catalog with `career_*` category prefixes, plus 12 cross-match-only originals: `the_champion`, `the_veteran`, `the_workhorse`, `the_carry`, `the_anchor`, `isdf_loyalist`, `hadean_loyalist`, `scion_loyalist`, `the_diplomat`, `map_master`, `streak_king`, `the_polymath`). Cards self-omit when their data gates fail (Bayesian K/D needs `total_kills >= 25`; Sharpshooter needs `total_shots_fired >= 1000`; faction loyalists need 5 matches on that faction; Map Master needs 3 determined wins AND 3 total matches on a single map; etc.).
+`buildCareerHighlightsInline()` returns up to 26 cards for the Players hub Highlights tab, with two differences from the §5 shape: `narrative` is `dominant` from `delta_pct >= 0.40` and `clear` from `0.10`, and the Frenemies runner-up is named `"A & B"`. Only players above the career floor can win, and a card whose gate fails is omitted.
 
-## 13. Contribution Shape Extensions (Phase 2)
+- **15 career siblings of the per-match catalog** (`career_*`): `career_the_bully`, `career_the_grim_reaper`, `career_bullet_sponge`, `career_the_hustler`, `career_sharpshooter`, `career_trigger_happy`, `career_puppeteer`, `career_frenemies`, `career_roadrunner`, `career_pod_goblin`, `career_chris_kyle`, `career_the_locksmith`, and the economy cards `career_tycoon` (Elon Musk), `career_loose_collector` (Loose Collector), `career_war_machine` (Conveyor Belt).
+- **11 cross-match cards:** `the_veteran`, `the_workhorse`, `the_carry`, `the_anchor`, `isdf_loyalist`, `hadean_loyalist`, `scion_loyalist`, `the_diplomat`, `map_master`, `streak_king`, `the_polymath`.
 
-The `match_contributions.json` slim per-match shape (see [scripts/process_stats.py](../scripts/process_stats.py) `_extract_contribution()`) gained five additive fields when `PIPELINE_VERSION` bumped from 6 to 7:
+Gates: Hustler needs `total_kills >= 25` and ranks on K/D shrunk toward the league K/D by 10 deaths. Sharpshooter needs `total_shots_fired >= 1000`. Roadrunner and Locksmith need 5 matches with positioning or target-lock data. The economy cards need 3 matches with telemetry as commander. Workhorse needs 3 commanded matches, Carry and Anchor 5 determined games in the role, the faction loyalists 5 matches on the faction, Map Master 3 determined games (`wins + losses`) and 3 matches on one map, and Streak King a current 3-win run.
+
+History: the four blocks arrived with the contribution reshape at `PIPELINE_VERSION` 7. Proto v4 (`match.schema_version` 17) added the economy fields and cards. The VSR-T `the_champion` card is retired because VSR-T is never shown as a ranked number.
+
+---
+
+## 13. Contribution Shape Extensions
+
+`_extract_contribution()` in [scripts/process_stats.py](../scripts/process_stats.py) builds one slim `match_contributions.json` entry per match (full shape: `DEVELOPER_GUIDE.md` §5). These fields feed the §12 blocks:
 
 | Field | Type | Source | Consumer |
 |---|---|---|---|
-| `team_leaders` | object | `match.team_leaders` (passthrough) | Aggregator commander pairing |
-| `team_factions` | object | `match.team_factions` (passthrough) | Faction stats + per-player faction roll |
+| `team_leaders` | object | `match.team_leaders`, alias names pinned | Not read by the aggregator, which pairs commanders by slot |
+| `team_factions` | object | `match.team_factions` (passthrough) | Faction stats, map faction cells, per-player faction counts |
 | `winner.team` | int \| null | `match.winner.team` | Win/loss attribution |
-| `winner.decided_by` | string | `match.winner.decided_by` ("clean_win" / "contested" / "unclear") | Match-exclusion + tie-break logic |
-| `snipes_by_player` | `{ name: count }` | `match.snipes.by_player` flattened | Career Chris Kyle highlight |
-| `powerup_destructions_by_player` | `{ name: count }` | `match.powerup_destructions.by_player` flattened | Career Pod Goblin highlight |
+| `winner.decided_by` | string | `match.winner.decided_by` (`adjudicated` / `attested` / `clean_win` / `contested` / `unclear` / `draw` / `cancelled`), `"unclear"` when absent | `unclear` voids the winner, `contested` feeds head-to-head |
+| `snipes_by_player` | `{ name: count }` | `match.snipes.by_player` flattened | Career Chris Kyle card |
+| `powerup_destructions_by_player` | `{ name: count }` | `match.powerup_destructions.by_player` flattened | Career Pod Goblin card |
 
-Per-leaderboard entries gained:
+Each contribution `leaderboard[]` row adds:
 
 | Field | Type | Source | Consumer |
 |---|---|---|---|
-| `steam64` | string | leaderboard `steam64` | ELO identity, VSR-T table joins |
-| `slot` | int (1-10) | leaderboard `slot` | Commander/thug split |
+| `steam64` | string | leaderboard `steam64` | Career identity, ELO joins |
+| `slot` | int (1-10) | leaderboard `slot` | Head-to-head pairing |
 | `team` | int (1\|2) | leaderboard `faction` (team number, not faction code) | Team-attributed rolls |
 | `is_commander` | bool | `slot in {1, 6}` | Role split |
 
-Manifest entries (`data/processed/matches.json`) also gained `team_factions` + `winner_decided_by` for future picker facets.
+Manifest entries (`data/processed/matches.json`) also carry `team_factions` and `winner_decided_by`. The picker's faction facet reads `team_factions` there.
+
+History: added at `PIPELINE_VERSION` 7 (6 → 7), a full reprocess.
+
+---
 
 ## 14. Map Browser Outputs (`map_stats.json`)
 
-Per-map roll-up emitted by `scripts/generate_map_pages.py::compute_map_stats()` and consumed by `js/maps.js` (and by the per-map pre-gen stub OG description builder). Corpus-wide and **NOT picker-filter aware** (mirrors VSR-T contract). Keyed by the lowercased `map_file` stem (same as `data/map-registry.json` keys). See `DEVELOPER_GUIDE.md` §15 for architectural context.
+`scripts/generate_map_pages.py::compute_map_stats()` writes a per-map roll-up that `js/maps.js` reads. The Tools Popular reel reads `popular`, and each map stub's OG description reads `match_count`. Corpus-wide and not picker-aware, like VSR-T. Keyed by the lowercased `map_file` stem (the `data/map-registry.json` keys). Voided matches are skipped. Architecture: `DEVELOPER_GUIDE.md` §15.
 
 ### File: `data/processed/map_stats.json`
 
 ```json
 {
   "schema_version": 2,
-  "template_version": 12,
+  "template_version": 26,
   "generated_at": "2026-05-19T16:49:33Z",
   "site_url": "https://vsr.bz",
   "min_recent_matches_shown": 10,
@@ -3660,7 +3525,8 @@ Per-map roll-up emitted by `scripts/generate_map_pages.py::compute_map_stats()` 
       "first_played": "2026-04-16T01:27:48.447651+00:00",
       "last_played":  "2026-04-29T04:07:14.337730+00:00",
       "top_commanders": [
-        { "steam64": "76561198045727092", "name": "Snake", "matches_commanded": 1 }
+        { "steam64": "76561198045727092", "name": "Snake", "matches_commanded": 1,
+          "wins": 0, "losses": 0, "win_rate": null }
       ],
       "recent_matches": [
         {
@@ -3703,200 +3569,251 @@ Per-map roll-up emitted by `scripts/generate_map_pages.py::compute_map_stats()` 
 
 | Field | Type | Notes |
 |---|---|---|
-| `schema_version` | int | `2` adds `community_games`, `play_count`, `popular`, and `insights`. `match_count` is unchanged (recorded sessions only). |
-| `template_version` | int | Mirrors `MAP_TEMPLATE_VERSION` in `scripts/generate_map_pages.py`. Bumped when the rendered stub HTML shape changes — orthogonal to `schema_version`. |
-| `generated_at` | string (ISO 8601) | UTC timestamp of the last run. Excluded from the `_stable_equals` write check so timestamp drift never triggers a no-delta rewrite. |
-| `site_url` | string | Echoes the `SITE_URL` constant for reference; consumers should still read their own `SITE_URL` rather than depending on this. |
-| `min_recent_matches_shown` | int | Capacity cap for `recent_matches` (currently 10). Future expansions can request more rows by lifting `MAX_RECENT_MATCHES`. |
-| `max_top_commanders` | int | Capacity cap for `top_commanders` (currently 10). |
-| `maps` | object | `{ map_file_stem: per_map_entry }`. **Catalog completeness contract**: every key in `data/map-registry.json` gets an entry here, even with zero matches. The directory's "X with match data" hero counter and the `Unplayed` filter chip both depend on this. |
+| `schema_version` | int | `MAP_STATS_SCHEMA_VERSION`, currently 2. |
+| `template_version` | int | Mirrors `MAP_TEMPLATE_VERSION` in `scripts/generate_map_pages.py`. Bumped when the stub HTML changes, independent of `schema_version`. |
+| `generated_at` | string (ISO 8601) | UTC time of the last run. The `_stable_equals` write check ignores it, so a new timestamp alone never rewrites the file. |
+| `site_url` | string | Echoes `SITE_URL`. Consumers read their own `SITE_URL`. |
+| `min_recent_matches_shown` | int | The cap on `recent_matches` (`MAX_RECENT_MATCHES`, 10), despite the name. |
+| `max_top_commanders` | int | The cap on `top_commanders` (10). |
+| `maps` | object | `{ map_file_stem: per_map_entry }`. **Catalog completeness:** every `data/map-registry.json` key gets an entry, even unplayed, plus any played or F9-logged map the registry lacks. The directory's "with match data" counter and `Unplayed` chip depend on it. |
+
+History: `schema_version` 2 added `community_games`, `play_count`, `popular` and `insights`. `match_count` kept its meaning.
 
 ### Per-map entry fields
 
 | Field | Type | Aggregation rule |
 |---|---|---|
-| `map_file` | string | Same as the parent dict key. Provided redundantly so consumers iterating `Object.values()` keep the slug. |
-| `match_count` | int | Every recorded session on this map. **No exclusion gates.** Does **not** include F9 community games. |
-| `community_games` | int | Display-only count from `data/external/f9_community.json` for this registry key. `0` when the ledger has no joined games. |
-| `play_count` | int | `match_count + community_games`. The number the map directory and the Matches stat show. |
-| `popular` | bool | `true` for the top 15 maps by `play_count` (ties at the cutoff included) when `play_count >= 3`. Recomputed every pipeline run. The directory Tags filter and the Tools Popular reel read this flag. |
-| `total_duration_sec` | float | Sum of `match.duration_sec` across all matches on this map. Rounded to 1 decimal place. |
-| `avg_duration_sec` | float | `total_duration_sec / match_count` (zero on unplayed). Rounded to 1 decimal place. |
-| `first_played` | string \| null | Min `match.date` (ISO 8601 with timezone). `null` on unplayed maps. |
-| `last_played` | string \| null | Max `match.date`. `null` on unplayed. |
-| `top_commanders[]` | array | Top 10 commanders on this map. Recorded slot-1 / slot-6 rows (campod and low-activity skipped) plus one commanded game per non-overlapping F9 duel. Sort: wins, then win rate, then matches commanded. |
-| `recent_matches[]` | array | 10 most recent games by date, mixing recorded matches and F9 duels. A community row has `source: "f9"`, an empty `id`, and `winner_decided_by: "f9"`. |
-| `insights` | object | `wins` stays recorded-only (`{t1, t2, contested, unclear}`). `factions` and `player_counts` add F9 picks, wins, and lobby sizes (`3v3`/`4v4`/`5v5` → 6/8/10). `best_players` is recorded thug VSR-T only: ordered by `delta_sum` (never displayed), with `beat` = games whose change reached `ON_PAR_DELTA` (the card reads "Beat expectation in `beat` of `matches` games"). `best_commanders` uses the same win/loss counts as `top_commanders`. |
+| `map_file` | string | The parent key, repeated so `Object.values()` consumers keep the slug. |
+| `match_count` | int | Every non-void recorded session on this map. No other exclusion gate. Excludes F9 games. |
+| `community_games` | int | F9bomber games for this registry key from `data/external/f9_community.json`. Display only, `0` when none joined. |
+| `play_count` | int | `match_count + community_games`. The number the directory and the Matches stat show. Not a rating input. |
+| `popular` | bool | `true` for the top 15 maps by `play_count` (ties at the cutoff included) when `play_count >= 3` (`POPULAR_TOP_N` / `POPULAR_MIN_PLAYS`). The directory Tags filter and the Tools Popular reel read it. |
+| `total_duration_sec` | float | Sum of recorded `match.duration_sec`, 1 decimal. |
+| `avg_duration_sec` | float | `total_duration_sec / match_count` (0 when unplayed), 1 decimal. |
+| `first_played` / `last_played` | string \| null | Earliest / latest recorded `match.date`. `null` with no recorded match. |
+| `top_commanders[]` | array | Top 10 commanders: recorded slot 1 / slot 6 rows (campod and low-activity skipped) plus one commanded game per F9 ledger duel. Sort: wins, win rate, matches commanded, name. |
+| `recent_matches[]` | array | The 10 newest games by `date`, recorded and F9 mixed. |
+| `insights` | object | The per-map cards, below. |
+
+### `insights` fields
+
+A team win here means `decided_by` `clean_win`, `attested` or `adjudicated` with `winner.team` 1 or 2.
+
+| Field | Rule |
+|---|---|
+| `wins` | `{t1, t2, contested, unclear}` over recorded matches. Draws and cancellations fold into `unclear`, so the four sum to `match_count`. |
+| `factions.by_side` | Faction picks per side, recorded plus F9. |
+| `factions.win_rate[code]` | `{wins, decided}` over recorded team wins plus F9 duels. Mirror games count for both sides. |
+| `best_players[]` | Up to 5 recorded thugs (commanders left out) with 2+ rated games here, ordered by summed VSR-T `delta` (`delta_sum`, never displayed). `beat` counts games whose change reached `ON_PAR_DELTA`, and the card reads "Beat expectation in `beat` of `matches` games". |
+| `best_commanders[]` | Up to 5 commanders with 3+ decided games, `{steam64, name, wins, decided, win_rate}`, by `win_rate` then `decided`. Same wins as `top_commanders`. |
+| `records` | `longest` (duration), `highest_scoring` (total kills), `biggest_blowout` / `closest_call` (kill margin of team-win matches, plus `winner_team`). Each `{id, date, value}` or `null`. A tie goes to the newer match. Recorded only. |
+| `player_counts[]` | `{players, matches}` over recorded `player_count` plus F9 sizes (`3v3`/`4v4`/`5v5` as 6/8/10). |
 
 ### `top_commanders[]` row shape
 
 | Field | Type | Notes |
 |---|---|---|
-| `steam64` | string | Source identity for cross-link to `/player/<slug>/`. |
-| `name` | string | Display name from the most recent match the commander appeared on (handles renames; promoted to the latest seen name). |
-| `matches_commanded` | int | Recorded commanded games (campod and low-activity skipped) plus non-overlapping F9 duels. |
-| `wins` | int | Decided recorded team wins plus F9 duel wins while commanding. |
-| `losses` | int | Decided recorded team losses plus F9 duel losses. Contested, draws, and cancellations are not in `wins` or `losses`. |
-| `win_rate` | float \| null | `wins / (wins + losses)`, rounded to 3 decimals. `null` when there are no decided games. |
+| `steam64` | string | Identity for the `/player/<slug>/` cross-link. |
+| `name` | string | Name from the commander's most recent match, so renames follow. Alias targets keep their pinned name. |
+| `matches_commanded` | int | Recorded commanded games (campod and low-activity skipped) plus F9 ledger duels. |
+| `wins` | int | Recorded team wins plus F9 duel wins while commanding. |
+| `losses` | int | The matching losses. Contested games, draws and cancellations are in neither. |
+| `win_rate` | float \| null | `wins / (wins + losses)`, 3 decimals. `null` with no decided games. |
 
 ### `recent_matches[]` row shape
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | Match id for a recorded session. Empty on an F9 community row, which does not link to the dashboard. |
-| `date` | string \| null | `match.date` or the community game's calendar day as `YYYY-MM-DDT00:00:00+00:00`. |
-| `source` | string | Present as `"f9"` on community rows. Absent on recorded rows. |
-| `winner_decided_by` | string | Recorded provenance, or `"f9"` when the row is a community duel with `winner_team` 1 or 2. |
-| `duration_sec` | int \| float | Recorded `match.duration_sec`, or the community game's duration. |
-| `player_count` | int | Recorded `match.player_count`, or 6 / 8 / 10 from a `3v3` / `4v4` / `5v5` community game. |
-| `commanders["1"]` / `["2"]` | object \| null | `{name, s64}` for each team's commander. `s64` may be empty on a community row with no Steam64. |
-| `winner_team` | int \| null | `1` or `2` when a team won, including community duels. |
+| `id` | string | Match id of a recorded session, empty on an F9 row. |
+| `date` | string \| null | `match.date`, or the F9 game's day as `YYYY-MM-DDT00:00:00+00:00`. |
+| `source` | string | `"f9"` on F9 rows, absent on recorded rows. |
+| `f9_row` | int | F9 rows only: the ledger row. The map page links the date to `matches/?match=f9-<row>`. |
+| `winner_decided_by` | string | Recorded provenance, or `"f9"` on an F9 row. |
+| `duration_sec` | int \| float | Recorded `match.duration_sec`, or the F9 game's duration. |
+| `player_count` | int | Recorded `match.player_count`, or 6 / 8 / 10 for a `3v3` / `4v4` / `5v5` F9 game. |
+| `commanders["1"]` / `["2"]` | object \| null | `{name, s64}` per team commander, `null` with no leader entry. `s64` may be empty on an F9 row. |
+| `winner_team` | int \| null | `1` or `2` when a team won (F9 rows included). `null` for unclear, draw or cancelled. |
 
 ### Pre-gen stub (`map/<slug>/index.html`) OG block
 
-Each per-map stub's `<head>` carries an Open Graph block that Discord / Slack / Twitter unfurl:
+Each per-map stub's `<head>` carries an Open Graph block for Discord, Slack and Twitter unfurls:
 
 | Meta tag | Source |
 |---|---|
 | `<title>` / `og:title` / `twitter:title` | `"<map title with stripped XYZ: prefixes> — VSR"` |
-| `og:description` / `twitter:description` / `<meta name="description">` | `"<author> · <pools>p / <loose> loose · <formatted_size> · <match_count> matches recorded"` (registry blurb prefix added when there's headroom; `"no matches recorded yet"` substituted for the count segment when `match_count == 0`). Truncated to ~280 chars. |
+| `og:description` / `twitter:description` / `<meta name="description">` | `"<author> · <pools>p / <loose> loose · <formatted_size> · <match_count> matches recorded"`, ending `"no matches recorded yet"` when `match_count` is 0, cut at 220 characters. Under 140, the registry blurb is prepended and the whole is cut at 280. |
 | `og:url` / `<link rel="canonical">` | `"https://vsr.bz/map/<slug>/"` |
-| `og:image` / `twitter:image` | `"https://vsr.bz/data/maps/<slug>.png"` when the per-map screenshot exists at stub-render time; else falls back to `"https://vsr.bz/data/og/map-card.png"`. |
-| `og:image:width` / `og:image:height` | `1200` / `630` (registry images are typically square 1024+; Discord/Twitter rescale fine). |
-| `og:type` | `"article"` (per-map page is article-shaped — title + description + image). |
-| `twitter:card` | `"summary_large_image"`. |
-| Inline `<script>window.__vtMapBoot = {...}</script>` | `{ map_file: "<slug>", template_version: <int> }` — picked up by `js/maps.js` `dispatch()` to trigger single-map mode without depending on a query string. |
+| `og:image` / `twitter:image` | `"https://vsr.bz/data/maps/<slug>.png"` when that screenshot exists at render time, else `"https://vsr.bz/data/og/map-card.png"`. |
+| `og:image:width` / `og:image:height` | `1200` / `630`. Registry images are usually square, and Discord and Twitter rescale them. |
+| `og:type` / `og:site_name` | `"article"` / `"VSR"` |
+| `twitter:card` | `"summary_large_image"` |
+| Inline `<script>window.__vtMapBoot = {...}</script>` | `{ map_file: "<slug>", template_version: <int> }`. `js/maps.js` `dispatch()` reads it to open single-map mode without a query string. |
+
+---
 
 ## 15. External Community Ledger (F9bomber)
 
-Two sources, merged by the pipeline every run:
+[F9bomber](https://f9bomber.com) logs VSR games, and VSR-C rates the duels we never recorded. Two sources merge on every pipeline run:
 
-- **The September spreadsheet, frozen.** `f9stats/f9stats-20260913.xlsx` was imported once by the standalone `scripts/import_f9_ledger.py` (openpyxl, not part of the pipeline) into `data/external/f9_sheet_ledger.json`. The importer refuses to overwrite that file without `--force`, and the pipeline never writes it.
-- **The live feed.** `scripts/f9_feed.py` reads `https://bz2stats.us/data/data.json` on every pipeline run (`--no-f9-fetch` uses the committed snapshot). Only the game records under the top-level `vsr` key are read, hashed or stored. Feed games the spreadsheet never had go through the same gates, pair against our recordings with duration as well as map, and rate on the first run that sees them. A recording that arrives later, at any time, moves its F9 game to `overlaps[]`.
+- **The September spreadsheet, frozen.** The standalone `scripts/import_f9_ledger.py` (openpyxl, not part of the pipeline) imported `f9stats/f9stats-20260913.xlsx` once into `data/external/f9_sheet_ledger.json`. It refuses to overwrite that file without `--force`, and the pipeline never writes it.
+- **The live feed.** `scripts/f9_feed.py` reads F9bomber's [game log](https://bz2stats.us/pages/vsr.html) from `https://bz2stats.us/data/data.json` each run. `--no-f9-fetch` uses the committed snapshot, and `python scripts/f9_feed.py --check` reports without writing. Only the game records under the top-level `vsr` key are read, hashed or stored. New feed games pass the same gates, pair against our recordings by duration as well as map, and rate on the first run that sees them. A recording that arrives later moves its F9 game to `overlaps[]`.
 
-The merged result is `data/external/f9_ledger.json`; every existing consumer reads it. Decision memo (frozen parameters, sign-offs, the 2026-11-28 continuous-feed amendment): `critique/decisions/f9-external-duels.md`.
+Every consumer reads the merged `data/external/f9_ledger.json`. Decision memo (frozen parameters, sign-offs, the 2026-11-28 continuous-feed amendment): `critique/decisions/f9-external-duels.md`.
 
-**The ledger is NOT telemetry.** No fake `<match_id>.json`, no manifest entries, no `match_contributions` rows, nothing in `VTAggregate`, `map_stats.match_count`, or picker-scoped `faction_stats`. The match list shows rated F9 games we never recorded from the separate `data/processed/f9_games.json`; `matches.json` stays recordings-only. `map_stats.play_count` is a display sum of `match_count` plus the ledger's per-map `games`; it does not enter ratings. Exactly TWO rating-adjacent consumers exist: the VSR-C external-duel walk (§13.12 v3 in `DEVELOPER_GUIDE.md`) and the adjudication jogger. Everything else is display-only. `scripts/elo.py` and `js/all-matches-aggregator.js` are forbidden consumers (gated by `_investigation/check_f9_ledger.py`). VSR-T is provably untouched — `elo_history.json` (the only stamp-free processed file) hashes byte-identical across the import.
+**The ledger is not telemetry.** It never becomes a `<match_id>.json`, a manifest entry or a `match_contributions` row, and never enters `VTAggregate`, `map_stats.match_count` or `faction_stats`. The match list shows rated F9 games we never recorded from `data/processed/f9_games.json`, and `matches.json` stays recordings-only. `map_stats.play_count` adds the ledger's per-map games for display only. Two consumers sit next to ratings: the VSR-C external-duel walk (`DEVELOPER_GUIDE.md` §13.12, "Community duels") and the adjudication jogger. `scripts/elo.py` and `js/all-matches-aggregator.js` must not read it (gate `_investigation/check_f9_ledger.py`). VSR-T is provably untouched: `elo_history.json`, which has no timestamp, hashes byte-identical across the import.
 
 ### Inputs (committed, human-editable)
 
-- `data/external/f9_name_map.json` — `{schema_version, map: {<norm F9 name>: <steam64 str>}, exclude_names: [<norm name>]}`. Names are `norm()`-normalized (lowercase alphanumeric only); every Steam64 MUST exist in `data/steamid_to_name.txt` (importer fails loudly). `exclude_names` drops a row from the duel feed when ANY participant matches (operator declined to resolve: Lone, Mr.Scout, Croatian Knight, General BlackDragon, Systeme, RollyPolly, Jabbapop, Devastator). Resolution is exact-match only — never substring; ambiguous names stay unresolved and key the ladder as `name:<name>` (auto-merges when an alias lands later, since VSR-C recomputes from scratch every run).
-- `data/external/f9_map_aliases.json` — `{schema_version, map: {<norm F9 title>: <registry key>}}`. Evidence-based joins for community map names (`quarry` → `vsrquarry2`, `aliendunes` → `st_dunes`, `mortswasteland` → `vsrmortwasteland`, `xmasgiza` → `stgizavsrxmas` — each proven by a 1.00-roster-identity collision with a recorded match). Targets must exist in `data/map-registry.json`; unmapped titles carry `map_key: null` and simply paint no map-page chip.
+- `data/external/f9_name_map.json`: `{schema_version, map: {<norm F9 name>: <steam64 str>}, exclude_names: [<norm name>]}`. Names go through `norm()` (lowercase alphanumeric only), and every Steam64 must exist in `data/steamid_to_name.txt`. `exclude_names` drops a duel when any participant matches. The operator declined to resolve Lone, Mr.Scout, Croatian Knight, General BlackDragon, Systeme, RollyPolly, Jabbapop and Devastator. Matching is exact, never substring. An ambiguous name stays unresolved and keys the ladder as `name:<name>`, which merges once an alias lands because VSR-C recomputes from scratch.
+- `data/external/f9_map_aliases.json`: `{schema_version, map: {<norm F9 title>: <registry key>}}`. Joins proven by a 1.00 roster-identity collision with a recorded match: `quarry` → `vsrquarry2`, `aliendunes` → `st_dunes`, `mortswasteland` → `vsrmortwasteland`, `xmasgiza` → `stgizavsrxmas`. Targets must exist in `data/map-registry.json`. An unmapped title gets `map_key: null` and no map-page chip.
 
-### Eligibility funnel (strict partition of the sheet's rows; order matters)
+### Eligibility funnel
 
-roster-complete → commanders parse as `A vs B` (names de-duped per side, commander stripped from own thug list) → even teams with 2-4 thugs/side (3v3 / 4v4 / 5v5 only) → no participant doubles as a straggler → winner is one of the two commanders → duration present (any length; the ≥ 240s floor was dropped on 2026-11-08, so `x_short` is 0) → exact-dup dedup → **overlap pairing** (ours supersedes) → excluded-name filter (unpaired rows only — paired rows always become `overlaps[]` jogger entries). Overlap pairing: our matches within ±1 day (F9 dates are US-local vs our UTC ids), map title-stem match OR alias-resolved registry key == our raw map-file stem, commander pair equal by Steam64 set (keyname-set fallback), greedy one-to-one by participant-name Jaccard ≥ 0.4.
+The gates run in order, and their counters partition `rows_total`:
+
+1. Both rosters present (`x_no_rosters`).
+2. Commanders parse as `A vs B` (`x_bad_cmdr_parse`). Names are de-duplicated per side, and a commander in their own thug list is dropped from it.
+3. Even teams with 2-4 thugs a side, so 3v3 / 4v4 / 5v5 (`x_uneven`, `x_size`).
+4. No participant is also a straggler (`x_straggler`).
+5. Feed only: no late joiners (`x_late_joiner`).
+6. The winner is a commander (`x_winner`).
+7. A duration of any length (`x_nodur`). `MIN_DURATION_SEC` is 0, so `x_short` never fires.
+8. Exact duplicates dropped (`x_exact_dup`).
+9. Overlap pairing, ours supersedes (`g7_overlap`). A paired row always becomes an `overlaps[]` entry, excluded names or not.
+10. Excluded names (`x_excluded_name`).
+
+Pairing takes our matches within ±1 day (F9 dates are US-local, our ids UTC) with the same commander pair by Steam64 set (keyname set as fallback), then pairs greedily one to one at participant-name Jaccard ≥ 0.4. Sheet rows also need a matching map: equal title stems, or the alias-resolved registry key equal to our map-file stem. Feed games accept the same map or a duration within 30 s at Jaccard ≥ 0.6, closest duration first.
 
 ### `data/external/f9_ledger.json` (merged, schema 2)
 
-`{schema_version: 2, provenance: {<the sheet's provenance>, feed: {url, page, section: "vsr", sha256, game_count}}, funnel: {<sheet counters>}, duels: [...], overlaps: [...], excluded: {by_name}, feed_funnel: {...}, feed_excluded: {by_name}, held: [...]}`. Written each run by the pipeline with no wall-clock stamps. With no feed games, `duels` / `overlaps` / `funnel` / `excluded` equal `f9_sheet_ledger.json` exactly (the freeze gate). Feed entries carry `source: "feed"` and `key` (the feed's own `<date key>/<map key>`); sheet entries carry no `source`. `held[]` lists feed games whose commander does not resolve to a Steam64 (`reason: "unresolved_commander"`, `unresolved: [names]`); they are not rated until an alias lands in `f9_name_map.json`. `feed_funnel` adds `x_late_joiner`, `x_sheet_duplicate` and `held` to the sheet's buckets and partitions the feed-era games.
+`{schema_version: 2, provenance: {<the sheet's provenance>, feed: {url, page, section: "vsr", sha256, game_count}}, funnel: {<sheet counters>}, duels: [...], overlaps: [...], excluded: {by_name}, feed_funnel: {...}, feed_excluded: {by_name}, held: [...]}`
+
+Written every run with no wall-clock stamps. With no feed games, `duels` / `overlaps` / `funnel` / `excluded` equal `f9_sheet_ledger.json` exactly (the freeze gate). Feed entries carry `source: "feed"` and `key` (the feed's `<date key>/<map key>`). Sheet entries carry no `source`. `held[]` lists feed games whose commander has no Steam64 (`reason: "unresolved_commander"`, `unresolved: [names]`), unrated until an alias lands in `f9_name_map.json`. `feed_funnel` partitions the feed-era games with the sheet's buckets plus `x_late_joiner`, `x_sheet_duplicate` (a spreadsheet game under a new key) and `held`.
 
 | Field | Meaning |
 |---|---|
-| `duels[].row` | Stable id: the spreadsheet row (2-1310) or a feed row (1311 and up, from `f9_row_ids.json`). The `f9:<row>` sentinel in ladder fields and the `matches/?match=f9-<row>` link derive from it. |
-| `duels[].date` | `YYYY-MM-DD` (day precision — the ledger has no timestamps). |
-| `duels[].map_title` / `map_key` | Verbatim F9 title + resolved registry key (`null` when unknown to the registry). |
-| `duels[].size` / `duration_sec` | `"3v3" \| "4v4" \| "5v5"`, seconds (always present; any length). |
+| `duels[].row` | Stable id: the spreadsheet row (2-1310) or a feed row (1311 and up, from `f9_row_ids.json`). The `f9:<row>` ladder sentinel and the `matches/?match=f9-<row>` link derive from it. |
+| `duels[].date` | `YYYY-MM-DD`. The ledger has no timestamps. |
+| `duels[].map_title` / `map_key` | F9's title verbatim and the resolved registry key (`null` when unknown). |
+| `duels[].size` / `duration_sec` | `"3v3" \| "4v4" \| "5v5"`, and seconds (always present, any length). |
 | `duels[].commanders.{1,2}` | `{name (F9 spelling), steam64 (str \| null)}`. |
-| `duels[].thugs.{1,2}[]` | Same shape; even lengths guaranteed. |
-| `duels[].winner_side` | `1 \| 2` (always set — winner-not-a-commander rows were dropped). |
-| `duels[].factions.{1,2}` | `"ISDF" \| "Hadean" \| "Scion" \| null` (normalized from the sheet's `I.S.D.F` spellings). |
-| `overlaps[]` | `{f9_row, match_id, jaccard, f9_winner_name, our_team (1\|2\|null), our_decided_by_at_import}` — dual-recorded games excluded from the duel feed; powers the adjudication jogger hint (`--adjudicate-f9` widens candidacy to these ids even in the grandfathered v1/v2 proto era). Display-only: the operator remains the final authority, and host-cancelled matches keep Cancelled. **Batch adjudication (2026-09-17):** the 50 unclear hints passing the pre-registered six-gate rule (jaccard 1.0, duration ≤ 120s, two-sided pairing uniqueness) were applied mechanically by the one-shot `scripts/apply_f9_adjudications.py` under a rule-level operator ratification — entries carry `note: "auto-applied from F9bomber ledger row <N> (…)"` in `data/match_outcome_adjudications.json` (the undo handle); the 6 gate-failing hints stay unclear permanently. Same-id dual recordings rate exactly one VSR-C duel via the `matches_skipped_duplicate_recording` guard. Full rule + results: the decision memo's batch-adjudication addendum. |
+| `duels[].thugs.{1,2}[]` | Same shape. Even lengths guaranteed. |
+| `duels[].winner_side` | `1 \| 2`, always set. |
+| `duels[].factions.{1,2}` | `"ISDF" \| "Hadean" \| "Scion" \| null`, normalized from spellings like `I.S.D.F`. |
+| `overlaps[]` | `{f9_row, match_id, jaccard, f9_winner_name, our_team (1\|2\|null), our_decided_by_at_import}`: dual-recorded games, kept out of the duel feed. They supply the adjudication jogger hint, and `--adjudicate-f9` widens candidacy to these ids even in the v1/v2 proto era. Display-only: the operator stays the final authority, and host-cancelled matches keep Cancelled. Feed overlaps add `duration_gap_sec` (F9 time minus our `duration_sec`), `source: "feed"` and `key`. |
 
-Feed overlaps add `duration_gap_sec` (F9 time minus our `duration_sec`), `source: "feed"` and `key`.
+**Batch adjudication (2026-09-17).** The one-shot `scripts/apply_f9_adjudications.py` applied the 50 unclear hints that passed a pre-registered six-gate rule (Jaccard 1.0, duration gap ≤ 120 s, two-sided pairing uniqueness) under a rule-level operator ratification. Their entries in `data/match_outcome_adjudications.json` carry `note: "auto-applied from F9bomber ledger row <N> (…)"` as the undo handle. The 6 hints that failed stay unclear permanently. Same-id dual recordings rate one VSR-C duel (`matches_skipped_duplicate_recording`). Details: the memo's batch-adjudication addendum.
 
 ### Live-feed files
 
-- `data/external/f9_feed.json` — `{schema_version, source: {url, page, section: "vsr"}, sha256, game_count, games: [...]}`. The normalized `vsr` games in feed order (`key, date, map, commanders, factions, winner, winning_faction, time, team_one, team_two, team_one_straggler, team_two_straggler, late_joiners, cameras, comment`). Rewritten only when the sha of those games changes. A fetch with no `vsr` games, or one that drops more than 10 feed-era games or 2% of all games, is refused and the snapshot stays.
-- `data/external/f9_row_ids.json` — `{schema_version, sheet_last_row: 1310, rows: {<key>: <row>}}`. Sticky like `player_slugs.json`: seeded once by matching the 1,309 spreadsheet rows to feed keys on content, new games get 1311 and up, and a renamed key keeps its row when date, map, commanders and duration match.
-- `data/external/f9_sheet_audit.json` — frozen, written once by `import_f9_ledger.py --audit`: one row per spreadsheet row with its content and fate (`rated` / `matched` + `match_id` / `excluded` + `reason`), the funnel, and the 50 outcomes applied on Sept 17. Not on the CI output list.
-- `data/external/f9_pull_log.json` — `{schema_version, pulls: [...]}`, append-only. An entry is added only when a run changed something: `{id, at, kind: "pull", sha256, first, added, removed, edited, rated, unrated, matched, held, released}`. A refused fetch adds `{kind: "refused", reason, sha256}` once per refused sha.
-- `data/processed/f9_audit.json` — rebuilt every run for the `/f9/` page: feed counts, the feed funnel, one row per feed-era game with its fate, F9 edits to spreadsheet rows that are ignored, F9 winners that disagree with our decided matches, and how many sheet duels VSR-C rates now. No timestamps.
-- `data/processed/f9_games.json` — `{schema_version, source, games: [...], matched: {<row>: <match_id>}}`. `games[]` is every F9 duel VSR-C actually rated: `{id: "f9-<row>", row, date, map_title, map_key, size, duration_sec, commanders: {1,2: {name, steam64, faction}}, thugs, winner_side, source}`. `matched` maps rows to the recording that holds them, so a superseded `?match=f9-<row>` link forwards. Read by the match list and the F9 game view (`js/app.js`, `js/community-match.js`).
-- `data/processed/f9_latest.json` — `{schema_version, source, games: [...]}`: the newest four `f9_games.json` games, newest first, same game shape. Read by the home page's Latest matches card (`js/landing.js`) while its F9 toggle is on, so the home page never loads the full list.
-- `matches.json` `f9_row` — present on a recording F9 also logged (rating overlaps plus a display-only pairing pass over F9 rows that failed the gates). Drives the picker's "F9" tag and the banner's "F9 Match Log" link. Display only.
+- `data/external/f9_feed.json`: `{schema_version, source: {url, page, section: "vsr"}, sha256, game_count, games: [...]}`, the normalized `vsr` games in feed order (`key, date, map, commanders, factions, winner, winning_faction, time, team_one, team_two, team_one_straggler, team_two_straggler, late_joiners, cameras, comment`). Rewritten only when those games' sha changes. A failed fetch keeps it. A fetch with no `vsr` games, or one dropping more than 10 feed-era games or 2% of all games, is refused.
+- `data/external/f9_row_ids.json`: `{schema_version, sheet_last_row: 1310, rows: {<key>: <row>}}`, sticky like `player_slugs.json`. Seeded once by matching the 1,309 spreadsheet rows to feed keys on content. New games get 1311 and up, and a renamed key keeps its row when date, map, commanders and duration match.
+- `data/external/f9_sheet_audit.json`: frozen, written once by `import_f9_ledger.py --audit`. One row per spreadsheet row with its fate (`rated`, `matched` + `match_id`, or `excluded` + `reason`), the funnel, and the 50 outcomes applied on 2026-09-17. Not on the CI output list.
+- `data/external/f9_pull_log.json`: `{schema_version, pulls: [...]}`, append-only. A run that changed something adds `{id, at, kind: "pull", sha256, first, added, removed, edited, rated, unrated, matched, held, released}`. A refused fetch adds `{kind: "refused", reason, sha256}` once per sha.
+- `data/processed/f9_audit.json`: rebuilt every run for `/f9/`. Feed counts, the feed funnel, each feed-era game's fate, ignored F9 edits to spreadsheet rows, F9 winners that disagree with our decided matches, and how many sheet duels VSR-C rates now. No timestamps.
+- `data/processed/f9_games.json`: `{schema_version, source: {name, url, page}, games: [...], matched: {<row>: <match_id>}}`. `games[]` is every F9 duel VSR-C rated, by date: `{id: "f9-<row>", row, date, map_title, map_key, size, duration_sec, commanders: {1,2: {name, steam64, faction}}, thugs, winner_side, source}` with `source` `"sheet"` or `"feed"`. `matched` forwards a superseded `?match=f9-<row>` link to its recording. Read by the match list and the F9 game view (`js/app.js`, `js/community-match.js`).
+- `data/processed/f9_latest.json`: `{schema_version, source, games: [...]}`, the newest four games, newest first. The home page's Latest matches card (`js/landing.js`) reads it while its F9 toggle is on.
+- `matches.json` `f9_row`: on recordings F9 also logged (rating overlaps plus a display-only pairing pass over rows that failed the gates). Drives the picker's "F9" tag and the banner's "F9 Match Log" link to [F9bomber's log](https://bz2stats.us/pages/vsr.html). Display only.
 
 ### `data/external/f9_community.json` (display-only rollups)
 
-Rebuilt every run from the merged duels (`generated_at` is null; `sources` carries the sheet and feed shas).
+Rebuilt every run from the merged duels. `generated_at` is null and `sources` carries the sheet and feed shas.
 
-`{schema_version: 1, provider: {name, url}, generated_at, duel_count, date_range, play_dates: ["YYYY-MM-DD", ...], thug_records: [{steam64|null, name, team_wins, team_losses, games}], commander_records: [{…, wins, losses, games}], faction_stats: {i/e/f: {picks, wins}}, maps: [{map_key|null, title, games}]}`. `play_dates` is one calendar day per gated duel, in ledger order, with no clock time (the sheet's `Time` column is match length). Overlap rows are already absent. The All Matches Meta weekday and month charts read it; the hour chart does not. Consumers (all 404-safe, all crediting `F9bomber` → `https://f9bomber.com`): the player-page Overview community-record strip (`js/player.js` — copy states **team outcomes, not a skill rating**; never a VSR-T input), the All Matches → Meta **Community Ledger** card (`js/app.js` `renderF9CommunityCard()` — deliberately separate from picker-scoped `faction_stats`), and the per-map Matches figure (`js/maps.js` — `play_count` adds these games to recorded `match_count`; the split and the F9bomber credit live on that stat's tooltip; `match_count` itself stays recorded sessions).
+`{schema_version: 1, provider: {name, url}, generated_at, duel_count, date_range, play_dates: ["YYYY-MM-DD", ...], thug_records: [{steam64|null, name, team_wins, team_losses, games}], commander_records: [{…, wins, losses, games}], faction_stats: {i/e/f: {picks, wins}}, maps: [{map_key|null, title, games}]}`
 
-### VSR-C surface changes (schema 3)
+`play_dates` is one sorted calendar day per rated duel (the sheet's `Time` column is match length, not a clock time). Overlap rows are already absent. Every consumer is 404-safe and credits F9bomber with a link to `https://f9bomber.com`:
 
-`elo_commander_current.json` gains `k_external_scale`, `external_duels_rated`, `external_skipped_overlap_runtime`, `external_provider {name, url} | null`, and per-rating `duels_external`; `elo_commander_history.json` duels gain `source: "f9" | "telemetry"` (+ `external_row`, `map` on externals). Headline W-L-D and `matches_commanded_rated` INCLUDE external duels (rating and record tell the same story); `rated_match_count` stays telemetry-only. Full mechanics: `DEVELOPER_GUIDE.md` §13.12 v3.
+- the player page's Overview community-record strip (`js/player.js`), whose copy says **team outcomes, not a skill rating**. Never a VSR-T input.
+- the Meta page's **F9 stats** pill (card "F9bomber's stats", `renderF9Card()` in `js/meta.js`), kept apart from recorded `faction_stats`. `play_dates` also feed the Meta weekday, month and weekly charts, not the hour chart.
+- the per-map Matches figure (`js/maps.js`): `play_count` adds these games to recorded `match_count`, and the stat's tooltip carries the split and the credit.
 
-### VSR-C ladder eligibility (schema 4)
+### VSR-C fields for external duels
 
-Display-only ranked-ladder gate. Ratings, K, and duel history are unchanged (`vtsr_c` remains comparable with schema 3). A commander occupies a ranked `#` when `duels_with_telemetry >= leaderboard_min_v4` (8) **OR** `duels_non_v4 >= leaderboard_min_non_v4` (25). `duels_non_v4` = `matches_commanded_rated − duels_with_telemetry` (F9 ledger + pre-v4 corpus). Everyone else is Unranked (visible, no `#`). Memo: `critique/decisions/vtsr-c-ladder-eligibility.md`.
+`elo_commander_current.json` carries `k_external_scale`, `external_duels_rated`, `external_skipped_overlap_runtime`, `external_provider {name, url} | null` and per-rating `duels_external`. `elo_commander_history.json` duels carry `source: "f9" | "telemetry"`, and externals add `external_row` and `map`. Headline W-L-D and `matches_commanded_rated` include external duels, so rating and record tell the same story. The top-level `rated_match_count` stays telemetry-only. Mechanics: `DEVELOPER_GUIDE.md` §13.12 v3.
+
+History: VSR-C schema 3 added these fields.
+
+### VSR-C ladder eligibility
+
+Display-only. Ratings, K and duel history are unchanged. `leaderboard_eligible` (a ranked `#`) needs `duels_with_telemetry >= leaderboard_min_v4` (8) **or** `duels_non_v4 >= leaderboard_min_non_v4` (25), and the commander must be globally active and command-recent. `duels_non_v4` = `matches_commanded_rated − duels_with_telemetry` (F9 ledger plus the pre-v4 corpus). Everyone else is Unranked (visible, no `#`). Memo: `critique/decisions/vtsr-c-ladder-eligibility.md`.
 
 | Field | Type | Description |
 |---|---|---|
-| `leaderboard_min_v4` | int | Proto-v4 telemetry-duel bar for a ranked `#`. UI reads this; do not hardcode. |
-| `leaderboard_min_non_v4` | int | Older-game bar (F9 + pre-v4 corpus) for a ranked `#`. |
+| `leaderboard_min_v4` | int | Proto-v4 telemetry-duel bar. The UI reads it, so do not hard-code it. |
+| `leaderboard_min_non_v4` | int | Older-game bar (F9 plus pre-v4 corpus). |
 | `ratings[].duels_non_v4` | int | Rated duels that are not v4 telemetry. Partition of `matches_commanded_rated`. |
-| `ratings[].leaderboard_eligible` | bool | May occupy a ranked `#`. Schema 5 also requires globally active **and** command-recent. Does not change the rating. |
+| `ratings[].leaderboard_eligible` | bool | May hold a ranked `#`. Does not change the rating. |
 
-### VSR inactivity threshold (schema 5 on VSR-C; no VSR-T schema bump)
+History: VSR-C schema 4 added the duel bars and schema 5 the activity conditions. `vtsr_c` stays comparable across both.
 
-Display-only. Ratings and history files are unchanged (`elo_history.json` byte-identical; commander `duels[]` unchanged). Helper: `scripts/inactivity.py`. Memo: `critique/decisions/vtsr-inactivity-threshold.md`. Appearances = corpus `leaderboard[]` **or** gated F9 `duels[]` (commanders and thugs). `corpus_latest_date` stays the newest corpus match. Lookup miss / never seen → `inactive` + command `stale` (empty `last_seen_date`). Never-commanded *but seen as a thug* → `command_status: "active"`.
+### Inactivity clocks
+
+Display-only. Ratings and history are unchanged (`elo_history.json` byte-identical, commander `duels[]` unchanged). Helper: `scripts/inactivity.py`. Memo: `critique/decisions/vtsr-inactivity-threshold.md`. An appearance is a corpus `leaderboard[]` row or a rated F9 `duels[]` entry (commanders and thugs). A player the lookup misses is `inactive` with command `stale` (empty `last_seen_date`). One seen only as a thug is `command_status: "active"`. `elo_current.json` and `elo_commander_current.json` both carry the global fields.
 
 | Field | Type | Description |
 |---|---|---|
-| `inactivity_window_days` | int | Shared 90-day any-appearance window vs `corpus_latest_date`. |
-| `comeback_games_required` | int | 3 games (global) / 3 command games (VSR-C stale comeback). |
-| `corpus_latest_date` | ISO date | Newest corpus match. Clocks are **not** wall-clock. |
-| `command_stale_window_days` | int | VSR-C only. 90-day commander grace while still thugging. |
+| `inactivity_window_days` | int | Shared 90-day any-appearance window back from `corpus_latest_date`. |
+| `comeback_games_required` | int | 3 games (global), or 3 command games (VSR-C stale comeback). |
+| `corpus_latest_date` | ISO date | Newest corpus match. The clocks never use wall-clock time. |
+| `command_stale_window_days` | int | VSR-C only. 90-day commander grace while the player still thugs. |
 | `ratings[].inactive_status` | `"active"` \| `"inactive"` \| `"returning"` | Global clock. |
-| `ratings[].command_status` | `"active"` \| `"stale"` \| `"returning"` | VSR-C only. Never-commanded-but-seen → `active`. |
+| `ratings[].command_status` | `"active"` \| `"stale"` \| `"returning"` | VSR-C only. |
+
+History: VSR-C schema 5. VSR-T had no schema bump.
+
+### History
+
+- 2026-11-28 (ledger schema 2): continuous feed via `scripts/f9_feed.py`. The September import was frozen as `f9_sheet_ledger.json`, and `f9_ledger.json` became the merged result.
+- 2026-11-08: the 240 s duration floor was dropped, so `x_short` reads 0.
+- 2026-09-13 (ledger schema 1): one-time spreadsheet import by `scripts/import_f9_ledger.py`.
+
+---
 
 ## 16. Match Video Links (YouTube VOD Sync)
 
-Human-curated, tool-assisted mapping from dashboard **match seconds** onto YouTube **video seconds**, so any timestamped surface can emit `https://www.youtube.com/watch?v=<id>&t=<sec>s`. Videos arrive days/weeks after a match is processed and come from multiple channels, so this is never automatic discovery.
+`data/external/match_videos.json` maps dashboard **match seconds** onto YouTube **video seconds**, so any timestamped surface can link `https://www.youtube.com/watch?v=<id>&t=<sec>s`. Videos arrive days or weeks after a match and come from several channels, so an operator maps each one with a tool. Nothing is discovered automatically.
 
-**Posture** (mirrors the F9 ledger + adjudication stores):
-
-- **Zero pipeline interaction.** No `PIPELINE_VERSION` / `match.schema_version` / `ELO_SCHEMA_VERSION` bump. The mapping lives in its own committed file, never in per-match JSON.
-- **Operator is final authority.** `scripts/map_match_video.py` proposes; a human verifies spot-check links and signs off (`verified: true`).
-- **Display-only, corpus-adjacent, picker-unaware, 404-safe** on every consumer. Rating-inert **by construction**.
-- **Forbidden consumers:** `scripts/process_stats.py`, `scripts/elo.py`, `scripts/elo_commander.py`, `js/all-matches-aggregator.js` (gated by `_investigation/check_match_videos.py`).
+- **No pipeline interaction.** No `PIPELINE_VERSION` / `match.schema_version` / `ELO_SCHEMA_VERSION` bump. The mapping lives in its own committed file, never in per-match JSON.
+- **The operator is the final authority.** `scripts/map_match_video.py` proposes, and a human checks the spot-check links and signs off (`verified: true`).
+- **Display-only**, picker-unaware and 404-safe everywhere. Rating-inert by construction.
+- **Forbidden consumers:** `scripts/process_stats.py`, `scripts/elo.py`, `scripts/elo_commander.py`, `js/all-matches-aggregator.js` (gate `_investigation/check_match_videos.py`).
 - **Credit every channel** wherever a link renders.
 
 ### Time-base contract
 
-- Wire ticks are per-match at `match.tick_rate` Hz (never hardcoded). Canonical match seconds: `match_sec = (tick − match.tick_range[0]) / match.tick_rate`. This is the displayed match clock (kill feed, `fmtMatchClock`, `positioning.trail.t`).
-- Mapping = ordered rate-1.0 segments `{video_sec, match_sec, duration_sec}`. For a target `T` inside `[match_sec, match_sec + duration_sec)`: `video_t = video_sec + (T − match_sec)` → `&t=${Math.floor(video_t)}s`. An **uncut** video is exactly one segment. YouTube `&t=` is integer seconds.
-- HUD Mission Time may differ from the tick base by a constant `MISSION_CLOCK_SKEW_SEC` (module constant in `scripts/map_match_video.py`, currently **0.0** — measured on the Egypt × `2sLbGfx3rXQ` reference pair). Anchors convert as `anchor_match_sec = ocr_mission_sec − MISSION_CLOCK_SKEW_SEC`. The stored segments already fold the skew in.
-- Mission clock parses as `(\d{1,3}):(\d{2})` (matches past 99 minutes exist).
+- Ticks run at `match.tick_rate` Hz (never hard-coded). `match_sec = (tick − match.tick_range[0]) / match.tick_rate` is the displayed match clock (kill feed, `fmtMatchClock`, `positioning.trail.t`).
+- A mapping is ordered rate-1.0 segments `{video_sec, match_sec, duration_sec}`. For `T` inside `[match_sec, match_sec + duration_sec)`: `video_t = video_sec + (T − match_sec)`, linked as `&t=${Math.floor(video_t)}s` (YouTube takes integer seconds). An uncut video is one segment.
+- HUD Mission Time may differ from the tick base by `MISSION_CLOCK_SKEW_SEC` (in `scripts/map_match_video.py`, currently **0.0**, measured on the Egypt × `2sLbGfx3rXQ` reference pair). Anchors convert as `anchor_match_sec = ocr_mission_sec − MISSION_CLOCK_SKEW_SEC`, and stored segments already include it.
+- The mission clock parses as `(\d{1,3})[:.](\d{2})`: matches past 99 minutes exist, and OCR often reads the colon as a period.
 
 ### `data/external/match_videos.json`
 
-`{schema_version: 1, matches: {<match_id>: [entry, ...]}}`. Array per match so multiple POVs/channels coexist. Written by `scripts/map_match_video.py` (atomic temp-file + rename, `sort_keys=True`); safe to hand-edit. The operator inbox is `data/external/match_video_queue.json` (`schema_version: 1`, match id → channel key → URL string or `{url, offset?, anchor?, force_identity?, notes?}`); `scripts/process_match_videos.py` syncs new pairs into this store. The frontend reads only `match_videos.json`.
+`{schema_version: 1, matches: {<match_id>: [entry, ...]}}`, an array per match so several POVs and channels coexist. `scripts/map_match_video.py` writes it (atomic temp-file rename, `sort_keys=True`), and it is safe to hand-edit. The operator inbox `data/external/match_video_queue.json` (`schema_version: 1`, match id → channel key → URL or `{url, offset?, anchor?, force_identity?, notes?}`) feeds `scripts/process_match_videos.py`, which syncs new pairs into the store. The frontend reads only `match_videos.json`.
 
 | Field | Meaning |
 |---|---|
-| `video_id` / `url` | YouTube id; `url` embeds it. Unique within a match's array. |
+| `video_id` / `url` | YouTube id, embedded in `url`. Unique within a match's array. |
 | `title` | yt-dlp title. |
-| `channel.{name,url}` | yt-dlp `channel` + `channel_url` (CLI-overridable). Never empty `name`. |
-| `pov_steam64` | Whose cockpit this is (`--pov` resolved against the match roster); `null` when unknown. |
+| `channel.{name,url}` | yt-dlp `channel` + `channel_url` (CLI-overridable). `name` is never empty. |
+| `pov_steam64` | Whose cockpit this is (`--pov` resolved against the roster), `null` when unknown. |
 | `uploaded_at` | `YYYY-MM-DD` from yt-dlp `upload_date`. |
 | `video_duration_sec` | yt-dlp duration. |
-| `mapping_kind` | `"uncut"` (single OCR-fit segment) \| `"edited"` (multi-segment) \| `"manual"` (operator `--anchor` / `--offset`). |
-| `segments[]` | `{video_sec, match_sec, duration_sec}` sorted by `match_sec`. Non-overlapping in **both** match space and video space; `duration_sec > 0`; `0 ≤ match_sec` and `match_sec + duration_sec ≤` manifest `duration_sec + 30` (end-screen slack). The union of segment match-ranges is the video's **coverage**. |
-| `anchors[]` | Audit trail of (video_sec, mission_time, match_sec, offset_sec) readings that produced the segments. |
-| `identity_check` | Roster-name OCR (or visual) evidence. Hard gate at map time; `--force-identity` logs a note. |
-| `kill_check` | Advisory HUD vs pipeline kill-counter comparison (`status`: `ok` / `warn` / `missing`). Never fails a write — the engine scoreboard may count kills the pipeline excludes (v2.9 pilot-victim). |
-| `verified` / `verified_at` | Operator clicked the QA `&t=` links and signed off. Frontend prefers verified entries. |
+| `mapping_kind` | `"uncut"` (single OCR-fit segment) \| `"edited"` (several segments) \| `"manual"` (operator `--anchor` / `--offset`). |
+| `segments[]` | `{video_sec, match_sec, duration_sec}` sorted by `match_sec`. No overlap in match or video space, `duration_sec > 0`, `0 ≤ match_sec`, and `match_sec + duration_sec ≤` manifest `duration_sec + 30` (`ENDSCREEN_SLACK_SEC`). The union of segment match ranges is the video's **coverage**. |
+| `anchors[]` | Audit trail of the (video_sec, mission_time, match_sec, offset_sec) readings behind the segments. |
+| `identity_check` | Roster-name OCR (or visual) evidence. A hard gate at map time. `--force-identity` overrides it and logs a note. |
+| `kill_check` | Advisory HUD vs pipeline kill-count comparison (`status`: `ok` / `warn` / `missing`). Never blocks a write: the in-game scoreboard can count kills the pipeline drops, such as pilot victims. |
+| `verified` / `verified_at` | The operator clicked the QA `&t=` links and signed off. The frontend prefers verified entries. |
 | `tool_version` | Writer version (currently `1`). |
-| `notes` | Free-text (force-identity, visual calibration, etc.). |
+| `notes` | Free text (force-identity, visual calibration). |
 
-**Gap / coverage semantics (frontend):** `js/video-links.js` `linkForMatchSec(matchId, sec)` walks videos (verified first, then coverage desc, then `uploaded_at`) and returns the first covering segment. If `sec` falls in a trimmed gap of an otherwise-covering video, it snaps **forward** to the next segment start within `GAP_SNAP_MAX_SEC = 90` and marks `approx: true` (tooltip: "moment trimmed in VOD — nearest kept footage"); otherwise `null`.
+**Gaps and coverage.** `js/video-links.js` `linkForMatchSec(matchId, sec)` walks the videos (verified first, then coverage, then `uploaded_at`) and returns the first covering segment. When `sec` falls in a trimmed gap of a covering video, it snaps forward to the next segment start within `GAP_SNAP_MAX_SEC = 90` and marks `approx: true` (tooltip: "moment trimmed in VOD — nearest kept footage"). Otherwise it returns `null`.
 
-**Reference pair:** match `2026-09-13T02-32-33` (Egypt, 1503 s, tick_rate 20) × F9bomber `2sLbGfx3rXQ` (1577 s, uploaded 2026-09-14). Visual Mission Time vs video time is 1:1 from `0:05@5` through `18:48@1128`; `MISSION_CLOCK_SKEW_SEC = 0.0`. POV Steam64 `76561198026325621` (F9bomber).
+**Reference pair:** match `2026-09-13T02-32-33` (Egypt, 1503 s, tick_rate 20) × F9bomber `2sLbGfx3rXQ` (1577 s, uploaded 2026-09-14). Visual Mission Time tracks video time 1:1 from `0:05@5` through `18:48@1128`, so `MISSION_CLOCK_SKEW_SEC = 0.0`. POV Steam64 `76561198026325621` (F9bomber).
 
 ### Operator tool
 
-Standalone, **not pipeline-invoked** (`scripts/import_f9_ledger.py` precedent). Operator-only deps: `yt-dlp`, `opencv-python`, `easyocr`, `numpy`, plus an `ffmpeg` binary on PATH (`imageio-ffmpeg` is an accepted bundled fallback). Typical:
+Standalone, not pipeline-invoked. Operator-only dependencies: `yt-dlp`, `opencv-python`, `easyocr`, `numpy`, and an `ffmpeg` binary on PATH (`imageio-ffmpeg` is an accepted bundled fallback). Typical:
 
 ```
 python scripts/process_match_videos.py
@@ -3905,15 +3822,15 @@ python scripts/map_match_video.py --match … --video … --offset 0 --force-ide
 python scripts/map_match_video.py --self-test
 ```
 
-`--dry-run` prints the would-be JSON. `--debug-frames` dumps annotated frames to gitignored `_investigation/output/video_sync/<match>/<video_id>/`.
+`--dry-run` prints the would-be JSON. `--yes` signs off without a TTY. `--debug-frames` dumps annotated frames to the gitignored `_investigation/output/video_sync/<match>/<video_id>/`.
 
 ### Frontend
 
-`js/video-links.js` → `window.VTVideoLinks` (`ensureLoaded` / `videosFor` / `linkForMatchSec` / `linkForTick`). 404-safe sentinel `window.__vtMatchVideos`. Surfaces: match-banner Watch VOD (dropdown when multiple videos), kill-feed + snipe-feed row icons, storyline key-moments rail, Build Order Log hover icons, 3D replay HUD Watch button, picker **Has VOD** facet (`hasVod` on `pickerState`, URL `?vod=`, no storage-key bump), player-page match-log VOD column. CSS: `.vt-video-link` / `.vt-video-chip` in `css/vtstats-theme.css`.
+`js/video-links.js` exposes `window.VTVideoLinks` (`ensureLoaded` / `videosFor` / `linkForMatchSec` / `linkForTick`) and the 404-safe sentinel `window.__vtMatchVideos`. Surfaces: match-banner Watch VOD (a dropdown for several videos), kill-feed and snipe-feed row icons, the Storyline key-moments rail, Build Order Log hover icons, the 3D replay HUD Watch button, the picker **Has VOD** facet (`hasVod` on `pickerState`, URL `?vod=`, no storage-key bump), and the player-page match-log VOD column. CSS: `.vt-video-link` / `.vt-video-chip` in `css/vtstats-theme.css`.
 
 ### `data/external/youtube.json`
 
-Gallery catalog written by `scripts/process_youtube.py` from `data/external/youtube_inbox.txt`. `schema_version: 1`. Display-only. Not telemetry, not in per-match JSON, not in contributions, not a rating input. The page at `/youtube/` reads this file and does not call YouTube except for hotlinked thumbnails. A match link is `videos[].match.id`, present only when that `video_id` is already in `match_videos.json`.
+Gallery catalog written by `scripts/process_youtube.py` from `data/external/youtube_inbox.txt`. `schema_version: 1`. Display-only: not telemetry, not in per-match JSON or contributions, not a rating input (gate `scripts/check_youtube_catalog.py`). The `/youtube/` page reads this file and calls YouTube only for hotlinked thumbnails. A match link is `videos[].match.id`, present only when that `video_id` is already in `match_videos.json`.
 
 | Field | Description |
 |---|---|
@@ -3924,69 +3841,75 @@ Gallery catalog written by `scripts/process_youtube.py` from `data/external/yout
 | `upload_date` | `YYYY-MM-DD` from yt-dlp. Never used as the day the game was played. |
 | `duration_sec` | yt-dlp duration, or null. |
 | `recording_date` | Play date from that channel's extractor, else the inbox hint. |
-| `commanders[]` | `{name, steam64, slug, faction, winner?}`. Faction is ISDF, Hadean, or Scion. A linked match replaces the hint with `team_factions`. `winner` is true only for the commander on `match.winner.team` when that team is 1 or 2. |
+| `commanders[]` | `{name, steam64, slug, faction, winner?}`. Faction is ISDF, Hadean, Scion or null. A linked match replaces the hint with `team_factions`. `winner` is true only for the commander on `match.winner.team` when that team is 1 or 2. |
 | `map.{raw,title,slug}` | `slug` is a map-registry key when the title resolves. |
 | `match.id` | Present only after the HUD check wrote this video into `match_videos.json`. |
 | `inbox_hint` | The CSV fields that last built the row, so a rerun can see a changed hint. |
 
+---
+
 ## 17. Weapons Lab shooting range (display-only)
 
-Not telemetry. Not in the pipeline cache key. Built by standalone scripts, consumed only by the Weapons Lab Shooting range tab (`?tab=range`).
+Two asset indexes for the Weapons Lab Shooting range (the page's default tab, `?tab=range`). Standalone scripts build them. They are not telemetry and not in the pipeline cache key. The Game Explorer (`js/explorer/combat.js`) also reads the textures and geometry in `data/fx/index.json`.
 
 ### `data/fx/index.json`
 
-`python scripts/build_fx_assets.py`. `schema_version: 1`.
+Built by `python scripts/build_fx_assets.py` (`--force` rewrites existing outputs). `schema_version: 1`. Paths in `file` are relative to `data/`.
 
 | Field | Description |
 |---|---|
-| `weapons` | VSR-scope weapon stems the extract walked (123). The walk also follows the separate ODFs each weapon names — dispensed mines and payloads, the leader round, charge-level ordnances, a popper's second stage, non-inlined `xpl*` explosions (`named_refs`, the same set `js/fx/weapon-profile.js` `profileAssets` preloads). |
-| `textures` | stem → `{file, source, credit}`. PNG under `data/fx/textures/`, longest side ≤ 256. |
-| `geometry` | stem → `{file, kind}`. `kind: "model"` points at an existing `data/models/geometry/*.glb`. `kind: "fx"` is a mesh written to `data/fx/geometry/`. |
-| `sounds` | stem → `{file}` under `data/audio/`. Clips already vendored are not rewritten. |
-| `credits` | Workshop packs that supplied art (`id`, `name`, `url`). Forgotten Enemies packs are credited on the tab. |
-| `missing` | Stems referenced but not found. `missing.geometry` is the unbaked `shotGeometry` list; textures and sounds for the VSR scope are empty. |
+| `weapons` | Weapon stems the extract walked: the VSR scope (about 123) plus every other named weapon the VSR armories do not sell. The walk also follows each weapon's separate ODFs (mines, payloads, leader rounds, charge ordnances, popper stages, non-inlined `xpl*` explosions) and `file.section` render references, matching `profileAssets` in `js/fx/weapon-profile.js`. |
+| `textures` | stem → `{file, source, credit}`. `file` is `fx/textures/<stem>.png`, longest side ≤ 256. `credit` is the Workshop pack id, or `null` for base-game art. |
+| `geometry` | stem → `{file, kind}`. `kind: "model"` points at an existing `models/geometry/<stem>.glb`. `kind: "fx"` is a mesh written to `fx/geometry/<stem>.glb` and also carries `source` and `credit`. |
+| `sounds` | stem → `{file, vendored}` under `audio/`. `vendored: true` means the clip was already in `data/audio/` and was not rewritten. A copied clip adds `source`. |
+| `credits` | Workshop packs that supplied art (`id`, `name`, `url`). The Shooting range credits every one, the Forgotten Enemies: Remastered packs among them. |
+| `missing` | `{textures, geometry, sounds}`: stems referenced but not found. `missing.geometry` is unbaked meshes. Missing textures and sounds all belong to non-VSR weapons. |
 
 ### Cockpits (`data/models/cockpits/` + `data/models/index.json`)
 
-`python scripts/object-render/convert_msh.py --cockpits`. Index `schema_version` 18 → 19, additive `models[].cockpit`:
+`python scripts/object-render/convert_msh.py --cockpits` bakes each model's ODF `cockpitName` mesh and adds `models[].cockpit` to the models index (present from index `schema_version` 19). Models with no cockpit mesh omit it.
 
 | Field | Description |
 |---|---|
 | `stem` | Cockpit mesh stem (`ivtank_cockpit`). |
-| `file` | `data/models/cockpits/<stem>.glb`. |
-| `center` | Bbox center in the GLB, meters, informational. The mesh origin is the pilot's eye (the range parents it to the camera unshifted); `ivtank_cockpit` measures about `[0, 0.03, -1.14]` because the frame extends forward of the eye. |
+| `file` | `<stem>.glb`, relative to `data/models/cockpits/`. |
+| `center` | Bbox center in the GLB, meters, informational. The mesh origin is the pilot's eye, so the range parents it to the camera without subtracting this. `ivtank_cockpit` measures about `[0, 0.03, -1.14]` because the frame extends forward of the eye. |
 | `scale` | ODF `cockpitScale`, else 1. |
-| `bankClips` | `forward` / `neutral` / `reverse` when the ODF declares them. The baked meshes do not carry those clips. |
+| `bankClips` | `forward` / `neutral` / `reverse` when the ODF declares them (`animNameCockpit*`). The baked meshes rarely carry those clips, and the range does not play them. |
 
-`data/models/cockpits/index.json` is the same map keyed by model geometry stem, which is what the range fetches. Models with no cockpit mesh omit the field.
+`data/models/cockpits/index.json` holds the same entries under `models`, keyed by model geometry stem, which is what the range fetches.
 
-## 18. VSR-1v1 Outputs (`elo_1v1_current.json` + `elo_1v1_history.json`)
+---
 
-Pipeline-emitted by [scripts/elo_1v1.py](../scripts/elo_1v1.py) after VSR-C on every `process_stats.py` run. A separate plain-Elo ladder over **recorded** true 1v1s (exactly one non-campod leaderboard row per side, any length, decided winner; draws are not rated since schema 2). It reads nothing from `elo_history.json` or `data/external/`, and nothing in VSR-T / VSR-C / the aggregator / the Balonce Meter reads it. **Corpus-wide, picker-unaware**, not in the cache key. Algorithm: [DEVELOPER_GUIDE.md §13.15](../DEVELOPER_GUIDE.md). Memo: `critique/decisions/vtsr-1v1-ladder.md`.
+## 18. VSR-1v1 Outputs
+
+[scripts/elo_1v1.py](../scripts/elo_1v1.py) writes `elo_1v1_current.json` and `elo_1v1_history.json` after VSR-C on every `process_stats.py` run. It is a separate plain-Elo ladder over recorded 1v1s: exactly one non-campod leaderboard row per side, any length, and a recorded team winner. It reads nothing from `elo_history.json` or `data/external/`, and VSR-T, VSR-C, the aggregator and the Balonce Meter never read it (gate `_investigation/check_1v1_separation.py`). Corpus-wide and picker-unaware, not in the cache key. Algorithm: [DEVELOPER_GUIDE.md §13.15](../DEVELOPER_GUIDE.md). Memo: `critique/decisions/vtsr-1v1-ladder.md`.
+
+Consumers, all 404-safe: the ELO page `1v1` pill, the player page, the per-match Elo tab's `#section-match-elo-1v1` and the For you tab (`js/match-you.js`). The site hides VSR-1v1 and VSR-2v2 while `SMALL_FORMAT_RATINGS_VISIBLE` in `js/vtsr-display.js` is false, so no page fetches them. The pipeline still writes all four files.
 
 Both files share a header:
 
 | Field | Description |
 |---|---|
-| `schema_version` | `ELO_1V1_SCHEMA_VERSION` (1). |
+| `schema_version` | `ELO_1V1_SCHEMA_VERSION` (2). |
 | `computed_at` | UTC stamp of the run. |
-| `source` | Always `"recorded"` (no external ledger). |
-| `anchor` / `k_base` / `k_floor` / `provisional_prior` / `provisional_threshold` / `logistic_scale` | Elo constants (1500 / 40 / 20 / 5 / 5 / 400). Each game uses one K: the mean of both players' scheduled values. |
-| `min_duration_sec` | Duration gate (0 = off; was 240 until 2026-11-08). |
+| `source` | Always `"recorded"`. |
+| `anchor` / `k_base` / `k_floor` / `provisional_prior` / `provisional_threshold` / `logistic_scale` | Elo constants (1500 / 40 / 20 / 5 / 5 / 400). Each game uses one K, the mean of both players' scheduled values (40 falling to 20 over their first 5 games), so every game is zero-sum. |
+| `min_duration_sec` | Length gate. 0, so off. |
 | `leaderboard_min_games` | Display-only: rated 1v1s needed for a ranked `#` (5). |
 | `inactivity_window_days` / `comeback_games_required` / `corpus_latest_date` | Shared global activity clock (90 / 3), recorded corpus only. |
 | `one_v_one_matches_seen` | Matches with exactly one non-campod player per side. |
 | `duels_rated` | Games rated. |
-| `skipped_void` / `skipped_short` / `skipped_cancelled` / `skipped_draw` / `skipped_undetermined` / `skipped_duplicate_recording` | Why the other 1v1s were not rated. They partition `one_v_one_matches_seen − duels_rated`. `skipped_draw` is schema 2: draws are not rated. |
+| `skipped_void` / `skipped_short` / `skipped_cancelled` / `skipped_draw` / `skipped_undetermined` / `skipped_duplicate_recording` | Why the other 1v1s were not rated. They partition `one_v_one_matches_seen − duels_rated`. `skipped_undetermined` also counts a game whose two sides resolve to the same player. |
 
 `elo_1v1_current.json` adds `ratings[]`, sorted by `rating` descending:
 
 | Field | Description |
 |---|---|
-| `name` / `steam64` | Identity (Steam64-keyed; alias-pinned names). |
+| `name` / `steam64` | Identity, keyed by Steam64 (alias-pinned names). |
 | `rating` | Current 1v1 rating. |
-| `games` / `wins` / `losses` / `draws` / `win_pct` | Rated 1v1 record. |
-| `peak` / `peak_at` / `peak_date` | Highest rating, the match id where it was set, and its date. |
+| `games` / `wins` / `losses` / `draws` / `win_pct` | Rated 1v1 record. `draws` is always 0 because draws are not rated. |
+| `peak` / `peak_at` / `peak_date` | Highest rating, the match id where it was set, and that match's date. |
 | `last_match_id` / `last_1v1_date` / `last_delta` | Most recent rated 1v1 (date as `YYYY-MM-DD`) and its change. |
 | `win_history` | Last 10 rating changes (sparkline). |
 | `provisional` | Fewer than 5 rated 1v1s. |
@@ -4000,34 +3923,36 @@ Both files share a header:
 | `match_id` / `date` | The recorded match. |
 | `map` / `map_file` | Registry-resolved title and raw `.bzn`. |
 | `duration_sec` | Match length. |
-| `factions` | `{"1": name, "2": name}` from `match.team_factions` (display only; no faction term). |
-| `decided_by` / `adjudicated` / `outcome` | Winner provenance; `outcome` is `team1` or `team2` (`draw` only in schema-1 files). |
+| `factions` | `{"1": name, "2": name}` from `match.team_factions`. Display only, no faction term. |
+| `decided_by` / `adjudicated` / `outcome` | Winner provenance. `outcome` is `team1` or `team2`. |
 | `players` | `{"1": {...}, "2": {...}}`, each `{steam64, name, before, after, delta, expected, k, score}`. The two `expected` values sum to 1, both sides carry the same `k`, and the two `delta` values sum to 0. |
+
+History: v2 (`ELO_1V1_SCHEMA_VERSION` 2) stopped rating draws, which had scored 0.5 each. No draw had been rated, so no rating moved, and only schema-1 files carry `outcome: "draw"`. On 2026-11-08 the 240 s minimum length was removed with no schema bump.
 
 ---
 
-## 19. VSR-2v2 Outputs (`elo_2v2_current.json` + `elo_2v2_history.json`) and `match_format`
+## 19. VSR-2v2 Outputs and `match_format`
 
-Pipeline-emitted by [scripts/elo_2v2.py](../scripts/elo_2v2.py) after VSR-1v1 on every `process_stats.py` run. There are three separate ladders, each walked over strict 2v2s (two commanders, each with one thug):
+[scripts/elo_2v2.py](../scripts/elo_2v2.py) writes `elo_2v2_current.json` and `elo_2v2_history.json` after VSR-1v1 on every `process_stats.py` run. It walks three separate ladders over recorded strict 2v2s (two commanders, each with one thug, all four active):
 
-- **VSR-2v2C**: the commanders, rated on win/loss.
-- **VSR-2v2T (win/loss)**: the thugs, rated on win/loss in the same walk as 2v2C.
-- **VSR-2v2T (performance)**: thug against thug on `enemy_dealt` share.
+- **VSR-2v2C** (`commander`): the commanders, rated on win/loss.
+- **VSR-2v2T win/loss** (`thug_wl`): the thugs, rated on win/loss in the same walk as 2v2C.
+- **VSR-2v2T performance** (`thug_perf`): thug against thug, scored on each thug's share of the two thugs' `personal.enemy_dealt`.
 
-All three use **recorded games only**. F9bomber's 2v2 rows were removed by operator decision (memo amendment, 2026-10-27), and the module reads neither `elo_history.json` nor `data/external/`. Nothing in VSR-T, VSR-C, VSR-1v1, the aggregator or the Experimental tab reads these files. **Corpus-wide, picker-unaware**, not in the cache key. Algorithm: [DEVELOPER_GUIDE.md §13.16](../DEVELOPER_GUIDE.md). Memo: `critique/decisions/vtsr-2v2-ladders.md`.
+All three use recorded games only. The module reads neither `elo_history.json` nor `data/external/`, and VSR-T, VSR-C, VSR-1v1, the aggregator and the Players hub Trends pane (`js/players-tab.js`) never read these files. Consumers (hidden with VSR-1v1, §18): the ELO page `2v2c` / `2v2t` pills, the player page's `#vt-player-2v2`, `#section-match-elo-2v2`, the Outcome card's 2v2 branch (`js/balonce-meter.js`) and Tools Balonce 2v2 mode. Corpus-wide and picker-unaware, not in the cache key. Algorithm: [DEVELOPER_GUIDE.md §13.16](../DEVELOPER_GUIDE.md). Memo: `critique/decisions/vtsr-2v2-ladders.md`.
 
 ### 19.1 `match_format` (manifest + contributions)
 
-`scripts/match_format.py::classify_format()` stamps every `matches.json` entry and every `match_contributions.json` entry. The shape counts non-campod leaderboard rows per side (slots 1-5 / 6-10).
+`scripts/match_format.py::classify_format()` stamps every `matches.json` entry and every `match_contributions.json` entry. It counts non-campod leaderboard rows per side (slots 1-5 / 6-10).
 
 | Value | Meaning |
 |---|---|
 | `1v1` | One player per side (VSR-1v1). |
-| `2v2` | Two per side, each side's commander among them, all four active: no `is_low_activity` row and no `is_zero_damage` thug (VSR-2v2). |
+| `2v2` | Two per side, one commander (`is_commander`) and one thug on each, all four active: no `is_low_activity` row and no `is_zero_damage` thug (VSR-2v2). |
 | `team` | At least 3 per side and at least 6 total (VSR-T, VSR-C). |
 | `other` | Every other shape (2v1, 3v1, 3v2, 4v2, 1v0, an inactive 2v2). Rated by no ladder. |
 
-This field is for display and filtering only (the picker's Format facet, `?fmt=`, and the Experimental tab's recorded-game filter). It is never a rating input. Readers treat a missing stamp as `other`. Each ladder still applies its own outcome and void gates; every ladder needs a recorded team winner, and match length is not a gate. The main ladder's own side-size rule is `elo_current.json` `min_per_side` (3) / `matches_excluded_short_side` (exclusion reason `short_side`).
+Display and filtering only, never a rating input: the match picker's Format facet and the Players hub format filter (both `?fmt=`), `career_stats[].format_counts`, and the Trends pane, which counts a game only when it is `team`. A missing stamp reads as `other`. Each ladder still applies its own void and outcome gates. Every ladder needs a recorded team winner, and match length is not a gate. The main ladder's side-size rule is `elo_current.json` `min_per_side` (3) / `matches_excluded_short_side` (exclusion reason `short_side`).
 
 ### 19.2 Shared header
 
@@ -4035,19 +3960,19 @@ Both files carry this header:
 
 | Field | Description |
 |---|---|
-| `schema_version` | `ELO_2V2_SCHEMA_VERSION` (4: only games with a recorded team winner rate on any of the three ladders; 3 added laid-mine damage; schema 1 also carried F9 rows). Ratings across these versions are not comparable. |
+| `schema_version` | `ELO_2V2_SCHEMA_VERSION` (4). Ratings from different versions are not comparable. |
 | `computed_at` | UTC stamp of the run. |
-| `anchor` / `k_base` / `k_floor` / `provisional_prior` / `provisional_threshold` / `logistic_scale` | Elo constants (1500 / 40 / 20 / 5 / 5 / 400), shared by all three ladders. Each role uses one K per game: the mean of both players' scheduled values. |
+| `anchor` / `k_base` / `k_floor` / `provisional_prior` / `provisional_threshold` / `logistic_scale` | Elo constants (1500 / 40 / 20 / 5 / 5 / 400), shared by all three ladders. Each role uses one K per game, the mean of both players' scheduled values (40 falling to 20 over their first 5 games in that ladder). |
 | `lambda` | Thug-gap weight in the win/loss walk (1.0). |
-| `min_duration_sec` | Duration gate (0 = off; was 240 until 2026-11-08). |
+| `min_duration_sec` | Length gate. 0, so off. |
 | `leaderboard_min_games` | Display-only: games in that ladder needed for a ranked `#` (5). |
 | `inactivity_window_days` / `comeback_games_required` / `corpus_latest_date` | Shared global activity clock (90 / 3), recorded corpus only. |
-| `two_v_two_shape_seen` | Recorded matches whose `match_format` is `2v2`. |
-| `games_rated` | Games in `games[]`. Every one has a recorded winner, so the win/loss walk always rates it; the performance duel rates it unless both thugs dealt 0. |
-| `wl_games_rated` | Win/loss walk games. |
+| `two_v_two_shape_seen` | Recorded matches with the 2v2 shape (two non-campod rows per side, one commander and one thug each), counted before the activity check. An inactive 2v2 counts here and in `skipped_inactive_player`, though its `match_format` is `other`. |
+| `games_rated` | Games in `games[]`. Each has a recorded winner, so the win/loss walk rates every one. The performance duel rates it unless both thugs dealt 0. |
+| `wl_games_rated` | Win/loss walk games (equal to `games_rated`). |
 | `perf_games_rated` | Performance duels rated. |
-| `skipped_void` / `skipped_short` / `skipped_cancelled` / `skipped_draw` / `skipped_undetermined` / `skipped_inactive_player` / `skipped_duplicate_recording` / `skipped_identity_collision` | Why a recorded 2v2-shaped match was not rated. `skipped_draw` / `skipped_undetermined` (schema 4) are draws and games with no recorded winner; they rate on none of the three ladders (schema 4 replaced the old `wl_skipped_undetermined`, when the performance duel still rated them). `identity_collision` means the four seats did not resolve to four distinct players. |
-| `perf_skipped_no_damage` | Recorded games where both thugs dealt 0, so no performance duel. |
+| `skipped_void` / `skipped_inactive_player` / `skipped_short` / `skipped_cancelled` / `skipped_draw` / `skipped_undetermined` / `skipped_duplicate_recording` / `skipped_identity_collision` | Why a 2v2-shaped match was not rated, checked in that order. Draws and games with no recorded winner rate on none of the three ladders. `identity_collision` means the four seats did not resolve to four distinct players. |
+| `perf_skipped_no_damage` | Rated games where both thugs dealt 0, so no performance duel. |
 
 ### 19.3 `elo_2v2_current.json`: `ladders`
 
@@ -4058,36 +3983,46 @@ Both files carry this header:
 | `name` / `steam64` | Identity, keyed by Steam64 (alias-pinned names). |
 | `rating` | Current rating in that ladder. |
 | `games` | Games rated in that ladder. |
-| `wins` / `losses` / `draws` / `win_pct` | The player's **team** record on determined games. On `thug_perf` this is shown as context only; it does not drive that rating. |
+| `wins` / `losses` / `draws` / `win_pct` | The player's team record in that ladder's games. `win_pct` is `null` with no decided games, and `draws` is always 0. On `thug_perf` the record is context only and does not drive the rating. |
 | `peak` / `peak_at` / `peak_date` | Highest rating, the game id where it was set, and its date. |
-| `last_game_id` / `last_2v2_date` / `last_delta` | Most recent game in that ladder and its change. |
+| `last_game_id` / `last_2v2_date` / `last_delta` | Most recent game in that ladder (date as `YYYY-MM-DD`) and its change. |
 | `win_history` | Last 10 rating changes (sparkline). |
 | `provisional` | Fewer than 5 games in that ladder. |
 | `leaderboard_eligible` | Display-only: `games >= 5` and globally active. |
 | `inactive_status` / `days_since_last_match` / `last_seen_date` / `comeback_games_remaining` | Activity clock fields from `scripts/inactivity.py`. |
-| `beat_expected` / `mean_score` | `thug_perf` only: duels where the damage share beat the expectation, and the mean share. |
+| `beat_expected` / `mean_score` | `thug_perf` only: duels where the damage share beat the expected score, and the mean share. |
 
 ### 19.4 `elo_2v2_history.json`: `games[]`
 
-Chronological.
+Chronological (by day, then start time, then match id).
 
 | Field | Description |
 |---|---|
 | `game_id` / `match_id` | The match id (both fields carry it). |
 | `source` | Always `"recorded"`. |
 | `date` | ISO timestamp of the match. |
-| `decided_by` / `outcome` / `adjudicated` | Winner provenance. `outcome` is `team1` or `team2` (schema 4; earlier files also carry `draw` or `null`). |
-| `wl` | Win/loss walk: `{expected {"1","2"}, score {"1","2"}, k_commander, k_thug, lambda}`. Always present since schema 4. |
+| `decided_by` / `outcome` / `adjudicated` | Winner provenance. `outcome` is `team1` or `team2`. |
+| `wl` | Win/loss walk: `{expected {"1","2"}, score {"1","2"}, k_commander, k_thug, lambda}`. Present on every game. |
 | `perf` | Performance duel: `{expected {"1","2"}, score {"1","2"}, k}`, where `score` is each thug's `enemy_dealt` share. `null` when both thugs dealt 0. |
 | `map` / `map_file` / `duration_sec` / `factions` | Display context (no faction term). |
-| `sides` | `{"1": {commander, thug}, "2": {...}}`. Each `commander` is `{steam64, name, wl {before, after, delta}, enemy_dealt, combat_share}`. Each `thug` is `{steam64, name, wl {...}, enemy_dealt, perf {before, after, delta}}`. `wl` / `perf` are absent when that part did not rate. `combat_share` is the commander's share of the side's enemy damage, recorded but not scored. Within each role the two sides' deltas sum to 0. |
+| `sides` | `{"1": {commander, thug}, "2": {...}}`. Each `commander` is `{steam64, name, wl {before, after, delta}, enemy_dealt, combat_share}`. Each `thug` is `{steam64, name, wl {...}, enemy_dealt, perf {before, after, delta}}`, and `perf` is absent when the game had no performance duel. `combat_share` is the commander's share of the side's enemy damage, recorded but not scored, and `null` when the side dealt none. Within each role the two sides' deltas sum to 0. |
 
+### History
 
-## 20. Joint Model Outputs (`elo_joint_current.json` + `elo_joint_history.json`) and the test ledger
+- v4 (`ELO_2V2_SCHEMA_VERSION` 4, 2026-11-08): a game rates only with a recorded team winner. Draws no longer score 0.5, the performance duel skips undecided games, and `skipped_undetermined` replaced `wl_skipped_undetermined`. Pre-v4 performance peaks are not comparable, and older files carry `outcome` `draw` or `null`.
+- 2026-11-08 (no schema bump): the 240 s minimum length was removed.
+- v3 (`ELO_2V2_SCHEMA_VERSION` 3): the performance duel reads `enemy_dealt` with laid-mine damage (`match.schema_version` 35). Pre-v3 peaks are not comparable where that game was the peak (max |Δ| 0.05).
+- v2 (`ELO_2V2_SCHEMA_VERSION` 2, 2026-10-27): F9bomber's 2v2 rows were removed by operator decision (memo amendment), along with their per-row and header F9 fields. Ratings are not comparable with schema 1.
 
-Emitted by [scripts/elo_joint.py](../scripts/elo_joint.py) in its own soft-fail block after VSR-2v2 (needs numpy; skipped with a warning without it). **Forensic**: the joint commanding-and-fighting model feeds no published rating. It is being tested against today's win formula under [critique/decisions/joint-skill-model.md](../critique/decisions/joint-skill-model.md). Full derivation: [DEVELOPER_GUIDE.md §13.17](../DEVELOPER_GUIDE.md). Corpus-wide, picker-unaware, not in the pipeline cache key (both filenames in the `load_cache_index()` skip set). Every UI consumer is 404-safe. Forbidden consumers: `scripts/elo.py`, `scripts/elo_commander.py`, `scripts/elo_1v1.py`, `scripts/elo_2v2.py`, `js/all-matches-aggregator.js`.
+---
 
-Skills are in **logit units**, not rating points. `P(team 1 wins) = logistic(C1 − C2 + mean F of team 1's fighters − mean F of team 2's fighters)`, where a side's fighters are its thugs plus its commander.
+## 20. Joint Model Outputs and the test ledger
+
+[scripts/elo_joint.py](../scripts/elo_joint.py) `compute_joint()` writes `elo_joint_current.json` and `elo_joint_history.json` in its own soft-fail block after VSR-2v2 (needs numpy, skipped with a warning without it). The joint commanding-and-fighting model is forensic: it fits every rated team game and every [F9bomber](https://f9bomber.com) ledger duel, feeds no published rating, and is on test against today's win formula under [critique/decisions/joint-skill-model.md](../critique/decisions/joint-skill-model.md). Full derivation: [DEVELOPER_GUIDE.md §13.17](../DEVELOPER_GUIDE.md).
+
+Corpus-wide and picker-unaware, not in the pipeline cache key (both filenames are in the `load_cache_index()` skip set). `js/balonce-meter.js` reads both, 404-safe, for the `New model (in testing)` preview line, whose "What is this?" link opens the ELO page's Upcoming tab (`js/elo-upcoming.js`). That tab reads only `validation_summary.json` (`latest_detail.joint_model`, §11), never these two files, and shows no per-player skill. Forbidden consumers (gate `_investigation/check_joint_separation.py`): `scripts/elo.py`, `scripts/elo_commander.py`, `scripts/elo_1v1.py`, `scripts/elo_2v2.py`, `js/all-matches-aggregator.js`.
+
+Each player has a commanding skill `C` and a fighting skill `F` per calendar quarter, in logit units rather than rating points. `P(team 1 wins) = logistic(C1 − C2 + mean F of team 1's fighters − mean F of team 2's fighters)`, where a side's fighters are its thugs plus its commander.
 
 ### 20.1 `elo_joint_current.json`
 
@@ -4095,50 +4030,50 @@ Skills are in **logit units**, not rating points. `P(team 1 wins) = logistic(C1 
 |---|---|
 | `schema_version` | `1`. |
 | `status` | Always `"forensic"`. |
-| `config_hash` | 16-character hash of the frozen settings. Equals the hash in the memo (gate `_investigation/check_joint_config.py`). |
-| `config` | The frozen settings: `beta` (damage loading), `tau_c` / `tau_f` (prior spreads), `step_c_year` / `step_f_year` (random-walk steps), `sigma_offset`, `block_months` (3), `origin_year`, `epsilon`, `min_damage_sec`, `length_bands_min`, and the `noise` table. |
-| `computed_at` | Wall-clock time of the run. |
+| `config_hash` | 16-character hash of the frozen settings (`6b38185d5538c351`). Equals the hash in the memo (gate `_investigation/check_joint_config.py`). Changing any setting restarts the test. |
+| `config` | The frozen `DEFAULT_CONFIG`: `beta` (damage loading), `tau_c` / `tau_f` (prior spreads), `step_c_year` / `step_f_year` (random-walk steps), `sigma_offset`, `block_months` (3), `origin_year` (2025), `epsilon`, `min_damage_sec`, `length_bands_min`, and the `noise` table. |
+| `computed_at` | UTC stamp of the run. |
 | `games` / `recorded_games` / `damage_rows` / `parameters` / `blocks` | Size of the fit: all duels, recorded duels, damage rows, fitted parameters, calendar blocks. |
 | `current_block` | Label of the newest block (for example `2026Q4`). `ratings[]` are that block's skills. |
-| `elo_points_per_unit` | 173.72 (`400 / ln 10`). A display helper for commanding skill; fighting skill gets its display scale at a switch. |
+| `elo_points_per_unit` | 173.7178 (`400 / ln 10`). A display helper for commanding skill. Fighting skill gets its display scale only if the model is switched in. |
 | `commander_offset_mean` | Group mean of the commander damage offset (how much less a commander's damage row reads than a thug's at the same fighting skill). |
-| `duels_refit` | Duels refitted this run. 0 when nothing new was played. |
-| `test` | The switch test's state, stamped from the ledger: `{status, freeze_date, duels, looks_at, next_look}`. `status` is `not_started`, `running`, `passed`, `withdrawn` or `ended`. The preview line shows only on `running` and `passed`. |
+| `duels_refit` | Duels refitted this run. 0 when nothing new was played. `process_stats.py --force` discards the previous history and refits every duel. |
+| `test` | The switch test's state, stamped from the ledger: `{status, freeze_date, duels, looks_at, next_look}`. `status` is `not_started`, `running`, `passed`, `withdrawn` or `ended` (§20.3). The preview line shows only on `running` and `passed`. |
 | `ratings[]` | One row per player, sorted by `f` descending. |
 | `ratings[].steam64` / `name` | Identity. `steam64` is `null` for F9 ledger players with no resolved Steam64. |
 | `ratings[].f` / `f_sd` | Fighting skill and its uncertainty (from the curvature of the fit). |
 | `ratings[].c` / `c_sd` | Commanding skill and its uncertainty. `null` for a player who has never commanded. |
 | `ratings[].commander_offset` | This player's commander damage offset. Present only for players with a commander damage row. |
-| `ratings[].games` / `games_recorded` / `duels_commanded` / `last_date` | Sample sizes and the date of the player's newest game in the fit. |
+| `ratings[].games` / `games_recorded` / `duels_commanded` / `last_date` | Games as a fighter (all, then recorded only), duels commanded, and the date of the player's newest game in the fit. |
 
 ### 20.2 `elo_joint_history.json`
 
-Walk-forward. One row per duel from the first recorded match on; earlier F9 duels are in the fit and get no row.
+Walk-forward. One row per duel from the first recorded match on. Earlier F9 duels are in the fit and get no row.
 
 | Field | Description |
 |---|---|
 | `schema_version` / `status` / `config_hash` | As above. |
 | `first_row_index` | Index, in the commander history's duel order, of the first row. |
-| `duels[].match_id` / `source` / `external_row` / `date` / `block` | Identity. `source` is `telemetry` or `f9`; `external_row` is the F9 sheet row. |
+| `duels[].match_id` / `source` / `external_row` / `date` / `block` | Identity. `source` is `telemetry` or `f9`, `external_row` is the F9 sheet row, `date` is `YYYY-MM-DD` and `block` the quarter label. |
 | `duels[].outcome` | `team1` or `team2`. |
 | `duels[].expected` | The model's win chance for team 1, from the fit on all earlier games. |
 | `duels[].damage_rows` | Damage rows this duel contributed. |
 | `duels[].teams{"1","2"}.commander` | `{steam64, name, c_before, c_after, f_before, f_after}`. `*_before` is read from the fit on all earlier games, `*_after` from the fit that includes this duel. |
 | `duels[].teams{"1","2"}.thugs[]` | `{steam64, name, f_before, f_after}`. |
-| `duels[].chain` | Digest of every input up to and including this duel. A row is reused on the next run only while its digest is unchanged. |
+| `duels[].chain` | Digest of the settings and every input up to and including this duel. A row is reused on the next run only while its digest is unchanged. |
 | `duels[].complete` | `true` once `*_after` is filled. |
 
-`expected` equals `logistic` of the row's own `*_before` skills (gate `_investigation/check_joint_parity.mjs`). A refit moves players who did not play by a fraction of a point, so a player's `f_after` on one row and `f_before` on their next row can differ slightly. Per-match changes must be read as that row's own `after − before`.
+`expected` equals `logistic` of the row's own `*_before` skills (gate `_investigation/check_joint_parity.mjs`). A refit moves players who did not play by a fraction of a point, so a player's `f_after` on one row and `f_before` on their next row can differ slightly. Read per-match changes as that row's own `after − before`.
 
 ### 20.3 `data/joint_test_ledger.json`
 
-Committed and append-only. Written by `scripts/joint_test.py::append_ledger` from the pipeline.
+Committed and append-only. Written by `scripts/joint_test.py::append_ledger` from the pipeline. A duel is logged once, on the first run that has both its frozen-baseline and live win chances.
 
 | Field | Description |
 |---|---|
 | `schema_version` | `1`. |
-| `freeze_date` | The memo's sign-off date (UTC). Only recorded duels dated strictly after it are logged. `null` before sign-off. |
-| `config_hash` | The joint settings the entries were logged under. A different hash aborts the append: the test has to be restarted. |
-| `entries[]` | `{match_id, date, outcome, p_joint, p_baseline, p_live, logged_at}`. The three win chances for team 1 as first computed: the joint model's, the frozen baseline's (today's formula on the VSR-T rules live at signing, replayed in memory) and the live formula's. Never rewritten. |
+| `freeze_date` | `FREEZE_DATE` in `scripts/joint_test.py`: the memo's sign-off date, `2026-11-26` (UTC). Only recorded duels dated strictly after it are logged. `null` in a ledger written before sign-off. Changing it restarts the test. |
+| `config_hash` | The joint settings the entries were logged under. A different hash aborts the append, and the test has to be restarted. |
+| `entries[]` | `{match_id, date, outcome, p_joint, p_baseline, p_live, logged_at}`. Team 1's win chance as first computed by the joint model, by the frozen baseline (today's VSR-C formula on the VSR-T rules live at signing, `BASELINE_RULES`, replayed in memory) and by the live formula. Never rewritten. |
 
-`scripts/validate_elo.py` §24 scores it (`report.json` `joint_model`, mirrored at `validation_summary.json` `latest_detail.joint_model`): `status`, `duels`, `next_look`, `running {n, gain, gain_se, z, log_loss_joint, log_loss_baseline, log_loss_live, accuracy_joint, accuracy_baseline, calibration_slope, calibration_slope_se}` and `looks[]` (the same figures on the first 200 / 300 / 400 entries, plus `over_confident`, `ahead_of_live`, `passed`, `withdraw`).
+`scripts/joint_test.py::score_ledger` applies the memo's rule at 200, 300 and 400 entries. `scripts/validate_elo.py` §24 reports the result as `report.json` `joint_model`, mirrored at `validation_summary.json` `latest_detail.joint_model`: `status`, `duels`, `next_look`, `looks_at`, `pass_se`, `guard_se`, `withdraw_se`, `running`, `looks[]`, plus `memo`, `model` (the fit's size) and `agreement`. `running` is `{n, gain, gain_se, z, gain_over_live, log_loss_joint, log_loss_baseline, log_loss_live, accuracy_joint, accuracy_baseline, accuracy_live, calibration_slope, calibration_slope_se}`; `accuracy_live` is display only, the rule reads log-loss. Each `looks[]` entry has the same figures on the first 200 / 300 / 400 entries, plus `look`, `over_confident`, `ahead_of_live`, `passed` and `withdraw`. `agreement` (`{available, n, gap_points, gap_share, flip_share}`) covers recorded duels present in both `elo_joint_history.json` and `elo_commander_history.json`: the share where the joint model's win chance and today's VSR-C win chance differ by `gap_points` (10) points or more, and the share where they name different favorites. Descriptive; the test never reads it.
