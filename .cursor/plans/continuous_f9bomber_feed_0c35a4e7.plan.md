@@ -1,6 +1,6 @@
 ---
 name: Continuous F9bomber feed
-overview: Every pipeline run, including every upload processed in Actions, reads F9bomber's live feed at bz2stats.us. It adds only games we did not record and that the September spreadsheet never had, rates them on the first run (a recording uploaded later still replaces its F9 game), and leaves the 509 imported duels exactly as they are. F9 games that count for VSR-C and that we never recorded appear in the match list with a limited view. Recordings F9 also logged keep our data and get an F9 label. All changes are in the vsr.bz repo; the upload server on Render is untouched.
+overview: Every pipeline run, including every upload processed in Actions, reads F9bomber's live feed at bz2stats.us. It adds only games we did not record and that the September spreadsheet never had, rates them on the first run (a recording uploaded later still replaces its F9 game), and leaves the 509 imported duels exactly as they are. F9 games that count for VSR-C and that we never recorded appear in the match list with a limited view. Recordings F9 also logged keep our data and get an F9 label. An unlinked `/f9/` page lists every F9 game read and what happened to it, with the spreadsheet pull in its own frozen section. All changes are in the vsr.bz repo; the upload server on Render is untouched.
 todos:
   - id: split-files
     content: Rename f9_ledger.json to f9_sheet_ledger.json, point the importer and apply_f9_adjudications.py at it, and factor the rollup code out of run_import
@@ -27,7 +27,13 @@ todos:
     content: "js/community-match.js: ?match=f9-<row> view with hero (bz2stats.us link), team panels, Balonce pre-match call, VSR-C strip via VTMatchElo.renderCommunity, every tab kept with a shared greyed 'No telemetry for this match' note + upload.vsr.bz link, forward when superseded"
     status: pending
   - id: f9-links
-    content: Hero chip on recordings F9 also logged; link existing F9 rows on map pages, the ELO ladder and player pages to the community view
+    content: Hero chip on recordings F9 also logged; link existing F9 rows on map pages, the ELO ladder and player pages to the community view; F9bomber entry + intro line in the shared About modal (js/cursor-settings.js)
+    status: pending
+  - id: audit-data
+    content: "Audit data: import_f9_ledger.py --audit writes frozen f9_sheet_audit.json (per-row fates, checked against the sheet ledger); pipeline writes f9_audit.json each run and appends to f9_pull_log.json only on change"
+    status: pending
+  - id: audit-page
+    content: "f9/index.html + js/f9-audit.js + css/f9-audit.css: noindex, unlinked; live feed tiles + row table with fate chips, pull log, frozen historical section"
     status: pending
   - id: verify
     content: Freeze gate, pairing cases, extended check_f9_ledger.py, offline and truncated-feed runs, joint gates, VSR-T byte-identical
@@ -109,13 +115,20 @@ flowchart LR
   - Add the alias `xmasgiza -> stgizavsrxmas` to [data/external/f9_map_aliases.json](data/external/f9_map_aliases.json).
   - Point [scripts/apply_f9_adjudications.py](scripts/apply_f9_adjudications.py) and the importer at the sheet ledger.
   - The VSR-C copy in [js/elo.js](js/elo.js) and [js/player.js](js/player.js) calls F9Stats games "older games". Recent F9 games are not older, so that wording changes.
+- **About modal credit**:
+  - Where: `ensureAboutModal()` in [js/cursor-settings.js](js/cursor-settings.js) builds the one About modal every page uses, including the pre-generated player and map pages. No template bump is needed.
+  - New `aboutEntryHtml` entry, placed right after VTrider's statsgate entry so the two match-data sources sit together:
+    - label "Community match ledger", icon `bi-journal-text`;
+    - name "F9bomber", linking to `https://f9bomber.com`;
+    - description: "Hand-kept log of VSR games: teams, map, time and winner. Games nobody recorded count toward VSR-C." It ends with an inline link to `https://bz2stats.us/pages/vsr.html`.
+  - The intro paragraph becomes: "Recorded match data comes from VTrider's statsgate collector. F9bomber's ledger adds the games nobody recorded."
 
 ## Actions changes (vsr.bz, mirrored into `portal/integration/`)
 
 - **Uploads** already run `process_stats.py`, so each portal upload also checks the feed. No change is needed.
 - **Hourly sweep**: when nothing is queued, the plan job fetches the feed. It starts a run in a new `f9` mode if the sha of the `vsr` games differs from `f9_feed.json`. The `f9` mode runs the pipeline once, like `outcomes`, and publishes with the message `[portal-publish] Update F9bomber community games`. It is not paced. The plan job's sparse checkout adds `scripts/f9_feed.py` and `data/external/f9_feed.json`.
 - **Push trigger**: a push that changes `f9_name_map.json` or `f9_map_aliases.json` also starts an `f9` run, which releases held games once their names resolve.
-- **Output list**: add `^data/external/f9_(feed|ledger|community|row_ids)\.json$`. The sheet ledger, the name map and the map aliases stay off it as curated inputs.
+- **Output list**: add `^data/external/f9_(feed|ledger|community|row_ids|pull_log)\.json$`. The sheet ledger, the name map and the map aliases stay off it as curated inputs.
 - **Merge rules**: `f9_feed.json`, `f9_ledger.json` and `f9_community.json` get `merge=ours`. `f9_row_ids.json` gets `merge=keyedjson`, with [scripts/merge_keyed_json.py](scripts/merge_keyed_json.py) learning its `rows` map and stopping when two keys share a row number.
 - Tests in `portal/tests/test_ci_uploads.py` cover the `f9` mode decision, the sweep trigger and the output list.
 
@@ -146,6 +159,39 @@ The rule: an F9 game gets its own entry only when it counts for VSR-C and we hav
 - **Hero label on our matches**: a recording with `f9_row` shows a chip in the match-info banner beside the VOD link, "F9bomber logged this game too", which opens `https://bz2stats.us/pages/vsr.html` in a new tab.
 - **Existing F9 rows get links**: the map page's Recent matches table (`js/maps.js`), the ELO ladder's F9Stats duel rows (`js/elo.js`) and the player page's F9 rows (`js/player.js`) now open the community view instead of plain text.
 
+## Audit page (`/f9/`)
+
+An unlinked page for you that lists every F9 game we have read, and what happened to each one. Nothing on the site links to it. It carries `noindex,nofollow`, like `_analysis/`, and the repo has no sitemap to keep it out of. Files: `f9/index.html` (standard shell, `<base href="../">`, canonical topnav so you can leave), `js/f9-audit.js` and `css/f9-audit.css`, Bootstrap first, `--kb-*` colors.
+
+- **Data**:
+  - `data/external/f9_sheet_audit.json` is **frozen**. One run of `python scripts/import_f9_ledger.py --audit` writes it from the spreadsheet. That mode records each of the 1,309 rows as one of three fates:
+    - rated duel;
+    - matched to one of our recordings, with match id and Jaccard;
+    - excluded, with the funnel reason: no rosters, uneven, size, straggler, winner, no duration, duplicate or excluded name.
+  - The same file holds the sheet's sha and import date, plus the 50 outcomes applied from F9 on Sept 17 (read from the notes in `match_outcome_adjudications.json`).
+  - The mode writes nothing else. It stops unless its rated and matched sets equal the duels and overlaps in `f9_sheet_ledger.json` exactly. The pipeline never writes this file, and it stays off the CI output list.
+  - `data/processed/f9_audit.json` is rebuilt every run. It holds the feed's `vsr` game count and sha, the feed funnel, and one row per feed game (row, key, date, map, commanders, winner, duration). Each row's fate is one of:
+    - rated (the link is `?match=f9-<row>`);
+    - matched (match id, duration gap, Jaccard);
+    - held for an unknown name;
+    - excluded, with its reason;
+    - sheet-era, skipped because it maps to a sheet row.
+  - It also lists F9's later edits to sheet rows that we ignore (4 today), F9 winners that disagree with our decided matches (2 today), and how many of the 509 sheet duels VSR-C rates right now. It has no timestamps.
+  - New `data/external/f9_pull_log.json` is an append-only log. The pipeline adds an entry only when something changed. An entry records:
+    - the run's UTC time and the new sha;
+    - rows added, removed or edited;
+    - games newly rated;
+    - games newly matched because a recording arrived;
+    - names newly held or released.
+  - A refused fetch is logged once per refused sha, so an hourly sweep cannot fill the log.
+- **Page sections, top to bottom**:
+  1. **Live feed**: summary tiles (games read, sheet-era skipped, rated, matched, held, excluded by reason), the sha, and the date of the last change from the log.
+  2. A table of the feed rows with fate chips (Rated, Matched, Held, Excluded) and a search box. Rated rows open the community view, and matched rows open our match. Disagreements and ignored edits are flagged in their rows.
+  3. **Pull log**, newest first.
+  4. **Historical pull (frozen)**, labelled "Frozen. This section does not change". It shows the spreadsheet name, sha and import date, the funnel, and the 1,309-row table with the same chips. It also lists the 50 outcomes applied from F9, and one live line: how many of these 509 duels VSR-C rates today.
+- **Pipeline**: `process_stats.py` writes `f9_audit.json` after the VSR-C walk, then appends to `f9_pull_log.json` when the derivation differs from the last entry. So every run, upload or sweep that pulls new F9 data updates the page.
+- **CI**: add `f9_pull_log` to the `data/external/f9_*.json` output pattern. `f9_audit.json` is already covered by `data/processed/*.json`. `f9_pull_log.json` gets `merge=keyedjson`, with `merge_keyed_json.py` learning a `pulls` list keyed by `id`.
+
 ## Rating effect today
 
 About 35 new VSR-C duels (36, minus the XMAS-Giza duplicate), all rated on the first run. The 509 sheet duels and VSR-T are unchanged. No `PIPELINE_VERSION`, `ELO_SCHEMA_VERSION` or `CMDR_ELO_SCHEMA_VERSION` bump: no rule changes for existing duels, so ratings stay comparable. The joint model and its frozen baseline see the new games as more data, which [critique/decisions/joint-skill-model.md](critique/decisions/joint-skill-model.md) already allows; the switch test logs recorded duels only.
@@ -163,11 +209,17 @@ About 35 new VSR-C duels (36, minus the XMAS-Giza duplicate), all rated on the f
 - An offline run (`--no-f9-fetch`, and a failed fetch) succeeds on the committed snapshot. A truncated feed is refused, and so is a feed with no `vsr` key.
 - Changing only `stock`, `BZCC-2025-Tournament` or `last_updated` in a test copy of the feed leaves the sha unchanged, writes nothing and starts no sweep run.
 - The existing joint gates and `portal/tests` pass.
+- Audit page:
+  - the `--audit` run refuses to write if its sets differ from the sheet ledger;
+  - a second pipeline run with no feed change adds no pull-log entry and leaves `f9_audit.json` byte-identical;
+  - a test feed edit adds exactly one entry;
+  - `/f9/` loads in light and dark themes, and no page on the site links to it.
+- About modal: the F9bomber entry shows on the home page, `/matches/`, a pre-generated player page and a map page, with both links opening in a new tab.
 - Match list, in a browser: community cards appear mixed by date and disappear with Source set to Recorded only. A recording F9 also logged shows the "F9" tag and the hero chip. `?match=f9-<row>` opens with every tab clickable. Overview and Elo show F9's data, and each of the other panes shows the "No telemetry for this match" note with a working upload.vsr.bz link. A superseded `f9-<row>` link forwards to the recording. Light and dark themes are checked.
 
 ## Docs
 
-An amendment to [critique/decisions/f9-external-duels.md](critique/decisions/f9-external-duels.md) records the feed source, the `vsr`-only rule, the freeze, the feed pairing rule, "rate at once, a recording wins whenever it arrives", and the defaults below. I also update `docs/DATA_DICTIONARY.md` §15 (plus `f9_games.json` and the manifest `f9_row`), `DEVELOPER_GUIDE.md` §13.12 and its URL parameters (`?match=f9-<row>`, `?src=`), the F9 entries in `data-schema.mdc` and `project-overview.mdc`, and two new rows in the `filter-contract.mdc` table.
+An amendment to [critique/decisions/f9-external-duels.md](critique/decisions/f9-external-duels.md) records the feed source, the `vsr`-only rule, the freeze, the feed pairing rule, "rate at once, a recording wins whenever it arrives", and the defaults below. I also update `docs/DATA_DICTIONARY.md` §15 (plus `f9_games.json` and the manifest `f9_row`), `DEVELOPER_GUIDE.md` §13.12 and its URL parameters (`?match=f9-<row>`, `?src=`), the F9 entries in `data-schema.mdc` and `project-overview.mdc`, and two new rows in the `filter-contract.mdc` table. `project-overview.mdc` gets one line on `/f9/` as an unlinked, `noindex` audit page, next to the Playstyle Analysis entry. Its "keep crediting VTrider's statsgate collector" note names the About modal's F9bomber entry as well.
 
 ## Defaults I chose (say if any is wrong)
 
