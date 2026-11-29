@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ELO — VSR</title>
-  <meta name="description" content="The VSR-T thug leaderboard and VSR-C commander ladder, how both ratings work, and how well they predict matches.">
+  <meta name="description" content="The VSR-T thug leaderboard and VSR-C commander ladder, how both ratings work, how well they predict matches, and the new model in testing.">
 
   <link rel="canonical" href="https://vsr.bz/elo/">
 
   <!-- Open Graph. -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="ELO — VSR">
-  <meta property="og:description" content="The VSR-T thug leaderboard and VSR-C commander ladder, how both ratings work, and how well they predict matches.">
+  <meta property="og:description" content="The VSR-T thug leaderboard and VSR-C commander ladder, how both ratings work, how well they predict matches, and the new model in testing.">
   <meta property="og:url" content="https://vsr.bz/elo/">
   <meta property="og:site_name" content="VSR">
 
@@ -25,7 +25,8 @@
   <link rel="stylesheet" href="../css/elo.css">
 
   <!-- KaTeX (vendored): the How-it-works tab renders the annotated
-       equations via the shared js/vtsr-explainers.js module. -->
+       equations via the shared js/vtsr-explainers.js module, and the
+       Upcoming tab renders its formulas through the same module. -->
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
   <script defer src="../vendor/katex/katex.min.js"></script>
 </head>
@@ -203,9 +204,11 @@
             <i class="bi bi-person me-1"></i>1v1
           </button>
         </li>
-        <!-- Explainer pills hidden 2026-10-27. Remove d-none on these four
-             <li>s to put them back on the row. Panes and ?tab= links stay. -->
-        <li class="nav-item d-none" role="presentation">
+        <!-- Explainer pills. How it works, Does it work? and Upcoming sit
+             after this divider. What counts and Commanders & fairness stay
+             d-none (hidden 2026-10-27); their panes and ?tab= links work. -->
+        <li class="nav-item vt-elo-tab-sep" role="presentation" aria-hidden="true"></li>
+        <li class="nav-item" role="presentation">
           <button class="nav-link" id="elo-tab-how-btn" data-bs-toggle="pill"
                   data-bs-target="#elo-tab-how" type="button" role="tab"
                   aria-controls="elo-tab-how" aria-selected="false">
@@ -226,11 +229,18 @@
             <i class="bi bi-shield-check me-1"></i>Commanders &amp; fairness
           </button>
         </li>
-        <li class="nav-item d-none" role="presentation">
+        <li class="nav-item" role="presentation">
           <button class="nav-link" id="elo-tab-accuracy-btn" data-bs-toggle="pill"
                   data-bs-target="#elo-tab-accuracy" type="button" role="tab"
                   aria-controls="elo-tab-accuracy" aria-selected="false">
             <i class="bi bi-clipboard-data me-1"></i>Does it work?
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="elo-tab-upcoming-btn" data-bs-toggle="pill"
+                  data-bs-target="#elo-tab-upcoming" type="button" role="tab"
+                  aria-controls="elo-tab-upcoming" aria-selected="false">
+            <i class="bi bi-hourglass-split me-1"></i>Upcoming
           </button>
         </li>
       </ul>
@@ -422,6 +432,11 @@
       <!-- Tab: Does it work? (lazy; rendered from validation_summary.json). -->
       <div class="tab-pane fade" id="elo-tab-accuracy" role="tabpanel" aria-labelledby="elo-tab-accuracy-btn"></div>
 
+      <!-- Tab: Upcoming (lazy). The joint commanding-and-fighting model in
+           testing, rendered by js/elo-upcoming.js from validation_summary.json
+           (test status, model size, agreement, faction term). -->
+      <div class="tab-pane fade" id="elo-tab-upcoming" role="tabpanel" aria-labelledby="elo-tab-upcoming-btn"></div>
+
     </div>
   </main>
 
@@ -476,6 +491,8 @@
        the dashboard for its methodology modal). -->
   <script src="../js/vtsr-explainers.js"></script>
   <script src="../js/vtsr-display.js"></script>
+  <!-- Upcoming tab content: the joint model explainer (window.VTUpcoming). -->
+  <script src="../js/elo-upcoming.js"></script>
   <script src="../js/elo.js"></script>
 
   <script src="../js/cursor-settings.js"></script>

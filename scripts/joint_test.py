@@ -248,6 +248,7 @@ def score_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
         "looks_at": list(LOOKS),
         "pass_se": PASS_SE,
         "guard_se": GUARD_SE,
+        "withdraw_se": WITHDRAW_SE,
         "looks": [],
         "status": "not_started" if not ledger.get("freeze_date") else "running",
         "next_look": None,
@@ -273,6 +274,9 @@ def score_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
             "log_loss_live": round(sum(ll) / n, 4),
             "accuracy_joint": round(sum(1 for e, y in zip(rows, ys) if (e["p_joint"] > 0.5) == (y == 1.0)) / n, 4),
             "accuracy_baseline": round(sum(1 for e, y in zip(rows, ys) if (e["p_baseline"] > 0.5) == (y == 1.0)) / n, 4),
+            # Display only (the ELO page's Upcoming tab). The pass rule
+            # reads log-loss, never this.
+            "accuracy_live": round(sum(1 for e, y in zip(rows, ys) if (e["p_live"] > 0.5) == (y == 1.0)) / n, 4),
             "gain": round(gain, 4),
             "gain_se": round(se, 4),
             "z": round(gain / se, 2) if se > 0 else 0.0,

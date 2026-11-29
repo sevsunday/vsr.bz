@@ -1485,7 +1485,7 @@
     return B.jointPreviewHtml({
       probT1: res.probT1,
       note,
-      href: '../elo/index.html?tab=accuracy',
+      href: '../elo/index.html?tab=upcoming',
       bsTooltip: false,
     });
   }

@@ -123,7 +123,7 @@ from typing import Any
 # Constants
 # ---------------------------------------------------------------------------
 
-VALIDATOR_VERSION = 13  # v1.13: joint-model switch test (#24)
+VALIDATOR_VERSION = 14  # v1.14: joint-model agreement + faction-term status in the summary
 
 # 2026-10-23 VTSR-C amendment. Confirmation duels are dated strictly after
 # this day. Mirrors elo_commander.ECON_SEMANTICS_AMENDED_ON; the history
@@ -247,8 +247,11 @@ CMDR_LAMBDA_FALLBACK = 1.0
 AXIS_OUTCOME_DECIDED_BY = ("clean_win", "attested", "adjudicated", "contested")
 
 # v1.7 (critique v4) constants. All five new sections are DIAGNOSTIC:
-# they describe the canonical ratings and the corpus, they never change
-# a rating, and none of them feeds validation_summary.json. The one
+# they describe the canonical ratings and the corpus, and they never
+# change a rating. Only #19's promote status reaches
+# validation_summary.json (v1.14, ``latest_detail.faction_term``: verdict,
+# reasons, sample size and the frozen term's out-of-sample deltas, for
+# the ELO page's Upcoming tab); the fits stay in report.json. The one
 # actionable candidate they surface (a faction-advantage term in the
 # VTSR-C expected score) is governed by the pre-registered memo
 # critique/decisions/phase-6-faction-advantage-term.md -- read it before
@@ -2041,7 +2044,61 @@ def metric_joint_model(processed_dir: Path) -> dict[str, Any]:
         except Exception as exc:  # noqa: BLE001
             model = {"available": False, "skipped_reason": str(exc)}
     out["model"] = model
+    out["agreement"] = _joint_agreement(processed_dir)
     return out
+
+
+# v1.14: how far the preview line ("New model (in testing)") sits from the
+# Balonce meter. A difference of this many points of win chance counts as
+# a big gap; the memo quoted the same cut on the back-test.
+JOINT_AGREEMENT_GAP = 0.10
+
+
+def _joint_agreement(processed_dir: Path) -> dict[str, Any]:
+    """Recorded duels carrying both the joint model's walk-forward win
+    chance (``elo_joint_history.json``) and today's VSR-C win chance
+    (``elo_commander_history.json``, the number the meter reproduces).
+    Reports how often they differ by ``JOINT_AGREEMENT_GAP`` or more and
+    how often they name different favorites. Descriptive only; the
+    switch test reads the ledger, never this. Absent-safe."""
+    jpath = processed_dir / "elo_joint_history.json"
+    cpath = processed_dir / "elo_commander_history.json"
+    if not (jpath.exists() and cpath.exists()):
+        return {"available": False, "skipped_reason": "joint or commander history missing"}
+    try:
+        joint_rows = _load_json(jpath).get("duels") or []
+        cmdr_rows = _load_json(cpath).get("duels") or []
+    except Exception as exc:  # noqa: BLE001
+        return {"available": False, "skipped_reason": str(exc)}
+    live: dict[str, float] = {}
+    for d in cmdr_rows:
+        if d.get("source") == "f9" or not d.get("match_id"):
+            continue
+        p = ((d.get("commanders") or {}).get("1") or {}).get("expected")
+        if isinstance(p, (int, float)):
+            live[d["match_id"]] = float(p)
+    n = gap = flip = 0
+    for r in joint_rows:
+        if r.get("source") == "f9":
+            continue
+        pj = r.get("expected")
+        pl = live.get(r.get("match_id") or "")
+        if not isinstance(pj, (int, float)) or pl is None:
+            continue
+        n += 1
+        if abs(float(pj) - pl) >= JOINT_AGREEMENT_GAP - 1e-12:
+            gap += 1
+        if (float(pj) - 0.5) * (pl - 0.5) < 0:
+            flip += 1
+    if not n:
+        return {"available": False, "skipped_reason": "no recorded duel in both histories"}
+    return {
+        "available": True,
+        "n": n,
+        "gap_points": round(JOINT_AGREEMENT_GAP * 100),
+        "gap_share": round(gap / n, 4),
+        "flip_share": round(flip / n, 4),
+    }
 
 
 def metric_cmdr_t_term(
@@ -5684,6 +5741,11 @@ def render_markdown_report(
                          f"({model.get('recorded_games')} recorded), {model.get('damage_rows')} damage rows, "
                          f"{model.get('parameters')} parameters, block {model.get('current_block')}, "
                          f"settings `{model.get('config_hash')}`")
+        agr = jm.get("agreement") or {}
+        if agr.get("available"):
+            lines.append(f"- **Preview vs meter (v1.14, descriptive):** on {agr.get('n')} recorded duels "
+                         f"they differ by {agr.get('gap_points')}+ points in {_fmt_pct(agr.get('gap_share'))} "
+                         f"and name different favorites in {_fmt_pct(agr.get('flip_share'))}")
         run = jm.get("running") or {}
         if run:
             lines.append(f"- **So far (n={run.get('n')}):** gain {_fmt_num(run.get('gain'), 4)} "
@@ -5782,9 +5844,14 @@ def render_json_report(
     ``joint_model`` (#24 -- the switch test's state, read from the
     prediction ledger). Additive; mirrored as
     ``latest_detail.joint_model`` in validation_summary.json.
+    schema_version 16 (v1.14): ``joint_model`` gains ``agreement``
+    (recorded duels where the preview and the meter differ by 10+ points
+    or name different favorites) and ``running.accuracy_live``. #19's
+    promote status is mirrored as ``latest_detail.faction_term`` in
+    validation_summary.json. Additive.
     """
     return {
-        "schema_version":   15,
+        "schema_version":   16,
         "validator_version": VALIDATOR_VERSION,
         "weights":          weights,
         **results,
@@ -5818,6 +5885,32 @@ def render_bootstrap_artifact(bootstrap: dict[str, Any]) -> dict[str, Any]:
 # Tunable without any schema bump.
 DRIFT_WARN_RHO_DROP = 0.03        # pooled Spearman rho
 DRIFT_WARN_CLEANWIN_DROP = 0.05   # clean_win mean-R accuracy (5pp)
+
+def _faction_term_summary(fe: dict[str, Any]) -> dict[str, Any]:
+    """#19's promote status, trimmed for the summary: the verdict and its
+    reasons, the confirmation sample (non-mirror duels after the
+    discovery cutoff) and the frozen term's out-of-sample deltas.
+    ``log_loss_delta`` > 0 and ``accuracy_delta`` > 0 mean the frozen
+    term did better than the canonical prediction. Absent-safe."""
+    if not fe.get("available"):
+        return {"available": False,
+                "skipped_reason": fe.get("skipped_reason") or "faction effect unavailable"}
+    pro = fe.get("promote") or {}
+    conf = (fe.get("fits") or {}).get("confirmation") or {}
+    ft = conf.get("frozen_term") or {}
+    return {
+        "available": True,
+        "verdict": pro.get("verdict"),
+        "reasons": list(pro.get("reasons") or []),
+        "since": fe.get("discovery_cutoff"),
+        "n_confirmation": conf.get("n") or 0,
+        "min_confirmation": pro.get("min_confirmation"),
+        "frozen_points": pro.get("frozen_points") or {},
+        "accuracy_delta": ft.get("accuracy_delta_vs_baseline") if conf.get("fitted") else None,
+        "log_loss_delta": ft.get("log_loss_delta_vs_baseline") if conf.get("fitted") else None,
+        "memo": pro.get("memo"),
+    }
+
 
 VALIDATION_SUMMARY_NAME = "validation_summary.json"
 VALIDATION_SUMMARY_SCHEMA_VERSION = 1
@@ -5979,7 +6072,11 @@ def write_validation_summary(results: dict, processed_dir: Path) -> Path:
             "accuracy_timeline": cwa.get("accuracy_timeline") or [],
             # v1.13: the joint model's switch test (status, duels logged,
             # looks). The preview line and the ELO page read `status`.
+            # v1.14 adds `agreement` (preview vs meter).
             "joint_model": results.get("joint_model") or {},
+            # v1.14: #19's promote status for the ELO page's Upcoming tab
+            # (faction section). The fits stay in report.json.
+            "faction_term": _faction_term_summary(results.get("faction_effect") or {}),
         },
         "history": prev_history,
     }

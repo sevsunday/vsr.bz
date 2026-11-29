@@ -438,58 +438,162 @@
       <p class="mb-0 text-muted small">A commander who also fights well clears the lower bar and goes up.</p>`;
   }
 
-  // Worked example (real numbers from data/processed/elo_history.json,
-  // ELO_SCHEMA_VERSION 22: Domakus 2026-10-09T01-20-18 — before=1946.67,
-  // after=1967.88, delta=+21.21, performance=+0.9509, expected=+0.4320,
-  // K back-solved = 21.21 / (2.5 * 0.5189) = 16.35, so one full point of
-  // surprise is worth K * ELO_RATING_SCALE = 16.35 * 2.5 = 40.9 rating
-  // points — the "about 41" below). Re-read that history entry after any
-  // re-rate; the values shift even though the story doesn't. Gate:
+  // Signed decimal with a real minus sign ("+0.95", "−0.12").
+  function signed(x, digits) {
+    const v = Number(x);
+    if (!Number.isFinite(v)) return '\u2014';
+    const s = Math.abs(v).toFixed(digits);
+    return (v < 0 ? '&minus;' : '+') + s;
+  }
+  // "2026-10-09T01:20:18Z" -> "October 2026".
+  function monthYear(iso) {
+    const d = iso ? new Date(iso) : null;
+    if (!d || Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+  // "2026-10-23" -> "23 Oct 2026".
+  function dayMonthYear(iso) {
+    const d = iso ? new Date(String(iso).slice(0, 10) + 'T00:00:00Z') : null;
+    if (!d || Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+  const num = (x, fallback) => (Number.isFinite(Number(x)) && x !== null ? Number(x) : fallback);
+
+  // Worked example: one real VSR-T game. The ELO page passes the live
+  // elo_history.json entry, so the digits follow every re-rate. Only the
+  // match score, the bar and the verdict are shown: VSR-T is a band, so
+  // the rating itself never appears. The fallback (no entry passed)
+  // quotes the ELO_SCHEMA_VERSION 22 values. Gate:
   // _investigation/check_explainer_examples.mjs.
-  function workedExampleHtml() {
-    return `<p class="mb-2">A real game from October 2026: <strong>Domakus</strong> went from <strong>1946.7</strong> to <strong>1967.9</strong>.</p>
+  const WORKED_EXAMPLE = { match_id: '2026-10-09T01-20-18', name: 'Domakus' };
+  function workedExampleHtml(entry) {
+    const deltas = (entry && Array.isArray(entry.deltas)) ? entry.deltas : [];
+    const row = deltas.find(d => d && d.name === WORKED_EXAMPLE.name
+      && Number.isFinite(d.performance) && Number.isFinite(d.expected));
+    const perf = row ? row.performance : 0.9509;
+    const exp = row ? row.expected : 0.432;
+    const delta = row ? row.delta : 21.21;
+    const best = row
+      ? deltas.every(d => !Number.isFinite(d.performance) || d.performance <= perf)
+      : true;
+    const when = (row && monthYear(entry.match_date)) || 'October 2026';
+    const gap = perf - exp;
+    const barNote = exp >= 0.1 ? 'He was already rated high, so a lot was expected of him.'
+      : exp <= -0.1 ? 'His rating set a low bar for this lobby.'
+        : 'That is close to an average bar.';
+    const D = window.VTSRDisplay;
+    const verdict = D ? D.deltaVerdict(delta) : null;
+    const chip = D ? D.verdictChipHtml(delta, { long: true, bsTooltip: false }) : '';
+    const moved = !verdict ? ''
+      : verdict.key === 'beat' ? ', and his rating went up'
+        : verdict.key === 'below' ? ', and his rating went down'
+          : ', and his rating barely moved';
+    const gapLine = gap >= 0
+      ? `He beat the bar by ${Math.abs(gap).toFixed(2)}`
+      : `He fell short of the bar by ${Math.abs(gap).toFixed(2)}`;
+    return `<p class="mb-2">A real game from ${esc(when)}, played by <strong>${esc(WORKED_EXAMPLE.name)}</strong>:</p>
       <ul class="mb-0">
-        <li>His match score was <strong>+0.95</strong>, the best in the lobby. The scale runs from about &minus;1 to +1, and 0 is an average game.</li>
-        <li>His bar was <strong>+0.43</strong>. He was already rated high, so a lot was expected of him.</li>
-        <li>He beat the bar by 0.52. At his move speed a full point of surprise is worth about 41 rating points, so he gained 21.2.</li>
+        <li>His match score was <strong>${signed(perf, 2)}</strong>${best ? ', the best in the lobby' : ''}. The scale runs from about &minus;1 to +1, and 0 is an average game.</li>
+        <li>His bar was <strong>${signed(exp, 2)}</strong>. ${barNote}</li>
+        <li>${gapLine}${chip ? `, so the game reads ${chip}` : ''}${moved}.</li>
       </ul>`;
   }
 
   // ------------------------------------------------------------------
-  // The commander ladder (VSR-C) — static section for the ELO page's
-  // How tab. Plain copy first: what the duel is, why the thugs matter,
-  // a worked example, the F9bomber games, and the economy read
-  // (recorded, not scored). The KaTeX handicap formula, K, the economy
-  // rule and the ranking gates sit in a collapsed mathDetailsHtml()
-  // block. Worked-example digits are real corpus
-  // numbers (elo_commander_history.json, CMDR_ELO_SCHEMA_VERSION 15,
-  // 2026-08-23T03-25-36 Oldboy: team_handicap.diff=23.67, F9bomber
-  // before 1607.44 expected 0.6895 delta -13.79, mort before 1492.49
-  // expected 0.3105 delta +13.79.
-  // Re-read that duel after any re-rate; the values shift even though
-  // the story doesn't).
-  // Returns '' while KaTeX is still loading (callers render it after
-  // deltaRBlockHtml succeeded, so in practice KaTeX is present).
+  // The commander ladder (VSR-C) — section for the ELO page's How tab.
+  // Plain copy first: what the duel is, why the thugs matter, a worked
+  // example, the F9bomber games, and the economy read (recorded, not
+  // scored). The KaTeX handicap formula, K, the economy rule and the
+  // ranking gates sit in a collapsed mathDetailsHtml() block.
+  //
+  // `live` (optional) = { duel, constants }: the ELO page passes the
+  // pinned duel from elo_commander_history.json and the top-level
+  // constants of elo_commander_current.json, so every number here
+  // follows the latest pipeline run. The thug gap is shown as its effect
+  // on win chance, never as VSR-T points. Without `live` the copy falls
+  // back to the CMDR_ELO_SCHEMA_VERSION 15 values (2026-08-23T03-25-36
+  // Oldboy: team_handicap.diff 23.67, F9bomber before 1607.44 expected
+  // 0.6895 delta -13.79, mort before 1492.49 expected 0.3105 delta
+  // +13.79). Gate: _investigation/check_explainer_examples.mjs.
+  // Returns the formula block empty while KaTeX is still loading.
   // ------------------------------------------------------------------
   // `tail` is optional trusted HTML appended to the closing plain
   // paragraph (the ELO page passes its link to the ladder tab).
-  function commanderLadderHtml(tail) {
+  const CMDR_EXAMPLE = { match_id: '2026-08-23T03-25-36', map: 'Oldboy' };
+  const CMDR_EXAMPLE_FALLBACK = {
+    date: '2026-08-23',
+    outcome: 'team2',
+    commanders: {
+      1: { name: 'F9bomber', before: 1607.44, expected: 0.6895, delta: -13.79, score: 0 },
+      2: { name: 'mort', before: 1492.49, expected: 0.3105, delta: 13.79, score: 1 },
+    },
+    team_handicap: { diff: 23.67, lambda: 1.0 },
+  };
+
+  function commanderExampleHtml(duel, scale) {
+    const d = (duel && duel.commanders && duel.commanders['1'] && duel.commanders['2'])
+      ? duel : CMDR_EXAMPLE_FALLBACK;
+    const c1 = d.commanders['1'];
+    const c2 = d.commanders['2'];
+    const favSide = num(c1.expected, 0.5) >= num(c2.expected, 0.5) ? '1' : '2';
+    const fav = d.commanders[favSide];
+    const favWon = num(fav.score, 0) >= 1;
+    const date = String(d.date || '').slice(0, 10);
+    const th = d.team_handicap || {};
+    const diff = num(th.diff, 0);
+    const D = window.VTSRDisplay;
+    const shift = D ? D.gapToWinShift(Math.abs(diff), num(th.lambda, 1), scale) : null;
+    const shiftText = D && shift != null ? D.winShiftText(shift) : null;
+    const thugSide = diff >= 0 ? c1 : c2;
+    const thugLine = (shiftText && shiftText !== '\u00b10%')
+      ? `, and ${esc(thugSide.name)}&rsquo;s thugs were stronger, worth <strong>${shiftText}</strong> win chance`
+      : ', and the two sets of thugs were even';
+    const pct = Math.round(num(fav.expected, 0.5) * 100);
+    const r = (x) => Math.round(num(x, 0));
+    const dl = (x) => signed(x, 1);
+    return `A real game: on ${esc(CMDR_EXAMPLE.map)}${date ? ` (${esc(date)})` : ''}, ${esc(c1.name)} was rated ${r(c1.before)} and ${esc(c2.name)} ${r(c2.before)}${thugLine}. That made ${esc(fav.name)} the <strong>${pct}% favorite</strong>, and ${favWon ? 'he won' : 'he lost'}. The result was <strong>${dl(c1.delta)}</strong> for ${esc(c1.name)} and <strong>${dl(c2.delta)}</strong> for ${esc(c2.name)}.`;
+  }
+
+  function commanderLadderHtml(tail, live) {
+    const k = (live && live.constants) || {};
+    const lambda = num(k.lambda_team_handicap, 1);
+    const scale = num(k.logistic_scale, 400);
+    const kBase = num(k.k_base, 40);
+    const kFloor = num(k.k_floor, 20);
+    const kPrior = num(k.provisional_prior, 5);
+    const provisional = num(k.provisional_threshold, 5);
+    const minV4 = num(k.leaderboard_min_v4, 8);
+    const minOld = num(k.leaderboard_min_non_v4, 25);
+    const windowDays = num(k.inactivity_window_days, 90);
+    const staleDays = num(k.command_stale_window_days, 90);
+    const comeback = num(k.comeback_games_required, 3);
+    const extScale = num(k.k_external_scale, 1);
+    const f9Games = num(k.external_duels_rated, null);
+    const econDate = dayMonthYear(k.econ_semantics_amended_on) || '23 Oct 2026';
+    const fmtNum = (x) => (Number.isInteger(x) ? String(x) : String(Math.round(x * 100) / 100));
     const eq = renderEq(
       'E_A \\;=\\; \\frac{1}{1 + 10^{-\\left(\\left(R_A - R_B\\right)'
-      + ' + \\lambda\\,\\left(T_A - T_B\\right)\\right) / 400}}'
+      + ` + \\lambda\\,\\left(T_A - T_B\\right)\\right) / ${fmtNum(scale)}}}`
     ) || '';
+    const lambdaLine = lambda === 1
+      ? 'so a thug edge counts the same, point for point, as a commander edge'
+      : `so a thug edge counts ${fmtNum(lambda)} times as much, point for point, as a commander edge`;
+    const extLine = extScale === 1
+      ? 'F9bomber&rsquo;s games move ratings as much as recorded ones.'
+      : `F9bomber&rsquo;s games move ratings ${fmtNum(extScale)} times as much as recorded ones.`;
     const math = `${eq ? `<div class="text-center my-2" style="overflow-x: auto;">${eq}</div>` : ''}
-      <p class="mb-2"><em>E</em> is a commander&rsquo;s chance of winning. <em>R</em> is each commander&rsquo;s rating and <em>T</em> is the average VSR-T of that team&rsquo;s thugs before the game. <em>&lambda;</em> is 1, so a 100-point thug edge counts the same as a 100-point commander edge.</p>
-      <p class="mb-2">A commander&rsquo;s move speed K starts at 40 and falls to 20 over their first 5 duels. There is no loss discount and no floor.</p>
-      <p class="mb-2">F9bomber&rsquo;s games move ratings as much as recorded ones. For games played before any thug ratings existed, the thug term is zero.</p>
-      <p class="mb-2">The economy read is four stats measured over the whole game: pools held, time the scrap bank spent out of green, scrap spent on combat ships (empty scouts and empty Xypos left out), and upgrades held. It would count only after a fresh batch of games, recorded after 23 Oct 2026, passes a rule written in advance. Leading a stat in a game you also won is not enough to pass it. Three more readouts are shown and never scored: ships built per ship lost, the same without empty scouts, and how much of the scrap earned was loose collected by scavengers.</p>
-      <p class="mb-0">A numbered rank needs 8 games recorded with economy data or 25 older games (earlier recordings and F9bomber&rsquo;s log), a game within 90 days of the newest match, and a game as commander within 90 days. A commander who kept playing thug but stopped commanding needs 3 commander games to get the rank back.</p>`;
+      <p class="mb-2"><em>E</em> is a commander&rsquo;s chance of winning. <em>R</em> is each commander&rsquo;s rating and <em>T</em> is the average VSR-T of that team&rsquo;s thugs before the game. <em>&lambda;</em> is ${fmtNum(lambda)}, ${lambdaLine}. On every page the thug term is shown as its effect on win chance.</p>
+      <p class="mb-2">A commander&rsquo;s move speed K starts at ${fmtNum(kBase)} and falls to ${fmtNum(kFloor)} over their first ${fmtNum(kPrior)} duels. There is no loss discount and no floor.</p>
+      <p class="mb-2">${extLine} For games played before any thug ratings existed, the thug term is zero.</p>
+      <p class="mb-2">The economy read is four stats measured over the whole game: pools held, time the scrap bank spent out of green, scrap spent on combat ships (empty scouts and empty Xypos left out), and upgrades held. It would count only after a fresh batch of games, recorded after ${esc(econDate)}, passes a rule written in advance. Leading a stat in a game you also won is not enough to pass it. Three more readouts are shown and never scored: ships built per ship lost, the same without empty scouts, and how much of the scrap earned was loose collected by scavengers.</p>
+      <p class="mb-0">A numbered rank needs ${fmtNum(minV4)} games recorded with economy data or ${fmtNum(minOld)} older games (earlier recordings and F9bomber&rsquo;s log), a game within ${fmtNum(windowDays)} days of the newest match, and a game as commander within ${fmtNum(staleDays)} days. A commander who kept playing thug but stopped commanding needs ${fmtNum(comeback)} commander games to get the rank back.</p>`;
+    const f9Count = f9Games != null ? f9Games.toLocaleString('en-US') : 'hundreds of';
     return `<p class="mb-2">VSR-C rates commanding, and it counts wins and losses only. Each rated game is a duel between the two commanders. Beat a commander you were expected to lose to and you gain a lot. Beat one you were expected to beat and you gain a little.</p>
       <p class="mb-2">Two things decide who is expected to win: the two commanders&rsquo; ratings, and <strong>which side has the stronger thugs</strong>. A commander with a stacked team is supposed to win, so that win pays less and a loss costs more.</p>
-      <p class="mb-2">A real game: on Oldboy (2026-08-23), F9bomber was rated 1607 and mort 1492, and F9bomber&rsquo;s thugs averaged <strong>+24 stronger</strong>. That made him the <strong>69% favorite</strong>, and he lost. The result was <strong>&minus;13.8</strong> for F9bomber and <strong>+13.8</strong> for mort.</p>
-      <p class="mb-2">The ladder also counts hundreds of games from <a href="https://f9bomber.com" target="_blank" rel="noopener">F9bomber</a>&rsquo;s hand-kept match log: 3v3, 4v4 and 5v5 games from 2025 on. When we have our own recording of a game, the recording is used and the log entry is dropped. Logged games are tagged on the ladder and in every duel log.</p>
+      <p class="mb-2">${commanderExampleHtml(live && live.duel, scale)}</p>
+      <p class="mb-2">The ladder also counts ${f9Count} games from <a href="https://f9bomber.com" target="_blank" rel="noopener">F9bomber</a>&rsquo;s match log: 3v3, 4v4 and 5v5 games from 2025 on. When we have our own recording of a game, the recording is used and the log entry is dropped. Logged games are tagged on the ladder and in every duel log.</p>
       <p class="mb-2">Newer recordings also track how each commander ran their economy. That is <strong>recorded, not scored</strong>. It does not move VSR-C.</p>
-      <p class="mb-0 text-muted small">A commander is <strong>provisional</strong> for their first 5 rated games. A numbered rank takes more games and recent play. Everyone else is listed in the Unranked table.${tail || ''}</p>
+      <p class="mb-0 text-muted small">A commander is <strong>provisional</strong> for their first ${fmtNum(provisional)} rated games. A numbered rank takes more games and recent play. Everyone else is listed in the Unranked table.${tail || ''}</p>
       ${mathDetailsHtml('The math: formula, thug handicap and ranking rules', math)}`;
   }
 
@@ -614,7 +718,10 @@
   window.VTSRExplain = {
     AXES,
     RETIRED_AXES_NOTE,
+    WORKED_EXAMPLE,
+    CMDR_EXAMPLE,
     initIn,
+    eqHtml: renderEq,
     deltaRBlockHtml,
     blendBlockHtml,
     mathDetailsHtml,

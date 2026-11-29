@@ -557,7 +557,7 @@
     const tipAttrs = o.bsTooltip === false
       ? `title="${esc(tip)}"`
       : `data-bs-toggle="tooltip" data-bs-placement="top" title="${esc(tip)}"`;
-    const href = o.href || 'elo/index.html?tab=accuracy';
+    const href = o.href || 'elo/index.html?tab=upcoming';
     return `
       <div class="vt-balonce-joint">
         <span class="vt-balonce-joint-tag" ${tipAttrs}><i class="bi bi-hourglass-split" aria-hidden="true"></i>New model (in testing)</span>

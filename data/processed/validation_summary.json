@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T04:21:29Z",
+  "generated_at": "2026-11-29T06:39:24Z",
   "latest": {
-    "generated_at": "2026-11-29T04:21:29Z",
+    "generated_at": "2026-11-29T06:39:24Z",
     "elo_schema_version": 22,
     "rated_match_count": 292,
     "players_total": 48,
@@ -2441,6 +2441,7 @@
       ],
       "pass_se": 2.0,
       "guard_se": 2.0,
+      "withdraw_se": 2.0,
       "looks": [],
       "status": "running",
       "next_look": 200,
@@ -2455,7 +2456,33 @@
         "current_block": "2026Q4",
         "players": 86,
         "computed_at": "2026-11-29T04:21:16Z"
+      },
+      "agreement": {
+        "available": true,
+        "n": 292,
+        "gap_points": 10,
+        "gap_share": 0.5034,
+        "flip_share": 0.1815
       }
+    },
+    "faction_term": {
+      "available": true,
+      "verdict": "HOLD",
+      "reasons": [
+        "frozen term worsens confirmation accuracy",
+        "confirmation refit magnitude below half the discovery estimate"
+      ],
+      "since": "2026-10-04",
+      "n_confirmation": 97,
+      "min_confirmation": 60,
+      "frozen_points": {
+        "i": 0.0,
+        "e": 60.0,
+        "f": 0.0
+      },
+      "accuracy_delta": -0.020618556701030966,
+      "log_loss_delta": 0.006970623179956115,
+      "memo": "critique/decisions/phase-6-faction-advantage-term.md"
     }
   },
   "history": [
@@ -8884,7 +8911,7 @@
       "vtsr_2v2_accuracy": 0.6785714285714286
     },
     {
-      "generated_at": "2026-11-29T04:21:29Z",
+      "generated_at": "2026-11-29T06:39:24Z",
       "elo_schema_version": 22,
       "rated_match_count": 292,
       "players_total": 48,

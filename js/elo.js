@@ -3,8 +3,10 @@
  * The project's canonical home for both rating ladders: the full sortable
  * VSR-T leaderboard with per-row expandable detail panels (moved here from
  * the dashboard's All Matches view, which now shows a top-5 teaser), the
- * VSR-C commander ladder, and four explainer tabs that present the ratings
- * in layman-first language:
+ * VSR-C commander ladder, and the explainer tabs that present the ratings
+ * in layman-first language. The pill row is VSR-C Elo · VSR-T | How it
+ * works · Does it work? · Upcoming; What counts and Commanders & fairness
+ * stay in the markup with d-none:
  *
  *   VSR-C Elo (default)    — sortable experimental commander-ladder
  *                             table (explainer lives on How).
@@ -24,7 +26,12 @@
  *                             data/processed/validation_summary.json. Lead
  *                             sentences are built from that data; tuning
  *                             tables (λ, α_c) and the which-games-count
- *                             chart are collapsed.
+ *                             chart are collapsed. Team VSR-T gaps read as
+ *                             their effect on win chance.
+ *   Upcoming                — the joint commanding-and-fighting model in
+ *                             testing (js/elo-upcoming.js). Test status,
+ *                             model size, agreement with the meter and the
+ *                             faction term come from validation_summary.json.
  *
  * Data (all 404-safe): elo_current.json + elo_history.json,
  * elo_commander_current.json + elo_commander_history.json,
@@ -45,10 +52,10 @@
  * ratings with &view=perf|wl|compare. ALL THREE ARE HIDDEN while
  * VTSRDisplay.SMALL_FORMAT_RATINGS_VISIBLE is false: the pills stay
  * d-none, ?tab=1v1|2v2|2v2c|2v2t lands on VSR-C and the files are not
- * fetched. The four explainer pills stay in
+ * fetched. The What counts and Commanders & fairness pills stay in
  * the markup with d-none; their panes and ?tab= links still work.
  *
- * URL routing: ?tab=vsr-c|vsr-t|1v1|2v2c|2v2t|how|axes|fairness|accuracy (replaceState
+ * URL routing: ?tab=vsr-c|vsr-t|1v1|2v2c|2v2t|how|axes|fairness|accuracy|upcoming (replaceState
  * sync on pill change; deep links boot straight into the right pane). The
  * VSR-C pane is the default and writes no ?tab= at all. `vsr-t` opens
  * the thug board; `vtsr-c` / `vtsr-t` (pre-rebrand) and `leaderboard`
@@ -1983,6 +1990,7 @@
     axes: '#elo-tab-axes',
     fairness: '#elo-tab-fairness',
     accuracy: '#elo-tab-accuracy',
+    upcoming: '#elo-tab-upcoming',
     'vtsr-c': DEFAULT_TAB_TARGET,
     'vtsr-t': THUG_TAB_TARGET,
     leaderboard: THUG_TAB_TARGET,
@@ -1997,6 +2005,7 @@
     '#elo-tab-axes': renderAxesTab,
     '#elo-tab-fairness': renderFairnessTab,
     '#elo-tab-accuracy': renderAccuracyTab,
+    '#elo-tab-upcoming': renderUpcomingTab,
   };
 
   function renderTabIfNeeded(target) {
@@ -2093,6 +2102,7 @@
     const ladderMin = fmt(vtsrLadderMinMatches(elo));
     const windowDays = fmt(inactivityWindowDays(elo));
     const comeback = fmt(comebackGamesRequired(elo));
+    const minPerSide = fmt(elo.min_per_side != null ? elo.min_per_side : 3);
     // Why a band and not a number. The noise figure is the bootstrap
     // wobble from validation_summary.json; without it the sentence about
     // one game's swing carries the point alone.
@@ -2102,6 +2112,12 @@
     const sigmaSource = sigma != null
       ? ` The ${sigma}-point figure is measured on the <a href="?tab=accuracy" data-elo-tab-link="accuracy">Does it work?</a> tab.`
       : '';
+    // Worked examples read the pinned rows from the histories loaded at
+    // boot, so their digits follow every pipeline run.
+    const exampleEntry = ((state.eloHistory && state.eloHistory.history) || [])
+      .find(e => e && e.match_id === E.WORKED_EXAMPLE.match_id) || null;
+    const exampleDuel = ((state.cmdrHistory && state.cmdrHistory.duels) || [])
+      .find(d => d && d.match_id === E.CMDR_EXAMPLE.match_id) || null;
     const smallFormatSection = SMALL_FORMAT_RATINGS
       ? `<section class="vt-vtsr-doc-section">
         <h6>1v1 and 2v2</h6>
@@ -2115,7 +2131,7 @@
       <section class="vt-vtsr-doc-section">
         <h6>The short version</h6>
         <p class="mb-2">The site keeps two ratings. <strong>VSR-T</strong> rates how well you fight. <strong>VSR-C</strong> rates how often you win as commander. Both start at <strong>1500</strong>.</p>
-        <p class="mb-0">A game counts when each side has at least three players and it has a recorded winner. VSR-T is shown as a band such as <em>Tier 2 &middot; Upper</em>, never as a number. VSR-C is shown as a number.${SMALL_FORMAT_RATINGS ? ' 1v1 and 2v2 games have their own ladders, covered at the bottom of this page.' : ''}</p>
+        <p class="mb-0">A game counts when each side has at least ${minPerSide} players and it has a recorded winner. VSR-T is shown as a band such as <em>Tier 2 &middot; Upper</em>, never as a number. VSR-C is shown as a number.${SMALL_FORMAT_RATINGS ? ' 1v1 and 2v2 games have their own ladders, covered at the bottom of this page.' : ''}</p>
       </section>
 
       <section class="vt-vtsr-doc-section">
@@ -2123,7 +2139,7 @@
         <p class="mb-2">After each rated game we take your share of all the damage your lobby did to the enemy. We compare it with the share a player at your rating was expected to deal against that team. That expected share is your bar.</p>
         <p class="mb-2">Beat your bar and you go up. Fall short and you go down. Each game is labelled <strong>Beat expectation</strong>, <strong>On par</strong> or <strong>Below expectation</strong>. Whether your team won makes no difference.</p>
         <p class="mb-2">Commanding lowers your bar, because commanders spend most of the game at base.</p>
-        ${E.workedExampleHtml()}
+        ${E.workedExampleHtml(exampleEntry)}
         <p class="mb-0 mt-2 text-muted small">A drop is cut to ${lossPct}% of what the formula says, and no rating falls below <strong>${floor}</strong>.</p>
         ${E.mathDetailsHtml('The math: the formula, piece by piece', deltaBlock)}
       </section>
@@ -2145,7 +2161,8 @@
 
       <section class="vt-vtsr-doc-section">
         <h6>Commanders: VSR-C</h6>
-        ${E.commanderLadderHtml(' Every commander&rsquo;s rating, record and duel log is on the <a href="?tab=vsr-c" data-elo-tab-link="vsr-c">VSR-C Elo</a> tab.')}
+        ${E.commanderLadderHtml(' Every commander&rsquo;s rating, record and duel log is on the <a href="?tab=vsr-c" data-elo-tab-link="vsr-c">VSR-C Elo</a> tab.',
+          { duel: exampleDuel, constants: state.cmdrElo })}
       </section>
 
       <section class="vt-vtsr-doc-section">
@@ -2154,8 +2171,14 @@
       </section>
 
       ${smallFormatSection}
+
+      <section class="vt-vtsr-doc-section">
+        <h6>What&rsquo;s next</h6>
+        <p class="mb-0">We are testing one model that rates every player on commanding and fighting together. It changes no rating unless it passes a test written before the test games were played. The <a href="?tab=upcoming" data-elo-tab-link="upcoming">Upcoming</a> tab explains it.</p>
+      </section>
     </div>`;
     E.initIn(pane);
+    ensureTooltips(pane);
     wireTabLinks(pane);
   }
 
@@ -2445,10 +2468,16 @@
     // ---- Gap breakout. ----
     let gapHtml = '';
     if (gaps.length) {
-      // Bucket edges come from the validator (25 / 100 today).
-      const edge = (x) => fmt(x);
+      // Bucket edges come from the validator (25 / 100 VSR-T points
+      // today). VSR-T gaps are never shown as points: each edge reads as
+      // its effect on win chance (the Balonce logistic without the
+      // commander term), e.g. 25 -> +4%, 100 -> +14%.
+      const edge = (x) => {
+        const D = window.VTSRDisplay;
+        return D ? D.winShiftText(D.gapToWinShift(x)) : '\u2014';
+      };
       const rows = gaps.map(b => {
-        const label = b.bucket === 'small' ? `Close (under ${edge(b.gap_max ?? 25)} points)`
+        const label = b.bucket === 'small' ? `Close (edge under ${edge(b.gap_max ?? 25)})`
           : b.bucket === 'mid' ? `Moderate (${edge(b.gap_min ?? 25)} to ${edge(b.gap_max ?? 100)})`
           : `Lopsided (over ${edge(b.gap_min ?? 100)})`;
         const acc = (b.score && b.score.accuracy != null) ? pct(b.score.accuracy) : '\u2014';
@@ -2467,10 +2496,10 @@
       const lopAcc = accOf(lopsided);
       let gapLead;
       if (lopsided && !lopsided.n) {
-        gapLead = `No rated game so far has had one team more than ${edge(lopsided.gap_min ?? 100)} points stronger than the other, so the ratings have only been tested on close games.`;
+        gapLead = `No rated game so far has had one team&rsquo;s VSR-T edge worth more than ${edge(lopsided.gap_min ?? 100)} win chance, so the ratings have only been tested on close games.`;
       } else if (closeAcc != null && lopAcc != null) {
         const coin = (closeAcc >= 0.4 && closeAcc <= 0.6) ? ', about a coin flip' : '';
-        gapLead = `When the two teams\u2019 average VSR-T was within ${edge(close.gap_max ?? 25)} points, the favorite won <strong>${pct(closeAcc)}</strong> of ${close.n} games${coin}. When one side was more than ${edge(lopsided.gap_min ?? 100)} points stronger, it won <strong>${pct(lopAcc)}</strong> of ${lopsided.n}.`;
+        gapLead = `When the two teams&rsquo; average VSR-T was close (an edge worth under ${edge(close.gap_max ?? 25)} win chance), the favorite won <strong>${pct(closeAcc)}</strong> of ${close.n} games${coin}. When one side&rsquo;s edge was worth more than ${edge(lopsided.gap_min ?? 100)}, it won <strong>${pct(lopAcc)}</strong> of ${lopsided.n}.`;
       } else {
         gapLead = 'The bigger the rating gap between two teams, the more often the stronger one should win.';
       }
@@ -2478,7 +2507,7 @@
         <h6>Bigger gaps, better calls</h6>
         <p class="vt-elo-acc-blurb">${gapLead}</p>
         <table class="vt-elo-gap-table">
-          <thead><tr><th>Gap between the teams</th><th class="text-end">Games</th><th class="text-end">Favorite won</th></tr></thead>
+          <thead><tr><th>Stronger team&rsquo;s edge, as win chance</th><th class="text-end">Games</th><th class="text-end">Favorite won</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>`;
@@ -2631,48 +2660,16 @@
     }
 
     // ---- New model in testing (v1.13; absent-safe). ----
-    // The joint commanding-and-fighting model's switch test, straight from
-    // validate_elo.py #24 (the prediction ledger). It changes no rating
-    // until a look passes; this section only says where the test stands.
+    // A pointer only. The Upcoming tab (js/elo-upcoming.js) explains the
+    // joint model and carries the test's scores; this keeps the status
+    // badge, read from validate_elo.py #24, so the two tabs agree.
     const jm = (v.latest_detail && v.latest_detail.joint_model) || null;
     let jointHtml = '';
-    if (jm && jm.available) {
-      const run = jm.running || null;
-      const lookList = (Array.isArray(jm.looks_at) && jm.looks_at.length) ? jm.looks_at : [200, 300, 400];
-      const lastLook = lookList[lookList.length - 1];
-      const looks = lookList.length > 1
-        ? `${lookList.slice(0, -1).join(', ')} and ${lastLook}`
-        : String(lastLook);
-      const STATUS = {
-        not_started: ['Not started', 'ok', 'The rules are written but not signed off, so no game counts yet.'],
-        running: ['Running', 'info', `It is checked at ${looks} recorded games. The next check is at ${jm.next_look ?? '\u2014'}.`],
-        passed: ['Passed', 'good', 'It predicted clearly better at a check. The switch to it is being prepared.'],
-        withdrawn: ['Withdrawn', 'bad', 'It fell clearly behind today\u2019s formula at a check, so the preview was taken down.'],
-        ended: ['Ended', 'ok', `It did not predict clearly better within ${lastLook} games. Today\u2019s ratings stay.`],
-      };
-      const [sLabel, sTone, sText] = STATUS[jm.status] || [String(jm.status || 'Unknown'), 'ok', ''];
-      const num = (x, d) => (x == null || !isFinite(x)) ? '\u2014' : Number(x).toFixed(d);
-      let gapLine = '';
-      if (run && run.gain != null && isFinite(run.gain)) {
-        const side = run.gain >= 0 ? 'ahead' : 'behind';
-        gapLine = `<p class="vt-elo-acc-blurb mt-2 mb-0">So far the new model is ${side} by ${num(Math.abs(run.gain), 3)} log-loss, give or take ${num(run.gain_se, 3)}. To pass a check, its lead has to be at least twice that margin.</p>`;
-      }
-      const soFar = run
-        ? `<table class="vt-elo-gap-table">
-            <thead><tr><th>On the ${run.n} games counted so far</th><th class="text-end">New model</th><th class="text-end">Today\u2019s formula</th></tr></thead>
-            <tbody>
-              <tr><td>Favorite won</td><td class="text-end">${pct(run.accuracy_joint)}</td><td class="text-end">${pct(run.accuracy_baseline)}</td></tr>
-              <tr><td>Log-loss (lower is better)</td><td class="text-end">${num(run.log_loss_joint, 3)}</td><td class="text-end">${num(run.log_loss_baseline, 3)}</td></tr>
-            </tbody>
-          </table>
-          ${gapLine}`
-        : '';
+    if (jm && jm.available && window.VTUpcoming) {
+      const st = window.VTUpcoming.statusOf(jm);
       jointHtml = `<div class="vt-elo-acc-section" id="elo-joint-test">
-        <h6>New model in testing <span class="vt-elo-badge is-${sTone}">${sLabel}</span></h6>
-        <p class="vt-elo-acc-blurb">Today VSR-T ignores who won, and VSR-C ignores how well the commander fights. We are testing a model that gives every player <strong>two skills, commanding and fighting</strong>. It learns both from who won and from how much damage each player dealt compared with their teammates. The commander counts as one of the team\u2019s fighters.</p>
-        <p class="vt-elo-acc-blurb">It runs alongside today\u2019s ratings and changes none of them. Where it appears, it is the line labelled <em>New model (in testing)</em> beside the Balonce meter.</p>
-        <p class="vt-elo-acc-blurb"><strong>${sText}</strong> It replaces today\u2019s ratings only if it predicts recorded games clearly better than today\u2019s formula. That rule was written${jm.freeze_date ? ` on ${esc(jm.freeze_date)},` : ''} before any of the test games were played, and the test stops at ${lastLook} games.</p>
-        ${soFar}
+        <h6>New model in testing <span class="vt-elo-badge is-${st.tone}">${st.label}</span></h6>
+        <p class="vt-elo-acc-blurb mb-0">${st.text} The <a href="?tab=upcoming" data-elo-tab-link="upcoming">Upcoming</a> tab explains the model and shows its test scores.</p>
       </div>`;
     }
 
@@ -2800,6 +2797,28 @@
         });
       }
     }
+  }
+
+  // ----------------------------------------------------------------------
+  // Tab: Upcoming (the joint model in testing; js/elo-upcoming.js).
+  // ----------------------------------------------------------------------
+
+  function renderUpcomingTab() {
+    const pane = document.getElementById('elo-tab-upcoming');
+    if (!pane || !window.VTUpcoming) return;
+    // KaTeX is a deferred script. Like the How tab, retry until it has
+    // loaded so the formulas in the math disclosures render.
+    if (!window.katex) {
+      tabRendered['#elo-tab-upcoming'] = false;
+      setTimeout(() => renderTabIfNeeded('#elo-tab-upcoming'), 350);
+      return;
+    }
+    window.VTUpcoming.render(pane, {
+      validation: state.validation,
+      cmdrElo: state.cmdrElo,
+    });
+    ensureTooltips(pane);
+    wireTabLinks(pane);
   }
 
   // In-page tab cross-links inside rendered content (e.g. the How tab's
