@@ -1502,6 +1502,68 @@
       </div>`;
   }
 
+  /**
+   * The pre-match call and verdict for an F9bomber game we never recorded.
+   * Everything comes off its rated VSR-C duel: both commanders' ratings
+   * going in, the stored expected score and the thug handicap means.
+   * Display only; the thug gap reads as win chance, never a VSR-T number.
+   */
+  function communityReadHtml(duel) {
+    if (!duel || !duel.commanders) return '';
+    const c1 = duel.commanders['1'] || {};
+    const c2 = duel.commanders['2'] || {};
+    const h = duel.team_handicap || {};
+    const winnerTeam = duel.outcome === 'team1' ? 1 : (duel.outcome === 'team2' ? 2 : null);
+    const joined = {
+      duel,
+      commanders: {},
+      winnerTeam,
+      winner: { decided_by: null },
+      probT1: isNum(c1.expected) ? c1.expected : 0.5,
+      cmdrBefore: { 1: c1.before, 2: c2.before },
+      t1Mean: isNum(h.t1_thug_mean) ? h.t1_thug_mean : null,
+      t2Mean: isNum(h.t2_thug_mean) ? h.t2_thug_mean : null,
+      consts: cmdrConstants(),
+      hypothetical: false,
+    };
+    const fav = favoriteOf(joined.probT1);
+    const cmdrGap = (isNum(c1.before) && isNum(c2.before)) ? c1.before - c2.before : null;
+    const thugGap = (isNum(joined.t1Mean) && isNum(joined.t2Mean)) ? joined.t1Mean - joined.t2Mean : null;
+    const parts = [];
+    if (isNum(cmdrGap)) {
+      parts.push(`<span class="vt-balonce-part" data-bs-toggle="tooltip" data-bs-placement="top"
+        title="Commander rating gap (VSR-C), team 1 minus team 2. The dominant term in the prediction.">Cmdr gap <span class="vt-mono">${fmtSigned(cmdrGap)}</span></span>`);
+    }
+    if (isNum(thugGap)) parts.push(thugEdgePartHtml(joined, thugGap, joined.consts));
+    const headline = fav.team
+      ? `${esc(teamPhrase(joined, fav.team))} favored <span class="vt-balonce-prob vt-mono">${fmtPct(fav.prob)}</span>`
+      : 'Dead even going in';
+    const verdict = outcomeVerdict(joined);
+    return `
+      <div class="vt-balonce-zone vt-balonce-zone--prematch">
+        <div class="vt-balonce-zone-head">
+          <div class="vt-balonce-headline">${headline}</div>
+        </div>
+        ${mainReasonHtml(matchReason(joined))}
+        ${meterHtml({
+          probT1: joined.probT1,
+          leftLabel: `${teamPhrase(joined, 1)} disadv`,
+          rightLabel: `${teamPhrase(joined, 2)} disadv`,
+        })}
+        <div class="vt-balonce-parts">${parts.join('')}</div>
+      </div>
+      <div class="vt-balonce-zone vt-balonce-zone--verdict">
+        <div class="vt-balonce-verdict-row">
+          <div class="vt-balonce-call vt-balonce-call--${verdict.key}"
+               data-bs-toggle="tooltip" data-bs-placement="top" title="${esc(verdict.tip)}">
+            <i class="bi ${verdict.icon} me-2" aria-hidden="true"></i>${esc(verdict.label)}
+          </div>
+          <span class="vt-balonce-provenance" data-bs-toggle="tooltip" data-bs-placement="top"
+                title="The winner as F9bomber logged it.">F9bomber's record</span>
+        </div>
+      </div>`;
+  }
+
   function decidedByLabel(decidedBy) {
     switch (decidedBy) {
       case 'adjudicated': return 'reviewer-confirmed';
@@ -2102,5 +2164,6 @@
     destroyMatchSection,
     rosterRatings,
     commanderPreview,
+    communityReadHtml,
   };
 })();

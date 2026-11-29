@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-26T06:01:53Z",
+  "generated_at": "2026-11-29T04:21:29Z",
   "latest": {
-    "generated_at": "2026-11-26T06:01:53Z",
+    "generated_at": "2026-11-29T04:21:29Z",
     "elo_schema_version": 22,
     "rated_match_count": 292,
     "players_total": 48,
@@ -19,9 +19,9 @@
     "clean_win_accuracy_hard_max": 0.5601374570446735,
     "clean_win_accuracy_softmax": 0.5670103092783505,
     "log_loss_mean": 0.6658371707556838,
-    "vtsr_c_n": 800,
-    "vtsr_c_accuracy": 0.633125,
-    "vtsr_c_log_loss": 0.6267286668615173,
+    "vtsr_c_n": 835,
+    "vtsr_c_accuracy": 0.6389221556886228,
+    "vtsr_c_log_loss": 0.6243413256558848,
     "clean_win_accuracy_recent": {
       "window_n": 30,
       "n": 30,
@@ -177,122 +177,122 @@
         "classes": {
           "even": {
             "n": 5,
-            "favored_wins": 3,
-            "favored_win_rate": 0.6,
+            "favored_wins": 2,
+            "favored_win_rate": 0.4,
             "favored_win_ci": [
-              0.23071993220883708,
-              0.8823817688407467
+              0.1176182311592533,
+              0.769280067791163
             ]
           },
           "commander_edge": {
-            "n": 148,
-            "favored_wins": 93,
-            "favored_win_rate": 0.6283783783783784,
+            "n": 170,
+            "favored_wins": 109,
+            "favored_win_rate": 0.6411764705882353,
             "favored_win_ci": [
-              0.5481980168436767,
-              0.70206278125118
+              0.5666853881579395,
+              0.709428039238035
             ],
             "vs_stronger_thugs": {
-              "n": 97,
-              "favored_wins": 65,
-              "favored_win_rate": 0.6701030927835051,
+              "n": 108,
+              "favored_wins": 72,
+              "favored_win_rate": 0.6666666666666666,
               "favored_win_ci": [
-                0.571625410672298,
-                0.7556204878457737
+                0.5733874039358369,
+                0.7484964031627739
               ]
             }
           },
           "thug_edge": {
             "n": 44,
-            "favored_wins": 29,
-            "favored_win_rate": 0.6590909090909091,
+            "favored_wins": 28,
+            "favored_win_rate": 0.6363636363636364,
             "favored_win_ci": [
-              0.5113886797193951,
-              0.7812436737136005
+              0.48866107278891047,
+              0.7621666587250857
             ]
           },
           "stacked": {
-            "n": 53,
-            "favored_wins": 22,
-            "favored_win_rate": 0.41509433962264153,
+            "n": 55,
+            "favored_wins": 24,
+            "favored_win_rate": 0.43636363636363634,
             "favored_win_ci": [
-              0.2926070830912865,
-              0.5490581761554623
+              0.31373238636001305,
+              0.5673041592131869
             ]
           },
           "both": {
-            "n": 110,
-            "favored_wins": 86,
-            "favored_win_rate": 0.7818181818181819,
+            "n": 121,
+            "favored_wins": 97,
+            "favored_win_rate": 0.8016528925619835,
             "favored_win_ci": [
-              0.6958449001339267,
-              0.848771479115838
+              0.7218081191012656,
+              0.8629328646733735
             ]
           }
         }
       },
-      "n_duels": 800,
-      "n_scored": 800,
+      "n_duels": 835,
+      "n_scored": 835,
       "n_draws": 0,
       "lambda_canonical": 1.0,
-      "accuracy": 0.633125,
+      "accuracy": 0.6389221556886228,
       "accuracy_ci": [
-        0.598531186530005,
-        0.6652023649557602
+        0.6063831919516725,
+        0.6713808102151253
       ],
-      "log_loss": 0.6267286668615173,
+      "log_loss": 0.6243413256558848,
       "replay_max_abs_diff": 0.0054,
       "per_lambda": [
         {
           "lambda": 0.0,
           "canonical": false,
-          "n": 800,
+          "n": 835,
           "n_draws": 0,
-          "accuracy": 0.630625,
+          "accuracy": 0.6305389221556886,
           "accuracy_ci": [
-            0.5959963511946703,
-            0.6627610955460806
+            0.5966656644967032,
+            0.6620244147745202
           ],
-          "log_loss": 0.6357768930998097,
+          "log_loss": 0.6354257820865857,
           "replay_max_abs_diff": null
         },
         {
           "lambda": 0.5,
           "canonical": false,
-          "n": 800,
+          "n": 835,
           "n_draws": 0,
-          "accuracy": 0.636875,
+          "accuracy": 0.6473053892215569,
           "accuracy_ci": [
-            0.6036037375624694,
-            0.6700820234133247
+            0.6136804851473171,
+            0.678388959191161
           ],
-          "log_loss": 0.6265184907905281,
+          "log_loss": 0.6246689262924918,
           "replay_max_abs_diff": null
         },
         {
           "lambda": 1.0,
           "canonical": true,
-          "n": 800,
+          "n": 835,
           "n_draws": 0,
-          "accuracy": 0.633125,
+          "accuracy": 0.6389221556886228,
           "accuracy_ci": [
-            0.598531186530005,
-            0.6652023649557602
+            0.6063831919516725,
+            0.6713808102151253
           ],
-          "log_loss": 0.6267286668615173,
+          "log_loss": 0.6243413256558848,
           "replay_max_abs_diff": 0.0054
         },
         {
           "lambda": 1.5,
           "canonical": false,
-          "n": 800,
+          "n": 835,
           "n_draws": 0,
-          "accuracy": 0.630625,
+          "accuracy": 0.6341317365269461,
           "accuracy_ci": [
-            0.5959963511946703,
-            0.6627610955460806
+            0.6015226981814346,
+            0.666704342537576
           ],
-          "log_loss": 0.6354047039172147,
+          "log_loss": 0.633226598260466,
           "replay_max_abs_diff": null
         }
       ]
@@ -408,7 +408,7 @@
       },
       "alpha_ablation": {
         "available": true,
-        "n_duels": 800,
+        "n_duels": 835,
         "n_telemetry_duels": 205,
         "n_telemetry_scored": 205,
         "replay_max_abs_diff": 0.0054,
@@ -417,12 +417,12 @@
             "alpha_c": 1.0,
             "canonical": true,
             "n_telemetry_scored": 205,
-            "accuracy": 0.6390243902439025,
+            "accuracy": 0.6341463414634146,
             "accuracy_ci": [
-              0.5712772654273748,
-              0.701656862639064
+              0.5663046627118604,
+              0.6970528292820719
             ],
-            "log_loss": 0.6150220882740126,
+            "log_loss": 0.6138840467996489,
             "replay_max_abs_diff": 0.0054
           },
           {
@@ -434,23 +434,11 @@
               0.5712772654273748,
               0.701656862639064
             ],
-            "log_loss": 0.6146868225701355,
+            "log_loss": 0.6135714623655636,
             "replay_max_abs_diff": null
           },
           {
             "alpha_c": 0.8,
-            "canonical": false,
-            "n_telemetry_scored": 205,
-            "accuracy": 0.6439024390243903,
-            "accuracy_ci": [
-              0.5762570005473828,
-              0.7062537635915627
-            ],
-            "log_loss": 0.6144814919230666,
-            "replay_max_abs_diff": null
-          },
-          {
-            "alpha_c": 0.5,
             "canonical": false,
             "n_telemetry_scored": 205,
             "accuracy": 0.6487804878048781,
@@ -458,7 +446,19 @@
               0.5812439312787488,
               0.7108434689327033
             ],
-            "log_loss": 0.6146501324654923,
+            "log_loss": 0.6133864573871396,
+            "replay_max_abs_diff": null
+          },
+          {
+            "alpha_c": 0.5,
+            "canonical": false,
+            "n_telemetry_scored": 205,
+            "accuracy": 0.6585365853658537,
+            "accuracy_ci": [
+              0.5912396483668975,
+              0.7200010239895679
+            ],
+            "log_loss": 0.6136015447662739,
             "replay_max_abs_diff": null
           }
         ],
@@ -569,86 +569,86 @@
         ],
         "axes_blocked_by_prefix": [],
         "close": {
-          "n": 23,
+          "n": 22,
           "testable": true,
           "definition": "contested, or pre-match expected score within the band",
           "axes": [
             {
               "axis": "pool_lead",
-              "n": 23,
-              "sign_agreement": 0.9130434782608695,
+              "n": 22,
+              "sign_agreement": 0.9090909090909091,
               "sign_agreement_ci": [
-                0.7320359570190598,
-                0.9758205045927666
+                0.7218461934161421,
+                0.9747051037171622
               ],
-              "ci_lower": 0.7320359570190598,
-              "mean_winner_minus_loser": 0.948304347826087
+              "ci_lower": 0.7218461934161421,
+              "mean_winner_minus_loser": 0.9725772727272727
             },
             {
               "axis": "upgrade_time",
-              "n": 23,
-              "sign_agreement": 0.8913043478260869,
+              "n": 22,
+              "sign_agreement": 0.8863636363636364,
               "sign_agreement_ci": [
-                0.678721020269818,
-                0.954624234856553
+                0.7218461934161421,
+                0.9747051037171622
               ],
-              "ci_lower": 0.678721020269818,
-              "mean_winner_minus_loser": 0.3525391304347826
+              "ci_lower": 0.7218461934161421,
+              "mean_winner_minus_loser": 0.36017727272727273
             },
             {
               "axis": "non_green_share",
-              "n": 23,
-              "sign_agreement": 0.8260869565217391,
+              "n": 22,
+              "sign_agreement": 0.8181818181818182,
               "sign_agreement_ci": [
-                0.6286194521470433,
-                0.9302145964938723
+                0.6148297802336213,
+                0.9269323397589488
               ],
-              "ci_lower": 0.6286194521470433,
-              "mean_winner_minus_loser": 0.18123478260869566
+              "ci_lower": 0.6148297802336213,
+              "mean_winner_minus_loser": 0.1864590909090909
             },
             {
               "axis": "combat_conversion",
-              "n": 23,
-              "sign_agreement": 0.8043478260869565,
+              "n": 22,
+              "sign_agreement": 0.7954545454545454,
               "sign_agreement_ci": [
-                0.5809611981726508,
-                0.9033616439828094
+                0.6148297802336213,
+                0.9269323397589488
               ],
-              "ci_lower": 0.5809611981726508,
-              "mean_winner_minus_loser": 0.08820869565217392
+              "ci_lower": 0.6148297802336213,
+              "mean_winner_minus_loser": 0.09321363636363636
             },
             {
               "axis": "replacement_ratio_real",
-              "n": 23,
-              "sign_agreement": 0.8043478260869565,
+              "n": 22,
+              "sign_agreement": 0.7954545454545454,
               "sign_agreement_ci": [
-                0.5809611981726508,
-                0.9033616439828094
+                0.6148297802336213,
+                0.9269323397589488
               ],
-              "ci_lower": 0.5809611981726508,
-              "mean_winner_minus_loser": 0.5140347826086957
+              "ci_lower": 0.6148297802336213,
+              "mean_winner_minus_loser": 0.46965
             },
             {
               "axis": "replacement_ratio",
-              "n": 23,
-              "sign_agreement": 0.7391304347826086,
+              "n": 22,
+              "sign_agreement": 0.7272727272727273,
               "sign_agreement_ci": [
-                0.5352960945624944,
-                0.8745155411075104
+                0.5184787630099802,
+                0.8684941798418556
               ],
-              "ci_lower": 0.5352960945624944,
-              "mean_winner_minus_loser": 0.4605695652173913
+              "ci_lower": 0.5184787630099802,
+              "mean_winner_minus_loser": 0.3811681818181818
             },
             {
               "axis": "loose_share",
-              "n": 23,
-              "sign_agreement": 0.17391304347826086,
+              "n": 22,
+              "sign_agreement": 0.13636363636363635,
               "sign_agreement_ci": [
-                0.06978540350612772,
-                0.37138054785295666
+                0.04748917264236269,
+                0.3333541187947
               ],
-              "ci_lower": 0.06978540350612772,
-              "mean_winner_minus_loser": -0.06995217391304348
+              "ci_lower": 0.04748917264236269,
+              "mean_winner_minus_loser": -0.0762590909090909
             }
           ]
         },
@@ -869,7 +869,7 @@
         },
         "confirmation_ablation": {
           "available": true,
-          "n_duels": 800,
+          "n_duels": 835,
           "n_telemetry_duels": 205,
           "n_telemetry_scored": 67,
           "replay_max_abs_diff": 0.0054,
@@ -878,40 +878,28 @@
               "alpha_c": 1.0,
               "canonical": true,
               "n_telemetry_scored": 67,
-              "accuracy": 0.6417910447761194,
+              "accuracy": 0.6119402985074627,
               "accuracy_ci": [
-                0.5221828769475225,
-                0.7460211161864552
+                0.4922287051487494,
+                0.7195112894307066
               ],
-              "log_loss": 0.5970741764934043,
+              "log_loss": 0.6019364143772489,
               "replay_max_abs_diff": 0.0054
             },
             {
               "alpha_c": 0.9,
               "canonical": false,
               "n_telemetry_scored": 67,
-              "accuracy": 0.6417910447761194,
+              "accuracy": 0.6119402985074627,
               "accuracy_ci": [
-                0.5221828769475225,
-                0.7460211161864552
+                0.4922287051487494,
+                0.7195112894307066
               ],
-              "log_loss": 0.5967208234187351,
+              "log_loss": 0.6015787431853632,
               "replay_max_abs_diff": null
             },
             {
               "alpha_c": 0.8,
-              "canonical": false,
-              "n_telemetry_scored": 67,
-              "accuracy": 0.6417910447761194,
-              "accuracy_ci": [
-                0.5221828769475225,
-                0.7460211161864552
-              ],
-              "log_loss": 0.5965495174086686,
-              "replay_max_abs_diff": null
-            },
-            {
-              "alpha_c": 0.5,
               "canonical": false,
               "n_telemetry_scored": 67,
               "accuracy": 0.6268656716417911,
@@ -919,7 +907,19 @@
                 0.5071518645751268,
                 0.7328201292815902
               ],
-              "log_loss": 0.5971327473656699,
+              "log_loss": 0.6013979753287639,
+              "replay_max_abs_diff": null
+            },
+            {
+              "alpha_c": 0.5,
+              "canonical": false,
+              "n_telemetry_scored": 67,
+              "accuracy": 0.6119402985074627,
+              "accuracy_ci": [
+                0.4922287051487494,
+                0.7195112894307066
+              ],
+              "log_loss": 0.6019200042513243,
               "replay_max_abs_diff": null
             }
           ],
@@ -2448,13 +2448,13 @@
       "model": {
         "available": true,
         "config_hash": "6b38185d5538c351",
-        "games": 800,
+        "games": 835,
         "recorded_games": 292,
         "damage_rows": 2465,
-        "parameters": 1099,
+        "parameters": 1107,
         "current_block": "2026Q4",
         "players": 86,
-        "computed_at": "2026-11-26T06:01:45Z"
+        "computed_at": "2026-11-29T04:21:16Z"
       }
     }
   },
@@ -8884,7 +8884,7 @@
       "vtsr_2v2_accuracy": 0.6785714285714286
     },
     {
-      "generated_at": "2026-11-26T06:01:53Z",
+      "generated_at": "2026-11-29T04:21:29Z",
       "elo_schema_version": 22,
       "rated_match_count": 292,
       "players_total": 48,
@@ -8901,9 +8901,9 @@
       "clean_win_accuracy_hard_max": 0.5601374570446735,
       "clean_win_accuracy_softmax": 0.5670103092783505,
       "log_loss_mean": 0.6658371707556838,
-      "vtsr_c_n": 800,
-      "vtsr_c_accuracy": 0.633125,
-      "vtsr_c_log_loss": 0.6267286668615173,
+      "vtsr_c_n": 835,
+      "vtsr_c_accuracy": 0.6389221556886228,
+      "vtsr_c_log_loss": 0.6243413256558848,
       "clean_win_accuracy_recent": {
         "window_n": 30,
         "n": 30,

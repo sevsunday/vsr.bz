@@ -767,11 +767,13 @@ def compute_commander_elo(all_match_data: list[dict],
     empty snapshot -> handicap 0, exactly like our own earliest matches).
     W/L records tally externals alongside telemetry; `rated_match_count`
     stays telemetry-only with externals counted in `external_duels_rated`.
-    `external_overlap_ids`: match ids the importer already consumed as
-    dual-records (`f9_ledger.json` `overlaps[].match_id`) -- excluded
-    from the runtime overlap guard so a corpus match paired to one F9
-    row cannot ALSO block a sibling rematch row (same night, same
-    commanders, same roster, different map).
+    `external_overlap_ids`: match ids the spreadsheet import already
+    consumed as dual-records (`f9_ledger.json` sheet `overlaps[].match_id`)
+    -- excluded from the runtime overlap guard so a corpus match paired to
+    one F9 row cannot ALSO block a sibling rematch row (same night, same
+    commanders, same roster, different map). The guard applies to
+    spreadsheet duels only; `source: "feed"` duels were paired against
+    the current corpus by scripts/f9_feed.py.
 
     `combat_ship_stems`: optional combat-ship ODF stems (the pipeline's
     `build_combat_ship_odfs` set). Used only by the inert economy axes.
@@ -880,6 +882,11 @@ def compute_commander_elo(all_match_data: list[dict],
             guard_index.append((g_day, frozenset(pair), lobby_s64s))
 
     def _external_overlaps_corpus(duel: dict) -> bool:
+        # Feed duels were already paired against this run's corpus by
+        # scripts/f9_feed.py (map + duration aware); this map-blind check
+        # would block same-night games we never recorded.
+        if duel.get("source") == "feed":
+            return False
         cmdrs = duel.get("commanders") or {}
         c1s = (cmdrs.get("1") or {}).get("steam64")
         c2s = (cmdrs.get("2") or {}).get("steam64")

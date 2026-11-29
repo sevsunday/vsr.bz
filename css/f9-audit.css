@@ -1,0 +1,144 @@
+/* VSR — F9bomber data audit (/f9/). Colors from --kb-* only. */
+
+.vt-f9a-brand,
+.vt-f9a-brand:hover {
+    color: var(--kb-text-primary);
+    text-decoration: none;
+}
+
+.vt-f9a-brand .bi {
+    color: var(--kb-primary);
+}
+
+.vt-f9a-theme-menu {
+    min-width: 260px;
+}
+
+.vt-f9a-tile-value {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--kb-text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.vt-f9a-table {
+    font-size: 0.85rem;
+}
+
+.vt-f9a-table td,
+.vt-f9a-table th {
+    white-space: nowrap;
+}
+
+.vt-f9a-table td:nth-child(4) {
+    white-space: normal;
+    min-width: 12rem;
+}
+
+.vt-f9a-table-wrap {
+    max-height: 32rem;
+    overflow-y: auto;
+}
+
+.vt-f9a-table-wrap thead th {
+    position: sticky;
+    top: 0;
+    background: var(--kb-bg-card);
+    z-index: 1;
+}
+
+.vt-f9a-scroll {
+    max-height: 22rem;
+    overflow-y: auto;
+}
+
+.vt-f9a-total td {
+    font-weight: 600;
+}
+
+.vt-f9a-search {
+    width: 14rem;
+}
+
+.vt-f9a-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.vt-f9a-chip {
+    padding: 0.15rem 0.6rem;
+    font-size: 0.78rem;
+    color: var(--kb-text-secondary);
+    background: transparent;
+    border: 1px solid var(--kb-border-subtle);
+    border-radius: 999px;
+}
+
+.vt-f9a-chip .vt-mono {
+    margin-left: 0.25rem;
+    color: var(--kb-text-muted);
+}
+
+.vt-f9a-chip.is-active {
+    color: var(--kb-primary-fg);
+    background: var(--kb-primary);
+    border-color: var(--kb-primary);
+}
+
+.vt-f9a-chip.is-active .vt-mono {
+    color: var(--kb-primary-fg);
+}
+
+.vt-f9a-fate {
+    display: inline-block;
+    padding: 0.05rem 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 999px;
+    color: var(--kb-text-muted);
+    background: var(--kb-bg-subtle);
+}
+
+.vt-f9a-fate.is-rated {
+    color: var(--kb-success);
+    background: var(--kb-success-muted);
+}
+
+.vt-f9a-fate.is-matched {
+    color: var(--kb-info);
+    background: var(--kb-info-muted);
+}
+
+.vt-f9a-fate.is-held {
+    color: var(--kb-warning);
+    background: var(--kb-warning-muted);
+}
+
+.vt-f9a-flag {
+    margin-left: 0.35rem;
+    padding: 0.05rem 0.4rem;
+    font-size: 0.68rem;
+    color: var(--kb-danger);
+    border: 1px solid var(--kb-danger);
+    border-radius: 999px;
+}
+
+.vt-f9a-frozen-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.78rem;
+    color: var(--kb-text-secondary);
+    background: var(--kb-bg-subtle);
+    border: 1px solid var(--kb-border-subtle);
+    border-radius: 999px;
+}
+
+.vt-f9a-log-entry.is-refused {
+    border-left: 3px solid var(--kb-warning);
+}
+
+.vt-f9a-log-entry ul {
+    padding-left: 1.1rem;
+}

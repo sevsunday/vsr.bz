@@ -315,13 +315,17 @@
         <div class="modal-body">
           <p class="mb-3 small text-muted">
             VSR is a static dashboard for Battlezone: Combat Commander VSR match statistics.
-            The match data comes from VTrider's statsgate collector.
+            Recorded match data comes from VTrider's statsgate collector. F9bomber's ledger adds the games nobody recorded.
           </p>
           ${aboutEntryHtml('Source repository', 'https://github.com/sevsunday/vsr.bz', 'bi-github',
             'sevsunday/vsr.bz', "This website's source code.", true)}
           ${aboutEntryHtml("Stats collector (VT's repo)", 'https://github.com/VTrider/statsgate', 'bi-github',
             'VTrider/statsgate',
             'In-game client that captures match data and writes the <code>.binpb</code> sessions this dashboard consumes.', true)}
+          ${aboutEntryHtml('Community match ledger', 'https://f9bomber.com', 'bi-journal-text',
+            'F9bomber',
+            'Hand-kept log of VSR games: teams, map, time and winner. Games nobody recorded count toward VSR-C. '
+            + '<a href="https://bz2stats.us/pages/vsr.html" target="_blank" rel="noopener noreferrer">bz2stats.us</a>', true)}
           ${aboutEntryHtml('Game session data', 'https://github.com/Nielk1/MultiplayerSessionList', 'bi-github',
             'Nielk1/MultiplayerSessionList',
             'Live Battlezone lobby list. <code>bz2api.js</code> used to query the RakNet server directly and now reads this API instead.', true)}

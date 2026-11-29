@@ -30,7 +30,9 @@
 // - app.js internals (esc / vtPlayerLinkHtml) are IIFE-scoped; this
 //   file carries small local mirrors / window.vtPlayerLinkHtml.
 //
-// Exposes window.VTMatchElo = { render, destroy }.
+// Exposes window.VTMatchElo = { render, destroy, renderCommunity,
+// ensureCommanderHistoryLoaded }. renderCommunity paints the VSR-C strip
+// for an F9bomber game we never recorded (js/community-match.js).
 
 (function () {
   'use strict';
@@ -771,44 +773,7 @@
       hideVtsrc();
       return;
     }
-    const sides = [
-      { side: 1, cmdr: c1 },
-      { side: 2, cmdr: c2 },
-    ];
-    const maxAbs = Math.max(
-      1,
-      ...sides.map((s) => Math.abs(s.cmdr.delta || 0)),
-    );
-    const rows = sides.map(({ side, cmdr }) => {
-      const rated = findRatedByCommander(joined, cmdr);
-      const faction = rated ? rated.row.faction : side;
-      const fBadge = faction === 1 ? 'badge-f1' : faction === 2 ? 'badge-f2' : 'bg-secondary';
-      const key = rated ? itemKey(rated) : '';
-      const selected = key && key === selectedKey ? ' is-selected' : '';
-      const clickable = key ? ` data-elo-key="${esc(key)}" role="button" tabindex="0"` : '';
-      const v = cmdr.delta || 0;
-      const pct = Math.min(50, (Math.abs(v) / maxAbs) * 50);
-      const fillCls = v > 0 ? 'is-positive' : v < 0 ? 'is-negative' : '';
-      const fillStyle = v >= 0
-        ? `left:50%; width:${pct.toFixed(2)}%;`
-        : `right:50%; width:${pct.toFixed(2)}%;`;
-      const deltaCls = v > 0 ? 'vt-vtsr-delta-positive' : v < 0 ? 'vt-vtsr-delta-negative' : '';
-      const before = Math.round(cmdr.before);
-      const after = Math.round(cmdr.after);
-      return `<div class="vt-match-elo-row vt-match-elo-vtsrc-row${selected}"${clickable}>
-        <span class="vt-match-elo-row-who">
-          <span class="badge ${fBadge}">${faction}</span>
-          ${playerLinkHtml(cmdr.name, cmdr.steam64)}
-          <span class="vt-match-elo-cmdr" title="Commander">Cmdr</span>
-        </span>
-        <span class="vt-match-elo-track">
-          <span class="vt-match-elo-track-center"></span>
-          <span class="vt-match-elo-track-fill ${fillCls}" style="${fillStyle}"></span>
-        </span>
-        <span class="vt-match-elo-delta ${deltaCls}">${signedDelta(v)}</span>
-        <span class="vt-match-elo-vtsrc-range vt-mono">${before} \u2192 ${after}</span>
-      </div>`;
-    }).join('');
+    const rows = vtsrcRowsHtml(c1, c2, joined);
     const verdict = vtsrcVerdict(duel, c1, c2);
     const reason = vtsrcReason(duel, c1, c2);
     const reasonHtml = reason && window.VTBalonce && window.VTBalonce.mainReasonHtml && reason.key
@@ -843,6 +808,89 @@
       });
     }
     card.classList.remove('d-none');
+  }
+
+  // The two commander rows (before -> after, change bar). `joined` is the
+  // recorded lobby when there is one; an F9 game passes null, so rows are
+  // not clickable and the badge is the team side.
+  function vtsrcRowsHtml(c1, c2, joined) {
+    const sides = [
+      { side: 1, cmdr: c1 },
+      { side: 2, cmdr: c2 },
+    ];
+    const maxAbs = Math.max(
+      1,
+      ...sides.map((s) => Math.abs(s.cmdr.delta || 0)),
+    );
+    return sides.map(({ side, cmdr }) => {
+      const rated = joined ? findRatedByCommander(joined, cmdr) : null;
+      const faction = rated ? rated.row.faction : side;
+      const fBadge = faction === 1 ? 'badge-f1' : faction === 2 ? 'badge-f2' : 'bg-secondary';
+      const key = rated ? itemKey(rated) : '';
+      const selected = key && key === selectedKey ? ' is-selected' : '';
+      const clickable = key ? ` data-elo-key="${esc(key)}" role="button" tabindex="0"` : '';
+      const v = cmdr.delta || 0;
+      const pct = Math.min(50, (Math.abs(v) / maxAbs) * 50);
+      const fillCls = v > 0 ? 'is-positive' : v < 0 ? 'is-negative' : '';
+      const fillStyle = v >= 0
+        ? `left:50%; width:${pct.toFixed(2)}%;`
+        : `right:50%; width:${pct.toFixed(2)}%;`;
+      const deltaCls = v > 0 ? 'vt-vtsr-delta-positive' : v < 0 ? 'vt-vtsr-delta-negative' : '';
+      const before = Math.round(cmdr.before);
+      const after = Math.round(cmdr.after);
+      return `<div class="vt-match-elo-row vt-match-elo-vtsrc-row${selected}"${clickable}>
+        <span class="vt-match-elo-row-who">
+          <span class="badge ${fBadge}">${faction}</span>
+          ${playerLinkHtml(cmdr.name, cmdr.steam64)}
+          <span class="vt-match-elo-cmdr" title="Commander">Cmdr</span>
+        </span>
+        <span class="vt-match-elo-track">
+          <span class="vt-match-elo-track-center"></span>
+          <span class="vt-match-elo-track-fill ${fillCls}" style="${fillStyle}"></span>
+        </span>
+        <span class="vt-match-elo-delta ${deltaCls}">${signedDelta(v)}</span>
+        <span class="vt-match-elo-vtsrc-range vt-mono">${before} \u2192 ${after}</span>
+      </div>`;
+    }).join('');
+  }
+
+  /**
+   * The VSR-C strip for an F9bomber game we never recorded, painted into
+   * `container`. `duel` is its elo_commander_history.json row (source
+   * "f9"). VSR-T never moves on these games, and the card says so.
+   */
+  function renderCommunity(duel, container) {
+    if (!container) return;
+    const c1 = duel && duel.commanders && duel.commanders['1'];
+    const c2 = duel && duel.commanders && duel.commanders['2'];
+    const vtsrtLine = '<p class="vt-match-elo-vtsrc-verdict text-secondary mb-0 mt-3">VSR-T did not change: F9bomber logs teams, map, time and winner, not damage.</p>';
+    if (!c1 || !c2) {
+      container.innerHTML = `<div class="card mb-4"><div class="card-body">
+        <p class="mb-0">This game is not in the commander ladder.</p>${vtsrtLine}</div></div>`;
+      return;
+    }
+    const reason = vtsrcReason(duel, c1, c2);
+    const reasonHtml = reason && window.VTBalonce && window.VTBalonce.mainReasonHtml && reason.key
+      ? window.VTBalonce.mainReasonHtml(reason)
+      : '';
+    container.innerHTML = `
+      <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h5 class="mb-0">Commander ladder this match</h5>
+          <span class="vt-match-elo-why">win/loss rating from F9bomber's record</span>
+        </div>
+        <div class="card-body">
+          <p class="vt-match-elo-vtsrc-verdict mb-2">${esc(vtsrcVerdict(duel, c1, c2))}</p>
+          ${reasonHtml}
+          ${vtsrcRowsHtml(c1, c2, null)}
+          ${vtsrtLine}
+        </div>
+      </div>`;
+    if (window.bootstrap && bootstrap.Tooltip) {
+      container.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+        bootstrap.Tooltip.getOrCreateInstance(el);
+      });
+    }
   }
 
   // ---- VSR-1v1 strip (separate head-to-head ladder) ------------------
@@ -1172,5 +1220,5 @@
     hide2v2();
   }
 
-  window.VTMatchElo = { render, destroy };
+  window.VTMatchElo = { render, destroy, renderCommunity, ensureCommanderHistoryLoaded };
 })();

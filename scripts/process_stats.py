@@ -4430,14 +4430,12 @@ def _compute_positioning(raw_samples_by_s64, min_tick, tick_rate,
 
 
 def _load_f9_ledger():
-    """Load the committed F9bomber external ledger, or None when absent.
+    """Load the committed F9bomber ledger, or None when absent.
 
-    data/external/f9_ledger.json is written once by the standalone
-    scripts/import_f9_ledger.py (NOT part of this pipeline). Consumers:
-    the adjudication jogger (`overlaps` -> display-only prompt hints) and
-    the VTSR-C external-duel walk (`duels` ->
-    elo_commander.compute_commander_elo). Missing/corrupt file degrades
-    to the pre-import pipeline behavior.
+    Fallback only: scripts/f9_feed.py normally rebuilds the merged ledger
+    (frozen spreadsheet import + live feed) every run. Used when that
+    derivation fails, so the run keeps the last good ledger. Missing or
+    corrupt file degrades to the pre-import pipeline behavior.
     """
     path = PROJECT_ROOT / "data" / "external" / "f9_ledger.json"
     try:
@@ -12259,6 +12257,14 @@ def _parse_args():
         ),
     )
     parser.add_argument(
+        "--no-f9-fetch",
+        action="store_true",
+        help=(
+            "Skip fetching F9bomber's live feed (bz2stats.us) and use the "
+            "committed snapshot in data/external/f9_feed.json."
+        ),
+    )
+    parser.add_argument(
         "--adjudicate-all",
         action="store_true",
         help=(
@@ -12290,6 +12296,16 @@ def main():
         if args.sync_only:
             print(f"\nDone in {time.perf_counter() - t0:.1f}s (sync-only).")
             return
+
+    # F9bomber's live feed: refresh the committed snapshot of its `vsr`
+    # games. Default-on (uploads processed in Actions check it too); a
+    # failed fetch keeps the committed snapshot. Derived further down.
+    import f9_feed
+    try:
+        f9_snapshot = f9_feed.refresh_snapshot(fetch_enabled=not args.no_f9_fetch)
+    except Exception as e:
+        print(f"WARN: F9 feed refresh failed ({e}); using the committed snapshot")
+        f9_snapshot = None
 
     # Load ODF database
     odf_db = {}
@@ -12495,13 +12511,24 @@ def main():
     adj_store = adjudication_module.load_adjudications()
     interactive = (sys.stdin.isatty() and not args.no_prompt) or args.force_prompt
 
-    # F9bomber external ledger (data/external/f9_ledger.json, committed by
-    # the one-shot scripts/import_f9_ledger.py). Soft-missing: without it
-    # the pipeline behaves exactly as before. Three consumers in this run:
-    # the adjudication jogger hints below, the VTSR-C external-duel walk
-    # at the elo_commander emit, and display-only inactivity clocks
-    # (compute_elo / compute_commander_elo; F9 is not rated on VTSR-T).
-    f9_ledger = _load_f9_ledger()
+    # F9bomber ledger: the frozen spreadsheet import plus the live feed,
+    # merged by scripts/f9_feed.py into data/external/f9_ledger.json. The
+    # feed's games pair against this run's recordings, so a recording
+    # uploaded now supersedes its F9 game at once. Consumers in this run:
+    # the adjudication jogger hints below, the VTSR-C external-duel walk,
+    # display-only inactivity clocks, the joint model, the manifest's
+    # f9_row stamps and the F9 outputs written after VTSR-C.
+    f9_state = None
+    try:
+        f9_state = f9_feed.run(
+            f9_snapshot, all_match_data,
+            match_name_for=lambda raw_map: resolve_match_name(raw_map, registry),
+        )
+    except (Exception, SystemExit) as e:
+        print(f"WARN: F9 feed derivation failed ({e}); using the committed ledger")
+    f9_ledger = f9_state["ledger"] if f9_state else _load_f9_ledger()
+    f9_row_by_match = (f9_state or {}).get("f9_row_by_match") or {}
+    f9_sheet_overlap_ids = f9_feed.sheet_overlap_ids(f9_ledger)
     f9_duels = (f9_ledger.get("duels") if f9_ledger else None)
     f9_hint_ids = frozenset()
     if f9_ledger:
@@ -12694,6 +12721,10 @@ def main():
         # this match has a single recording. Display / picker only.
         if also_recorded_by:
             entry["also_recorded_by"] = also_recorded_by
+        # F9bomber logged this game too (sheet row or feed row id). Absent
+        # otherwise. Display / picker only; never a rating input.
+        if match_id in f9_row_by_match:
+            entry["f9_row"] = f9_row_by_match[match_id]
         manifest.append(entry)
 
     manifest.sort(key=lambda m: m["date"])
@@ -12809,11 +12840,7 @@ def main():
             all_match_data, elo_history,
             external_duels=f9_duels,
             combat_ship_stems=combat_ship_odfs,
-            external_overlap_ids=frozenset(
-                ov.get("match_id")
-                for ov in (f9_ledger.get("overlaps") if f9_ledger else []) or []
-                if ov.get("match_id")
-            ),
+            external_overlap_ids=f9_sheet_overlap_ids,
         )
         cmdr_current_path = OUTPUT_DIR / "elo_commander_current.json"
         with open(cmdr_current_path, "w", encoding="utf-8") as f:
@@ -12830,6 +12857,14 @@ def main():
               f"{cmdr_current.get('matches_skipped_missing_commander', 0)} skipped missing-commander)")
     except Exception as e:
         print(f"WARN: failed to compute VTSR-C ({e}); skipping.")
+
+    # F9 outputs: the match list's community games (data/processed/
+    # f9_games.json, rated duels only), the /f9/ audit (f9_audit.json) and
+    # a pull-log entry when something changed. Display only. Soft-fails.
+    try:
+        f9_feed.write_outputs(f9_state, cmdr_history, all_match_data)
+    except Exception as e:
+        print(f"WARN: failed to write the F9 outputs ({e}); skipping.")
 
     # ----- VTSR-1v1 (head-to-head ladder, separate from VTSR-T / VTSR-C) -----
     # Plain Elo over recorded games with exactly one non-campod player per
@@ -12917,15 +12952,10 @@ def main():
         # date get their three win chances logged once, as first computed.
         joint_ledger = joint_test_module.load_ledger()
         if joint_test_module.FREEZE_DATE:
-            _f9_overlap_ids = frozenset(
-                ov.get("match_id")
-                for ov in (f9_ledger.get("overlaps") if f9_ledger else []) or []
-                if ov.get("match_id")
-            )
             added = joint_test_module.append_ledger(
                 joint_ledger, joint_history, cmdr_history,
                 baseline=lambda: joint_test_module.frozen_baseline_expected(
-                    all_match_data, f9_duels, _f9_overlap_ids, combat_ship_odfs),
+                    all_match_data, f9_duels, f9_sheet_overlap_ids, combat_ship_odfs),
             )
             if (added or joint_ledger.get("freeze_date") != joint_test_module.FREEZE_DATE
                     or not joint_test_module.LEDGER_PATH.exists()):

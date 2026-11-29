@@ -6,7 +6,9 @@ scripts/adjudication.py for outcome entries in the process job.
 
 Subcommands, one per workflow job:
 
-  plan       (plan job)    decide whether this run works at all; pace uploads
+  plan       (plan job)    decide whether this run works at all; pace uploads;
+                           with nothing queued, check F9bomber's feed and run
+                           in f9 mode when its vsr games changed
   preflight  (process job) disk, versions, the excluded-folder guard
   dry-run    (process job) run the pipeline on main and report Linux parity
   process    (process job) stage queued uploads, run the pipeline, apply
@@ -87,10 +89,15 @@ OUTPUT_PATTERNS = tuple(re.compile(p) for p in (
     r"^data/map-registry\.json$",
     r"^data/maps/[A-Za-z0-9._ -]+\.(png|json|jpg)$",
     r"^data/render/[A-Za-z0-9._-]+\.json$",
+    r"^data/external/f9_(feed|ledger|community|row_ids|pull_log)\.json$",
     r"^player/[a-z0-9-]{1,64}/index\.html$",
     r"^map/[A-Za-z0-9._-]{1,64}/index\.html$",
 ))
 STUB_RE = re.compile(r"^(player|map)/[^/]+/index\.html$")
+# Curated F9 inputs: a push that changes one starts an f9 run (held games
+# can rate once their names resolve). The workflow never writes them.
+F9_CURATED = ("data/external/f9_name_map.json", "data/external/f9_map_aliases.json")
+F9_SNAPSHOT = "data/external/f9_feed.json"
 PER_MATCH_RE = re.compile(r"^data/processed/(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})\.json$")
 REPLAY_RE = re.compile(r"^data/processed/replay/(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})\.bin\.gz$")
 
@@ -467,6 +474,8 @@ def decide_mode(event: str, payload: dict, requested: str, actor: str, owner: st
                 touched.update(c.get(key) or [])
         if "data/match_outcome_adjudications.json" in touched:
             return "outcomes", "The outcome file changed on main."
+        if touched & set(F9_CURATED):
+            return "f9", "An F9 alias file changed on main."
         return "process", "Output was pushed to main; queued uploads may go out."
     if event == "schedule":
         return "process", "Hourly sweep."
@@ -474,7 +483,7 @@ def decide_mode(event: str, payload: dict, requested: str, actor: str, owner: st
         if ref != "refs/heads/main":
             raise SystemExit(f"Refusing to run from {ref}; runs start from main only.")
         mode = requested or "process"
-        if mode not in ("process", "dry-run", "repair", "rebuild", "remove"):
+        if mode not in ("process", "dry-run", "repair", "rebuild", "remove", "f9"):
             raise SystemExit(f"Unknown mode {mode!r}.")
         if mode in ("repair", "rebuild", "remove") and actor != owner:
             raise SystemExit(f"Mode {mode} runs only when the repository owner starts it ({actor} is not).")
@@ -505,6 +514,20 @@ def last_portal_publish(api: Api) -> float | None:
     return None
 
 
+def f9_feed_changed(module=None) -> tuple[bool, str]:
+    """Plan job: have the `vsr` games in F9bomber's feed changed since the
+    committed snapshot? Never raises; a failed check starts no run."""
+    try:
+        if module is None:
+            sys.path.insert(0, str(SCRIPTS))
+            import f9_feed as module  # noqa: PLC0415 (sparse checkout: this file only)
+        snapshot = load_json(REPO_ROOT / F9_SNAPSHOT, None)
+        changed = module.feed_changed(module.fetch(), snapshot)
+    except Exception as e:
+        return False, f"F9 feed check skipped ({type(e).__name__}: {str(e)[:200]})."
+    return changed, ("F9bomber's feed changed." if changed else "F9bomber's feed is unchanged.")
+
+
 def cmd_plan(args) -> int:
     event = os.environ.get("GITHUB_EVENT_NAME", "")
     actor = os.environ.get("ACTOR", "")
@@ -525,11 +548,15 @@ def cmd_plan(args) -> int:
     queued = api.queue_refs("inbox")
     lines = ["### Plan", f"- {reason}", f"- {len(queued)} upload(s) queued."]
     if mode == "process" and not queued:
-        summary("\n".join(lines + ["- Nothing queued; done."]))
-        set_output(run="false", wait="false", mode=mode)
-        return 0
+        changed, why = f9_feed_changed()
+        lines.append(f"- {why}")
+        if not changed:
+            summary("\n".join(lines + ["- Nothing queued; done."]))
+            set_output(run="false", wait="false", mode=mode)
+            return 0
+        mode = "f9"
 
-    if mode in ("process", "outcomes", "repair", "remove"):
+    if mode in ("process", "outcomes", "repair", "remove", "f9"):
         code_v = code_pipeline_version()
         data_v = published_version_from_api(api)
         lines.append(f"- Pipeline code version {code_v}, published data {data_v}.")
@@ -922,7 +949,7 @@ def process_once(mode: str, remove_path: str | None) -> dict:
     main_adjudications = load_json(REPO_ROOT / "data" / "match_outcome_adjudications.json", {}).get("adjudications", {})
 
     batches = []
-    if mode in ("process", "outcomes", "repair", "rebuild"):
+    if mode in ("process", "outcomes", "repair", "rebuild", "f9"):
         batches = plan_batches(load_queue())
     if mode == "remove":
         if not remove_path or not SESSION_PATH_RE.match(remove_path) or not main_blob(remove_path):
@@ -1082,6 +1109,7 @@ def build_message(result: dict) -> str:
         "rebuild": f"{PUBLISH_MARKER} Full rebuild",
         "repair": f"{PUBLISH_MARKER} Repair",
         "outcomes": f"{PUBLISH_MARKER} Apply outcome edits",
+        "f9": f"{PUBLISH_MARKER} Update F9bomber community games",
     }.get(result.get("mode"), f"{PUBLISH_MARKER} Publish {len(files)} game(s) from {len(batches)} upload(s)")
     lines = [head, ""]
     for b in batches:

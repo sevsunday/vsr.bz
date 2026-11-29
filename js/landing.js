@@ -1,7 +1,8 @@
 /**
  * VSR — front page for a bare visit to index.html.
  *
- * Fetches matches.json, the two current rating files and player_slugs.json.
+ * Fetches matches.json, the two current rating files and player_slugs.json,
+ * plus f9_latest.json while the Latest matches F9 toggle is on.
  * Live lobbies reuse the Game Watch card, loaded on demand. Rating history
  * stays unloaded: "rising" is the sum of each player's last 10 stored deltas.
  *
@@ -18,6 +19,9 @@
   const RISE_DAYS = 30;
   const FACTION_LETTER = { i: 'I', f: 'S', e: 'H' };
   const FACTION_TITLE = { i: 'ISDF', f: 'Scion', e: 'Hadean' };
+  const LATEST_COUNT = 4;
+  const F9_KEY = 'vt.home.f9';
+  const F9_LATEST_URL = 'data/processed/f9_latest.json';
   const LIVE_SCRIPTS = [
     'js/bz2api.js',
     'js/live-session-card.js',
@@ -38,6 +42,9 @@
   let homeElo = null;
   let homeCmdr = null;
   let homeSlugs = null;
+  let f9Games = null;
+  let f9Loading = null;
+  let matchesLoaded = false;
   // The Online now poller fetches every session already; js/presence.js
   // reads its snapshots instead of polling a second time.
   window.__vtPresenceFed = true;
@@ -74,6 +81,100 @@
     if (hours < 36) return hours === 1 ? '1h ago' : hours + 'h ago';
     const days = Math.round(hours / 24);
     return days === 1 ? '1d ago' : days + 'd ago';
+  }
+
+  // F9bomber logs a calendar day with no time, so count whole days.
+  function dayAgo(isoDay) {
+    const d = new Date(String(isoDay || '') + 'T00:00:00');
+    if (!Number.isFinite(d.getTime())) return '';
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = Math.round((today.getTime() - d.getTime()) / 86400000);
+    if (days <= 0) return 'today';
+    return days === 1 ? '1d ago' : days + 'd ago';
+  }
+
+  function f9Shown() {
+    try { return localStorage.getItem(F9_KEY) !== '0'; }
+    catch (e) { return true; }
+  }
+
+  function setF9Shown(on) {
+    try {
+      if (on) localStorage.removeItem(F9_KEY);
+      else localStorage.setItem(F9_KEY, '0');
+    } catch (e) { /* private mode */ }
+  }
+
+  // Same shape and end-of-day sort time as the match list's F9 cards.
+  function f9Entry(g) {
+    const leaders = {};
+    const factions = {};
+    const players = [];
+    ['1', '2'].forEach((side) => {
+      const c = (g.commanders && g.commanders[side]) || {};
+      leaders[side] = { name: c.name || '', s64: c.steam64 || null };
+      factions[side] = c.faction ? { code: c.faction, name: FACTION_TITLE[c.faction] || '' } : null;
+      if (c.name) players.push(c.name);
+      ((g.thugs && g.thugs[side]) || []).forEach((t) => { if (t && t.name) players.push(t.name); });
+    });
+    const perSide = parseInt(String(g.size || '').split('v')[0], 10) || 0;
+    return {
+      kind: 'f9',
+      id: g.id,
+      name: g.map_title || 'F9bomber game',
+      map: g.map_key || '',
+      date: g.date + 'T23:59:00',
+      day: g.date,
+      duration_sec: g.duration_sec || 0,
+      active_player_count: perSide * 2,
+      team_leaders: leaders,
+      team_factions: factions,
+      winner_team: (g.winner_side === 1 || g.winner_side === 2) ? g.winner_side : null,
+      players: players,
+    };
+  }
+
+  function latestMatches() {
+    const open = openMatches();
+    if (!f9Shown() || !f9Games || !f9Games.length) return open.slice(0, LATEST_COUNT);
+    return open.slice(0, LATEST_COUNT).concat(f9Games.map(f9Entry))
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .slice(0, LATEST_COUNT);
+  }
+
+  function loadF9() {
+    if (f9Games) return Promise.resolve(f9Games);
+    if (!f9Loading) {
+      f9Loading = json(F9_LATEST_URL).then((data) => {
+        f9Games = data && Array.isArray(data.games) ? data.games : [];
+        return f9Games;
+      });
+    }
+    return f9Loading;
+  }
+
+  function syncF9Toggle() {
+    const btn = document.getElementById('vt-home-f9-toggle');
+    if (!btn) return;
+    const on = f9Shown();
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = on ? 'Hide F9bomber games' : 'Show F9bomber games';
+    const icon = btn.querySelector('i');
+    if (icon) icon.className = 'bi ' + (on ? 'bi-eye' : 'bi-eye-slash');
+  }
+
+  function wireF9Toggle() {
+    const btn = document.getElementById('vt-home-f9-toggle');
+    if (!btn) return;
+    syncF9Toggle();
+    const repaint = () => { if (matchesLoaded) paintMatches(); };
+    btn.addEventListener('click', () => {
+      setF9Shown(!f9Shown());
+      syncF9Toggle();
+      if (f9Shown() && !f9Games) loadF9().then(repaint);
+      else repaint();
+    });
   }
 
   function setText(id, text) {
@@ -313,7 +414,9 @@
     if (dur) {
       parts.push('<span class="vt-home-stat" title="Duration"><i class="bi bi-clock"></i><span class="vt-mono">' + esc(dur) + '</span></span>');
     }
-    if (m.submitter || (m.also_recorded_by && m.also_recorded_by.length)) {
+    if (m.kind === 'f9') {
+      parts.push('<span class="vt-home-stat vt-home-stat--who" title="Logged by F9bomber, no telemetry"><i class="bi bi-journal-text"></i><span>F9bomber</span></span>');
+    } else if (m.submitter || (m.also_recorded_by && m.also_recorded_by.length)) {
       const who = submitterCreditText(m.submitter, m.also_recorded_by);
       parts.push('<span class="vt-home-stat vt-home-stat--who" title="Submitted by ' + esc(who) + '"><i class="bi bi-upload"></i><span>' + esc(who) + '</span></span>');
     }
@@ -323,7 +426,7 @@
   function paintMatches() {
     const list = document.getElementById('vt-home-matches');
     if (!list) return;
-    const top = openMatches().slice(0, 4);
+    const top = latestMatches();
     if (!top.length) {
       list.innerHTML = '<p class="vt-home-empty">No recorded matches yet.</p>';
       return;
@@ -343,7 +446,9 @@
         + '<span class="vt-home-match-vs">' + leaderSpan(m, 1) + '<span class="vt-home-vs">vs</span>' + leaderSpan(m, 2) + '</span>'
         + matchStats(m)
         + '</span>'
-        + '<span class="vt-home-match-ago vt-mono">' + esc(ago(m.date)) + '</span>'
+        + (m.kind === 'f9'
+          ? '<span class="vt-home-match-ago vt-mono" title="F9bomber logs the day, not the time">' + esc(dayAgo(m.day)) + '</span>'
+          : '<span class="vt-home-match-ago vt-mono">' + esc(ago(m.date)) + '</span>')
         + '</a>';
     }).join('');
     list.querySelectorAll('.vt-home-match-thumb').forEach((img) => {
@@ -1211,7 +1316,8 @@
     const id = String(row.last_match_id || '');
     const date = row.last_command_date ? esc(String(row.last_command_date).slice(0, 10)) : '—';
     if (id.indexOf('f9:') === 0) {
-      return 'Last commanded ' + date + ' · <a href="https://f9bomber.com">Community ledger</a>';
+      const row = id.slice(3);
+      return 'Last commanded ' + date + ' · <a href="matches/?match=f9-' + esc(row) + '">F9bomber game</a>';
     }
     const m = findManifest(id);
     const map = m && m.name ? ' · ' + esc(m.name) : '';
@@ -1262,14 +1368,17 @@
       });
     }
     watchTheme();
+    wireF9Toggle();
     Promise.all([
       json('data/processed/matches.json'),
       json('data/processed/elo_current.json'),
       json('data/processed/elo_commander_current.json'),
       json('data/processed/player_slugs.json'),
+      f9Shown() ? loadF9() : null,
     ]).then((files) => {
       manifest = Array.isArray(files[0]) ? files[0] : [];
       manifest.sort((a, b) => new Date(b.date) - new Date(a.date));
+      matchesLoaded = true;
       homeElo = files[1];
       homeCmdr = files[2];
       homeSlugs = files[3];

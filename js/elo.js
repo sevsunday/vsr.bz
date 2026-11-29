@@ -927,8 +927,8 @@
       // v3: external community-ledger duels carry source "f9" and no
       // match id — tag them instead of pretending they were recorded.
       const community = duel.source === 'f9'
-        ? `<span class="vt-f9-chip" data-bs-toggle="tooltip" data-bs-placement="top"
-             title="F9Stats match from F9bomber's ledger (f9bomber.com)${duel.map ? ' \u2014 ' + esc(duel.map) : ''}.">F9Stats</span>`
+        ? `<a class="vt-f9-chip" href="../matches/?match=f9-${encodeURIComponent(duel.external_row)}" data-bs-toggle="tooltip" data-bs-placement="top"
+             title="F9Stats match from F9bomber's ledger${duel.map ? ' \u2014 ' + esc(duel.map) : ''}. Open the game.">F9Stats</a>`
         : '';
       return `<tr>
         <td class="text-muted">${esc(String(duel.date || '').slice(0, 10))}</td>
@@ -1089,7 +1089,7 @@
     const { minV4, minNonV4 } = cmdrLadderMins(c);
     const v4 = r.duels_with_telemetry || 0;
     const older = cmdrDuelsNonV4(r);
-    const title = `${v4} of ${minV4} proto-v4 commander games, or ${older} of ${minNonV4} older games (pre-v4 recordings and F9Stats) to join the ranked ladder.`;
+    const title = `${v4} of ${minV4} proto-v4 commander games, or ${older} of ${minNonV4} other games (pre-v4 recordings and F9Stats) to join the ranked ladder.`;
     return statusChipHtml('vt-cmdr-progress-chip', `${v4} / ${minV4} v4 \u00b7 ${older} older`, title);
   }
 
@@ -1221,7 +1221,7 @@
     const staleWin = commandStaleWindowDays(c);
     const banner = `<div class="alert alert-secondary py-2 px-3 mb-3 small">
       Winning with a weaker group of thugs raises the rating more than winning with a stronger one.
-      Ranked commanders have at least ${fmt(minV4)} proto-v4 games or ${fmt(minNonV4)} older games (pre-v4 recordings and F9Stats),
+      Ranked commanders have at least ${fmt(minV4)} proto-v4 games or ${fmt(minNonV4)} other games (pre-v4 recordings and F9Stats),
       have played within ${fmt(win)} days of the newest match, and have commanded within ${fmt(staleWin)} days
       (or ${fmt(need)} commander games after going stale).
       Commanders with fewer than ${fmt(provN)} rated games are still settling in.
@@ -1234,7 +1234,7 @@
     const unrankedHtml = unranked.length
       ? `<div class="vt-vtsr-c-unranked">
           <h6 class="vt-vtsr-c-unranked-title">Unranked</h6>
-          <p class="vt-vtsr-c-unranked-blurb">Need ${fmt(minV4)} proto-v4 commander games or ${fmt(minNonV4)} older games (pre-v4 recordings and F9Stats), a game within ${fmt(win)} days of the newest match, and a command game within ${fmt(staleWin)} days (or ${fmt(need)} commander games after the ${fmt(staleWin)}-day grace while still thugging). No rank is assigned here.</p>
+          <p class="vt-vtsr-c-unranked-blurb">Need ${fmt(minV4)} proto-v4 commander games or ${fmt(minNonV4)} other games (pre-v4 recordings and F9Stats), a game within ${fmt(win)} days of the newest match, and a command game within ${fmt(staleWin)} days (or ${fmt(need)} commander games after the ${fmt(staleWin)}-day grace while still thugging). No rank is assigned here.</p>
           ${renderCmdrTableHtml('vtsr-c-unranked-table', 'vtsr-c-unranked-tbody', unranked, c, false)}
         </div>`
       : '';

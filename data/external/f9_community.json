@@ -4,11 +4,11 @@
     "name": "F9bomber",
     "url": "https://f9bomber.com"
   },
-  "generated_at": "2026-09-17T07:10:42Z",
-  "duel_count": 509,
+  "generated_at": null,
+  "duel_count": 544,
   "date_range": [
     "2025-01-02",
-    "2026-09-07"
+    "2026-11-27"
   ],
   "play_dates": [
     "2025-01-02",
@@ -519,43 +519,99 @@
     "2026-08-28",
     "2026-08-28",
     "2026-08-28",
-    "2026-09-07"
+    "2026-09-07",
+    "2026-09-18",
+    "2026-10-02",
+    "2026-10-16",
+    "2026-10-16",
+    "2026-10-16",
+    "2026-10-27",
+    "2026-10-30",
+    "2026-10-30",
+    "2026-11-01",
+    "2026-11-01",
+    "2026-11-01",
+    "2026-11-01",
+    "2026-11-01",
+    "2026-11-01",
+    "2026-11-03",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-11",
+    "2026-11-11",
+    "2026-11-15",
+    "2026-11-19",
+    "2026-11-19",
+    "2026-11-19",
+    "2026-11-19",
+    "2026-11-19",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-27",
+    "2026-11-27",
+    "2026-11-27"
   ],
   "thug_records": [
     {
       "steam64": "76561198026325621",
       "name": "F9bomber",
-      "team_wins": 185,
-      "team_losses": 185,
-      "games": 370
+      "team_wins": 199,
+      "team_losses": 195,
+      "games": 394
     },
     {
       "steam64": "76561199066952713",
       "name": "Nomad",
-      "team_wins": 119,
-      "team_losses": 150,
-      "games": 269
+      "team_wins": 125,
+      "team_losses": 154,
+      "games": 279
     },
     {
       "steam64": "76561198058690608",
       "name": "judgeguns",
-      "team_wins": 119,
-      "team_losses": 102,
-      "games": 221
+      "team_wins": 130,
+      "team_losses": 114,
+      "games": 244
     },
     {
       "steam64": "76561198088149233",
       "name": "Muffin",
-      "team_wins": 92,
-      "team_losses": 87,
-      "games": 179
+      "team_wins": 97,
+      "team_losses": 89,
+      "games": 186
     },
     {
       "steam64": "76561198002930482",
       "name": "Lithium",
-      "team_wins": 95,
-      "team_losses": 70,
-      "games": 165
+      "team_wins": 101,
+      "team_losses": 81,
+      "games": 182
+    },
+    {
+      "steam64": "76561198136459671",
+      "name": "Darkvale",
+      "team_wins": 93,
+      "team_losses": 81,
+      "games": 174
+    },
+    {
+      "steam64": "76561198345909972",
+      "name": "Vivify",
+      "team_wins": 81,
+      "team_losses": 80,
+      "games": 161
+    },
+    {
+      "steam64": "76561197974548434",
+      "name": "VTrider",
+      "team_wins": 91,
+      "team_losses": 67,
+      "games": 158
     },
     {
       "steam64": "76561198006115793",
@@ -565,60 +621,39 @@
       "games": 155
     },
     {
-      "steam64": "76561198136459671",
-      "name": "Darkvale",
-      "team_wins": 79,
-      "team_losses": 73,
-      "games": 152
-    },
-    {
-      "steam64": "76561198345909972",
-      "name": "Vivify",
-      "team_wins": 76,
-      "team_losses": 75,
-      "games": 151
-    },
-    {
-      "steam64": "76561197974548434",
-      "name": "VTrider",
-      "team_wins": 85,
-      "team_losses": 61,
-      "games": 146
-    },
-    {
       "steam64": "76561199653748651",
       "name": "Sev",
-      "team_wins": 64,
-      "team_losses": 74,
-      "games": 138
+      "team_wins": 65,
+      "team_losses": 77,
+      "games": 142
     },
     {
       "steam64": "76561197962996353",
       "name": "Herp McDerperson",
-      "team_wins": 62,
-      "team_losses": 54,
-      "games": 116
+      "team_wins": 63,
+      "team_losses": 55,
+      "games": 118
     },
     {
       "steam64": "76561198068133931",
       "name": "econchump",
       "team_wins": 46,
-      "team_losses": 51,
-      "games": 97
+      "team_losses": 55,
+      "games": 101
     },
     {
       "steam64": "76561198284800778",
       "name": "Certified Bad Guy",
-      "team_wins": 41,
-      "team_losses": 49,
-      "games": 90
+      "team_wins": 44,
+      "team_losses": 50,
+      "games": 94
     },
     {
       "steam64": "76561198834945971",
       "name": "The_Bylarge",
-      "team_wins": 37,
-      "team_losses": 44,
-      "games": 81
+      "team_wins": 40,
+      "team_losses": 47,
+      "games": 87
     },
     {
       "steam64": "76561198058222745",
@@ -626,6 +661,13 @@
       "team_wins": 33,
       "team_losses": 44,
       "games": 77
+    },
+    {
+      "steam64": "76561199732480793",
+      "name": "Monkey",
+      "team_wins": 33,
+      "team_losses": 42,
+      "games": 75
     },
     {
       "steam64": "76561198045619216",
@@ -642,18 +684,11 @@
       "games": 73
     },
     {
-      "steam64": "76561199732480793",
-      "name": "Monkey",
-      "team_wins": 33,
-      "team_losses": 39,
-      "games": 72
-    },
-    {
       "steam64": "76561198820311491",
       "name": "M.S",
-      "team_wins": 39,
-      "team_losses": 24,
-      "games": 63
+      "team_wins": 40,
+      "team_losses": 28,
+      "games": 68
     },
     {
       "steam64": "76561198043392032",
@@ -665,44 +700,44 @@
     {
       "steam64": "76561198824607769",
       "name": "Cyber",
-      "team_wins": 32,
+      "team_wins": 33,
       "team_losses": 21,
-      "games": 53
+      "games": 54
     },
     {
       "steam64": "76561198025032941",
       "name": "Cloaket",
-      "team_wins": 21,
-      "team_losses": 21,
-      "games": 42
+      "team_wins": 25,
+      "team_losses": 22,
+      "games": 47
     },
     {
       "steam64": "76561198819202598",
       "name": "F9mama",
-      "team_wins": 17,
-      "team_losses": 23,
-      "games": 40
-    },
-    {
-      "steam64": "76561198825563594",
-      "name": "Maverick",
-      "team_wins": 14,
-      "team_losses": 21,
-      "games": 35
+      "team_wins": 18,
+      "team_losses": 24,
+      "games": 42
     },
     {
       "steam64": "76561198088036138",
       "name": "dd",
-      "team_wins": 11,
-      "team_losses": 19,
-      "games": 30
+      "team_wins": 13,
+      "team_losses": 23,
+      "games": 36
+    },
+    {
+      "steam64": "76561198825563594",
+      "name": "Maverick",
+      "team_wins": 15,
+      "team_losses": 21,
+      "games": 36
     },
     {
       "steam64": "76561198877763773",
       "name": "MAX",
-      "team_wins": 16,
-      "team_losses": 13,
-      "games": 29
+      "team_wins": 18,
+      "team_losses": 16,
+      "games": 34
     },
     {
       "steam64": "76561198065981902",
@@ -714,9 +749,9 @@
     {
       "steam64": "76561198825004088",
       "name": "Lamper",
-      "team_wins": 18,
-      "team_losses": 5,
-      "games": 23
+      "team_wins": 20,
+      "team_losses": 6,
+      "games": 26
     },
     {
       "steam64": "76561198065368630",
@@ -726,11 +761,32 @@
       "games": 23
     },
     {
+      "steam64": "76561198064801924",
+      "name": "HappyOtter",
+      "team_wins": 14,
+      "team_losses": 8,
+      "games": 22
+    },
+    {
       "steam64": "76561198079394192",
       "name": "tom",
       "team_wins": 10,
       "team_losses": 12,
       "games": 22
+    },
+    {
+      "steam64": "76561198163015714",
+      "name": "sponge",
+      "team_wins": 10,
+      "team_losses": 9,
+      "games": 19
+    },
+    {
+      "steam64": "76561198048896649",
+      "name": "DraconisMarch",
+      "team_wins": 6,
+      "team_losses": 11,
+      "games": 17
     },
     {
       "steam64": "76561197970538803",
@@ -747,22 +803,8 @@
       "games": 12
     },
     {
-      "steam64": "76561198064801924",
-      "name": "HappyOtter",
-      "team_wins": 6,
-      "team_losses": 4,
-      "games": 10
-    },
-    {
       "steam64": "76561198076339639",
       "name": "Sly",
-      "team_wins": 5,
-      "team_losses": 5,
-      "games": 10
-    },
-    {
-      "steam64": "76561198163015714",
-      "name": "sponge",
       "team_wins": 5,
       "team_losses": 5,
       "games": 10
@@ -793,6 +835,13 @@
       "name": "Feared_1",
       "team_wins": 4,
       "team_losses": 3,
+      "games": 7
+    },
+    {
+      "steam64": "76561198846500539",
+      "name": "Xohm",
+      "team_wins": 2,
+      "team_losses": 5,
       "games": 7
     },
     {
@@ -887,6 +936,13 @@
       "games": 3
     },
     {
+      "steam64": "76561198169179560",
+      "name": "The Wanderer",
+      "team_wins": 2,
+      "team_losses": 1,
+      "games": 3
+    },
+    {
       "steam64": null,
       "name": "VoodooChile",
       "team_wins": 3,
@@ -938,13 +994,6 @@
     {
       "steam64": "76561198112730186",
       "name": "TheBlackDog",
-      "team_wins": 1,
-      "team_losses": 1,
-      "games": 2
-    },
-    {
-      "steam64": "76561198846500539",
-      "name": "Xohm",
       "team_wins": 1,
       "team_losses": 1,
       "games": 2
@@ -1045,9 +1094,16 @@
     {
       "steam64": "76561198026325621",
       "name": "F9bomber",
-      "wins": 90,
-      "losses": 39,
-      "games": 129
+      "wins": 97,
+      "losses": 43,
+      "games": 140
+    },
+    {
+      "steam64": "76561197974548434",
+      "name": "VTrider",
+      "wins": 66,
+      "losses": 38,
+      "games": 104
     },
     {
       "steam64": "76561198002930482",
@@ -1057,18 +1113,11 @@
       "games": 103
     },
     {
-      "steam64": "76561197974548434",
-      "name": "VTrider",
-      "wins": 65,
-      "losses": 36,
-      "games": 101
-    },
-    {
       "steam64": "76561198136459671",
       "name": "Darkvale",
-      "wins": 22,
-      "losses": 55,
-      "games": 77
+      "wins": 23,
+      "losses": 58,
+      "games": 81
     },
     {
       "steam64": "76561198043392032",
@@ -1080,9 +1129,9 @@
     {
       "steam64": "76561198284800778",
       "name": "Certified Bad Guy",
-      "wins": 35,
+      "wins": 37,
       "losses": 29,
-      "games": 64
+      "games": 66
     },
     {
       "steam64": "76561198045619216",
@@ -1094,16 +1143,23 @@
     {
       "steam64": "76561199653748651",
       "name": "Sev",
-      "wins": 25,
+      "wins": 27,
       "losses": 16,
-      "games": 41
+      "games": 43
     },
     {
       "steam64": "76561199066952713",
       "name": "Nomad",
-      "wins": 12,
-      "losses": 26,
-      "games": 38
+      "wins": 13,
+      "losses": 27,
+      "games": 40
+    },
+    {
+      "steam64": "76561198068133931",
+      "name": "econchump",
+      "wins": 17,
+      "losses": 18,
+      "games": 35
     },
     {
       "steam64": "76561197970538803",
@@ -1111,13 +1167,6 @@
       "wins": 12,
       "losses": 21,
       "games": 33
-    },
-    {
-      "steam64": "76561198068133931",
-      "name": "econchump",
-      "wins": 14,
-      "losses": 17,
-      "games": 31
     },
     {
       "steam64": "76561198025032941",
@@ -1143,37 +1192,58 @@
     {
       "steam64": "76561199732480793",
       "name": "Monkey",
-      "wins": 9,
+      "wins": 10,
       "losses": 13,
-      "games": 22
+      "games": 23
     },
     {
       "steam64": "76561198345909972",
       "name": "Vivify",
-      "wins": 11,
-      "losses": 7,
-      "games": 18
+      "wins": 13,
+      "losses": 9,
+      "games": 22
     },
     {
       "steam64": "76561198088036138",
       "name": "dd",
-      "wins": 11,
+      "wins": 12,
       "losses": 6,
+      "games": 18
+    },
+    {
+      "steam64": "76561198005099553",
+      "name": "mort",
+      "wins": 10,
+      "losses": 7,
       "games": 17
     },
     {
       "steam64": "76561198820311491",
       "name": "M.S",
       "wins": 7,
-      "losses": 8,
-      "games": 15
+      "losses": 9,
+      "games": 16
     },
     {
       "steam64": "76561198824607769",
       "name": "Cyber",
-      "wins": 10,
+      "wins": 11,
       "losses": 4,
-      "games": 14
+      "games": 15
+    },
+    {
+      "steam64": "76561198048896649",
+      "name": "DraconisMarch",
+      "wins": 2,
+      "losses": 9,
+      "games": 11
+    },
+    {
+      "steam64": "76561198088149233",
+      "name": "Muffin",
+      "wins": 8,
+      "losses": 3,
+      "games": 11
     },
     {
       "steam64": "76561197962996353",
@@ -1194,13 +1264,6 @@
       "name": "Maverick",
       "wins": 3,
       "losses": 5,
-      "games": 8
-    },
-    {
-      "steam64": "76561198088149233",
-      "name": "Muffin",
-      "wins": 6,
-      "losses": 2,
       "games": 8
     },
     {
@@ -1246,13 +1309,6 @@
       "games": 4
     },
     {
-      "steam64": "76561198005099553",
-      "name": "mort",
-      "wins": 1,
-      "losses": 3,
-      "games": 4
-    },
-    {
       "steam64": "76561199294161366",
       "name": "Rosario",
       "wins": 2,
@@ -1265,6 +1321,20 @@
       "wins": 3,
       "losses": 1,
       "games": 4
+    },
+    {
+      "steam64": "76561198846500539",
+      "name": "Xohm",
+      "wins": 1,
+      "losses": 3,
+      "games": 4
+    },
+    {
+      "steam64": "76561198064801924",
+      "name": "HappyOtter",
+      "wins": 0,
+      "losses": 3,
+      "games": 3
     },
     {
       "steam64": "76561198877763773",
@@ -1330,63 +1400,63 @@
       "games": 1
     },
     {
-      "steam64": "76561198065368630",
-      "name": "Shock",
+      "steam64": "76561198074708788",
+      "name": "PhoebeSnowDLW",
       "wins": 0,
       "losses": 1,
       "games": 1
     },
     {
-      "steam64": "76561198846500539",
-      "name": "Xohm",
-      "wins": 1,
-      "losses": 0,
+      "steam64": "76561198065368630",
+      "name": "Shock",
+      "wins": 0,
+      "losses": 1,
       "games": 1
     }
   ],
   "faction_stats": {
     "i": {
-      "picks": 588,
-      "wins": 279
+      "picks": 624,
+      "wins": 296
     },
     "e": {
-      "picks": 176,
-      "wins": 107
+      "picks": 196,
+      "wins": 124
     },
     "f": {
-      "picks": 254,
-      "wins": 123
+      "picks": 268,
+      "wins": 124
     }
   },
   "maps": [
     {
       "map_key": "stredslopevsr",
       "title": "Red Slope",
-      "games": 27
+      "games": 29
     },
     {
       "map_key": "vsrremnant",
       "title": "Remnant",
-      "games": 25
+      "games": 28
     },
     {
       "map_key": "vsrmojave",
       "title": "Mojave",
-      "games": 24
+      "games": 27
     },
     {
       "map_key": "vsroverlook",
       "title": "Overlook",
+      "games": 23
+    },
+    {
+      "map_key": "stquagmirevsr",
+      "title": "Quagmire",
       "games": 21
     },
     {
       "map_key": "vsroasis",
       "title": "Oasis",
-      "games": 19
-    },
-    {
-      "map_key": "stquagmirevsr",
-      "title": "Quagmire",
       "games": 19
     },
     {
@@ -1397,17 +1467,32 @@
     {
       "map_key": "vsrvegan",
       "title": "Vegan",
-      "games": 17
+      "games": 18
     },
     {
       "map_key": "vsrterron",
       "title": "Terron",
-      "games": 14
+      "games": 15
     },
     {
       "map_key": "vsrcracked",
       "title": "Cracked",
       "games": 12
+    },
+    {
+      "map_key": "vsrtwinpeaks",
+      "title": "Twin Peaks",
+      "games": 12
+    },
+    {
+      "map_key": "havenvsr",
+      "title": "Haven",
+      "games": 11
+    },
+    {
+      "map_key": "vsrinsula",
+      "title": "Insula",
+      "games": 11
     },
     {
       "map_key": "vsroldboy",
@@ -1417,11 +1502,6 @@
     {
       "map_key": "vsrsahara",
       "title": "Sahara",
-      "games": 11
-    },
-    {
-      "map_key": "vsrtwinpeaks",
-      "title": "Twin Peaks",
       "games": 11
     },
     {
@@ -1435,38 +1515,38 @@
       "games": 10
     },
     {
+      "map_key": "vsregypt",
+      "title": "Egypt",
+      "games": 10
+    },
+    {
       "map_key": "stvsrexcav",
       "title": "Excavation",
       "games": 10
     },
     {
-      "map_key": "vsrinsula",
-      "title": "Insula",
+      "map_key": "vsrquarry2",
+      "title": "Quarry",
       "games": 10
     },
     {
-      "map_key": "vsregypt",
-      "title": "Egypt",
-      "games": 9
-    },
-    {
-      "map_key": "havenvsr",
-      "title": "Haven",
-      "games": 9
-    },
-    {
-      "map_key": "vsrquarry2",
-      "title": "Quarry",
-      "games": 9
+      "map_key": "starena",
+      "title": "Strategy Arena",
+      "games": 10
     },
     {
       "map_key": "vsrthrob",
       "title": "Throbbing Gristle",
-      "games": 9
+      "games": 10
     },
     {
       "map_key": "stbarrenvsr",
       "title": "Barren",
+      "games": 8
+    },
+    {
+      "map_key": "vsreuronig",
+      "title": "Europa Night",
       "games": 8
     },
     {
@@ -1490,13 +1570,8 @@
       "games": 8
     },
     {
-      "map_key": "starena",
-      "title": "Strategy Arena",
-      "games": 8
-    },
-    {
-      "map_key": "vsreuronig",
-      "title": "Europa Night",
+      "map_key": "vsrforgot",
+      "title": "Forgotten",
       "games": 7
     },
     {
@@ -1517,11 +1592,6 @@
     {
       "map_key": "stbowlvsr",
       "title": "Bowl",
-      "games": 6
-    },
-    {
-      "map_key": "vsrforgot",
-      "title": "Forgotten",
       "games": 6
     },
     {
@@ -1565,6 +1635,11 @@
       "games": 4
     },
     {
+      "map_key": "vsrnigeria",
+      "title": "Nigeria",
+      "games": 4
+    },
+    {
       "map_key": "vsr310",
       "title": "310",
       "games": 3
@@ -1580,13 +1655,13 @@
       "games": 3
     },
     {
-      "map_key": "vsrmoonshrd",
-      "title": "Moonshroud",
+      "map_key": "stmesavsr",
+      "title": "Mesa",
       "games": 3
     },
     {
-      "map_key": "vsrnigeria",
-      "title": "Nigeria",
+      "map_key": "vsrmoonshrd",
+      "title": "Moonshroud",
       "games": 3
     },
     {
@@ -1605,6 +1680,11 @@
       "games": 2
     },
     {
+      "map_key": "staztecvsr",
+      "title": "Aztec",
+      "games": 2
+    },
+    {
       "map_key": "curiosityvsr",
       "title": "Curiosity",
       "games": 2
@@ -1620,6 +1700,11 @@
       "games": 2
     },
     {
+      "map_key": "shound",
+      "title": "Hound",
+      "games": 2
+    },
+    {
       "map_key": "vsrimpact2",
       "title": "Impact",
       "games": 2
@@ -1630,11 +1715,6 @@
       "games": 2
     },
     {
-      "map_key": "stmesavsr",
-      "title": "Mesa",
-      "games": 2
-    },
-    {
       "map_key": "vsrpstrgle",
       "title": "Power Struggle",
       "games": 2
@@ -1642,6 +1722,11 @@
     {
       "map_key": "zprodigyv2",
       "title": "Prodigy Ver .2",
+      "games": 2
+    },
+    {
+      "map_key": "vsrravine",
+      "title": "Ravine",
       "games": 2
     },
     {
@@ -1672,11 +1757,6 @@
     {
       "map_key": "stancientposts",
       "title": "Ancient Outposts",
-      "games": 1
-    },
-    {
-      "map_key": "staztecvsr",
-      "title": "Aztec",
       "games": 1
     },
     {
@@ -1715,8 +1795,8 @@
       "games": 1
     },
     {
-      "map_key": "shound",
-      "title": "Hound",
+      "map_key": "vsrv8",
+      "title": "Island of V8",
       "games": 1
     },
     {
@@ -1765,6 +1845,16 @@
       "games": 1
     },
     {
+      "map_key": "vsrrapemas",
+      "title": "Rapemas",
+      "games": 1
+    },
+    {
+      "map_key": "vsrrectal",
+      "title": "Rectal",
+      "games": 1
+    },
+    {
       "map_key": "vsrrevo",
       "title": "Revolution",
       "games": 1
@@ -1782,6 +1872,11 @@
     {
       "map_key": "vsrvort",
       "title": "Vortex",
+      "games": 1
+    },
+    {
+      "map_key": null,
+      "title": "Wasteland (Aegeis)",
       "games": 1
     },
     {
@@ -1804,5 +1899,9 @@
       "title": "XMAS-Remnant",
       "games": 1
     }
-  ]
+  ],
+  "sources": {
+    "sheet_sha256": "9e3b5812db200407c3321023fc7ff4878124bc8e45039517daca229794874e3b",
+    "feed_sha256": "cf8643b1a0216699310e748884f78ad8d0764ad6593ac08af9f0c7405fafd8a6"
+  }
 }

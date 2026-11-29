@@ -332,6 +332,13 @@
                title="View this map's full catalog page">
               <i class="bi bi-map me-1"></i><span>View Map Page</span>
             </a>
+            <!-- F9bomber: on a recording F9 also logged, and on an F9 game
+                 we never recorded. Text set by js/app.js. -->
+            <a id="info-f9-link" class="vt-nav-icon-btn vt-nav-icon-btn--secondary d-none"
+               href="https://bz2stats.us/pages/vsr.html" target="_blank" rel="noopener"
+               title="F9bomber's VSR game log">
+              <i class="bi bi-journal-text me-1"></i><span id="info-f9-link-text">F9 Match Log</span>
+            </a>
             <!-- Watch VOD occupies one grid cell: single video = direct
                  link; multiple = dropdown. Wrapper hides when unmapped. -->
             <div class="vt-banner-vod d-none" id="info-video-cell">
@@ -1377,6 +1384,17 @@
                 </div>
               </div>
 
+              <!-- Source (single-select): recordings vs F9bomber games we
+                   never recorded (data/processed/f9_games.json). -->
+              <div class="vt-match-picker-filter-row">
+                <span class="vt-match-picker-filter-label">Source</span>
+                <div class="vt-match-picker-chipset" data-facet="source" role="radiogroup" aria-label="Match source">
+                  <button type="button" class="vt-match-picker-chip is-active" data-value="any" role="radio" aria-checked="true">Any</button>
+                  <button type="button" class="vt-match-picker-chip" data-value="recorded" role="radio" aria-checked="false" title="Games recorded with the stats collector">Recorded</button>
+                  <button type="button" class="vt-match-picker-chip" data-value="f9" role="radio" aria-checked="false" title="Games F9bomber logged that we have no recording of">F9bomber</button>
+                </div>
+              </div>
+
               <!-- Faction pair. Unordered: the two selects are not Team 1 / Team 2.
                    The second stays disabled until the first is a specific faction. -->
               <div class="vt-match-picker-filter-row">
@@ -1598,6 +1616,9 @@
        gauge. Owns the shared 404-safe elo_commander_history loader that
        js/match-elo.js delegates to, so it loads before app.js. -->
   <script src="js/balonce-meter.js"></script>
+  <!-- F9bomber games we never recorded (window.VTCommunityMatch): markup
+       for ?match=f9-<row>. Uses VTBalonce + VTMatchElo; app.js routes. -->
+  <script src="js/community-match.js"></script>
   <script src="js/positioning-charts.js"></script>
   <!-- Shared Highlights renderer (window.VTHighlights): the per-match
        Match Highlights grid here and the Career Highlights grid on the

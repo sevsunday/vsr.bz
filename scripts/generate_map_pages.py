@@ -358,6 +358,8 @@ def _f9_recent_row(duel: dict) -> dict:
         "winner_decided_by": "f9",
         "winner_team": winner,
         "source": "f9",
+        # Ledger row: the map page links it to matches/?match=f9-<row>.
+        "f9_row": duel.get("row"),
     }
 
 

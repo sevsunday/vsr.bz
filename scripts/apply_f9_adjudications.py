@@ -53,7 +53,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import adjudication  # noqa: E402
 from import_f9_ledger import (  # noqa: E402
-    DEFAULT_XLSX, LEDGER_PATH, PROJECT_ROOT,
+    DEFAULT_XLSX, PROJECT_ROOT, SHEET_LEDGER_PATH,
     build_eligible_rows, build_resolver, load_inputs, read_rows,
     resolve_map_key, strip_map_title,
 )
@@ -100,8 +100,8 @@ def main() -> int:
     ap.add_argument("--xlsx", type=Path, default=DEFAULT_XLSX)
     args = ap.parse_args()
 
-    if not LEDGER_PATH.exists():
-        print("FATAL: data/external/f9_ledger.json missing -- run "
+    if not SHEET_LEDGER_PATH.exists():
+        print("FATAL: data/external/f9_sheet_ledger.json missing -- run "
               "scripts/import_f9_ledger.py first")
         return 1
 
@@ -114,7 +114,7 @@ def main() -> int:
         p["_pair"] = frozenset(
             s for s in (resolver.resolve(p["c1"]), resolver.resolve(p["c2"])) if s)
 
-    ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+    ledger = json.loads(SHEET_LEDGER_PATH.read_text(encoding="utf-8"))
     overlaps = ledger.get("overlaps") or []
     corpus = load_corpus_index(manifest, resolver)
 

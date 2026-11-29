@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-26T06:01:13Z",
+  "generated_at": "2026-11-29T04:21:18Z",
   "maps": {
     "beyond": {
       "avg_duration_sec": 0.0,
@@ -368,6 +368,7 @@
           },
           "date": "2026-02-24T00:00:00+00:00",
           "duration_sec": 677,
+          "f9_row": 925,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -387,6 +388,7 @@
           },
           "date": "2026-01-09T00:00:00+00:00",
           "duration_sec": 1048,
+          "f9_row": 781,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -495,6 +497,7 @@
           },
           "date": "2026-01-05T00:00:00+00:00",
           "duration_sec": 1089,
+          "f9_row": 776,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -582,7 +585,7 @@
     },
     "havenvsr": {
       "avg_duration_sec": 2062.3,
-      "community_games": 9,
+      "community_games": 11,
       "first_played": "2026-04-16T01:27:48.447651+00:00",
       "insights": {
         "best_commanders": [
@@ -594,11 +597,11 @@
             "wins": 5
           },
           {
-            "decided": 3,
+            "decided": 4,
             "name": "F9bomber",
             "steam64": "76561198026325621",
-            "win_rate": 0.667,
-            "wins": 2
+            "win_rate": 0.75,
+            "wins": 3
           },
           {
             "decided": 4,
@@ -662,23 +665,23 @@
         "factions": {
           "by_side": {
             "1": {
-              "e": 1,
-              "f": 5,
+              "e": 2,
+              "f": 6,
               "i": 12
             },
             "2": {
-              "e": 4,
-              "f": 4,
+              "e": 5,
+              "f": 5,
               "i": 10
             }
           },
           "win_rate": {
             "e": {
-              "decided": 4,
-              "wins": 1
+              "decided": 6,
+              "wins": 3
             },
             "f": {
-              "decided": 8,
+              "decided": 10,
               "wins": 4
             },
             "i": {
@@ -689,7 +692,7 @@
         },
         "player_counts": [
           {
-            "matches": 4,
+            "matches": 5,
             "players": 6
           },
           {
@@ -697,7 +700,7 @@
             "players": 8
           },
           {
-            "matches": 9,
+            "matches": 10,
             "players": 10
           }
         ],
@@ -735,9 +738,49 @@
       "last_played": "2026-10-26T01:00:00.164613+00:00",
       "map_file": "havenvsr",
       "match_count": 9,
-      "play_count": 18,
+      "play_count": 20,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-19T00:00:00+00:00",
+          "duration_sec": 1125,
+          "f9_row": 1467,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            },
+            "2": {
+              "name": "Darkvale",
+              "s64": "76561198136459671"
+            }
+          },
+          "date": "2026-11-11T00:00:00+00:00",
+          "duration_sec": 4637,
+          "f9_row": 1443,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -823,6 +866,7 @@
           },
           "date": "2026-08-28T00:00:00+00:00",
           "duration_sec": 695,
+          "f9_row": 1295,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -882,42 +926,6 @@
           "player_count": 10,
           "winner_decided_by": "unclear",
           "winner_team": null
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "vacuum34",
-              "s64": "76561198065981902"
-            },
-            "2": {
-              "name": "dd",
-              "s64": "76561198088036138"
-            }
-          },
-          "date": "2026-04-21T23:15:13.611868+00:00",
-          "duration_sec": 3113.7,
-          "id": "2026-04-21T23-15-13",
-          "player_count": 10,
-          "winner_decided_by": "clean_win",
-          "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Certified Bad Guy",
-              "s64": "76561198284800778"
-            },
-            "2": {
-              "name": "DesUxSAsU",
-              "s64": "76561198025561228"
-            }
-          },
-          "date": "2026-04-16T01:27:48.447651+00:00",
-          "duration_sec": 847.8,
-          "id": "2026-04-16T01-27-48",
-          "player_count": 10,
-          "winner_decided_by": "adjudicated",
-          "winner_team": 1
         }
       ],
       "top_commanders": [
@@ -930,19 +938,19 @@
           "wins": 5
         },
         {
+          "losses": 1,
+          "matches_commanded": 4,
+          "name": "F9bomber",
+          "steam64": "76561198026325621",
+          "win_rate": 0.75,
+          "wins": 3
+        },
+        {
           "losses": 0,
           "matches_commanded": 3,
           "name": "blue",
           "steam64": "76561198043392032",
           "win_rate": 1.0,
-          "wins": 2
-        },
-        {
-          "losses": 1,
-          "matches_commanded": 3,
-          "name": "F9bomber",
-          "steam64": "76561198026325621",
-          "win_rate": 0.667,
           "wins": 2
         },
         {
@@ -980,6 +988,14 @@
         {
           "losses": 1,
           "matches_commanded": 2,
+          "name": "Darkvale",
+          "steam64": "76561198136459671",
+          "win_rate": 0.5,
+          "wins": 1
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 2,
           "name": "Zack",
           "steam64": "76561198045619216",
           "win_rate": 0.5,
@@ -992,14 +1008,6 @@
           "steam64": "76561199066952713",
           "win_rate": 0.333,
           "wins": 1
-        },
-        {
-          "losses": 3,
-          "matches_commanded": 3,
-          "name": "Cloaket",
-          "steam64": "76561198025032941",
-          "win_rate": 0.0,
-          "wins": 0
         }
       ],
       "total_duration_sec": 18560.3
@@ -1135,6 +1143,7 @@
           },
           "date": "2025-08-26T00:00:00+00:00",
           "duration_sec": 598,
+          "f9_row": 533,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -1301,6 +1310,7 @@
           },
           "date": "2026-08-02T00:00:00+00:00",
           "duration_sec": 1391,
+          "f9_row": 1269,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -1486,6 +1496,7 @@
           },
           "date": "2026-08-02T00:00:00+00:00",
           "duration_sec": 1071,
+          "f9_row": 1267,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -1505,6 +1516,7 @@
           },
           "date": "2026-04-17T00:00:00+00:00",
           "duration_sec": 527,
+          "f9_row": 1122,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -1524,6 +1536,7 @@
           },
           "date": "2026-04-10T00:00:00+00:00",
           "duration_sec": 1467,
+          "f9_row": 1095,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -1543,6 +1556,7 @@
           },
           "date": "2026-03-28T00:00:00+00:00",
           "duration_sec": 788,
+          "f9_row": 1039,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -1562,6 +1576,7 @@
           },
           "date": "2026-02-27T00:00:00+00:00",
           "duration_sec": 4776,
+          "f9_row": 948,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -1581,6 +1596,7 @@
           },
           "date": "2026-02-23T00:00:00+00:00",
           "duration_sec": 2200,
+          "f9_row": 918,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -1716,7 +1732,7 @@
     },
     "shound": {
       "avg_duration_sec": 0.0,
-      "community_games": 1,
+      "community_games": 2,
       "first_played": null,
       "insights": {
         "best_commanders": [],
@@ -1725,13 +1741,13 @@
           "by_side": {
             "1": {
               "e": 0,
-              "f": 0,
+              "f": 1,
               "i": 1
             },
             "2": {
               "e": 0,
               "f": 0,
-              "i": 1
+              "i": 2
             }
           },
           "win_rate": {
@@ -1740,12 +1756,12 @@
               "wins": 0
             },
             "f": {
-              "decided": 0,
+              "decided": 1,
               "wins": 0
             },
             "i": {
-              "decided": 2,
-              "wins": 1
+              "decided": 3,
+              "wins": 2
             }
           }
         },
@@ -1753,6 +1769,10 @@
           {
             "matches": 1,
             "players": 8
+          },
+          {
+            "matches": 1,
+            "players": 10
           }
         ],
         "records": {
@@ -1771,9 +1791,29 @@
       "last_played": null,
       "map_file": "shound",
       "match_count": 0,
-      "play_count": 1,
+      "play_count": 2,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "Vivify",
+              "s64": "76561198345909972"
+            }
+          },
+          "date": "2026-10-16T00:00:00+00:00",
+          "duration_sec": 436,
+          "f9_row": 1379,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -1787,6 +1827,7 @@
           },
           "date": "2025-01-31T00:00:00+00:00",
           "duration_sec": 554,
+          "f9_row": 342,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -1802,6 +1843,22 @@
           "steam64": "76561198043392032",
           "win_rate": 1.0,
           "wins": 1
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 1,
+          "name": "Vivify",
+          "steam64": "76561198345909972",
+          "win_rate": 1.0,
+          "wins": 1
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 1,
+          "name": "F9bomber",
+          "steam64": "76561198026325621",
+          "win_rate": 0.0,
+          "wins": 0
         },
         {
           "losses": 1,
@@ -2040,6 +2097,7 @@
           },
           "date": "2025-10-19T00:00:00+00:00",
           "duration_sec": 1821,
+          "f9_row": 649,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -2319,6 +2377,7 @@
           },
           "date": "2026-05-04T00:00:00+00:00",
           "duration_sec": 1019,
+          "f9_row": 1177,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -2356,6 +2415,7 @@
           },
           "date": "2026-03-10T00:00:00+00:00",
           "duration_sec": 1673,
+          "f9_row": 996,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -2375,6 +2435,7 @@
           },
           "date": "2026-03-08T00:00:00+00:00",
           "duration_sec": 940,
+          "f9_row": 984,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -2394,6 +2455,7 @@
           },
           "date": "2026-03-06T00:00:00+00:00",
           "duration_sec": 2410,
+          "f9_row": 976,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -2413,6 +2475,7 @@
           },
           "date": "2026-02-21T00:00:00+00:00",
           "duration_sec": 1392,
+          "f9_row": 909,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -2506,16 +2569,16 @@
     },
     "starena": {
       "avg_duration_sec": 1241.7,
-      "community_games": 8,
+      "community_games": 10,
       "first_played": "2026-04-24T02:25:09.182707+00:00",
       "insights": {
         "best_commanders": [
           {
-            "decided": 4,
+            "decided": 5,
             "name": "F9bomber",
             "steam64": "76561198026325621",
             "win_rate": 1.0,
-            "wins": 4
+            "wins": 5
           },
           {
             "decided": 3,
@@ -2579,34 +2642,34 @@
         "factions": {
           "by_side": {
             "1": {
-              "e": 4,
+              "e": 6,
               "f": 2,
               "i": 11
             },
             "2": {
               "e": 4,
-              "f": 4,
-              "i": 9
+              "f": 5,
+              "i": 10
             }
           },
           "win_rate": {
             "e": {
-              "decided": 7,
-              "wins": 5
+              "decided": 9,
+              "wins": 6
             },
             "f": {
-              "decided": 6,
+              "decided": 7,
               "wins": 2
             },
             "i": {
-              "decided": 19,
-              "wins": 9
+              "decided": 20,
+              "wins": 10
             }
           }
         },
         "player_counts": [
           {
-            "matches": 6,
+            "matches": 7,
             "players": 6
           },
           {
@@ -2614,7 +2677,7 @@
             "players": 8
           },
           {
-            "matches": 8,
+            "matches": 9,
             "players": 10
           }
         ],
@@ -2652,7 +2715,7 @@
       "last_played": "2026-11-18T05:00:15.098788+00:00",
       "map_file": "starena",
       "match_count": 9,
-      "play_count": 17,
+      "play_count": 19,
       "popular": true,
       "recent_matches": [
         {
@@ -2707,6 +2770,46 @@
           "id": "2026-11-08T03-13-30",
           "player_count": 10,
           "winner_decided_by": "attested",
+          "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "Sev",
+              "s64": "76561199653748651"
+            },
+            "2": {
+              "name": "Xohm",
+              "s64": "76561198846500539"
+            }
+          },
+          "date": "2026-11-03T00:00:00+00:00",
+          "duration_sec": 329,
+          "f9_row": 1410,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "Muffin",
+              "s64": "76561198088149233"
+            },
+            "2": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            }
+          },
+          "date": "2026-11-01T00:00:00+00:00",
+          "duration_sec": 1220,
+          "f9_row": 1404,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
           "winner_team": 2
         },
         {
@@ -2798,53 +2901,24 @@
           "player_count": 10,
           "winner_decided_by": "adjudicated",
           "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Monkey",
-              "s64": "76561199732480793"
-            },
-            "2": {
-              "name": "Lamper",
-              "s64": "76561198825004088"
-            }
-          },
-          "date": "2026-04-24T02:25:09.182707+00:00",
-          "duration_sec": 154.6,
-          "id": "2026-04-24T02-25-09",
-          "player_count": 8,
-          "winner_decided_by": "unclear",
-          "winner_team": null
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Sev",
-              "s64": "76561199653748651"
-            },
-            "2": {
-              "name": "Darkvale",
-              "s64": "76561198136459671"
-            }
-          },
-          "date": "2026-01-31T00:00:00+00:00",
-          "duration_sec": 759,
-          "id": "",
-          "player_count": 10,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 1
         }
       ],
       "top_commanders": [
         {
           "losses": 0,
-          "matches_commanded": 4,
+          "matches_commanded": 5,
           "name": "F9bomber",
           "steam64": "76561198026325621",
           "win_rate": 1.0,
-          "wins": 4
+          "wins": 5
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 2,
+          "name": "Sev",
+          "steam64": "76561199653748651",
+          "win_rate": 1.0,
+          "wins": 2
         },
         {
           "losses": 1,
@@ -2897,14 +2971,6 @@
         {
           "losses": 0,
           "matches_commanded": 1,
-          "name": "Sev",
-          "steam64": "76561199653748651",
-          "win_rate": 1.0,
-          "wins": 1
-        },
-        {
-          "losses": 0,
-          "matches_commanded": 1,
           "name": "Vivify",
           "steam64": "76561198345909972",
           "win_rate": 1.0,
@@ -2923,7 +2989,7 @@
     },
     "staztecvsr": {
       "avg_duration_sec": 0.0,
-      "community_games": 1,
+      "community_games": 2,
       "first_played": null,
       "insights": {
         "best_commanders": [],
@@ -2931,19 +2997,19 @@
         "factions": {
           "by_side": {
             "1": {
-              "e": 0,
+              "e": 1,
               "f": 0,
               "i": 1
             },
             "2": {
               "e": 0,
               "f": 0,
-              "i": 1
+              "i": 2
             }
           },
           "win_rate": {
             "e": {
-              "decided": 0,
+              "decided": 1,
               "wins": 0
             },
             "f": {
@@ -2951,12 +3017,16 @@
               "wins": 0
             },
             "i": {
-              "decided": 2,
-              "wins": 1
+              "decided": 3,
+              "wins": 2
             }
           }
         },
         "player_counts": [
+          {
+            "matches": 1,
+            "players": 6
+          },
           {
             "matches": 1,
             "players": 8
@@ -2978,9 +3048,29 @@
       "last_played": null,
       "map_file": "staztecvsr",
       "match_count": 0,
-      "play_count": 1,
+      "play_count": 2,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            },
+            "2": {
+              "name": "Monkey",
+              "s64": "76561199732480793"
+            }
+          },
+          "date": "2026-11-23T00:00:00+00:00",
+          "duration_sec": 1026,
+          "f9_row": 1476,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -2994,6 +3084,7 @@
           },
           "date": "2025-12-19T00:00:00+00:00",
           "duration_sec": 1620,
+          "f9_row": 710,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -3011,10 +3102,26 @@
           "wins": 1
         },
         {
+          "losses": 0,
+          "matches_commanded": 1,
+          "name": "Monkey",
+          "steam64": "76561199732480793",
+          "win_rate": 1.0,
+          "wins": 1
+        },
+        {
           "losses": 1,
           "matches_commanded": 1,
           "name": "F9bomber",
           "steam64": "76561198026325621",
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 1,
+          "name": "Muerte",
+          "steam64": "76561198005099553",
           "win_rate": 0.0,
           "wins": 0
         }
@@ -3251,6 +3358,7 @@
           },
           "date": "2026-05-14T00:00:00+00:00",
           "duration_sec": 897,
+          "f9_row": 1212,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -3270,6 +3378,7 @@
           },
           "date": "2026-05-03T00:00:00+00:00",
           "duration_sec": 925,
+          "f9_row": 1169,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -3289,6 +3398,7 @@
           },
           "date": "2026-04-24T00:00:00+00:00",
           "duration_sec": 575,
+          "f9_row": 1145,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -3308,6 +3418,7 @@
           },
           "date": "2026-03-10T00:00:00+00:00",
           "duration_sec": 836,
+          "f9_row": 998,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -3327,6 +3438,7 @@
           },
           "date": "2026-02-24T00:00:00+00:00",
           "duration_sec": 1069,
+          "f9_row": 929,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -3346,6 +3458,7 @@
           },
           "date": "2026-02-19T00:00:00+00:00",
           "duration_sec": 3173,
+          "f9_row": 907,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -3365,6 +3478,7 @@
           },
           "date": "2026-01-27T00:00:00+00:00",
           "duration_sec": 4389,
+          "f9_row": 828,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -3384,6 +3498,7 @@
           },
           "date": "2025-05-03T00:00:00+00:00",
           "duration_sec": 697,
+          "f9_row": 444,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -3922,6 +4037,7 @@
           },
           "date": "2026-08-08T00:00:00+00:00",
           "duration_sec": 498,
+          "f9_row": 1275,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -3941,6 +4057,7 @@
           },
           "date": "2026-04-05T00:00:00+00:00",
           "duration_sec": 1655,
+          "f9_row": 1070,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -3960,6 +4077,7 @@
           },
           "date": "2026-03-02T00:00:00+00:00",
           "duration_sec": 1367,
+          "f9_row": 961,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -3979,6 +4097,7 @@
           },
           "date": "2026-02-02T00:00:00+00:00",
           "duration_sec": 3366,
+          "f9_row": 854,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -3998,6 +4117,7 @@
           },
           "date": "2025-09-06T00:00:00+00:00",
           "duration_sec": 630,
+          "f9_row": 561,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -4017,6 +4137,7 @@
           },
           "date": "2025-01-06T00:00:00+00:00",
           "duration_sec": 469,
+          "f9_row": 317,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -4876,6 +4997,7 @@
           },
           "date": "2025-08-02T00:00:00+00:00",
           "duration_sec": 1215,
+          "f9_row": 501,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -4979,31 +5101,39 @@
     },
     "stmesavsr": {
       "avg_duration_sec": 0.0,
-      "community_games": 2,
+      "community_games": 3,
       "first_played": null,
       "insights": {
-        "best_commanders": [],
+        "best_commanders": [
+          {
+            "decided": 3,
+            "name": "F9bomber",
+            "steam64": "76561198026325621",
+            "win_rate": 0.667,
+            "wins": 2
+          }
+        ],
         "best_players": [],
         "factions": {
           "by_side": {
             "1": {
               "e": 1,
-              "f": 0,
+              "f": 1,
               "i": 1
             },
             "2": {
-              "e": 1,
+              "e": 2,
               "f": 1,
               "i": 0
             }
           },
           "win_rate": {
             "e": {
-              "decided": 2,
-              "wins": 2
+              "decided": 3,
+              "wins": 3
             },
             "f": {
-              "decided": 1,
+              "decided": 2,
               "wins": 0
             },
             "i": {
@@ -5018,7 +5148,7 @@
             "players": 6
           },
           {
-            "matches": 1,
+            "matches": 2,
             "players": 10
           }
         ],
@@ -5038,9 +5168,29 @@
       "last_played": null,
       "map_file": "stmesavsr",
       "match_count": 0,
-      "play_count": 2,
+      "play_count": 3,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "Vivify",
+              "s64": "76561198345909972"
+            }
+          },
+          "date": "2026-10-16T00:00:00+00:00",
+          "duration_sec": 1305,
+          "f9_row": 1378,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -5054,6 +5204,7 @@
           },
           "date": "2026-03-08T00:00:00+00:00",
           "duration_sec": 759,
+          "f9_row": 983,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -5073,6 +5224,7 @@
           },
           "date": "2025-09-17T00:00:00+00:00",
           "duration_sec": 490,
+          "f9_row": 591,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -5082,12 +5234,20 @@
       ],
       "top_commanders": [
         {
-          "losses": 0,
-          "matches_commanded": 2,
+          "losses": 1,
+          "matches_commanded": 3,
           "name": "F9bomber",
           "steam64": "76561198026325621",
-          "win_rate": 1.0,
+          "win_rate": 0.667,
           "wins": 2
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 1,
+          "name": "Vivify",
+          "steam64": "76561198345909972",
+          "win_rate": 1.0,
+          "wins": 1
         },
         {
           "losses": 1,
@@ -5590,6 +5750,7 @@
           },
           "date": "2026-02-13T00:00:00+00:00",
           "duration_sec": 583,
+          "f9_row": 874,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -5714,6 +5875,7 @@
           },
           "date": "2025-12-27T00:00:00+00:00",
           "duration_sec": 1026,
+          "f9_row": 734,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -5743,7 +5905,7 @@
     },
     "stquagmirevsr": {
       "avg_duration_sec": 1700.5,
-      "community_games": 19,
+      "community_games": 21,
       "first_played": "2026-05-09T02:08:49.583030+00:00",
       "insights": {
         "best_commanders": [
@@ -5762,11 +5924,11 @@
             "wins": 3
           },
           {
-            "decided": 8,
+            "decided": 9,
             "name": "F9bomber",
             "steam64": "76561198026325621",
-            "win_rate": 0.625,
-            "wins": 5
+            "win_rate": 0.667,
+            "wins": 6
           },
           {
             "decided": 5,
@@ -5825,26 +5987,26 @@
             "1": {
               "e": 8,
               "f": 6,
-              "i": 11
+              "i": 13
             },
             "2": {
-              "e": 12,
+              "e": 13,
               "f": 3,
-              "i": 10
+              "i": 11
             }
           },
           "win_rate": {
             "e": {
-              "decided": 19,
-              "wins": 11
+              "decided": 20,
+              "wins": 12
             },
             "f": {
               "decided": 8,
               "wins": 1
             },
             "i": {
-              "decided": 21,
-              "wins": 12
+              "decided": 24,
+              "wins": 13
             }
           }
         },
@@ -5858,7 +6020,7 @@
             "players": 8
           },
           {
-            "matches": 15,
+            "matches": 17,
             "players": 10
           }
         ],
@@ -5896,9 +6058,49 @@
       "last_played": "2026-10-06T01:17:56.523227+00:00",
       "map_file": "stquagmirevsr",
       "match_count": 6,
-      "play_count": 25,
+      "play_count": 27,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-19T00:00:00+00:00",
+          "duration_sec": 443,
+          "f9_row": 1463,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-19T00:00:00+00:00",
+          "duration_sec": 621,
+          "f9_row": 1468,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
         {
           "commanders": {
             "1": {
@@ -5966,6 +6168,7 @@
           },
           "date": "2026-08-28T00:00:00+00:00",
           "duration_sec": 1315,
+          "f9_row": 1299,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -6039,46 +6242,9 @@
           },
           "date": "2026-04-29T00:00:00+00:00",
           "duration_sec": 778,
+          "f9_row": 1163,
           "id": "",
           "player_count": 6,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Zack",
-              "s64": "76561198045619216"
-            },
-            "2": {
-              "name": "F9bomber",
-              "s64": "76561198026325621"
-            }
-          },
-          "date": "2026-04-11T00:00:00+00:00",
-          "duration_sec": 376,
-          "id": "",
-          "player_count": 10,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Darkvale",
-              "s64": "76561198136459671"
-            },
-            "2": {
-              "name": "F9bomber",
-              "s64": "76561198026325621"
-            }
-          },
-          "date": "2026-04-04T00:00:00+00:00",
-          "duration_sec": 574,
-          "id": "",
-          "player_count": 10,
           "source": "f9",
           "winner_decided_by": "f9",
           "winner_team": 2
@@ -6087,11 +6253,11 @@
       "top_commanders": [
         {
           "losses": 3,
-          "matches_commanded": 8,
+          "matches_commanded": 9,
           "name": "F9bomber",
           "steam64": "76561198026325621",
-          "win_rate": 0.625,
-          "wins": 5
+          "win_rate": 0.667,
+          "wins": 6
         },
         {
           "losses": 0,
@@ -6158,11 +6324,11 @@
           "wins": 1
         },
         {
-          "losses": 2,
-          "matches_commanded": 3,
-          "name": "Gravey",
-          "steam64": "76561197970538803",
-          "win_rate": 0.333,
+          "losses": 1,
+          "matches_commanded": 2,
+          "name": "Muerte",
+          "steam64": "76561198005099553",
+          "win_rate": 0.5,
           "wins": 1
         }
       ],
@@ -6170,7 +6336,7 @@
     },
     "stredslopevsr": {
       "avg_duration_sec": 981.1,
-      "community_games": 27,
+      "community_games": 29,
       "first_played": "2026-04-16T01:49:33.009901+00:00",
       "insights": {
         "best_commanders": [
@@ -6189,11 +6355,11 @@
             "wins": 5
           },
           {
-            "decided": 4,
+            "decided": 5,
             "name": "Sev",
             "steam64": "76561199653748651",
-            "win_rate": 0.75,
-            "wins": 3
+            "win_rate": 0.8,
+            "wins": 4
           },
           {
             "decided": 3,
@@ -6250,23 +6416,23 @@
         "factions": {
           "by_side": {
             "1": {
-              "e": 6,
+              "e": 8,
               "f": 9,
               "i": 23
             },
             "2": {
               "e": 8,
-              "f": 8,
+              "f": 10,
               "i": 22
             }
           },
           "win_rate": {
             "e": {
-              "decided": 12,
-              "wins": 7
+              "decided": 14,
+              "wins": 9
             },
             "f": {
-              "decided": 16,
+              "decided": 18,
               "wins": 9
             },
             "i": {
@@ -6289,7 +6455,7 @@
             "players": 5
           },
           {
-            "matches": 6,
+            "matches": 7,
             "players": 6
           },
           {
@@ -6297,7 +6463,7 @@
             "players": 8
           },
           {
-            "matches": 13,
+            "matches": 14,
             "players": 10
           }
         ],
@@ -6335,9 +6501,49 @@
       "last_played": "2026-10-09T01:20:18.462555+00:00",
       "map_file": "stredslopevsr",
       "match_count": 11,
-      "play_count": 38,
+      "play_count": 40,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "Darkvale",
+              "s64": "76561198136459671"
+            }
+          },
+          "date": "2026-11-10T00:00:00+00:00",
+          "duration_sec": 727,
+          "f9_row": 1431,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "Sev",
+              "s64": "76561199653748651"
+            },
+            "2": {
+              "name": "Xohm",
+              "s64": "76561198846500539"
+            }
+          },
+          "date": "2026-11-03T00:00:00+00:00",
+          "duration_sec": 351,
+          "f9_row": 1411,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
         {
           "commanders": {
             "1": {
@@ -6405,6 +6611,7 @@
           },
           "date": "2026-09-07T00:00:00+00:00",
           "duration_sec": 986,
+          "f9_row": 1304,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -6424,6 +6631,7 @@
           },
           "date": "2026-06-27T00:00:00+00:00",
           "duration_sec": 2184,
+          "f9_row": 1257,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -6483,46 +6691,17 @@
           "player_count": 4,
           "winner_decided_by": "unclear",
           "winner_team": null
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Darkvale",
-              "s64": "76561198136459671"
-            },
-            "2": {
-              "name": "Sev",
-              "s64": "76561199653748651"
-            }
-          },
-          "date": "2026-05-03T02:15:55.078722+00:00",
-          "duration_sec": 1131.9,
-          "id": "2026-05-03T02-15-55",
-          "player_count": 8,
-          "winner_decided_by": "clean_win",
-          "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Bylarge",
-              "s64": "76561198834945971"
-            },
-            "2": {
-              "name": "MurphysLawUS",
-              "s64": "76561198044400414"
-            }
-          },
-          "date": "2026-05-03T00:00:00+00:00",
-          "duration_sec": 641,
-          "id": "",
-          "player_count": 8,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 1
         }
       ],
       "top_commanders": [
+        {
+          "losses": 5,
+          "matches_commanded": 12,
+          "name": "F9bomber",
+          "steam64": "76561198026325621",
+          "win_rate": 0.545,
+          "wins": 6
+        },
         {
           "losses": 0,
           "matches_commanded": 5,
@@ -6540,20 +6719,12 @@
           "wins": 5
         },
         {
-          "losses": 5,
-          "matches_commanded": 11,
-          "name": "F9bomber",
-          "steam64": "76561198026325621",
-          "win_rate": 0.5,
-          "wins": 5
-        },
-        {
           "losses": 1,
-          "matches_commanded": 4,
+          "matches_commanded": 5,
           "name": "Sev",
           "steam64": "76561199653748651",
-          "win_rate": 0.75,
-          "wins": 3
+          "win_rate": 0.8,
+          "wins": 4
         },
         {
           "losses": 0,
@@ -6749,7 +6920,7 @@
       "map_file": "streflexvsr",
       "match_count": 10,
       "play_count": 17,
-      "popular": true,
+      "popular": false,
       "recent_matches": [
         {
           "commanders": {
@@ -7105,6 +7276,7 @@
           },
           "date": "2026-02-26T00:00:00+00:00",
           "duration_sec": 905,
+          "f9_row": 939,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -7124,6 +7296,7 @@
           },
           "date": "2026-01-31T00:00:00+00:00",
           "duration_sec": 1405,
+          "f9_row": 851,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -7143,6 +7316,7 @@
           },
           "date": "2025-12-27T00:00:00+00:00",
           "duration_sec": 1127,
+          "f9_row": 737,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -7162,6 +7336,7 @@
           },
           "date": "2025-12-23T00:00:00+00:00",
           "duration_sec": 1051,
+          "f9_row": 723,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -7181,6 +7356,7 @@
           },
           "date": "2025-12-17T00:00:00+00:00",
           "duration_sec": 1845,
+          "f9_row": 708,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -7200,6 +7376,7 @@
           },
           "date": "2025-09-01T00:00:00+00:00",
           "duration_sec": 920,
+          "f9_row": 540,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -7219,6 +7396,7 @@
           },
           "date": "2025-06-01T00:00:00+00:00",
           "duration_sec": 991,
+          "f9_row": 461,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -7238,6 +7416,7 @@
           },
           "date": "2025-04-24T00:00:00+00:00",
           "duration_sec": 901,
+          "f9_row": 427,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -7446,6 +7625,7 @@
           },
           "date": "2026-02-06T00:00:00+00:00",
           "duration_sec": 1691,
+          "f9_row": 864,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -7465,6 +7645,7 @@
           },
           "date": "2025-01-05T00:00:00+00:00",
           "duration_sec": 726,
+          "f9_row": 316,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -7717,6 +7898,7 @@
           },
           "date": "2026-08-08T00:00:00+00:00",
           "duration_sec": 954,
+          "f9_row": 1276,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -7736,6 +7918,7 @@
           },
           "date": "2025-10-05T00:00:00+00:00",
           "duration_sec": 721,
+          "f9_row": 613,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -7910,6 +8093,7 @@
           },
           "date": "2026-02-27T00:00:00+00:00",
           "duration_sec": 848,
+          "f9_row": 946,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -7929,6 +8113,7 @@
           },
           "date": "2025-08-14T00:00:00+00:00",
           "duration_sec": 1235,
+          "f9_row": 513,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -8107,6 +8292,7 @@
           },
           "date": "2025-10-11T00:00:00+00:00",
           "duration_sec": 881,
+          "f9_row": 634,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -8126,6 +8312,7 @@
           },
           "date": "2025-09-12T00:00:00+00:00",
           "duration_sec": 285,
+          "f9_row": 580,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -8145,6 +8332,7 @@
           },
           "date": "2025-02-21T00:00:00+00:00",
           "duration_sec": 1149,
+          "f9_row": 356,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -8748,6 +8936,7 @@
           },
           "date": "2026-08-12T00:00:00+00:00",
           "duration_sec": 2236,
+          "f9_row": 1283,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -8767,6 +8956,7 @@
           },
           "date": "2026-08-08T00:00:00+00:00",
           "duration_sec": 957,
+          "f9_row": 1274,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -8786,6 +8976,7 @@
           },
           "date": "2026-04-17T00:00:00+00:00",
           "duration_sec": 945,
+          "f9_row": 1123,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -8805,6 +8996,7 @@
           },
           "date": "2025-08-04T00:00:00+00:00",
           "duration_sec": 594,
+          "f9_row": 504,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -9175,6 +9367,7 @@
           },
           "date": "2026-08-10T00:00:00+00:00",
           "duration_sec": 904,
+          "f9_row": 1278,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -9230,6 +9423,7 @@
           },
           "date": "2025-09-05T00:00:00+00:00",
           "duration_sec": 354,
+          "f9_row": 550,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -9249,6 +9443,7 @@
           },
           "date": "2025-07-30T00:00:00+00:00",
           "duration_sec": 866,
+          "f9_row": 490,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -9444,6 +9639,7 @@
           },
           "date": "2026-05-09T00:00:00+00:00",
           "duration_sec": 1670,
+          "f9_row": 1192,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -9688,6 +9884,7 @@
           },
           "date": "2026-01-17T00:00:00+00:00",
           "duration_sec": 1026,
+          "f9_row": 807,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -9942,6 +10139,7 @@
           },
           "date": "2026-01-03T00:00:00+00:00",
           "duration_sec": 561,
+          "f9_row": 762,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -9961,6 +10159,7 @@
           },
           "date": "2025-09-11T00:00:00+00:00",
           "duration_sec": 416,
+          "f9_row": 577,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -10410,6 +10609,7 @@
           },
           "date": "2026-05-10T00:00:00+00:00",
           "duration_sec": 542,
+          "f9_row": 1196,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -10429,6 +10629,7 @@
           },
           "date": "2026-02-26T00:00:00+00:00",
           "duration_sec": 2060,
+          "f9_row": 943,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -10448,6 +10649,7 @@
           },
           "date": "2025-09-06T00:00:00+00:00",
           "duration_sec": 1122,
+          "f9_row": 562,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -10729,6 +10931,7 @@
           },
           "date": "2026-04-07T00:00:00+00:00",
           "duration_sec": 829,
+          "f9_row": 1083,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -10748,6 +10951,7 @@
           },
           "date": "2026-03-27T00:00:00+00:00",
           "duration_sec": 702,
+          "f9_row": 1032,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -10767,6 +10971,7 @@
           },
           "date": "2025-10-11T00:00:00+00:00",
           "duration_sec": 4858,
+          "f9_row": 635,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -10973,6 +11178,7 @@
           },
           "date": "2026-03-20T00:00:00+00:00",
           "duration_sec": 4359,
+          "f9_row": 1008,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -10992,6 +11198,7 @@
           },
           "date": "2026-02-19T00:00:00+00:00",
           "duration_sec": 820,
+          "f9_row": 904,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -11011,6 +11218,7 @@
           },
           "date": "2025-09-10T00:00:00+00:00",
           "duration_sec": 3194,
+          "f9_row": 572,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -11030,6 +11238,7 @@
           },
           "date": "2025-08-25T00:00:00+00:00",
           "duration_sec": 3119,
+          "f9_row": 528,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -11049,6 +11258,7 @@
           },
           "date": "2025-02-14T00:00:00+00:00",
           "duration_sec": 4525,
+          "f9_row": 349,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -11343,6 +11553,7 @@
           },
           "date": "2026-05-03T00:00:00+00:00",
           "duration_sec": 530,
+          "f9_row": 1168,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -11362,6 +11573,7 @@
           },
           "date": "2025-07-08T00:00:00+00:00",
           "duration_sec": 652,
+          "f9_row": 466,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -11381,6 +11593,7 @@
           },
           "date": "2025-01-20T00:00:00+00:00",
           "duration_sec": 2644,
+          "f9_row": 327,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -11652,6 +11865,7 @@
           },
           "date": "2026-08-10T00:00:00+00:00",
           "duration_sec": 1203,
+          "f9_row": 1282,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -11671,6 +11885,7 @@
           },
           "date": "2026-08-05T00:00:00+00:00",
           "duration_sec": 867,
+          "f9_row": 1272,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -11690,6 +11905,7 @@
           },
           "date": "2026-04-24T00:00:00+00:00",
           "duration_sec": 556,
+          "f9_row": 1143,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -11709,6 +11925,7 @@
           },
           "date": "2026-04-04T00:00:00+00:00",
           "duration_sec": 228,
+          "f9_row": 1066,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -11728,6 +11945,7 @@
           },
           "date": "2026-03-30T00:00:00+00:00",
           "duration_sec": 1005,
+          "f9_row": 1050,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -11747,6 +11965,7 @@
           },
           "date": "2026-03-26T00:00:00+00:00",
           "duration_sec": 1196,
+          "f9_row": 1021,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -11766,6 +11985,7 @@
           },
           "date": "2026-03-07T00:00:00+00:00",
           "duration_sec": 1270,
+          "f9_row": 979,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -12260,6 +12480,7 @@
           },
           "date": "2025-01-16T00:00:00+00:00",
           "duration_sec": 1771,
+          "f9_row": 323,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -12613,6 +12834,7 @@
           },
           "date": "2025-12-27T00:00:00+00:00",
           "duration_sec": 1133,
+          "f9_row": 739,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -13308,7 +13530,7 @@
     },
     "vsregypt": {
       "avg_duration_sec": 569.8,
-      "community_games": 9,
+      "community_games": 10,
       "first_played": "2026-04-22T01:41:45.100927+00:00",
       "insights": {
         "best_commanders": [
@@ -13320,18 +13542,18 @@
             "wins": 2
           },
           {
-            "decided": 8,
-            "name": "Darkvale",
-            "steam64": "76561198136459671",
-            "win_rate": 0.25,
-            "wins": 2
-          },
-          {
             "decided": 4,
             "name": "Cloaket",
             "steam64": "76561198025032941",
             "win_rate": 0.25,
             "wins": 1
+          },
+          {
+            "decided": 9,
+            "name": "Darkvale",
+            "steam64": "76561198136459671",
+            "win_rate": 0.222,
+            "wins": 2
           }
         ],
         "best_players": [
@@ -13376,25 +13598,25 @@
             "1": {
               "e": 3,
               "f": 3,
-              "i": 11
+              "i": 12
             },
             "2": {
-              "e": 3,
+              "e": 4,
               "f": 9,
               "i": 5
             }
           },
           "win_rate": {
             "e": {
-              "decided": 4,
-              "wins": 3
+              "decided": 5,
+              "wins": 4
             },
             "f": {
               "decided": 12,
               "wins": 3
             },
             "i": {
-              "decided": 16,
+              "decided": 17,
               "wins": 10
             }
           }
@@ -13413,7 +13635,7 @@
             "players": 7
           },
           {
-            "matches": 3,
+            "matches": 4,
             "players": 8
           },
           {
@@ -13459,8 +13681,8 @@
       "last_played": "2026-11-15T04:39:34.413057+00:00",
       "map_file": "vsregypt",
       "match_count": 8,
-      "play_count": 17,
-      "popular": true,
+      "play_count": 18,
+      "popular": false,
       "recent_matches": [
         {
           "commanders": {
@@ -13479,6 +13701,26 @@
           "player_count": 7,
           "winner_decided_by": "attested",
           "winner_team": 1
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "Darkvale",
+              "s64": "76561198136459671"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-11T00:00:00+00:00",
+          "duration_sec": 1060,
+          "f9_row": 1442,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
         },
         {
           "commanders": {
@@ -13583,6 +13825,7 @@
           },
           "date": "2026-05-09T00:00:00+00:00",
           "duration_sec": 512,
+          "f9_row": 1190,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -13624,25 +13867,6 @@
           "player_count": 10,
           "winner_decided_by": "adjudicated",
           "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Lithium",
-              "s64": "76561198002930482"
-            },
-            "2": {
-              "name": "Darkvale",
-              "s64": "76561198136459671"
-            }
-          },
-          "date": "2026-04-22T00:00:00+00:00",
-          "duration_sec": 1702,
-          "id": "",
-          "player_count": 10,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 2
         }
       ],
       "top_commanders": [
@@ -13651,6 +13875,14 @@
           "matches_commanded": 3,
           "name": "blue",
           "steam64": "76561198043392032",
+          "win_rate": 1.0,
+          "wins": 2
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 2,
+          "name": "Muerte",
+          "steam64": "76561198005099553",
           "win_rate": 1.0,
           "wins": 2
         },
@@ -13687,20 +13919,12 @@
           "wins": 2
         },
         {
-          "losses": 6,
-          "matches_commanded": 8,
+          "losses": 7,
+          "matches_commanded": 9,
           "name": "Darkvale",
           "steam64": "76561198136459671",
-          "win_rate": 0.25,
+          "win_rate": 0.222,
           "wins": 2
-        },
-        {
-          "losses": 0,
-          "matches_commanded": 1,
-          "name": "mort",
-          "steam64": "76561198005099553",
-          "win_rate": 1.0,
-          "wins": 1
         },
         {
           "losses": 0,
@@ -13802,6 +14026,7 @@
           },
           "date": "2026-01-02T00:00:00+00:00",
           "duration_sec": 1037,
+          "f9_row": 753,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -13831,7 +14056,7 @@
     },
     "vsreuronig": {
       "avg_duration_sec": 994.9,
-      "community_games": 7,
+      "community_games": 8,
       "first_played": "2026-04-26T23:30:36.471273+00:00",
       "insights": {
         "best_commanders": [
@@ -13892,25 +14117,25 @@
             "1": {
               "e": 3,
               "f": 0,
-              "i": 8
+              "i": 9
             },
             "2": {
-              "e": 2,
+              "e": 3,
               "f": 3,
               "i": 6
             }
           },
           "win_rate": {
             "e": {
-              "decided": 5,
-              "wins": 4
+              "decided": 6,
+              "wins": 5
             },
             "f": {
               "decided": 2,
               "wins": 0
             },
             "i": {
-              "decided": 13,
+              "decided": 14,
               "wins": 6
             }
           }
@@ -13921,7 +14146,7 @@
             "players": 6
           },
           {
-            "matches": 2,
+            "matches": 3,
             "players": 8
           },
           {
@@ -13963,9 +14188,29 @@
       "last_played": "2026-09-19T05:59:05.367896+00:00",
       "map_file": "vsreuronig",
       "match_count": 4,
-      "play_count": 11,
+      "play_count": 12,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "Econchump",
+              "s64": "76561198068133931"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-20T00:00:00+00:00",
+          "duration_sec": 904,
+          "f9_row": 1470,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -14015,6 +14260,7 @@
           },
           "date": "2026-08-02T00:00:00+00:00",
           "duration_sec": 647,
+          "f9_row": 1268,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -14070,6 +14316,7 @@
           },
           "date": "2026-02-27T00:00:00+00:00",
           "duration_sec": 1144,
+          "f9_row": 949,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -14089,6 +14336,7 @@
           },
           "date": "2026-02-24T00:00:00+00:00",
           "duration_sec": 806,
+          "f9_row": 928,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -14108,6 +14356,7 @@
           },
           "date": "2026-02-16T00:00:00+00:00",
           "duration_sec": 1256,
+          "f9_row": 891,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -14127,30 +14376,12 @@
           },
           "date": "2025-08-11T00:00:00+00:00",
           "duration_sec": 1996,
+          "f9_row": 510,
           "id": "",
           "player_count": 10,
           "source": "f9",
           "winner_decided_by": "f9",
           "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Gravey",
-              "s64": "76561197970538803"
-            },
-            "2": {
-              "name": "Sev",
-              "s64": "76561199653748651"
-            }
-          },
-          "date": "2025-04-24T00:00:00+00:00",
-          "duration_sec": 1526,
-          "id": "",
-          "player_count": 10,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 2
         }
       ],
       "top_commanders": [
@@ -14159,6 +14390,14 @@
           "matches_commanded": 2,
           "name": "F9bomber",
           "steam64": "76561198026325621",
+          "win_rate": 1.0,
+          "wins": 2
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 2,
+          "name": "Muerte",
+          "steam64": "76561198005099553",
           "win_rate": 1.0,
           "wins": 2
         },
@@ -14175,14 +14414,6 @@
           "matches_commanded": 1,
           "name": "AussieLag",
           "steam64": "76561198052384717",
-          "win_rate": 1.0,
-          "wins": 1
-        },
-        {
-          "losses": 0,
-          "matches_commanded": 1,
-          "name": "mort",
-          "steam64": "76561198005099553",
           "win_rate": 1.0,
           "wins": 1
         },
@@ -14227,10 +14458,10 @@
           "wins": 0
         },
         {
-          "losses": 1,
-          "matches_commanded": 1,
-          "name": "Certified Bad Guy",
-          "steam64": "76561198284800778",
+          "losses": 2,
+          "matches_commanded": 2,
+          "name": "Econchump",
+          "steam64": "76561198068133931",
           "win_rate": 0.0,
           "wins": 0
         }
@@ -14314,6 +14545,7 @@
           },
           "date": "2026-05-09T00:00:00+00:00",
           "duration_sec": 576,
+          "f9_row": 1194,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -14333,6 +14565,7 @@
           },
           "date": "2025-11-01T00:00:00+00:00",
           "duration_sec": 2935,
+          "f9_row": 660,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -14580,6 +14813,7 @@
           },
           "date": "2026-08-28T00:00:00+00:00",
           "duration_sec": 1567,
+          "f9_row": 1298,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -14617,6 +14851,7 @@
           },
           "date": "2026-04-14T00:00:00+00:00",
           "duration_sec": 1045,
+          "f9_row": 1110,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -14636,6 +14871,7 @@
           },
           "date": "2026-01-27T00:00:00+00:00",
           "duration_sec": 935,
+          "f9_row": 829,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -14655,6 +14891,7 @@
           },
           "date": "2025-08-02T00:00:00+00:00",
           "duration_sec": 883,
+          "f9_row": 498,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -14674,6 +14911,7 @@
           },
           "date": "2025-01-05T00:00:00+00:00",
           "duration_sec": 1218,
+          "f9_row": 314,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -15163,6 +15401,7 @@
           },
           "date": "2026-01-03T00:00:00+00:00",
           "duration_sec": 1823,
+          "f9_row": 763,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -15192,7 +15431,7 @@
     },
     "vsrforgot": {
       "avg_duration_sec": 393.8,
-      "community_games": 6,
+      "community_games": 7,
       "first_played": "2026-10-07T01:47:04.313668+00:00",
       "insights": {
         "best_commanders": [
@@ -15210,25 +15449,25 @@
             "1": {
               "e": 1,
               "f": 1,
-              "i": 6
+              "i": 7
             },
             "2": {
-              "e": 2,
+              "e": 3,
               "f": 1,
               "i": 5
             }
           },
           "win_rate": {
             "e": {
-              "decided": 3,
-              "wins": 2
+              "decided": 4,
+              "wins": 3
             },
             "f": {
               "decided": 2,
               "wins": 1
             },
             "i": {
-              "decided": 11,
+              "decided": 12,
               "wins": 5
             }
           }
@@ -15239,7 +15478,7 @@
             "players": 2
           },
           {
-            "matches": 1,
+            "matches": 2,
             "players": 6
           },
           {
@@ -15285,7 +15524,7 @@
       "last_played": "2026-11-15T05:50:26.067632+00:00",
       "map_file": "vsrforgot",
       "match_count": 2,
-      "play_count": 8,
+      "play_count": 9,
       "popular": false,
       "recent_matches": [
         {
@@ -15304,6 +15543,26 @@
           "id": "2026-11-15T05-50-26",
           "player_count": 2,
           "winner_decided_by": "attested",
+          "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-15T00:00:00+00:00",
+          "duration_sec": 1308,
+          "f9_row": 1455,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
           "winner_team": 2
         },
         {
@@ -15337,6 +15596,7 @@
           },
           "date": "2026-08-10T00:00:00+00:00",
           "duration_sec": 949,
+          "f9_row": 1279,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -15356,6 +15616,7 @@
           },
           "date": "2026-05-03T00:00:00+00:00",
           "duration_sec": 987,
+          "f9_row": 1171,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -15375,6 +15636,7 @@
           },
           "date": "2026-04-06T00:00:00+00:00",
           "duration_sec": 1006,
+          "f9_row": 1076,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -15394,6 +15656,7 @@
           },
           "date": "2025-10-05T00:00:00+00:00",
           "duration_sec": 580,
+          "f9_row": 609,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -15413,6 +15676,7 @@
           },
           "date": "2025-09-07T00:00:00+00:00",
           "duration_sec": 2091,
+          "f9_row": 565,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -15432,6 +15696,7 @@
           },
           "date": "2025-08-23T00:00:00+00:00",
           "duration_sec": 1225,
+          "f9_row": 521,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -15440,6 +15705,14 @@
         }
       ],
       "top_commanders": [
+        {
+          "losses": 0,
+          "matches_commanded": 2,
+          "name": "Muerte",
+          "steam64": "76561198005099553",
+          "win_rate": 1.0,
+          "wins": 2
+        },
         {
           "losses": 0,
           "matches_commanded": 1,
@@ -15475,14 +15748,6 @@
         {
           "losses": 0,
           "matches_commanded": 1,
-          "name": "mort",
-          "steam64": "76561198005099553",
-          "win_rate": 1.0,
-          "wins": 1
-        },
-        {
-          "losses": 0,
-          "matches_commanded": 1,
           "name": "Sev",
           "steam64": "76561199653748651",
           "win_rate": 1.0,
@@ -15507,16 +15772,16 @@
         {
           "losses": 2,
           "matches_commanded": 2,
-          "name": "Lithium",
-          "steam64": "76561198002930482",
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
           "win_rate": 0.0,
           "wins": 0
         },
         {
-          "losses": 1,
-          "matches_commanded": 1,
-          "name": "Blue Banana",
-          "steam64": "76561198043392032",
+          "losses": 2,
+          "matches_commanded": 2,
+          "name": "Lithium",
+          "steam64": "76561198002930482",
           "win_rate": 0.0,
           "wins": 0
         }
@@ -15832,6 +16097,7 @@
           },
           "date": "2026-04-26T00:00:00+00:00",
           "duration_sec": 495,
+          "f9_row": 1154,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -15851,6 +16117,7 @@
           },
           "date": "2026-04-14T00:00:00+00:00",
           "duration_sec": 507,
+          "f9_row": 1111,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -16273,6 +16540,7 @@
           },
           "date": "2026-08-28T00:00:00+00:00",
           "duration_sec": 584,
+          "f9_row": 1294,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -16310,6 +16578,7 @@
           },
           "date": "2026-05-16T00:00:00+00:00",
           "duration_sec": 1527,
+          "f9_row": 1229,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -16329,6 +16598,7 @@
           },
           "date": "2026-04-20T00:00:00+00:00",
           "duration_sec": 1498,
+          "f9_row": 1130,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -16348,6 +16618,7 @@
           },
           "date": "2026-02-13T00:00:00+00:00",
           "duration_sec": 671,
+          "f9_row": 876,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -16367,6 +16638,7 @@
           },
           "date": "2026-01-20T00:00:00+00:00",
           "duration_sec": 6452,
+          "f9_row": 811,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -16386,6 +16658,7 @@
           },
           "date": "2025-11-01T00:00:00+00:00",
           "duration_sec": 911,
+          "f9_row": 659,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -16598,6 +16871,7 @@
           },
           "date": "2026-02-08T00:00:00+00:00",
           "duration_sec": 2161,
+          "f9_row": 866,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -16617,6 +16891,7 @@
           },
           "date": "2025-11-14T00:00:00+00:00",
           "duration_sec": 3269,
+          "f9_row": 666,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -16654,7 +16929,7 @@
     },
     "vsrinsula": {
       "avg_duration_sec": 983.3,
-      "community_games": 10,
+      "community_games": 11,
       "first_played": "2026-05-14T01:49:39.094616+00:00",
       "insights": {
         "best_commanders": [
@@ -16736,32 +17011,32 @@
             "1": {
               "e": 7,
               "f": 4,
-              "i": 6
+              "i": 7
             },
             "2": {
-              "e": 6,
+              "e": 7,
               "f": 4,
               "i": 7
             }
           },
           "win_rate": {
             "e": {
-              "decided": 13,
-              "wins": 7
+              "decided": 14,
+              "wins": 8
             },
             "f": {
               "decided": 8,
               "wins": 4
             },
             "i": {
-              "decided": 13,
+              "decided": 14,
               "wins": 6
             }
           }
         },
         "player_counts": [
           {
-            "matches": 5,
+            "matches": 6,
             "players": 6
           },
           {
@@ -16807,8 +17082,8 @@
       "last_played": "2026-11-16T04:35:57.023434+00:00",
       "map_file": "vsrinsula",
       "match_count": 7,
-      "play_count": 17,
-      "popular": true,
+      "play_count": 18,
+      "popular": false,
       "recent_matches": [
         {
           "commanders": {
@@ -16885,6 +17160,26 @@
         {
           "commanders": {
             "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Muffin",
+              "s64": "76561198088149233"
+            }
+          },
+          "date": "2026-10-02T00:00:00+00:00",
+          "duration_sec": 868,
+          "f9_row": 1354,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
               "name": "mort",
               "s64": "76561198005099553"
             },
@@ -16949,6 +17244,7 @@
           },
           "date": "2026-04-08T00:00:00+00:00",
           "duration_sec": 889,
+          "f9_row": 1086,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -16968,30 +17264,12 @@
           },
           "date": "2026-04-04T00:00:00+00:00",
           "duration_sec": 802,
+          "f9_row": 1063,
           "id": "",
           "player_count": 8,
           "source": "f9",
           "winner_decided_by": "f9",
           "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "F9bomber",
-              "s64": "76561198026325621"
-            },
-            "2": {
-              "name": "Lithium",
-              "s64": "76561198002930482"
-            }
-          },
-          "date": "2026-03-26T00:00:00+00:00",
-          "duration_sec": 741,
-          "id": "",
-          "player_count": 6,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 1
         }
       ],
       "top_commanders": [
@@ -17044,11 +17322,19 @@
           "wins": 1
         },
         {
-          "losses": 0,
-          "matches_commanded": 1,
+          "losses": 1,
+          "matches_commanded": 2,
           "name": "DraconisMarch",
           "steam64": "76561198048896649",
-          "win_rate": 1.0,
+          "win_rate": 0.5,
+          "wins": 1
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 2,
+          "name": "Muffin",
+          "steam64": "76561198088149233",
+          "win_rate": 0.5,
           "wins": 1
         },
         {
@@ -17064,14 +17350,6 @@
           "matches_commanded": 2,
           "name": "mort",
           "steam64": "76561198005099553",
-          "win_rate": 0.0,
-          "wins": 0
-        },
-        {
-          "losses": 1,
-          "matches_commanded": 1,
-          "name": "Certified Bad Guy",
-          "steam64": "76561198284800778",
           "win_rate": 0.0,
           "wins": 0
         }
@@ -17369,6 +17647,7 @@
           },
           "date": "2026-05-09T00:00:00+00:00",
           "duration_sec": 1820,
+          "f9_row": 1191,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -17388,6 +17667,7 @@
           },
           "date": "2026-02-26T00:00:00+00:00",
           "duration_sec": 1026,
+          "f9_row": 937,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -17407,6 +17687,7 @@
           },
           "date": "2025-12-27T00:00:00+00:00",
           "duration_sec": 1277,
+          "f9_row": 738,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -17426,6 +17707,7 @@
           },
           "date": "2025-11-30T00:00:00+00:00",
           "duration_sec": 1021,
+          "f9_row": 685,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -17445,6 +17727,7 @@
           },
           "date": "2025-10-04T00:00:00+00:00",
           "duration_sec": 1214,
+          "f9_row": 607,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -17464,6 +17747,7 @@
           },
           "date": "2025-08-02T00:00:00+00:00",
           "duration_sec": 1995,
+          "f9_row": 500,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -17698,6 +17982,7 @@
           },
           "date": "2026-05-14T00:00:00+00:00",
           "duration_sec": 436,
+          "f9_row": 1211,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -17735,6 +18020,7 @@
           },
           "date": "2026-01-09T00:00:00+00:00",
           "duration_sec": 826,
+          "f9_row": 782,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -18058,6 +18344,7 @@
           },
           "date": "2026-08-12T00:00:00+00:00",
           "duration_sec": 728,
+          "f9_row": 1285,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -18077,6 +18364,7 @@
           },
           "date": "2026-03-27T00:00:00+00:00",
           "duration_sec": 1050,
+          "f9_row": 1031,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -18096,6 +18384,7 @@
           },
           "date": "2026-02-22T00:00:00+00:00",
           "duration_sec": 1562,
+          "f9_row": 910,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -18115,6 +18404,7 @@
           },
           "date": "2026-01-13T00:00:00+00:00",
           "duration_sec": 2084,
+          "f9_row": 795,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -18134,6 +18424,7 @@
           },
           "date": "2025-10-06T00:00:00+00:00",
           "duration_sec": 735,
+          "f9_row": 619,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -18153,6 +18444,7 @@
           },
           "date": "2025-08-11T00:00:00+00:00",
           "duration_sec": 1245,
+          "f9_row": 511,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -18172,6 +18464,7 @@
           },
           "date": "2025-08-08T00:00:00+00:00",
           "duration_sec": 957,
+          "f9_row": 506,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -18191,6 +18484,7 @@
           },
           "date": "2025-08-02T00:00:00+00:00",
           "duration_sec": 1978,
+          "f9_row": 496,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -18534,6 +18828,7 @@
           },
           "date": "2026-03-08T00:00:00+00:00",
           "duration_sec": 1025,
+          "f9_row": 985,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -18553,6 +18848,7 @@
           },
           "date": "2025-10-31T00:00:00+00:00",
           "duration_sec": 928,
+          "f9_row": 656,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -18572,6 +18868,7 @@
           },
           "date": "2025-10-16T00:00:00+00:00",
           "duration_sec": 1056,
+          "f9_row": 647,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -18591,6 +18888,7 @@
           },
           "date": "2025-07-30T00:00:00+00:00",
           "duration_sec": 671,
+          "f9_row": 491,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -18610,6 +18908,7 @@
           },
           "date": "2025-04-24T00:00:00+00:00",
           "duration_sec": 733,
+          "f9_row": 429,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -18832,6 +19131,7 @@
           },
           "date": "2025-09-06T00:00:00+00:00",
           "duration_sec": 981,
+          "f9_row": 559,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -18932,6 +19232,7 @@
           },
           "date": "2025-08-16T00:00:00+00:00",
           "duration_sec": 1185,
+          "f9_row": 515,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -19077,7 +19378,7 @@
     },
     "vsrmojave": {
       "avg_duration_sec": 1354.4,
-      "community_games": 24,
+      "community_games": 27,
       "first_played": "2026-04-27T02:55:05.800279+00:00",
       "insights": {
         "best_commanders": [
@@ -19089,11 +19390,11 @@
             "wins": 3
           },
           {
-            "decided": 7,
-            "name": "VTrider",
-            "steam64": "76561197974548434",
-            "win_rate": 0.714,
-            "wins": 5
+            "decided": 4,
+            "name": "Econchump",
+            "steam64": "76561198068133931",
+            "win_rate": 0.75,
+            "wins": 3
           },
           {
             "decided": 6,
@@ -19110,11 +19411,11 @@
             "wins": 2
           },
           {
-            "decided": 3,
-            "name": "Econchump",
-            "steam64": "76561198068133931",
-            "win_rate": 0.667,
-            "wins": 2
+            "decided": 8,
+            "name": "Darkvale",
+            "steam64": "76561198136459671",
+            "win_rate": 0.625,
+            "wins": 5
           }
         ],
         "best_players": [
@@ -19158,13 +19459,13 @@
           "by_side": {
             "1": {
               "e": 10,
-              "f": 13,
-              "i": 24
+              "f": 14,
+              "i": 26
             },
             "2": {
               "e": 11,
               "f": 6,
-              "i": 30
+              "i": 33
             }
           },
           "win_rate": {
@@ -19173,12 +19474,12 @@
               "wins": 11
             },
             "f": {
-              "decided": 17,
+              "decided": 18,
               "wins": 6
             },
             "i": {
-              "decided": 50,
-              "wins": 26
+              "decided": 55,
+              "wins": 29
             }
           }
         },
@@ -19208,7 +19509,7 @@
             "players": 9
           },
           {
-            "matches": 10,
+            "matches": 13,
             "players": 10
           }
         ],
@@ -19246,9 +19547,69 @@
       "last_played": "2026-11-13T02:19:16.686890+00:00",
       "map_file": "vsrmojave",
       "match_count": 23,
-      "play_count": 47,
+      "play_count": 50,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "VTrider",
+              "s64": "76561197974548434"
+            },
+            "2": {
+              "name": "Econchump",
+              "s64": "76561198068133931"
+            }
+          },
+          "date": "2026-11-27T00:00:00+00:00",
+          "duration_sec": 945,
+          "f9_row": 1478,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-19T00:00:00+00:00",
+          "duration_sec": 155,
+          "f9_row": 1465,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-19T00:00:00+00:00",
+          "duration_sec": 728,
+          "f9_row": 1466,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -19374,71 +19735,9 @@
           "player_count": 9,
           "winner_decided_by": "attested",
           "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Darkvale",
-              "s64": "76561198136459671"
-            },
-            "2": {
-              "name": "Lithium",
-              "s64": "76561198002930482"
-            }
-          },
-          "date": "2026-10-02T02:10:20.809901+00:00",
-          "duration_sec": 1205.2,
-          "id": "2026-10-02T02-10-20",
-          "player_count": 7,
-          "winner_decided_by": "attested",
-          "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "DraconisMarch",
-              "s64": "76561198048896649"
-            },
-            "2": {
-              "name": "VTrider",
-              "s64": "76561197974548434"
-            }
-          },
-          "date": "2026-09-30T04:05:18.031510+00:00",
-          "duration_sec": 2165.7,
-          "id": "2026-09-30T04-05-18",
-          "player_count": 6,
-          "winner_decided_by": "attested",
-          "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Darkvale",
-              "s64": "76561198136459671"
-            },
-            "2": {
-              "name": "Lithium",
-              "s64": "76561198002930482"
-            }
-          },
-          "date": "2026-09-25T03:45:53.843453+00:00",
-          "duration_sec": 2642.3,
-          "id": "2026-09-25T03-45-53",
-          "player_count": 9,
-          "winner_decided_by": "attested",
-          "winner_team": 1
         }
       ],
       "top_commanders": [
-        {
-          "losses": 2,
-          "matches_commanded": 7,
-          "name": "VTrider",
-          "steam64": "76561197974548434",
-          "win_rate": 0.714,
-          "wins": 5
-        },
         {
           "losses": 3,
           "matches_commanded": 8,
@@ -19448,11 +19747,19 @@
           "wins": 5
         },
         {
-          "losses": 4,
-          "matches_commanded": 9,
+          "losses": 3,
+          "matches_commanded": 8,
+          "name": "VTrider",
+          "steam64": "76561197974548434",
+          "win_rate": 0.625,
+          "wins": 5
+        },
+        {
+          "losses": 5,
+          "matches_commanded": 10,
           "name": "F9bomber",
           "steam64": "76561198026325621",
-          "win_rate": 0.556,
+          "win_rate": 0.5,
           "wins": 5
         },
         {
@@ -19469,6 +19776,14 @@
           "name": "Sev",
           "steam64": "76561199653748651",
           "win_rate": 1.0,
+          "wins": 3
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 4,
+          "name": "Econchump",
+          "steam64": "76561198068133931",
+          "win_rate": 0.75,
           "wins": 3
         },
         {
@@ -19500,14 +19815,6 @@
           "matches_commanded": 3,
           "name": "Certified Bad Guy",
           "steam64": "76561198284800778",
-          "win_rate": 0.667,
-          "wins": 2
-        },
-        {
-          "losses": 1,
-          "matches_commanded": 3,
-          "name": "Econchump",
-          "steam64": "76561198068133931",
           "win_rate": 0.667,
           "wins": 2
         }
@@ -19725,6 +20032,7 @@
           },
           "date": "2026-02-23T00:00:00+00:00",
           "duration_sec": 1609,
+          "f9_row": 917,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -19744,6 +20052,7 @@
           },
           "date": "2025-08-02T00:00:00+00:00",
           "duration_sec": 742,
+          "f9_row": 502,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -19763,6 +20072,7 @@
           },
           "date": "2025-04-24T00:00:00+00:00",
           "duration_sec": 789,
+          "f9_row": 430,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -20081,6 +20391,7 @@
           },
           "date": "2026-05-05T00:00:00+00:00",
           "duration_sec": 1140,
+          "f9_row": 1179,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -20118,6 +20429,7 @@
           },
           "date": "2026-04-09T00:00:00+00:00",
           "duration_sec": 897,
+          "f9_row": 1090,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -20137,6 +20449,7 @@
           },
           "date": "2025-09-05T00:00:00+00:00",
           "duration_sec": 1025,
+          "f9_row": 556,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -20156,6 +20469,7 @@
           },
           "date": "2025-08-23T00:00:00+00:00",
           "duration_sec": 1447,
+          "f9_row": 522,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -20249,7 +20563,7 @@
     },
     "vsrnigeria": {
       "avg_duration_sec": 1174.6,
-      "community_games": 3,
+      "community_games": 4,
       "first_played": "2026-05-15T00:23:45.141649+00:00",
       "insights": {
         "best_commanders": [],
@@ -20259,12 +20573,12 @@
             "1": {
               "e": 0,
               "f": 0,
-              "i": 4
+              "i": 5
             },
             "2": {
               "e": 1,
               "f": 2,
-              "i": 1
+              "i": 2
             }
           },
           "win_rate": {
@@ -20277,8 +20591,8 @@
               "wins": 2
             },
             "i": {
-              "decided": 5,
-              "wins": 1
+              "decided": 7,
+              "wins": 2
             }
           }
         },
@@ -20286,6 +20600,10 @@
           {
             "matches": 1,
             "players": 6
+          },
+          {
+            "matches": 1,
+            "players": 8
           },
           {
             "matches": 3,
@@ -20326,9 +20644,29 @@
       "last_played": "2026-05-15T00:23:45.141649+00:00",
       "map_file": "vsrnigeria",
       "match_count": 1,
-      "play_count": 4,
+      "play_count": 5,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "Xohm",
+              "s64": "76561198846500539"
+            },
+            "2": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            }
+          },
+          "date": "2026-11-01T00:00:00+00:00",
+          "duration_sec": 980,
+          "f9_row": 1408,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -20360,6 +20698,7 @@
           },
           "date": "2026-03-21T00:00:00+00:00",
           "duration_sec": 1950,
+          "f9_row": 1013,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -20379,6 +20718,7 @@
           },
           "date": "2026-03-09T00:00:00+00:00",
           "duration_sec": 1597,
+          "f9_row": 995,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -20398,6 +20738,7 @@
           },
           "date": "2026-01-09T00:00:00+00:00",
           "duration_sec": 1199,
+          "f9_row": 783,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -20419,6 +20760,14 @@
           "matches_commanded": 1,
           "name": "Cyber",
           "steam64": "76561198824607769",
+          "win_rate": 1.0,
+          "wins": 1
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 1,
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
           "win_rate": 1.0,
           "wins": 1
         },
@@ -20459,6 +20808,14 @@
           "matches_commanded": 1,
           "name": "Scorpion",
           "steam64": "",
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 1,
+          "name": "Xohm",
+          "steam64": "76561198846500539",
           "win_rate": 0.0,
           "wins": 0
         },
@@ -20546,6 +20903,7 @@
           },
           "date": "2026-01-04T00:00:00+00:00",
           "duration_sec": 513,
+          "f9_row": 770,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -21499,7 +21857,7 @@
     },
     "vsroverlook": {
       "avg_duration_sec": 1028.9,
-      "community_games": 21,
+      "community_games": 23,
       "first_played": "2026-04-29T03:11:04.656098+00:00",
       "insights": {
         "best_commanders": [
@@ -21518,25 +21876,25 @@
             "wins": 2
           },
           {
-            "decided": 10,
+            "decided": 11,
             "name": "F9bomber",
             "steam64": "76561198026325621",
-            "win_rate": 0.6,
-            "wins": 6
+            "win_rate": 0.636,
+            "wins": 7
           },
           {
-            "decided": 4,
+            "decided": 5,
             "name": "Nomad",
             "steam64": "76561199066952713",
-            "win_rate": 0.5,
-            "wins": 2
+            "win_rate": 0.6,
+            "wins": 3
           },
           {
-            "decided": 6,
-            "name": "Darkvale",
-            "steam64": "76561198136459671",
+            "decided": 3,
+            "name": "Cloaket",
+            "steam64": "76561198025032941",
             "win_rate": 0.333,
-            "wins": 2
+            "wins": 1
           }
         ],
         "best_players": [
@@ -21579,23 +21937,23 @@
         "factions": {
           "by_side": {
             "1": {
-              "e": 5,
-              "f": 7,
+              "e": 6,
+              "f": 8,
               "i": 16
             },
             "2": {
-              "e": 10,
-              "f": 8,
+              "e": 11,
+              "f": 9,
               "i": 10
             }
           },
           "win_rate": {
             "e": {
-              "decided": 15,
-              "wins": 8
+              "decided": 17,
+              "wins": 10
             },
             "f": {
-              "decided": 14,
+              "decided": 16,
               "wins": 9
             },
             "i": {
@@ -21606,7 +21964,7 @@
         },
         "player_counts": [
           {
-            "matches": 8,
+            "matches": 9,
             "players": 6
           },
           {
@@ -21614,7 +21972,7 @@
             "players": 8
           },
           {
-            "matches": 13,
+            "matches": 14,
             "players": 10
           }
         ],
@@ -21652,9 +22010,29 @@
       "last_played": "2026-11-14T04:07:54.355531+00:00",
       "map_file": "vsroverlook",
       "match_count": 7,
-      "play_count": 28,
+      "play_count": 30,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "Darkvale",
+              "s64": "76561198136459671"
+            },
+            "2": {
+              "name": "Nomad",
+              "s64": "76561199066952713"
+            }
+          },
+          "date": "2026-11-27T00:00:00+00:00",
+          "duration_sec": 4403,
+          "f9_row": 1477,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -21690,6 +22068,26 @@
           "player_count": 6,
           "winner_decided_by": "attested",
           "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "HappyOtter",
+              "s64": "76561198064801924"
+            }
+          },
+          "date": "2026-10-30T00:00:00+00:00",
+          "duration_sec": 976,
+          "f9_row": 1402,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
         },
         {
           "commanders": {
@@ -21758,6 +22156,7 @@
           },
           "date": "2026-07-31T00:00:00+00:00",
           "duration_sec": 955,
+          "f9_row": 1263,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -21777,6 +22176,7 @@
           },
           "date": "2026-05-05T00:00:00+00:00",
           "duration_sec": 724,
+          "f9_row": 1180,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -21800,53 +22200,16 @@
           "player_count": 10,
           "winner_decided_by": "clean_win",
           "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Snake",
-              "s64": "76561198045727092"
-            },
-            "2": {
-              "name": "Darkvale",
-              "s64": "76561198136459671"
-            }
-          },
-          "date": "2026-04-29T03:11:04.656098+00:00",
-          "duration_sec": 224.1,
-          "id": "2026-04-29T03-11-04",
-          "player_count": 10,
-          "winner_decided_by": "unclear",
-          "winner_team": null
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Monkey",
-              "s64": "76561199732480793"
-            },
-            "2": {
-              "name": "Lithium",
-              "s64": "76561198002930482"
-            }
-          },
-          "date": "2026-04-24T00:00:00+00:00",
-          "duration_sec": 2720,
-          "id": "",
-          "player_count": 10,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 2
         }
       ],
       "top_commanders": [
         {
           "losses": 4,
-          "matches_commanded": 10,
+          "matches_commanded": 11,
           "name": "F9bomber",
           "steam64": "76561198026325621",
-          "win_rate": 0.6,
-          "wins": 6
+          "win_rate": 0.636,
+          "wins": 7
         },
         {
           "losses": 0,
@@ -21855,6 +22218,14 @@
           "steam64": "76561197974548434",
           "win_rate": 1.0,
           "wins": 5
+        },
+        {
+          "losses": 2,
+          "matches_commanded": 5,
+          "name": "Nomad",
+          "steam64": "76561199066952713",
+          "win_rate": 0.6,
+          "wins": 3
         },
         {
           "losses": 0,
@@ -21881,19 +22252,11 @@
           "wins": 2
         },
         {
-          "losses": 2,
-          "matches_commanded": 4,
-          "name": "Nomad",
-          "steam64": "76561199066952713",
-          "win_rate": 0.5,
-          "wins": 2
-        },
-        {
-          "losses": 4,
-          "matches_commanded": 7,
+          "losses": 5,
+          "matches_commanded": 8,
           "name": "Darkvale",
           "steam64": "76561198136459671",
-          "win_rate": 0.333,
+          "win_rate": 0.286,
           "wins": 2
         },
         {
@@ -22479,6 +22842,7 @@
           },
           "date": "2026-04-14T00:00:00+00:00",
           "duration_sec": 8850,
+          "f9_row": 1112,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -22498,6 +22862,7 @@
           },
           "date": "2026-02-17T00:00:00+00:00",
           "duration_sec": 4410,
+          "f9_row": 897,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -22517,6 +22882,7 @@
           },
           "date": "2026-01-16T00:00:00+00:00",
           "duration_sec": 927,
+          "f9_row": 802,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -22536,6 +22902,7 @@
           },
           "date": "2025-10-10T00:00:00+00:00",
           "duration_sec": 3967,
+          "f9_row": 630,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -22700,6 +23067,7 @@
           },
           "date": "2025-09-05T00:00:00+00:00",
           "duration_sec": 640,
+          "f9_row": 554,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -22840,6 +23208,7 @@
           },
           "date": "2026-04-20T00:00:00+00:00",
           "duration_sec": 497,
+          "f9_row": 1132,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -22859,6 +23228,7 @@
           },
           "date": "2026-01-05T00:00:00+00:00",
           "duration_sec": 1088,
+          "f9_row": 775,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -22912,7 +23282,7 @@
     },
     "vsrquarry2": {
       "avg_duration_sec": 833.9,
-      "community_games": 9,
+      "community_games": 10,
       "first_played": "2026-05-04T03:45:41.807180+00:00",
       "insights": {
         "best_commanders": [
@@ -22966,12 +23336,12 @@
             "1": {
               "e": 1,
               "f": 4,
-              "i": 11
+              "i": 12
             },
             "2": {
               "e": 3,
               "f": 5,
-              "i": 8
+              "i": 9
             }
           },
           "win_rate": {
@@ -22984,8 +23354,8 @@
               "wins": 3
             },
             "i": {
-              "decided": 18,
-              "wins": 8
+              "decided": 20,
+              "wins": 9
             }
           }
         },
@@ -22999,7 +23369,7 @@
             "players": 5
           },
           {
-            "matches": 5,
+            "matches": 6,
             "players": 6
           },
           {
@@ -23045,9 +23415,29 @@
       "last_played": "2026-11-01T20:28:42.553791+00:00",
       "map_file": "vsrquarry2",
       "match_count": 7,
-      "play_count": 16,
+      "play_count": 17,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "PhoebeSnowDLW",
+              "s64": "76561198074708788"
+            }
+          },
+          "date": "2026-11-04T00:00:00+00:00",
+          "duration_sec": 2226,
+          "f9_row": 1419,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
         {
           "commanders": {
             "1": {
@@ -23151,6 +23541,7 @@
           },
           "date": "2026-08-08T00:00:00+00:00",
           "duration_sec": 1367,
+          "f9_row": 1277,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -23206,27 +23597,9 @@
           },
           "date": "2026-04-08T00:00:00+00:00",
           "duration_sec": 733,
+          "f9_row": 1084,
           "id": "",
           "player_count": 6,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Nomad",
-              "s64": "76561199066952713"
-            },
-            "2": {
-              "name": "Cyber",
-              "s64": "76561198824607769"
-            }
-          },
-          "date": "2026-02-22T00:00:00+00:00",
-          "duration_sec": 1579,
-          "id": "",
-          "player_count": 8,
           "source": "f9",
           "winner_decided_by": "f9",
           "winner_team": 2
@@ -23389,6 +23762,7 @@
           },
           "date": "2026-04-09T00:00:00+00:00",
           "duration_sec": 920,
+          "f9_row": 1092,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -23418,7 +23792,7 @@
     },
     "vsrrapemas": {
       "avg_duration_sec": 519.6,
-      "community_games": 0,
+      "community_games": 1,
       "first_played": "2026-05-16T00:52:16.792229+00:00",
       "insights": {
         "best_commanders": [],
@@ -23428,30 +23802,34 @@
             "1": {
               "e": 0,
               "f": 0,
-              "i": 1
+              "i": 2
             },
             "2": {
-              "e": 0,
+              "e": 1,
               "f": 0,
               "i": 1
             }
           },
           "win_rate": {
             "e": {
-              "decided": 0,
-              "wins": 0
+              "decided": 1,
+              "wins": 1
             },
             "f": {
               "decided": 0,
               "wins": 0
             },
             "i": {
-              "decided": 0,
+              "decided": 1,
               "wins": 0
             }
           }
         },
         "player_counts": [
+          {
+            "matches": 1,
+            "players": 6
+          },
           {
             "matches": 1,
             "players": 9
@@ -23481,9 +23859,29 @@
       "last_played": "2026-05-16T00:52:16.792229+00:00",
       "map_file": "vsrrapemas",
       "match_count": 1,
-      "play_count": 1,
+      "play_count": 2,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-11T00:00:00+00:00",
+          "duration_sec": 1254,
+          "f9_row": 1440,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -23507,6 +23905,22 @@
         {
           "losses": 0,
           "matches_commanded": 1,
+          "name": "Muerte",
+          "steam64": "76561198005099553",
+          "win_rate": 1.0,
+          "wins": 1
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 1,
+          "name": "F9bomber",
+          "steam64": "76561198026325621",
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 1,
           "name": "Lithium",
           "steam64": "76561198002930482",
           "win_rate": null,
@@ -23525,7 +23939,7 @@
     },
     "vsrravine": {
       "avg_duration_sec": 1035.3,
-      "community_games": 0,
+      "community_games": 2,
       "first_played": "2026-05-29T21:23:11.372913+00:00",
       "insights": {
         "best_commanders": [],
@@ -23543,12 +23957,12 @@
             "1": {
               "e": 0,
               "f": 0,
-              "i": 2
+              "i": 4
             },
             "2": {
               "e": 1,
               "f": 0,
-              "i": 1
+              "i": 3
             }
           },
           "win_rate": {
@@ -23561,8 +23975,8 @@
               "wins": 0
             },
             "i": {
-              "decided": 3,
-              "wins": 2
+              "decided": 7,
+              "wins": 4
             }
           }
         },
@@ -23572,7 +23986,7 @@
             "players": 8
           },
           {
-            "matches": 1,
+            "matches": 3,
             "players": 10
           }
         ],
@@ -23610,7 +24024,7 @@
       "last_played": "2026-11-04T04:13:06.126404+00:00",
       "map_file": "vsrravine",
       "match_count": 2,
-      "play_count": 2,
+      "play_count": 4,
       "popular": false,
       "recent_matches": [
         {
@@ -23634,6 +24048,46 @@
         {
           "commanders": {
             "1": {
+              "name": "Certified Bad Guy",
+              "s64": "76561198284800778"
+            },
+            "2": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            }
+          },
+          "date": "2026-11-01T00:00:00+00:00",
+          "duration_sec": 677,
+          "f9_row": 1406,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Certified Bad Guy",
+              "s64": "76561198284800778"
+            }
+          },
+          "date": "2026-11-01T00:00:00+00:00",
+          "duration_sec": 844,
+          "f9_row": 1407,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
               "name": "Cyber",
               "s64": "76561198824607769"
             },
@@ -23653,6 +24107,14 @@
       "top_commanders": [
         {
           "losses": 0,
+          "matches_commanded": 2,
+          "name": "Certified Bad Guy",
+          "steam64": "76561198284800778",
+          "win_rate": 1.0,
+          "wins": 2
+        },
+        {
+          "losses": 0,
           "matches_commanded": 1,
           "name": "MAX",
           "steam64": "76561198877763773",
@@ -23666,6 +24128,14 @@
           "steam64": "76561198846500539",
           "win_rate": 1.0,
           "wins": 1
+        },
+        {
+          "losses": 2,
+          "matches_commanded": 2,
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "win_rate": 0.0,
+          "wins": 0
         },
         {
           "losses": 1,
@@ -23688,7 +24158,7 @@
     },
     "vsrrectal": {
       "avg_duration_sec": 520.5,
-      "community_games": 0,
+      "community_games": 1,
       "first_played": "2026-05-16T01:04:00.833083+00:00",
       "insights": {
         "best_commanders": [
@@ -23749,11 +24219,11 @@
             "1": {
               "e": 2,
               "f": 2,
-              "i": 1
+              "i": 2
             },
             "2": {
               "e": 1,
-              "f": 1,
+              "f": 2,
               "i": 3
             }
           },
@@ -23763,11 +24233,11 @@
               "wins": 1
             },
             "f": {
-              "decided": 3,
-              "wins": 1
+              "decided": 4,
+              "wins": 2
             },
             "i": {
-              "decided": 2,
+              "decided": 3,
               "wins": 2
             }
           }
@@ -23782,7 +24252,7 @@
             "players": 9
           },
           {
-            "matches": 2,
+            "matches": 3,
             "players": 10
           }
         ],
@@ -23820,9 +24290,29 @@
       "last_played": "2026-10-18T03:16:08.737023+00:00",
       "map_file": "vsrrectal",
       "match_count": 5,
-      "play_count": 5,
+      "play_count": 6,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "M.S",
+              "s64": "76561198820311491"
+            },
+            "2": {
+              "name": "VTrider",
+              "s64": "76561197974548434"
+            }
+          },
+          "date": "2026-11-01T00:00:00+00:00",
+          "duration_sec": 957,
+          "f9_row": 1409,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -23924,6 +24414,14 @@
           "wins": 3
         },
         {
+          "losses": 0,
+          "matches_commanded": 1,
+          "name": "VTrider",
+          "steam64": "76561197974548434",
+          "win_rate": 1.0,
+          "wins": 1
+        },
+        {
           "losses": 2,
           "matches_commanded": 3,
           "name": "mort",
@@ -23944,6 +24442,14 @@
           "matches_commanded": 1,
           "name": "Cloaket",
           "steam64": "76561198025032941",
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 1,
+          "name": "M.S",
+          "steam64": "76561198820311491",
           "win_rate": 0.0,
           "wins": 0
         },
@@ -24018,7 +24524,7 @@
     },
     "vsrremnant": {
       "avg_duration_sec": 1377.4,
-      "community_games": 25,
+      "community_games": 28,
       "first_played": "2026-04-16T02:11:20.651789+00:00",
       "insights": {
         "best_commanders": [
@@ -24028,6 +24534,13 @@
             "steam64": "76561198284800778",
             "win_rate": 1.0,
             "wins": 4
+          },
+          {
+            "decided": 3,
+            "name": "Econchump",
+            "steam64": "76561198068133931",
+            "win_rate": 1.0,
+            "wins": 3
           },
           {
             "decided": 3,
@@ -24044,18 +24557,11 @@
             "wins": 3
           },
           {
-            "decided": 3,
+            "decided": 4,
             "name": "Cyber",
             "steam64": "76561198824607769",
-            "win_rate": 0.667,
-            "wins": 2
-          },
-          {
-            "decided": 3,
-            "name": "Muerte",
-            "steam64": "76561198005099553",
-            "win_rate": 0.667,
-            "wins": 2
+            "win_rate": 0.75,
+            "wins": 3
           }
         ],
         "best_players": [
@@ -24100,17 +24606,17 @@
             "1": {
               "e": 10,
               "f": 9,
-              "i": 25
+              "i": 28
             },
             "2": {
-              "e": 5,
+              "e": 6,
               "f": 12,
-              "i": 27
+              "i": 29
             }
           },
           "win_rate": {
             "e": {
-              "decided": 14,
+              "decided": 15,
               "wins": 5
             },
             "f": {
@@ -24118,8 +24624,8 @@
               "wins": 12
             },
             "i": {
-              "decided": 50,
-              "wins": 25
+              "decided": 55,
+              "wins": 28
             }
           }
         },
@@ -24145,7 +24651,7 @@
             "players": 8
           },
           {
-            "matches": 16,
+            "matches": 19,
             "players": 10
           }
         ],
@@ -24183,9 +24689,29 @@
       "last_played": "2026-11-11T04:22:07.001491+00:00",
       "map_file": "vsrremnant",
       "match_count": 19,
-      "play_count": 44,
+      "play_count": 47,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "Econchump",
+              "s64": "76561198068133931"
+            },
+            "2": {
+              "name": "Nomad",
+              "s64": "76561199066952713"
+            }
+          },
+          "date": "2026-11-21T00:00:00+00:00",
+          "duration_sec": 501,
+          "f9_row": 1471,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
         {
           "commanders": {
             "1": {
@@ -24239,6 +24765,26 @@
           "player_count": 2,
           "winner_decided_by": "attested",
           "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "Muffin",
+              "s64": "76561198088149233"
+            },
+            "2": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            }
+          },
+          "date": "2026-11-01T00:00:00+00:00",
+          "duration_sec": 1102,
+          "f9_row": 1405,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
         },
         {
           "commanders": {
@@ -24315,55 +24861,21 @@
         {
           "commanders": {
             "1": {
-              "name": "mort",
-              "s64": "76561198005099553"
+              "name": "Cyber",
+              "s64": "76561198824607769"
             },
             "2": {
-              "name": "Lithium",
-              "s64": "76561198002930482"
+              "name": "Vivify",
+              "s64": "76561198345909972"
             }
           },
-          "date": "2026-10-12T05:50:36.239714+00:00",
-          "duration_sec": 1342.2,
-          "id": "2026-10-12T05-50-36",
-          "player_count": 8,
-          "winner_decided_by": "attested",
-          "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "mort",
-              "s64": "76561198005099553"
-            },
-            "2": {
-              "name": "Cloaket",
-              "s64": "76561198025032941"
-            }
-          },
-          "date": "2026-10-07T02:41:33.539937+00:00",
-          "duration_sec": 621.1,
-          "id": "2026-10-07T02-41-33",
+          "date": "2026-10-16T00:00:00+00:00",
+          "duration_sec": 807,
+          "f9_row": 1380,
+          "id": "",
           "player_count": 10,
-          "winner_decided_by": "attested",
-          "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Lithium",
-              "s64": "76561198002930482"
-            },
-            "2": {
-              "name": "Maverick",
-              "s64": "76561198825563594"
-            }
-          },
-          "date": "2026-10-06T02:10:56.748548+00:00",
-          "duration_sec": 925.3,
-          "id": "2026-10-06T02-10-56",
-          "player_count": 10,
-          "winner_decided_by": "attested",
+          "source": "f9",
+          "winner_decided_by": "f9",
           "winner_team": 1
         }
       ],
@@ -24395,6 +24907,14 @@
         {
           "losses": 0,
           "matches_commanded": 3,
+          "name": "Econchump",
+          "steam64": "76561198068133931",
+          "win_rate": 1.0,
+          "wins": 3
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 3,
           "name": "Monkey",
           "steam64": "76561199732480793",
           "win_rate": 1.0,
@@ -24409,20 +24929,12 @@
           "wins": 3
         },
         {
-          "losses": 0,
-          "matches_commanded": 2,
-          "name": "econchump",
-          "steam64": "76561198068133931",
-          "win_rate": 1.0,
-          "wins": 2
-        },
-        {
-          "losses": 0,
-          "matches_commanded": 2,
-          "name": "Vivify",
-          "steam64": "76561198345909972",
-          "win_rate": 1.0,
-          "wins": 2
+          "losses": 1,
+          "matches_commanded": 4,
+          "name": "Cyber",
+          "steam64": "76561198824607769",
+          "win_rate": 0.75,
+          "wins": 3
         },
         {
           "losses": 1,
@@ -24435,8 +24947,8 @@
         {
           "losses": 1,
           "matches_commanded": 3,
-          "name": "Cyber",
-          "steam64": "76561198824607769",
+          "name": "Vivify",
+          "steam64": "76561198345909972",
           "win_rate": 0.667,
           "wins": 2
         },
@@ -24564,6 +25076,7 @@
           },
           "date": "2025-04-21T00:00:00+00:00",
           "duration_sec": 991,
+          "f9_row": 419,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -25119,6 +25632,7 @@
           },
           "date": "2026-04-11T00:00:00+00:00",
           "duration_sec": 1626,
+          "f9_row": 1102,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -25617,6 +26131,7 @@
           },
           "date": "2026-04-09T00:00:00+00:00",
           "duration_sec": 933,
+          "f9_row": 1091,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -25636,6 +26151,7 @@
           },
           "date": "2026-03-30T00:00:00+00:00",
           "duration_sec": 2725,
+          "f9_row": 1051,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -25655,6 +26171,7 @@
           },
           "date": "2026-03-20T00:00:00+00:00",
           "duration_sec": 718,
+          "f9_row": 1010,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -25881,6 +26398,7 @@
           },
           "date": "2026-03-07T00:00:00+00:00",
           "duration_sec": 870,
+          "f9_row": 981,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -25900,6 +26418,7 @@
           },
           "date": "2025-01-02T00:00:00+00:00",
           "duration_sec": 986,
+          "f9_row": 312,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -26089,6 +26608,7 @@
           },
           "date": "2026-02-26T00:00:00+00:00",
           "duration_sec": 985,
+          "f9_row": 940,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -26435,6 +26955,7 @@
           },
           "date": "2026-04-09T00:00:00+00:00",
           "duration_sec": 1256,
+          "f9_row": 1093,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -26454,6 +26975,7 @@
           },
           "date": "2026-02-14T00:00:00+00:00",
           "duration_sec": 532,
+          "f9_row": 879,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -26473,6 +26995,7 @@
           },
           "date": "2026-01-31T00:00:00+00:00",
           "duration_sec": 1532,
+          "f9_row": 846,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -26682,7 +27205,7 @@
     },
     "vsrterron": {
       "avg_duration_sec": 1592.8,
-      "community_games": 14,
+      "community_games": 15,
       "first_played": "2026-05-12T03:50:01.468820+00:00",
       "insights": {
         "best_commanders": [
@@ -26692,13 +27215,6 @@
             "steam64": "76561198043392032",
             "win_rate": 1.0,
             "wins": 3
-          },
-          {
-            "decided": 6,
-            "name": "VTrider",
-            "steam64": "76561197974548434",
-            "win_rate": 0.667,
-            "wins": 4
           },
           {
             "decided": 3,
@@ -26715,11 +27231,18 @@
             "wins": 2
           },
           {
-            "decided": 3,
-            "name": "Vivify",
-            "steam64": "76561198345909972",
-            "win_rate": 0.333,
-            "wins": 1
+            "decided": 7,
+            "name": "VTrider",
+            "steam64": "76561197974548434",
+            "win_rate": 0.571,
+            "wins": 4
+          },
+          {
+            "decided": 5,
+            "name": "Econchump",
+            "steam64": "76561198068133931",
+            "win_rate": 0.4,
+            "wins": 2
           }
         ],
         "best_players": [
@@ -26763,13 +27286,13 @@
           "by_side": {
             "1": {
               "e": 7,
-              "f": 3,
+              "f": 4,
               "i": 14
             },
             "2": {
               "e": 4,
               "f": 10,
-              "i": 10
+              "i": 11
             }
           },
           "win_rate": {
@@ -26778,12 +27301,12 @@
               "wins": 5
             },
             "f": {
-              "decided": 13,
+              "decided": 14,
               "wins": 10
             },
             "i": {
-              "decided": 24,
-              "wins": 8
+              "decided": 25,
+              "wins": 9
             }
           }
         },
@@ -26805,7 +27328,7 @@
             "players": 6
           },
           {
-            "matches": 7,
+            "matches": 8,
             "players": 8
           },
           {
@@ -26847,9 +27370,29 @@
       "last_played": "2026-11-14T05:32:52.696995+00:00",
       "map_file": "vsrterron",
       "match_count": 10,
-      "play_count": 24,
+      "play_count": 25,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "VTrider",
+              "s64": "76561197974548434"
+            },
+            "2": {
+              "name": "Econchump",
+              "s64": "76561198068133931"
+            }
+          },
+          "date": "2026-11-27T00:00:00+00:00",
+          "duration_sec": 1525,
+          "f9_row": 1479,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -27011,33 +27554,15 @@
           "player_count": 3,
           "winner_decided_by": "unclear",
           "winner_team": null
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "VTrider",
-              "s64": "76561197974548434"
-            },
-            "2": {
-              "name": "Cloaket",
-              "s64": "76561198025032941"
-            }
-          },
-          "date": "2026-05-12T03:50:01.468820+00:00",
-          "duration_sec": 536.5,
-          "id": "2026-05-12T03-50-01",
-          "player_count": 8,
-          "winner_decided_by": "adjudicated",
-          "winner_team": 2
         }
       ],
       "top_commanders": [
         {
-          "losses": 2,
-          "matches_commanded": 6,
+          "losses": 3,
+          "matches_commanded": 7,
           "name": "VTrider",
           "steam64": "76561197974548434",
-          "win_rate": 0.667,
+          "win_rate": 0.571,
           "wins": 4
         },
         {
@@ -27081,6 +27606,14 @@
           "wins": 2
         },
         {
+          "losses": 3,
+          "matches_commanded": 5,
+          "name": "Econchump",
+          "steam64": "76561198068133931",
+          "win_rate": 0.4,
+          "wins": 2
+        },
+        {
           "losses": 0,
           "matches_commanded": 2,
           "name": "Domakus",
@@ -27102,14 +27635,6 @@
           "name": "Maverick",
           "steam64": "76561198825563594",
           "win_rate": 1.0,
-          "wins": 1
-        },
-        {
-          "losses": 1,
-          "matches_commanded": 3,
-          "name": "Nomad",
-          "steam64": "76561199066952713",
-          "win_rate": 0.5,
           "wins": 1
         }
       ],
@@ -27175,7 +27700,7 @@
     },
     "vsrthrob": {
       "avg_duration_sec": 3186.9,
-      "community_games": 9,
+      "community_games": 10,
       "first_played": "2026-04-23T02:22:52.436429+00:00",
       "insights": {
         "best_commanders": [
@@ -27243,25 +27768,25 @@
             "1": {
               "e": 1,
               "f": 4,
-              "i": 9
+              "i": 10
             },
             "2": {
-              "e": 3,
+              "e": 4,
               "f": 2,
               "i": 9
             }
           },
           "win_rate": {
             "e": {
-              "decided": 4,
-              "wins": 4
+              "decided": 5,
+              "wins": 5
             },
             "f": {
               "decided": 6,
               "wins": 2
             },
             "i": {
-              "decided": 18,
+              "decided": 19,
               "wins": 8
             }
           }
@@ -27276,7 +27801,7 @@
             "players": 8
           },
           {
-            "matches": 9,
+            "matches": 10,
             "players": 10
           }
         ],
@@ -27314,9 +27839,29 @@
       "last_played": "2026-10-16T02:25:09.673289+00:00",
       "map_file": "vsrthrob",
       "match_count": 5,
-      "play_count": 14,
+      "play_count": 15,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-11-19T00:00:00+00:00",
+          "duration_sec": 113,
+          "f9_row": 1464,
+          "id": "",
+          "player_count": 10,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -27420,6 +27965,7 @@
           },
           "date": "2026-03-28T00:00:00+00:00",
           "duration_sec": 615,
+          "f9_row": 1040,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -27439,6 +27985,7 @@
           },
           "date": "2026-02-23T00:00:00+00:00",
           "duration_sec": 770,
+          "f9_row": 920,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -27458,6 +28005,7 @@
           },
           "date": "2026-02-19T00:00:00+00:00",
           "duration_sec": 449,
+          "f9_row": 905,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -27477,27 +28025,9 @@
           },
           "date": "2026-01-13T00:00:00+00:00",
           "duration_sec": 1031,
+          "f9_row": 794,
           "id": "",
           "player_count": 6,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Certified Bad Guy",
-              "s64": "76561198284800778"
-            },
-            "2": {
-              "name": "Blue Banana",
-              "s64": "76561198043392032"
-            }
-          },
-          "date": "2025-12-27T00:00:00+00:00",
-          "duration_sec": 630,
-          "id": "",
-          "player_count": 10,
           "source": "f9",
           "winner_decided_by": "f9",
           "winner_team": 1
@@ -27527,6 +28057,14 @@
           "steam64": "76561198345909972",
           "win_rate": 0.667,
           "wins": 2
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 1,
+          "name": "Muerte",
+          "steam64": "76561198005099553",
+          "win_rate": 1.0,
+          "wins": 1
         },
         {
           "losses": 0,
@@ -27575,14 +28113,6 @@
           "steam64": "76561198043392032",
           "win_rate": 0.333,
           "wins": 1
-        },
-        {
-          "losses": 2,
-          "matches_commanded": 2,
-          "name": "Cloaket",
-          "steam64": "76561198025032941",
-          "win_rate": 0.0,
-          "wins": 0
         }
       ],
       "total_duration_sec": 15934.4
@@ -27660,6 +28190,7 @@
           },
           "date": "2025-07-20T00:00:00+00:00",
           "duration_sec": 1834,
+          "f9_row": 467,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -27805,7 +28336,7 @@
     },
     "vsrtwinpeaks": {
       "avg_duration_sec": 808.4,
-      "community_games": 11,
+      "community_games": 12,
       "first_played": "2026-09-21T04:01:35.089354+00:00",
       "insights": {
         "best_commanders": [
@@ -27844,12 +28375,12 @@
             "1": {
               "e": 1,
               "f": 2,
-              "i": 9
+              "i": 10
             },
             "2": {
               "e": 1,
               "f": 5,
-              "i": 6
+              "i": 7
             }
           },
           "win_rate": {
@@ -27862,8 +28393,8 @@
               "wins": 5
             },
             "i": {
-              "decided": 15,
-              "wins": 6
+              "decided": 17,
+              "wins": 7
             }
           }
         },
@@ -27873,7 +28404,7 @@
             "players": 6
           },
           {
-            "matches": 7,
+            "matches": 8,
             "players": 8
           },
           {
@@ -27915,9 +28446,29 @@
       "last_played": "2026-09-21T04:01:35.089354+00:00",
       "map_file": "vsrtwinpeaks",
       "match_count": 1,
-      "play_count": 12,
+      "play_count": 13,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "DD",
+              "s64": "76561198088036138"
+            },
+            "2": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            }
+          },
+          "date": "2026-11-22T00:00:00+00:00",
+          "duration_sec": 1173,
+          "f9_row": 1475,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
         {
           "commanders": {
             "1": {
@@ -27949,6 +28500,7 @@
           },
           "date": "2026-08-28T00:00:00+00:00",
           "duration_sec": 1108,
+          "f9_row": 1296,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -27968,6 +28520,7 @@
           },
           "date": "2026-05-26T00:00:00+00:00",
           "duration_sec": 2240,
+          "f9_row": 1246,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -27987,6 +28540,7 @@
           },
           "date": "2026-04-10T00:00:00+00:00",
           "duration_sec": 1197,
+          "f9_row": 1097,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -28006,6 +28560,7 @@
           },
           "date": "2026-04-05T00:00:00+00:00",
           "duration_sec": 2896,
+          "f9_row": 1073,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -28025,6 +28580,7 @@
           },
           "date": "2026-03-07T00:00:00+00:00",
           "duration_sec": 2667,
+          "f9_row": 982,
           "id": "",
           "player_count": 6,
           "source": "f9",
@@ -28044,6 +28600,7 @@
           },
           "date": "2025-11-29T00:00:00+00:00",
           "duration_sec": 677,
+          "f9_row": 679,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -28063,6 +28620,7 @@
           },
           "date": "2025-10-05T00:00:00+00:00",
           "duration_sec": 1920,
+          "f9_row": 614,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -28082,25 +28640,7 @@
           },
           "date": "2025-09-05T00:00:00+00:00",
           "duration_sec": 837,
-          "id": "",
-          "player_count": 8,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Blue Banana",
-              "s64": "76561198043392032"
-            },
-            "2": {
-              "name": "DD",
-              "s64": "76561198088036138"
-            }
-          },
-          "date": "2025-08-02T00:00:00+00:00",
-          "duration_sec": 1945,
+          "f9_row": 553,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -28160,6 +28700,14 @@
         {
           "losses": 1,
           "matches_commanded": 2,
+          "name": "DD",
+          "steam64": "76561198088036138",
+          "win_rate": 0.5,
+          "wins": 1
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 2,
           "name": "Econchump",
           "steam64": "76561198068133931",
           "win_rate": 0.5,
@@ -28178,14 +28726,6 @@
           "matches_commanded": 2,
           "name": "Monkey",
           "steam64": "76561199732480793",
-          "win_rate": 0.0,
-          "wins": 0
-        },
-        {
-          "losses": 1,
-          "matches_commanded": 1,
-          "name": "DD",
-          "steam64": "76561198088036138",
           "win_rate": 0.0,
           "wins": 0
         }
@@ -28310,7 +28850,7 @@
     },
     "vsrv8": {
       "avg_duration_sec": 1263.6,
-      "community_games": 0,
+      "community_games": 1,
       "first_played": "2026-04-24T01:25:15.060939+00:00",
       "insights": {
         "best_commanders": [],
@@ -28333,23 +28873,23 @@
         "factions": {
           "by_side": {
             "1": {
-              "e": 0,
+              "e": 1,
               "f": 0,
               "i": 2
             },
             "2": {
               "e": 1,
-              "f": 1,
+              "f": 2,
               "i": 0
             }
           },
           "win_rate": {
             "e": {
-              "decided": 1,
-              "wins": 1
+              "decided": 2,
+              "wins": 2
             },
             "f": {
-              "decided": 1,
+              "decided": 2,
               "wins": 0
             },
             "i": {
@@ -28360,7 +28900,7 @@
         },
         "player_counts": [
           {
-            "matches": 1,
+            "matches": 2,
             "players": 6
           },
           {
@@ -28402,7 +28942,7 @@
       "last_played": "2026-11-16T04:56:06.294315+00:00",
       "map_file": "vsrv8",
       "match_count": 2,
-      "play_count": 2,
+      "play_count": 3,
       "popular": false,
       "recent_matches": [
         {
@@ -28421,6 +28961,26 @@
           "id": "2026-11-16T04-56-06",
           "player_count": 6,
           "winner_decided_by": "attested",
+          "winner_team": 1
+        },
+        {
+          "commanders": {
+            "1": {
+              "name": "F9bomber",
+              "s64": "76561198026325621"
+            },
+            "2": {
+              "name": "HappyOtter",
+              "s64": "76561198064801924"
+            }
+          },
+          "date": "2026-10-30T00:00:00+00:00",
+          "duration_sec": 384,
+          "f9_row": 1401,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
           "winner_team": 1
         },
         {
@@ -28454,10 +29014,26 @@
         {
           "losses": 0,
           "matches_commanded": 1,
+          "name": "F9bomber",
+          "steam64": "76561198026325621",
+          "win_rate": 1.0,
+          "wins": 1
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 1,
           "name": "Sev",
           "steam64": "76561199653748651",
           "win_rate": 1.0,
           "wins": 1
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 1,
+          "name": "HappyOtter",
+          "steam64": "76561198064801924",
+          "win_rate": 0.0,
+          "wins": 0
         },
         {
           "losses": 1,
@@ -28480,7 +29056,7 @@
     },
     "vsrvegan": {
       "avg_duration_sec": 1762.6,
-      "community_games": 17,
+      "community_games": 18,
       "first_played": "2026-04-17T04:09:54.937274+00:00",
       "insights": {
         "best_commanders": [
@@ -28513,11 +29089,11 @@
             "wins": 4
           },
           {
-            "decided": 11,
-            "name": "VTrider",
-            "steam64": "76561197974548434",
-            "win_rate": 0.455,
-            "wins": 5
+            "decided": 4,
+            "name": "Muerte",
+            "steam64": "76561198005099553",
+            "win_rate": 0.5,
+            "wins": 2
           }
         ],
         "best_players": [
@@ -28562,12 +29138,12 @@
             "1": {
               "e": 12,
               "f": 8,
-              "i": 13
+              "i": 14
             },
             "2": {
               "e": 8,
               "f": 11,
-              "i": 14
+              "i": 15
             }
           },
           "win_rate": {
@@ -28580,8 +29156,8 @@
               "wins": 9
             },
             "i": {
-              "decided": 24,
-              "wins": 12
+              "decided": 26,
+              "wins": 13
             }
           }
         },
@@ -28591,7 +29167,7 @@
             "players": 5
           },
           {
-            "matches": 5,
+            "matches": 6,
             "players": 6
           },
           {
@@ -28641,7 +29217,7 @@
       "last_played": "2026-11-14T03:30:55.726408+00:00",
       "map_file": "vsrvegan",
       "match_count": 16,
-      "play_count": 33,
+      "play_count": 34,
       "popular": true,
       "recent_matches": [
         {
@@ -28791,6 +29367,26 @@
         {
           "commanders": {
             "1": {
+              "name": "Vivify",
+              "s64": "76561198345909972"
+            },
+            "2": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            }
+          },
+          "date": "2026-09-18T00:00:00+00:00",
+          "duration_sec": 880,
+          "f9_row": 1331,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
+        {
+          "commanders": {
+            "1": {
               "name": "F9bomber",
               "s64": "76561198026325621"
             },
@@ -28804,25 +29400,6 @@
           "id": "2026-09-07T22-26-28",
           "player_count": 6,
           "winner_decided_by": "clean_win",
-          "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Domakus",
-              "s64": "76561198006115793"
-            },
-            "2": {
-              "name": "Muerte",
-              "s64": "76561198005099553"
-            }
-          },
-          "date": "2026-08-12T00:00:00+00:00",
-          "duration_sec": 585,
-          "id": "",
-          "player_count": 10,
-          "source": "f9",
-          "winner_decided_by": "f9",
           "winner_team": 1
         }
       ],
@@ -28876,20 +29453,20 @@
           "wins": 2
         },
         {
+          "losses": 2,
+          "matches_commanded": 4,
+          "name": "mort",
+          "steam64": "76561198005099553",
+          "win_rate": 0.5,
+          "wins": 2
+        },
+        {
           "losses": 3,
           "matches_commanded": 5,
           "name": "Lithium",
           "steam64": "76561198002930482",
           "win_rate": 0.4,
           "wins": 2
-        },
-        {
-          "losses": 2,
-          "matches_commanded": 3,
-          "name": "mort",
-          "steam64": "76561198005099553",
-          "win_rate": 0.333,
-          "wins": 1
         },
         {
           "losses": 2,
@@ -29019,6 +29596,7 @@
           },
           "date": "2025-05-09T00:00:00+00:00",
           "duration_sec": 900,
+          "f9_row": 452,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -29252,6 +29830,7 @@
           },
           "date": "2026-03-30T00:00:00+00:00",
           "duration_sec": 793,
+          "f9_row": 1052,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -29684,6 +30263,7 @@
           },
           "date": "2026-01-31T00:00:00+00:00",
           "duration_sec": 790,
+          "f9_row": 844,
           "id": "",
           "player_count": 10,
           "source": "f9",
@@ -29703,6 +30283,7 @@
           },
           "date": "2025-09-03T00:00:00+00:00",
           "duration_sec": 920,
+          "f9_row": 545,
           "id": "",
           "player_count": 8,
           "source": "f9",
@@ -29825,5 +30406,5 @@
   "min_recent_matches_shown": 10,
   "schema_version": 2,
   "site_url": "https://vsr.bz",
-  "template_version": 25
+  "template_version": 26
 }

@@ -4,43 +4,43 @@ overview: Every pipeline run, including every upload processed in Actions, reads
 todos:
   - id: split-files
     content: Rename f9_ledger.json to f9_sheet_ledger.json, point the importer and apply_f9_adjudications.py at it, and factor the rollup code out of run_import
-    status: pending
+    status: completed
   - id: feed-module
     content: "Write scripts/f9_feed.py: stdlib fetch and normalize, snapshot with sanity checks, sticky f9_row_ids.json seeded from the 1,309 sheet rows"
-    status: pending
+    status: completed
   - id: derive
     content: "Feed-era derivation: existing gates, duration-aware pairing against in-memory matches (rate at once; a recording supersedes at any time), unresolved-commander hold, merged ledger v2 and rebuilt community file"
-    status: pending
+    status: completed
   - id: wire-pipeline
     content: Wire into process_stats.py (--no-f9-fetch, derive after collapse), limit the map-blind guard in elo_commander.py to sheet duels, add the xmasgiza alias
-    status: pending
+    status: completed
   - id: ci
     content: "Actions: f9 mode, sweep trigger on the vsr feed sha, push trigger on alias files, output list, merge rules, merge_keyed_json rows map; mirror into portal/integration and extend test_ci_uploads.py"
-    status: pending
+    status: completed
   - id: f9-games-data
     content: Emit data/processed/f9_games.json (rated F9 games + matched map) after the VSR-C walk, and stamp manifest f9_row from rating overlaps plus a display-only pairing pass
-    status: pending
+    status: completed
   - id: gallery
     content: "Gallery/picker: merge community cards by date, F9bomber chip, tiny F9 tag on recordings with f9_row, Source facet (?src=, optional picker key), other facets applied to community cards"
-    status: pending
+    status: completed
   - id: community-view
     content: "js/community-match.js: ?match=f9-<row> view with hero (bz2stats.us link), team panels, Balonce pre-match call, VSR-C strip via VTMatchElo.renderCommunity, every tab kept with a shared greyed 'No telemetry for this match' note + upload.vsr.bz link, forward when superseded"
-    status: pending
+    status: completed
   - id: f9-links
     content: Hero chip on recordings F9 also logged; link existing F9 rows on map pages, the ELO ladder and player pages to the community view; F9bomber entry + intro line in the shared About modal (js/cursor-settings.js)
-    status: pending
+    status: completed
   - id: audit-data
     content: "Audit data: import_f9_ledger.py --audit writes frozen f9_sheet_audit.json (per-row fates, checked against the sheet ledger); pipeline writes f9_audit.json each run and appends to f9_pull_log.json only on change"
-    status: pending
+    status: completed
   - id: audit-page
     content: "f9/index.html + js/f9-audit.js + css/f9-audit.css: noindex, unlinked; live feed tiles + row table with fate chips, pull log, frozen historical section"
-    status: pending
+    status: completed
   - id: verify
     content: Freeze gate, pairing cases, extended check_f9_ledger.py, offline and truncated-feed runs, joint gates, VSR-T byte-identical
-    status: pending
+    status: completed
   - id: docs
     content: Memo amendment, DATA_DICTIONARY 15, DEVELOPER_GUIDE 13.12, data-schema and project-overview F9 entries, the F9Stats copy tweak in js/elo.js and js/player.js
-    status: pending
+    status: completed
 isProject: false
 ---
 

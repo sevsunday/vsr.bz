@@ -7,9 +7,11 @@ Set up once per clone (the .gitattributes rule names the files):
     git config merge.keyedjson.driver "python scripts/merge_keyed_json.py %O %A %B %P"
 
 Entries are unioned by key: match id for outcomes, duplicate receipts and
-the joint-test ledger, Steam64 for player slugs. The merge stops (exit 1,
-your copy left as it was) only when both sides changed the same entry
-differently, or two Steam accounts end up with the same slug.
+the joint-test ledger, Steam64 for player slugs, F9 feed key for the F9
+row ids, entry id for the F9 pull log. The merge stops (exit 1, your copy
+left as it was) only when both sides changed the same entry differently,
+two Steam accounts end up with the same slug, or two F9 games end up with
+the same row number.
 """
 
 from __future__ import annotations
@@ -18,8 +20,8 @@ import json
 import sys
 from pathlib import Path
 
-KEYED_MAPS = ("adjudications", "recordings", "slugs", "sessions")
-KEYED_LISTS = {"entries": "match_id"}
+KEYED_MAPS = ("adjudications", "recordings", "slugs", "sessions", "rows")
+KEYED_LISTS = {"entries": "match_id", "pulls": "id"}
 LATEST_WINS = ("generated_at", "computed_at")
 HIGHEST_WINS = ("template_version",)
 MISSING = object()
@@ -77,7 +79,7 @@ def merge_list(o: list, a: list, b: list, key: str, where: str, conflicts: list)
             out.append(value)
         seen.add(k)
     extra = [e for k, e in ib.items() if k not in seen and k not in io]
-    extra.sort(key=lambda e: (str(e.get("date", "")), str(e.get(key, ""))))
+    extra.sort(key=lambda e: (str(e.get("date", e.get("at", ""))), str(e.get(key, ""))))
     return out + extra
 
 
@@ -110,6 +112,13 @@ def merge_docs(o: dict, a: dict, b: dict) -> tuple[dict, list[str]]:
             if slug in owner and owner[slug] != sid:
                 conflicts.append(f"slug {slug!r} is allocated to both {owner[slug]} and {sid}")
             owner[slug] = sid
+    rows = out.get("rows")
+    if isinstance(rows, dict):
+        holder = {}
+        for key, row in rows.items():
+            if row in holder and holder[row] != key:
+                conflicts.append(f"row {row!r} is allocated to both {holder[row]!r} and {key!r}")
+            holder[row] = key
     return out, conflicts
 
 

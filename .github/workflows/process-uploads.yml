@@ -1,6 +1,7 @@
 # Publishes sessions queued by the upload portal (upload.vsr.bz).
 #
-# plan     decides whether there is work and paces portal publishes 20 min apart
+# plan     decides whether there is work and paces portal publishes 20 min apart;
+#          with nothing queued it checks F9bomber's feed (f9 mode on a change)
 # process  no secrets, read-only: runs the pipeline on main with the queued
 #          uploads and packs the result into an artifact
 # publish  the only job with the push credential: checks the artifact and
@@ -17,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "process, dry-run, repair (owner), rebuild (owner) or remove (owner)"
+        description: "process, dry-run, f9, repair (owner), rebuild (owner) or remove (owner)"
         type: choice
-        options: [process, dry-run, repair, rebuild, remove]
+        options: [process, dry-run, f9, repair, rebuild, remove]
         default: process
       path:
         description: "remove mode only: the session file, e.g. data/sessions/Sev/2026-11-06-05-26-28.binpb.gz"
@@ -34,6 +35,8 @@ on:
     paths:
       - "data/processed/**"
       - "data/match_outcome_adjudications.json"
+      - "data/external/f9_name_map.json"
+      - "data/external/f9_map_aliases.json"
   schedule:
     - cron: "17 * * * *"
 
@@ -64,7 +67,9 @@ jobs:
           sparse-checkout: |
             /scripts/ci_uploads.py
             /scripts/process_stats.py
+            /scripts/f9_feed.py
             /data/processed/matches.json
+            /data/external/f9_feed.json
 
       - name: Plan
         id: plan

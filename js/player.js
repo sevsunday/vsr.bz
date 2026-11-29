@@ -3262,6 +3262,7 @@
           // and NO match id (missing source = telemetry).
           source:   duel.source || 'telemetry',
           map:      duel.map || '',
+          externalRow: duel.external_row != null ? duel.external_row : null,
         });
       }
     }
@@ -3324,7 +3325,7 @@
     const { minV4, minNonV4 } = cmdrLadderMins(c);
     const v4 = r.duels_with_telemetry || 0;
     const older = cmdrDuelsNonV4(r);
-    const title = `${v4} of ${minV4} proto-v4 commander games, or ${older} of ${minNonV4} older games (pre-v4 recordings and F9Stats) to join the ranked ladder.`;
+    const title = `${v4} of ${minV4} proto-v4 commander games, or ${older} of ${minNonV4} other games (pre-v4 recordings and F9Stats) to join the ranked ladder.`;
     return `<span class="vt-cmdr-progress-chip" title="${escapeHtml(title)}">${v4}&nbsp;/&nbsp;${minV4} v4 · ${older} older</span>`;
   }
 
@@ -3977,7 +3978,10 @@
                 mapCell = `<a href="${state.dataPrefix}map/${encodeURIComponent(stem)}/">${escapeHtml(mapDisplayTitle(stem))}</a>`;
               }
               const f9 = p.source === 'f9'
-                ? ' <span class="vt-cmdr-riv-tag" title="Community duel from F9bomber">F9</span>' : '';
+                ? (p.externalRow != null
+                  ? ` <a class="vt-cmdr-riv-tag" href="${state.dataPrefix}matches/?match=f9-${encodeURIComponent(p.externalRow)}" title="Community duel from F9bomber. Open the game.">F9</a>`
+                  : ' <span class="vt-cmdr-riv-tag" title="Community duel from F9bomber">F9</span>')
+                : '';
               const dash = (p.match_id && p.source !== 'f9')
                 ? ` <a href="${state.dataPrefix}matches/?match=${encodeURIComponent(p.match_id)}" title="Open match"><i class="bi bi-box-arrow-up-right"></i></a>`
                 : '';

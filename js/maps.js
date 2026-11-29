@@ -1187,9 +1187,14 @@
   function renderRecentMatchRow(m) {
     const dateStr = formatDateChip(m.date);
     const community = m.source === 'f9';
-    const dateCell = community
-      ? `<span class="vt-map-recent-date-label" title="Community game logged by F9bomber (https://f9bomber.com)">${escapeHtml(dateStr)}</span>`
-      : `<a href="${escapeHtml(`${state.dataPrefix}matches/?match=${encodeURIComponent(m.id || '')}`)}" class="vt-map-recent-link" title="Open this match in the dashboard">${escapeHtml(dateStr)}</a>`;
+    let dateCell;
+    if (community && m.f9_row != null) {
+      dateCell = `<a href="${escapeHtml(`${state.dataPrefix}matches/?match=f9-${encodeURIComponent(m.f9_row)}`)}" class="vt-map-recent-link" title="Community game logged by F9bomber. Open the game.">${escapeHtml(dateStr)}</a>`;
+    } else if (community) {
+      dateCell = `<span class="vt-map-recent-date-label" title="Community game logged by F9bomber (https://f9bomber.com)">${escapeHtml(dateStr)}</span>`;
+    } else {
+      dateCell = `<a href="${escapeHtml(`${state.dataPrefix}matches/?match=${encodeURIComponent(m.id || '')}`)}" class="vt-map-recent-link" title="Open this match in the dashboard">${escapeHtml(dateStr)}</a>`;
+    }
     const c1 = (m.commanders && m.commanders['1']) || null;
     const c2 = (m.commanders && m.commanders['2']) || null;
     const cmdrCell = `

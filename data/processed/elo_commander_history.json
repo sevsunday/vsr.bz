@@ -13,14 +13,14 @@
   "comeback_games_required": 3,
   "command_stale_window_days": 90,
   "corpus_latest_date": "2026-11-20",
-  "computed_at": "2026-11-26T06:01:44Z",
+  "computed_at": "2026-11-29T04:21:14Z",
   "rated_match_count": 292,
   "matches_skipped_undetermined": 0,
   "matches_skipped_draw": 0,
   "matches_skipped_missing_commander": 0,
   "matches_skipped_duplicate_recording": 0,
   "k_external_scale": 1.0,
-  "external_duels_rated": 508,
+  "external_duels_rated": 543,
   "external_skipped_overlap_runtime": 1,
   "external_provider": {
     "name": "F9bomber",
@@ -35225,6 +35225,57 @@
       }
     },
     {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1331,
+      "date": "2026-09-18",
+      "map": "Vegan",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198345909972",
+          "name": "Vivify",
+          "before": 1527.75,
+          "after": 1511.58,
+          "delta": -16.16,
+          "expected": 0.8082,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1469.39,
+          "after": 1485.56,
+          "delta": 16.16,
+          "expected": 0.1918,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1758.77,
+        "t2_thug_mean": 1567.3,
+        "diff": 191.47,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
       "match_id": "2026-09-19T00-27-42",
       "source": "telemetry",
       "date": "2026-09-19T00:27:42.728219+00:00",
@@ -35235,10 +35286,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1469.39,
-          "after": 1465.41,
-          "delta": -3.98,
-          "expected": 0.199,
+          "before": 1485.56,
+          "after": 1481.27,
+          "delta": -4.28,
+          "expected": 0.2142,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -35251,9 +35302,9 @@
           "steam64": "76561198006115793",
           "name": "Domakus",
           "before": 1647.85,
-          "after": 1651.83,
-          "delta": 3.98,
-          "expected": 0.801,
+          "after": 1652.14,
+          "delta": 4.28,
+          "expected": 0.7858,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -35383,10 +35434,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1465.41,
-          "after": 1477.05,
-          "delta": 11.64,
-          "expected": 0.418,
+          "before": 1481.27,
+          "after": 1492.46,
+          "delta": 11.19,
+          "expected": 0.4404,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -35399,9 +35450,9 @@
           "steam64": "76561198002930482",
           "name": "Lithium",
           "before": 1348.88,
-          "after": 1337.24,
-          "delta": -11.64,
-          "expected": 0.582,
+          "after": 1337.69,
+          "delta": -11.19,
+          "expected": 0.5596,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -35531,10 +35582,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1527.75,
-          "after": 1517.21,
-          "delta": -10.54,
-          "expected": 0.5268,
+          "before": 1511.58,
+          "after": 1501.95,
+          "delta": -9.63,
+          "expected": 0.4814,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -35546,10 +35597,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1477.05,
-          "after": 1487.59,
-          "delta": 10.54,
-          "expected": 0.4732,
+          "before": 1492.46,
+          "after": 1502.09,
+          "delta": 9.63,
+          "expected": 0.5186,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -35679,10 +35730,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1517.21,
-          "after": 1508.32,
-          "delta": -8.89,
-          "expected": 0.4447,
+          "before": 1501.95,
+          "after": 1493.9,
+          "delta": -8.06,
+          "expected": 0.4029,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -35694,10 +35745,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1487.59,
-          "after": 1496.48,
-          "delta": 8.89,
-          "expected": 0.5553,
+          "before": 1502.09,
+          "after": 1510.15,
+          "delta": 8.06,
+          "expected": 0.5971,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -35811,10 +35862,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1508.32,
-          "after": 1495.95,
-          "delta": -12.37,
-          "expected": 0.6185,
+          "before": 1493.9,
+          "after": 1482.3,
+          "delta": -11.59,
+          "expected": 0.5797,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -35826,10 +35877,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1496.48,
-          "after": 1508.85,
-          "delta": 12.37,
-          "expected": 0.3815,
+          "before": 1510.15,
+          "after": 1521.74,
+          "delta": 11.59,
+          "expected": 0.4203,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -35959,10 +36010,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1495.95,
-          "after": 1486.08,
-          "delta": -9.87,
-          "expected": 0.4934,
+          "before": 1482.3,
+          "after": 1473.2,
+          "delta": -9.11,
+          "expected": 0.4554,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -35974,10 +36025,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1508.85,
-          "after": 1518.72,
-          "delta": 9.87,
-          "expected": 0.5066,
+          "before": 1521.74,
+          "after": 1530.85,
+          "delta": 9.11,
+          "expected": 0.5446,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -36107,10 +36158,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1518.72,
-          "after": 1506.13,
-          "delta": -12.59,
-          "expected": 0.6295,
+          "before": 1530.85,
+          "after": 1517.6,
+          "delta": -13.25,
+          "expected": 0.6624,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -36122,10 +36173,10 @@
         "2": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1486.08,
-          "after": 1498.67,
-          "delta": 12.59,
-          "expected": 0.3705,
+          "before": 1473.2,
+          "after": 1486.44,
+          "delta": 13.25,
+          "expected": 0.3376,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -36247,10 +36298,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1506.13,
-          "after": 1514.72,
-          "delta": 8.59,
-          "expected": 0.5707,
+          "before": 1517.6,
+          "after": 1525.53,
+          "delta": 7.93,
+          "expected": 0.6037,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -36262,10 +36313,10 @@
         "2": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1498.67,
-          "after": 1490.08,
-          "delta": -8.59,
-          "expected": 0.4293,
+          "before": 1486.44,
+          "after": 1478.52,
+          "delta": -7.93,
+          "expected": 0.3963,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -36395,10 +36446,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1514.72,
-          "after": 1522.27,
-          "delta": 7.55,
-          "expected": 0.6226,
+          "before": 1525.53,
+          "after": 1532.48,
+          "delta": 6.95,
+          "expected": 0.6524,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -36410,10 +36461,10 @@
         "2": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1490.08,
-          "after": 1482.53,
-          "delta": -7.55,
-          "expected": 0.3774,
+          "before": 1478.52,
+          "after": 1471.57,
+          "delta": -6.95,
+          "expected": 0.3476,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -36832,9 +36883,9 @@
           "steam64": "76561198058690608",
           "name": "judgeguns",
           "before": 1426.9,
-          "after": 1412.19,
-          "delta": -14.71,
-          "expected": 0.7356,
+          "after": 1412.2,
+          "delta": -14.7,
+          "expected": 0.7351,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -36846,10 +36897,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1337.24,
-          "after": 1351.95,
-          "delta": 14.71,
-          "expected": 0.2644,
+          "before": 1337.69,
+          "after": 1352.39,
+          "delta": 14.7,
+          "expected": 0.2649,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -36979,10 +37030,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1482.53,
-          "after": 1490.59,
-          "delta": 8.06,
-          "expected": 0.5971,
+          "before": 1471.57,
+          "after": 1479.94,
+          "delta": 8.38,
+          "expected": 0.5812,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -36994,10 +37045,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1351.95,
-          "after": 1343.9,
-          "delta": -8.06,
-          "expected": 0.4029,
+          "before": 1352.39,
+          "after": 1344.02,
+          "delta": -8.38,
+          "expected": 0.4188,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -37111,10 +37162,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1490.59,
-          "after": 1499.65,
-          "delta": 9.06,
-          "expected": 0.5472,
+          "before": 1479.94,
+          "after": 1489.3,
+          "delta": 9.36,
+          "expected": 0.5319,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -37127,9 +37178,9 @@
           "steam64": "76561197974548434",
           "name": "VTrider",
           "before": 1633.2,
-          "after": 1624.14,
-          "delta": -9.06,
-          "expected": 0.4528,
+          "after": 1623.84,
+          "delta": -9.36,
+          "expected": 0.4681,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -37259,10 +37310,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1499.65,
-          "after": 1490.17,
-          "delta": -9.48,
-          "expected": 0.4742,
+          "before": 1489.3,
+          "after": 1480.11,
+          "delta": -9.2,
+          "expected": 0.4598,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -37274,10 +37325,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1624.14,
-          "after": 1633.63,
-          "delta": 9.48,
-          "expected": 0.5258,
+          "before": 1623.84,
+          "after": 1633.03,
+          "delta": 9.2,
+          "expected": 0.5402,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -37407,10 +37458,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1490.17,
-          "after": 1500.82,
-          "delta": 10.65,
-          "expected": 0.4673,
+          "before": 1480.11,
+          "after": 1491.03,
+          "delta": 10.92,
+          "expected": 0.4538,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -37422,10 +37473,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1633.63,
-          "after": 1622.97,
-          "delta": -10.65,
-          "expected": 0.5327,
+          "before": 1633.03,
+          "after": 1622.11,
+          "delta": -10.92,
+          "expected": 0.5462,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -37555,10 +37606,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1500.82,
-          "after": 1510.8,
-          "delta": 9.98,
-          "expected": 0.5009,
+          "before": 1491.03,
+          "after": 1501.27,
+          "delta": 10.24,
+          "expected": 0.4881,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -37570,10 +37621,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1622.97,
-          "after": 1612.99,
-          "delta": -9.98,
-          "expected": 0.4991,
+          "before": 1622.11,
+          "after": 1611.87,
+          "delta": -10.24,
+          "expected": 0.5119,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -37703,10 +37754,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1522.27,
-          "after": 1514.38,
-          "delta": -7.89,
-          "expected": 0.3945,
+          "before": 1532.48,
+          "after": 1524.32,
+          "delta": -8.16,
+          "expected": 0.4082,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -37718,10 +37769,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1651.83,
-          "after": 1659.72,
-          "delta": 7.89,
-          "expected": 0.6055,
+          "before": 1652.14,
+          "after": 1660.3,
+          "delta": 8.16,
+          "expected": 0.5918,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -37835,10 +37886,10 @@
         "1": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1659.72,
-          "after": 1665.12,
-          "delta": 5.4,
-          "expected": 0.7301,
+          "before": 1660.3,
+          "after": 1665.91,
+          "delta": 5.61,
+          "expected": 0.7193,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -37850,10 +37901,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1514.38,
-          "after": 1508.98,
-          "delta": -5.4,
-          "expected": 0.2699,
+          "before": 1524.32,
+          "after": 1518.7,
+          "delta": -5.61,
+          "expected": 0.2807,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -37975,10 +38026,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1510.8,
-          "after": 1519.81,
-          "delta": 9.0,
-          "expected": 0.5498,
+          "before": 1501.27,
+          "after": 1510.83,
+          "delta": 9.56,
+          "expected": 0.5222,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -37990,10 +38041,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1508.98,
-          "after": 1499.97,
-          "delta": -9.0,
-          "expected": 0.4502,
+          "before": 1518.7,
+          "after": 1509.15,
+          "delta": -9.56,
+          "expected": 0.4778,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -38123,10 +38174,10 @@
         "1": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1343.9,
-          "after": 1334.65,
-          "delta": -9.25,
-          "expected": 0.4625,
+          "before": 1344.02,
+          "after": 1335.02,
+          "delta": -8.99,
+          "expected": 0.4496,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -38138,10 +38189,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1499.97,
-          "after": 1509.22,
-          "delta": 9.25,
-          "expected": 0.5375,
+          "before": 1509.15,
+          "after": 1518.14,
+          "delta": 8.99,
+          "expected": 0.5504,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -38271,10 +38322,10 @@
         "1": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1334.65,
-          "after": 1328.0,
-          "delta": -6.65,
-          "expected": 0.3324,
+          "before": 1335.02,
+          "after": 1328.59,
+          "delta": -6.43,
+          "expected": 0.3216,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -38286,10 +38337,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1509.22,
-          "after": 1515.87,
-          "delta": 6.65,
-          "expected": 0.6676,
+          "before": 1518.14,
+          "after": 1524.57,
+          "delta": 6.43,
+          "expected": 0.6784,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -38419,10 +38470,10 @@
         "1": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1328.0,
-          "after": 1320.32,
-          "delta": -7.68,
-          "expected": 0.3841,
+          "before": 1328.59,
+          "after": 1321.13,
+          "delta": -7.46,
+          "expected": 0.3732,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -38434,10 +38485,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1515.87,
-          "after": 1523.55,
-          "delta": 7.68,
-          "expected": 0.6159,
+          "before": 1524.57,
+          "after": 1532.03,
+          "delta": 7.46,
+          "expected": 0.6268,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -38864,9 +38915,9 @@
           "steam64": "76561198136459671",
           "name": "Darkvale",
           "before": 1224.88,
-          "after": 1237.18,
-          "delta": 12.29,
-          "expected": 0.3854,
+          "after": 1237.2,
+          "delta": 12.31,
+          "expected": 0.3843,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -38878,10 +38929,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1320.32,
-          "after": 1308.02,
-          "delta": -12.29,
-          "expected": 0.6146,
+          "before": 1321.13,
+          "after": 1308.81,
+          "delta": -12.31,
+          "expected": 0.6157,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -39011,10 +39062,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1237.18,
-          "after": 1234.97,
-          "delta": -2.21,
-          "expected": 0.1104,
+          "before": 1237.2,
+          "after": 1235.0,
+          "delta": -2.2,
+          "expected": 0.1099,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -39026,10 +39077,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1665.12,
-          "after": 1667.33,
-          "delta": 2.21,
-          "expected": 0.8896,
+          "before": 1665.91,
+          "after": 1668.11,
+          "delta": 2.2,
+          "expected": 0.8901,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -39447,10 +39498,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1519.81,
-          "after": 1507.26,
-          "delta": -12.55,
-          "expected": 0.6274,
+          "before": 1510.83,
+          "after": 1498.52,
+          "delta": -12.31,
+          "expected": 0.6153,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -39463,9 +39514,9 @@
           "steam64": "76561198088149233",
           "name": "Muffin",
           "before": 1561.7,
-          "after": 1574.25,
-          "delta": 12.55,
-          "expected": 0.3726,
+          "after": 1574.0,
+          "delta": 12.31,
+          "expected": 0.3847,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -39595,10 +39646,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1234.97,
-          "after": 1248.93,
+          "before": 1235.0,
+          "after": 1248.96,
           "delta": 13.96,
-          "expected": 0.3018,
+          "expected": 0.3019,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -39613,7 +39664,7 @@
           "before": 1611.56,
           "after": 1597.6,
           "delta": -13.96,
-          "expected": 0.6982,
+          "expected": 0.6981,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -39744,9 +39795,9 @@
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
           "before": 1500.0,
-          "after": 1485.64,
-          "delta": -14.36,
-          "expected": 0.3589,
+          "after": 1485.58,
+          "delta": -14.42,
+          "expected": 0.3604,
           "k": 40.0,
           "score": 0.0,
           "score_blend": {
@@ -39758,10 +39809,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1612.99,
-          "after": 1620.17,
-          "delta": 7.18,
-          "expected": 0.6411,
+          "before": 1611.87,
+          "after": 1619.08,
+          "delta": 7.21,
+          "expected": 0.6396,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -39891,10 +39942,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1248.93,
-          "after": 1260.55,
-          "delta": 11.61,
-          "expected": 0.4193,
+          "before": 1248.96,
+          "after": 1260.6,
+          "delta": 11.64,
+          "expected": 0.4182,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -39906,10 +39957,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1308.02,
-          "after": 1296.41,
-          "delta": -11.61,
-          "expected": 0.5807,
+          "before": 1308.81,
+          "after": 1297.18,
+          "delta": -11.64,
+          "expected": 0.5818,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -40039,10 +40090,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1260.55,
-          "after": 1271.15,
-          "delta": 10.61,
-          "expected": 0.4696,
+          "before": 1260.6,
+          "after": 1271.23,
+          "delta": 10.63,
+          "expected": 0.4686,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -40054,10 +40105,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1296.41,
-          "after": 1285.8,
-          "delta": -10.61,
-          "expected": 0.5304,
+          "before": 1297.18,
+          "after": 1286.55,
+          "delta": -10.63,
+          "expected": 0.5314,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -40188,9 +40239,9 @@
           "steam64": "76561198025032941",
           "name": "Cloaket",
           "before": 1484.65,
-          "after": 1478.63,
+          "after": 1478.62,
           "delta": -6.03,
-          "expected": 0.3013,
+          "expected": 0.3014,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -40202,10 +40253,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1485.64,
-          "after": 1496.49,
+          "before": 1485.58,
+          "after": 1496.43,
           "delta": 10.85,
-          "expected": 0.6987,
+          "expected": 0.6986,
           "k": 36.0,
           "score": 1.0,
           "score_blend": {
@@ -40335,7 +40386,7 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1478.63,
+          "before": 1478.62,
           "after": 1493.55,
           "delta": 14.93,
           "expected": 0.2537,
@@ -40350,8 +40401,8 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1496.49,
-          "after": 1472.61,
+          "before": 1496.43,
+          "after": 1472.55,
           "delta": -23.88,
           "expected": 0.7463,
           "k": 32.0,
@@ -40478,7 +40529,7 @@
           "before": 1493.55,
           "after": 1487.89,
           "delta": -5.66,
-          "expected": 0.2829,
+          "expected": 0.283,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -40490,10 +40541,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1472.61,
-          "after": 1480.53,
+          "before": 1472.55,
+          "after": 1480.48,
           "delta": 7.92,
-          "expected": 0.7171,
+          "expected": 0.717,
           "k": 28.0,
           "score": 1.0,
           "score_blend": {
@@ -40605,6 +40656,57 @@
       }
     },
     {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1354,
+      "date": "2026-10-02",
+      "map": "Insula",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1480.48,
+          "after": 1471.77,
+          "delta": -8.7,
+          "expected": 0.3626,
+          "k": 24.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198088149233",
+          "name": "Muffin",
+          "before": 1574.0,
+          "after": 1581.25,
+          "delta": 7.25,
+          "expected": 0.6374,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1652.72,
+        "t2_thug_mean": 1657.19,
+        "diff": -4.47,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
       "match_id": "2026-10-03T02-12-12",
       "source": "telemetry",
       "date": "2026-10-03T02:12:12.438152+00:00",
@@ -40615,10 +40717,10 @@
         "1": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1285.8,
-          "after": 1283.5,
-          "delta": -2.3,
-          "expected": 0.1149,
+          "before": 1286.55,
+          "after": 1284.14,
+          "delta": -2.41,
+          "expected": 0.1206,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -40630,11 +40732,11 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1480.53,
-          "after": 1483.29,
-          "delta": 2.76,
-          "expected": 0.8851,
-          "k": 24.0,
+          "before": 1471.77,
+          "after": 1474.19,
+          "delta": 2.41,
+          "expected": 0.8794,
+          "k": 20.0,
           "score": 1.0,
           "score_blend": {
             "alpha_c": 1.0,
@@ -40763,10 +40865,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1271.15,
-          "after": 1288.72,
-          "delta": 17.57,
-          "expected": 0.1216,
+          "before": 1271.23,
+          "after": 1288.68,
+          "delta": 17.45,
+          "expected": 0.1274,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -40778,10 +40880,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1483.29,
-          "after": 1465.72,
-          "delta": -17.57,
-          "expected": 0.8784,
+          "before": 1474.19,
+          "after": 1456.73,
+          "delta": -17.45,
+          "expected": 0.8726,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -40911,10 +41013,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1465.72,
-          "after": 1453.04,
-          "delta": -12.68,
-          "expected": 0.6338,
+          "before": 1456.73,
+          "after": 1444.3,
+          "delta": -12.43,
+          "expected": 0.6217,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -40927,9 +41029,9 @@
           "steam64": "76561198068133931",
           "name": "econchump",
           "before": 1481.57,
-          "after": 1494.25,
-          "delta": 12.68,
-          "expected": 0.3662,
+          "after": 1494.0,
+          "delta": 12.43,
+          "expected": 0.3783,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -41059,10 +41161,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1453.04,
-          "after": 1443.29,
-          "delta": -9.75,
-          "expected": 0.4875,
+          "before": 1444.3,
+          "after": 1434.8,
+          "delta": -9.5,
+          "expected": 0.475,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -41075,9 +41177,9 @@
           "steam64": "76561198825563594",
           "name": "Maverick",
           "before": 1489.72,
-          "after": 1499.47,
-          "delta": 9.75,
-          "expected": 0.5125,
+          "after": 1499.22,
+          "delta": 9.5,
+          "expected": 0.525,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -41208,9 +41310,9 @@
           "steam64": "76561199066952713",
           "name": "Nomad",
           "before": 1413.09,
-          "after": 1408.45,
-          "delta": -4.64,
-          "expected": 0.2321,
+          "after": 1408.44,
+          "delta": -4.65,
+          "expected": 0.2324,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -41222,10 +41324,10 @@
         "2": {
           "steam64": "76561198068133931",
           "name": "econchump",
-          "before": 1494.25,
-          "after": 1498.89,
-          "delta": 4.64,
-          "expected": 0.7679,
+          "before": 1494.0,
+          "after": 1498.65,
+          "delta": 4.65,
+          "expected": 0.7676,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -41643,10 +41745,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1443.29,
-          "after": 1433.12,
-          "delta": -10.17,
-          "expected": 0.5087,
+          "before": 1434.8,
+          "after": 1424.86,
+          "delta": -9.94,
+          "expected": 0.4968,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -41658,10 +41760,10 @@
         "2": {
           "steam64": "76561198825563594",
           "name": "Maverick",
-          "before": 1499.47,
-          "after": 1509.64,
-          "delta": 10.17,
-          "expected": 0.4913,
+          "before": 1499.22,
+          "after": 1509.16,
+          "delta": 9.94,
+          "expected": 0.5032,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -41791,10 +41893,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1620.17,
-          "after": 1613.66,
-          "delta": -6.51,
-          "expected": 0.3253,
+          "before": 1619.08,
+          "after": 1612.62,
+          "delta": -6.46,
+          "expected": 0.3229,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -41806,10 +41908,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1667.33,
-          "after": 1673.83,
-          "delta": 6.51,
-          "expected": 0.6747,
+          "before": 1668.11,
+          "after": 1674.57,
+          "delta": 6.46,
+          "expected": 0.6771,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -41939,10 +42041,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1613.66,
-          "after": 1621.26,
-          "delta": 7.6,
-          "expected": 0.62,
+          "before": 1612.62,
+          "after": 1620.25,
+          "delta": 7.63,
+          "expected": 0.6186,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -41955,9 +42057,9 @@
           "steam64": "76561197962996353",
           "name": "Herp McDerperson",
           "before": 1509.36,
-          "after": 1501.76,
-          "delta": -7.6,
-          "expected": 0.38,
+          "after": 1501.74,
+          "delta": -7.63,
+          "expected": 0.3814,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -42087,10 +42189,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1621.26,
-          "after": 1628.73,
-          "delta": 7.47,
-          "expected": 0.6265,
+          "before": 1620.25,
+          "after": 1627.75,
+          "delta": 7.5,
+          "expected": 0.6251,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -42103,9 +42205,9 @@
           "steam64": "76561199653748651",
           "name": "Sev",
           "before": 1530.27,
-          "after": 1522.8,
-          "delta": -7.47,
-          "expected": 0.3735,
+          "after": 1522.77,
+          "delta": -7.5,
+          "expected": 0.3749,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -42227,10 +42329,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1628.73,
-          "after": 1618.63,
-          "delta": -10.1,
-          "expected": 0.5052,
+          "before": 1627.75,
+          "after": 1617.67,
+          "delta": -10.08,
+          "expected": 0.5038,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -42242,10 +42344,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1522.8,
-          "after": 1532.9,
-          "delta": 10.1,
-          "expected": 0.4948,
+          "before": 1522.77,
+          "after": 1532.85,
+          "delta": 10.08,
+          "expected": 0.4962,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -42376,9 +42478,9 @@
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
           "before": 1524.37,
-          "after": 1528.68,
-          "delta": 4.3,
-          "expected": 0.7848,
+          "after": 1528.69,
+          "delta": 4.32,
+          "expected": 0.7842,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -42390,10 +42492,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1283.5,
-          "after": 1279.2,
-          "delta": -4.3,
-          "expected": 0.2152,
+          "before": 1284.14,
+          "after": 1279.82,
+          "delta": -4.32,
+          "expected": 0.2158,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -42523,10 +42625,10 @@
         "1": {
           "steam64": "76561198825563594",
           "name": "Maverick",
-          "before": 1509.64,
-          "after": 1494.09,
-          "delta": -15.55,
-          "expected": 0.7777,
+          "before": 1509.16,
+          "after": 1493.62,
+          "delta": -15.53,
+          "expected": 0.7766,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -42538,10 +42640,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1279.2,
-          "after": 1294.75,
-          "delta": 15.55,
-          "expected": 0.2223,
+          "before": 1279.82,
+          "after": 1295.35,
+          "delta": 15.53,
+          "expected": 0.2234,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -42655,10 +42757,10 @@
         "1": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1294.75,
-          "after": 1310.6,
-          "delta": 15.84,
-          "expected": 0.2078,
+          "before": 1295.35,
+          "after": 1311.18,
+          "delta": 15.82,
+          "expected": 0.2088,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -42670,10 +42772,10 @@
         "2": {
           "steam64": "76561198825563594",
           "name": "Maverick",
-          "before": 1494.09,
-          "after": 1478.25,
-          "delta": -15.84,
-          "expected": 0.7922,
+          "before": 1493.62,
+          "after": 1477.8,
+          "delta": -15.82,
+          "expected": 0.7912,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -42803,10 +42905,10 @@
         "1": {
           "steam64": "76561199066952713",
           "name": "Nomad",
-          "before": 1408.45,
-          "after": 1414.65,
-          "delta": 6.21,
-          "expected": 0.6897,
+          "before": 1408.44,
+          "after": 1414.66,
+          "delta": 6.22,
+          "expected": 0.689,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -42818,10 +42920,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1310.6,
-          "after": 1304.39,
-          "delta": -6.21,
-          "expected": 0.3103,
+          "before": 1311.18,
+          "after": 1304.96,
+          "delta": -6.22,
+          "expected": 0.311,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -42943,10 +43045,10 @@
         "1": {
           "steam64": "76561199066952713",
           "name": "Nomad",
-          "before": 1414.65,
-          "after": 1404.16,
-          "delta": -10.49,
-          "expected": 0.5245,
+          "before": 1414.66,
+          "after": 1404.15,
+          "delta": -10.52,
+          "expected": 0.5259,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -42958,10 +43060,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1618.63,
-          "after": 1629.12,
-          "delta": 10.49,
-          "expected": 0.4755,
+          "before": 1617.67,
+          "after": 1628.19,
+          "delta": 10.52,
+          "expected": 0.4741,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -43091,10 +43193,10 @@
         "1": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1673.83,
-          "after": 1678.93,
-          "delta": 5.1,
-          "expected": 0.7451,
+          "before": 1674.57,
+          "after": 1679.84,
+          "delta": 5.27,
+          "expected": 0.7365,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -43106,10 +43208,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1523.55,
-          "after": 1518.46,
-          "delta": -5.1,
-          "expected": 0.2549,
+          "before": 1532.03,
+          "after": 1526.76,
+          "delta": -5.27,
+          "expected": 0.2635,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -43240,9 +43342,9 @@
           "steam64": "76561198025032941",
           "name": "Cloaket",
           "before": 1491.42,
-          "after": 1484.74,
-          "delta": -6.68,
-          "expected": 0.334,
+          "after": 1484.95,
+          "delta": -6.47,
+          "expected": 0.3235,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -43254,10 +43356,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1518.46,
-          "after": 1525.14,
-          "delta": 6.68,
-          "expected": 0.666,
+          "before": 1526.76,
+          "after": 1533.23,
+          "delta": 6.47,
+          "expected": 0.6765,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -43371,10 +43473,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1484.74,
-          "after": 1479.32,
-          "delta": -5.42,
-          "expected": 0.2711,
+          "before": 1484.95,
+          "after": 1479.7,
+          "delta": -5.24,
+          "expected": 0.2622,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -43386,10 +43488,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1525.14,
-          "after": 1530.56,
-          "delta": 5.42,
-          "expected": 0.7289,
+          "before": 1533.23,
+          "after": 1538.48,
+          "delta": 5.24,
+          "expected": 0.7378,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -43519,10 +43621,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1530.56,
-          "after": 1518.41,
-          "delta": -12.15,
-          "expected": 0.6073,
+          "before": 1538.48,
+          "after": 1526.13,
+          "delta": -12.35,
+          "expected": 0.6176,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -43534,10 +43636,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1479.32,
-          "after": 1491.46,
-          "delta": 12.15,
-          "expected": 0.3927,
+          "before": 1479.7,
+          "after": 1492.05,
+          "delta": 12.35,
+          "expected": 0.3824,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -43659,10 +43761,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1518.41,
-          "after": 1508.15,
-          "delta": -10.26,
-          "expected": 0.5129,
+          "before": 1526.13,
+          "after": 1515.66,
+          "delta": -10.46,
+          "expected": 0.5232,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -43674,10 +43776,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1491.46,
-          "after": 1501.72,
-          "delta": 10.26,
-          "expected": 0.4871,
+          "before": 1492.05,
+          "after": 1502.52,
+          "delta": 10.46,
+          "expected": 0.4768,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -43799,10 +43901,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1508.15,
-          "after": 1515.33,
-          "delta": 7.17,
-          "expected": 0.6414,
+          "before": 1515.66,
+          "after": 1522.66,
+          "delta": 7.0,
+          "expected": 0.6502,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -43814,10 +43916,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1501.72,
-          "after": 1494.55,
-          "delta": -7.17,
-          "expected": 0.3586,
+          "before": 1502.52,
+          "after": 1495.52,
+          "delta": -7.0,
+          "expected": 0.3498,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -43939,10 +44041,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1515.33,
-          "after": 1506.49,
-          "delta": -8.84,
-          "expected": 0.442,
+          "before": 1522.66,
+          "after": 1513.38,
+          "delta": -9.28,
+          "expected": 0.4642,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -43954,10 +44056,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1433.12,
-          "after": 1441.96,
-          "delta": 8.84,
-          "expected": 0.558,
+          "before": 1424.86,
+          "after": 1434.15,
+          "delta": 9.28,
+          "expected": 0.5358,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -44079,10 +44181,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1494.55,
-          "after": 1489.63,
-          "delta": -4.92,
-          "expected": 0.246,
+          "before": 1495.52,
+          "after": 1490.58,
+          "delta": -4.94,
+          "expected": 0.2471,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -44094,10 +44196,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1532.9,
-          "after": 1537.82,
-          "delta": 4.92,
-          "expected": 0.754,
+          "before": 1532.85,
+          "after": 1537.79,
+          "delta": 4.94,
+          "expected": 0.7529,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -44227,10 +44329,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1489.63,
-          "after": 1484.82,
-          "delta": -4.81,
-          "expected": 0.2404,
+          "before": 1490.58,
+          "after": 1485.75,
+          "delta": -4.83,
+          "expected": 0.2414,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -44242,10 +44344,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1537.82,
-          "after": 1542.63,
-          "delta": 4.81,
-          "expected": 0.7596,
+          "before": 1537.79,
+          "after": 1542.62,
+          "delta": 4.83,
+          "expected": 0.7586,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -44375,10 +44477,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1484.82,
-          "after": 1479.95,
-          "delta": -4.87,
-          "expected": 0.2434,
+          "before": 1485.75,
+          "after": 1480.86,
+          "delta": -4.89,
+          "expected": 0.2444,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -44390,10 +44492,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1542.63,
+          "before": 1542.62,
           "after": 1547.5,
-          "delta": 4.87,
-          "expected": 0.7566,
+          "delta": 4.89,
+          "expected": 0.7556,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -44523,8 +44625,8 @@
         "1": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1528.68,
-          "after": 1540.78,
+          "before": 1528.69,
+          "after": 1540.79,
           "delta": 12.1,
           "expected": 0.3951,
           "k": 20.0,
@@ -44539,7 +44641,7 @@
           "steam64": "76561199653748651",
           "name": "Sev",
           "before": 1547.5,
-          "after": 1535.4,
+          "after": 1535.41,
           "delta": -12.1,
           "expected": 0.6049,
           "k": 20.0,
@@ -44663,8 +44765,8 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1535.4,
-          "after": 1547.05,
+          "before": 1535.41,
+          "after": 1547.06,
           "delta": 11.65,
           "expected": 0.4173,
           "k": 20.0,
@@ -44678,8 +44780,8 @@
         "2": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1540.78,
-          "after": 1529.12,
+          "before": 1540.79,
+          "after": 1529.13,
           "delta": -11.65,
           "expected": 0.5827,
           "k": 20.0,
@@ -44811,7 +44913,7 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1547.05,
+          "before": 1547.06,
           "after": 1538.3,
           "delta": -8.76,
           "expected": 0.4379,
@@ -44826,8 +44928,8 @@
         "2": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1529.12,
-          "after": 1537.88,
+          "before": 1529.13,
+          "after": 1537.89,
           "delta": 8.76,
           "expected": 0.5621,
           "k": 20.0,
@@ -44974,8 +45076,8 @@
         "2": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1537.88,
-          "after": 1528.84,
+          "before": 1537.89,
+          "after": 1528.85,
           "delta": -9.04,
           "expected": 0.4521,
           "k": 20.0,
@@ -45107,10 +45209,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1507.26,
-          "after": 1492.19,
-          "delta": -15.06,
-          "expected": 0.7532,
+          "before": 1498.52,
+          "after": 1483.67,
+          "delta": -14.86,
+          "expected": 0.7428,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -45122,10 +45224,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1479.95,
-          "after": 1495.02,
-          "delta": 15.06,
-          "expected": 0.2468,
+          "before": 1480.86,
+          "after": 1495.72,
+          "delta": 14.86,
+          "expected": 0.2572,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -45255,10 +45357,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1441.96,
-          "after": 1430.99,
-          "delta": -10.97,
-          "expected": 0.5486,
+          "before": 1434.15,
+          "after": 1423.4,
+          "delta": -10.75,
+          "expected": 0.5374,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -45270,10 +45372,10 @@
         "2": {
           "steam64": "76561198058690608",
           "name": "judgeguns",
-          "before": 1412.19,
-          "after": 1423.16,
-          "delta": 10.97,
-          "expected": 0.4514,
+          "before": 1412.2,
+          "after": 1422.95,
+          "delta": 10.75,
+          "expected": 0.4626,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -45403,10 +45505,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1430.99,
-          "after": 1421.43,
-          "delta": -9.55,
-          "expected": 0.4777,
+          "before": 1423.4,
+          "after": 1414.06,
+          "delta": -9.34,
+          "expected": 0.4671,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -45418,10 +45520,10 @@
         "2": {
           "steam64": "76561198058690608",
           "name": "judgeguns",
-          "before": 1423.16,
-          "after": 1432.71,
-          "delta": 9.55,
-          "expected": 0.5223,
+          "before": 1422.95,
+          "after": 1432.29,
+          "delta": 9.34,
+          "expected": 0.5329,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -45551,10 +45653,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1495.02,
-          "after": 1489.26,
-          "delta": -5.75,
-          "expected": 0.2877,
+          "before": 1495.72,
+          "after": 1489.93,
+          "delta": -5.79,
+          "expected": 0.2896,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -45566,10 +45668,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1629.12,
-          "after": 1634.87,
-          "delta": 5.75,
-          "expected": 0.7123,
+          "before": 1628.19,
+          "after": 1633.98,
+          "delta": 5.79,
+          "expected": 0.7104,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -45699,10 +45801,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1489.26,
-          "after": 1503.92,
-          "delta": 14.66,
-          "expected": 0.2672,
+          "before": 1489.93,
+          "after": 1504.55,
+          "delta": 14.62,
+          "expected": 0.269,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -45714,10 +45816,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1634.87,
-          "after": 1620.22,
-          "delta": -14.66,
-          "expected": 0.7328,
+          "before": 1633.98,
+          "after": 1619.36,
+          "delta": -14.62,
+          "expected": 0.731,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -45847,10 +45949,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1620.22,
-          "after": 1627.09,
-          "delta": 6.88,
-          "expected": 0.6562,
+          "before": 1619.36,
+          "after": 1626.28,
+          "delta": 6.92,
+          "expected": 0.6542,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -45862,10 +45964,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1503.92,
-          "after": 1497.04,
-          "delta": -6.88,
-          "expected": 0.3438,
+          "before": 1504.55,
+          "after": 1497.63,
+          "delta": -6.92,
+          "expected": 0.3458,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -45987,10 +46089,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1506.49,
-          "after": 1514.44,
-          "delta": 7.95,
-          "expected": 0.6025,
+          "before": 1513.38,
+          "after": 1521.15,
+          "delta": 7.78,
+          "expected": 0.6112,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -46002,10 +46104,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1304.39,
-          "after": 1296.44,
-          "delta": -7.95,
-          "expected": 0.3975,
+          "before": 1304.96,
+          "after": 1297.18,
+          "delta": -7.78,
+          "expected": 0.3888,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -46119,10 +46221,10 @@
         "1": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1514.44,
-          "after": 1522.53,
-          "delta": 8.09,
-          "expected": 0.5954,
+          "before": 1521.15,
+          "after": 1529.08,
+          "delta": 7.93,
+          "expected": 0.6036,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -46134,10 +46236,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1296.44,
-          "after": 1288.35,
-          "delta": -8.09,
-          "expected": 0.4046,
+          "before": 1297.18,
+          "after": 1289.25,
+          "delta": -7.93,
+          "expected": 0.3964,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -46267,10 +46369,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1421.43,
-          "after": 1426.32,
-          "delta": 4.89,
-          "expected": 0.7556,
+          "before": 1414.06,
+          "after": 1419.12,
+          "delta": 5.07,
+          "expected": 0.7466,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -46282,10 +46384,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1288.35,
-          "after": 1283.46,
-          "delta": -4.89,
-          "expected": 0.2444,
+          "before": 1289.25,
+          "after": 1284.19,
+          "delta": -5.07,
+          "expected": 0.2534,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -46415,10 +46517,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1426.32,
-          "after": 1430.63,
-          "delta": 4.31,
-          "expected": 0.7847,
+          "before": 1419.12,
+          "after": 1423.59,
+          "delta": 4.46,
+          "expected": 0.7769,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -46430,10 +46532,10 @@
         "2": {
           "steam64": "76561198002930482",
           "name": "Lithium",
-          "before": 1283.46,
-          "after": 1279.15,
-          "delta": -4.31,
-          "expected": 0.2153,
+          "before": 1284.19,
+          "after": 1279.72,
+          "delta": -4.46,
+          "expected": 0.2231,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -46555,10 +46657,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1430.63,
-          "after": 1419.26,
-          "delta": -11.36,
-          "expected": 0.5682,
+          "before": 1423.59,
+          "after": 1412.42,
+          "delta": -11.17,
+          "expected": 0.5583,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -46571,9 +46673,9 @@
           "steam64": "76561199653748651",
           "name": "Sev",
           "before": 1547.34,
-          "after": 1558.7,
-          "delta": 11.36,
-          "expected": 0.4318,
+          "after": 1558.51,
+          "delta": 11.17,
+          "expected": 0.4417,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -46703,10 +46805,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1497.04,
-          "after": 1483.95,
-          "delta": -13.1,
-          "expected": 0.6549,
+          "before": 1497.63,
+          "after": 1484.7,
+          "delta": -12.93,
+          "expected": 0.6465,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -46718,10 +46820,10 @@
         "2": {
           "steam64": "76561198088149233",
           "name": "Muffin",
-          "before": 1574.25,
-          "after": 1587.34,
-          "delta": 13.1,
-          "expected": 0.3451,
+          "before": 1581.25,
+          "after": 1594.18,
+          "delta": 12.93,
+          "expected": 0.3535,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -46851,10 +46953,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1627.09,
-          "after": 1638.75,
-          "delta": 11.66,
-          "expected": 0.4172,
+          "before": 1626.28,
+          "after": 1638.15,
+          "delta": 11.87,
+          "expected": 0.4065,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -46866,10 +46968,10 @@
         "2": {
           "steam64": "76561198088149233",
           "name": "Muffin",
-          "before": 1587.34,
-          "after": 1575.69,
-          "delta": -11.66,
-          "expected": 0.5828,
+          "before": 1594.18,
+          "after": 1582.31,
+          "delta": -11.87,
+          "expected": 0.5935,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -46999,10 +47101,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1483.95,
-          "after": 1477.85,
-          "delta": -6.1,
-          "expected": 0.3049,
+          "before": 1484.7,
+          "after": 1478.58,
+          "delta": -6.12,
+          "expected": 0.3061,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -47014,10 +47116,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1558.7,
-          "after": 1564.8,
-          "delta": 6.1,
-          "expected": 0.6951,
+          "before": 1558.51,
+          "after": 1564.63,
+          "delta": 6.12,
+          "expected": 0.6939,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -47147,10 +47249,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1477.85,
-          "after": 1472.41,
-          "delta": -5.44,
-          "expected": 0.2721,
+          "before": 1478.58,
+          "after": 1473.12,
+          "delta": -5.46,
+          "expected": 0.2731,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -47162,10 +47264,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1564.8,
-          "after": 1570.24,
-          "delta": 5.44,
-          "expected": 0.7279,
+          "before": 1564.63,
+          "after": 1570.09,
+          "delta": 5.46,
+          "expected": 0.7269,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -47296,9 +47398,9 @@
           "steam64": "76561198026325621",
           "name": "F9bomber",
           "before": 1597.6,
-          "after": 1606.84,
-          "delta": 9.25,
-          "expected": 0.5377,
+          "after": 1606.65,
+          "delta": 9.05,
+          "expected": 0.5475,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -47310,10 +47412,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1419.26,
-          "after": 1410.02,
-          "delta": -9.25,
-          "expected": 0.4623,
+          "before": 1412.42,
+          "after": 1403.37,
+          "delta": -9.05,
+          "expected": 0.4525,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -47435,10 +47537,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1606.84,
-          "after": 1615.2,
-          "delta": 8.35,
-          "expected": 0.5823,
+          "before": 1606.65,
+          "after": 1614.82,
+          "delta": 8.17,
+          "expected": 0.5913,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -47450,10 +47552,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1410.02,
-          "after": 1401.66,
-          "delta": -8.35,
-          "expected": 0.4177,
+          "before": 1403.37,
+          "after": 1395.2,
+          "delta": -8.17,
+          "expected": 0.4087,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -47567,10 +47669,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1570.24,
-          "after": 1563.48,
-          "delta": -6.76,
-          "expected": 0.3382,
+          "before": 1570.09,
+          "after": 1563.32,
+          "delta": -6.77,
+          "expected": 0.3385,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -47582,10 +47684,10 @@
         "2": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1615.2,
-          "after": 1621.96,
-          "delta": 6.76,
-          "expected": 0.6618,
+          "before": 1614.82,
+          "after": 1621.59,
+          "delta": 6.77,
+          "expected": 0.6615,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -47715,10 +47817,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1492.19,
-          "after": 1481.08,
-          "delta": -11.11,
-          "expected": 0.5557,
+          "before": 1483.67,
+          "after": 1472.8,
+          "delta": -10.87,
+          "expected": 0.5435,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -47731,9 +47833,9 @@
           "steam64": "76561198064801924",
           "name": "HappyOtter",
           "before": 1422.56,
-          "after": 1433.68,
-          "delta": 11.11,
-          "expected": 0.4443,
+          "after": 1433.43,
+          "delta": 10.87,
+          "expected": 0.4565,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -47863,10 +47965,10 @@
         "1": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1481.08,
-          "after": 1471.11,
-          "delta": -9.97,
-          "expected": 0.4985,
+          "before": 1472.8,
+          "after": 1463.06,
+          "delta": -9.74,
+          "expected": 0.4869,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -47878,10 +47980,10 @@
         "2": {
           "steam64": "76561198064801924",
           "name": "HappyOtter",
-          "before": 1433.68,
-          "after": 1443.65,
-          "delta": 9.97,
-          "expected": 0.5015,
+          "before": 1433.43,
+          "after": 1443.17,
+          "delta": 9.74,
+          "expected": 0.5131,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -48001,20 +48103,22 @@
       }
     },
     {
-      "match_id": "2026-10-17T03-09-08",
-      "source": "telemetry",
-      "date": "2026-10-17T03:09:08.833972+00:00",
-      "decided_by": "attested",
-      "adjudicated": true,
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1378,
+      "date": "2026-10-16",
+      "map": "Mesa",
+      "decided_by": "external",
+      "adjudicated": false,
       "outcome": "team2",
       "commanders": {
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1621.96,
-          "after": 1615.9,
-          "delta": -6.06,
-          "expected": 0.3031,
+          "before": 1621.59,
+          "after": 1615.34,
+          "delta": -6.25,
+          "expected": 0.3125,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -48026,10 +48130,161 @@
         "2": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1471.11,
-          "after": 1477.17,
-          "delta": 6.06,
-          "expected": 0.6969,
+          "before": 1463.06,
+          "after": 1469.31,
+          "delta": 6.25,
+          "expected": 0.6875,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1424.0,
+        "t2_thug_mean": 1719.46,
+        "diff": -295.46,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1379,
+      "date": "2026-10-16",
+      "map": "Hound",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1615.34,
+          "after": 1609.86,
+          "delta": -5.48,
+          "expected": 0.2742,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198345909972",
+          "name": "Vivify",
+          "before": 1469.31,
+          "after": 1474.79,
+          "delta": 5.48,
+          "expected": 0.7258,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1424.0,
+        "t2_thug_mean": 1739.12,
+        "diff": -315.12,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1380,
+      "date": "2026-10-16",
+      "map": "Remnant",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198824607769",
+          "name": "Cyber",
+          "before": 1582.96,
+          "after": 1589.83,
+          "delta": 6.87,
+          "expected": 0.6564,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198345909972",
+          "name": "Vivify",
+          "before": 1474.79,
+          "after": 1467.92,
+          "delta": -6.87,
+          "expected": 0.3436,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1576.37,
+        "t2_thug_mean": 1572.1,
+        "diff": 4.26,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "2026-10-17T03-09-08",
+      "source": "telemetry",
+      "date": "2026-10-17T03:09:08.833972+00:00",
+      "decided_by": "attested",
+      "adjudicated": true,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1609.86,
+          "after": 1604.01,
+          "delta": -5.85,
+          "expected": 0.2924,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198345909972",
+          "name": "Vivify",
+          "before": 1467.92,
+          "after": 1473.77,
+          "delta": 5.85,
+          "expected": 0.7076,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -48159,10 +48414,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1615.9,
-          "after": 1610.03,
-          "delta": -5.87,
-          "expected": 0.2936,
+          "before": 1604.01,
+          "after": 1598.34,
+          "delta": -5.67,
+          "expected": 0.2836,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -48174,10 +48429,10 @@
         "2": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1477.17,
-          "after": 1483.04,
-          "delta": 5.87,
-          "expected": 0.7064,
+          "before": 1473.77,
+          "after": 1479.44,
+          "delta": 5.67,
+          "expected": 0.7164,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -48299,10 +48554,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1401.66,
-          "after": 1389.87,
-          "delta": -11.79,
-          "expected": 0.5895,
+          "before": 1395.2,
+          "after": 1383.49,
+          "delta": -11.71,
+          "expected": 0.5855,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -48314,10 +48569,10 @@
         "2": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1483.04,
-          "after": 1494.83,
-          "delta": 11.79,
-          "expected": 0.4105,
+          "before": 1479.44,
+          "after": 1491.15,
+          "delta": 11.71,
+          "expected": 0.4145,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -48439,10 +48694,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1638.75,
-          "after": 1651.99,
-          "delta": 13.24,
-          "expected": 0.338,
+          "before": 1638.15,
+          "after": 1651.31,
+          "delta": 13.16,
+          "expected": 0.342,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -48454,10 +48709,10 @@
         "2": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1494.83,
-          "after": 1481.59,
-          "delta": -13.24,
-          "expected": 0.662,
+          "before": 1491.15,
+          "after": 1477.99,
+          "delta": -13.16,
+          "expected": 0.658,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -48587,10 +48842,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1472.41,
-          "after": 1469.94,
-          "delta": -2.47,
-          "expected": 0.1233,
+          "before": 1473.12,
+          "after": 1470.66,
+          "delta": -2.46,
+          "expected": 0.1231,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -48602,10 +48857,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1678.93,
-          "after": 1681.4,
-          "delta": 2.47,
-          "expected": 0.8767,
+          "before": 1679.84,
+          "after": 1682.3,
+          "delta": 2.46,
+          "expected": 0.8769,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -48735,10 +48990,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1469.94,
-          "after": 1467.76,
-          "delta": -2.18,
-          "expected": 0.1088,
+          "before": 1470.66,
+          "after": 1468.48,
+          "delta": -2.17,
+          "expected": 0.1087,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -48750,10 +49005,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1681.4,
-          "after": 1683.57,
-          "delta": 2.18,
-          "expected": 0.8912,
+          "before": 1682.3,
+          "after": 1684.48,
+          "delta": 2.17,
+          "expected": 0.8913,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -48883,10 +49138,10 @@
         "1": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1683.57,
-          "after": 1672.32,
-          "delta": -11.25,
-          "expected": 0.5625,
+          "before": 1684.48,
+          "after": 1673.22,
+          "delta": -11.26,
+          "expected": 0.5628,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -48898,10 +49153,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1467.76,
-          "after": 1479.01,
-          "delta": 11.25,
-          "expected": 0.4375,
+          "before": 1468.48,
+          "after": 1479.74,
+          "delta": 11.26,
+          "expected": 0.4372,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -49031,10 +49286,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1610.03,
-          "after": 1605.55,
-          "delta": -4.48,
-          "expected": 0.2238,
+          "before": 1598.34,
+          "after": 1594.08,
+          "delta": -4.26,
+          "expected": 0.213,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -49046,10 +49301,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1651.99,
-          "after": 1656.47,
-          "delta": 4.48,
-          "expected": 0.7762,
+          "before": 1651.31,
+          "after": 1655.57,
+          "delta": 4.26,
+          "expected": 0.787,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -49171,10 +49426,10 @@
         "1": {
           "steam64": "76561198068133931",
           "name": "econchump",
-          "before": 1498.89,
-          "after": 1513.33,
-          "delta": 14.44,
-          "expected": 0.2778,
+          "before": 1498.65,
+          "after": 1513.12,
+          "delta": 14.47,
+          "expected": 0.2765,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -49186,10 +49441,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1672.32,
-          "after": 1657.88,
-          "delta": -14.44,
-          "expected": 0.7222,
+          "before": 1673.22,
+          "after": 1658.75,
+          "delta": -14.47,
+          "expected": 0.7235,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -49303,10 +49558,10 @@
         "1": {
           "steam64": "76561198068133931",
           "name": "econchump",
-          "before": 1513.33,
-          "after": 1526.48,
-          "delta": 13.15,
-          "expected": 0.3425,
+          "before": 1513.12,
+          "after": 1526.3,
+          "delta": 13.18,
+          "expected": 0.3411,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -49318,10 +49573,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1657.88,
-          "after": 1644.73,
-          "delta": -13.15,
-          "expected": 0.6575,
+          "before": 1658.75,
+          "after": 1645.57,
+          "delta": -13.18,
+          "expected": 0.6589,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -49443,10 +49698,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1479.01,
-          "after": 1486.67,
-          "delta": 7.65,
-          "expected": 0.6174,
+          "before": 1479.74,
+          "after": 1487.27,
+          "delta": 7.54,
+          "expected": 0.6232,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -49458,10 +49713,10 @@
         "2": {
           "steam64": "76561198345909972",
           "name": "Vivify",
-          "before": 1481.59,
-          "after": 1473.94,
-          "delta": -7.65,
-          "expected": 0.3826,
+          "before": 1477.99,
+          "after": 1470.45,
+          "delta": -7.54,
+          "expected": 0.3768,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -49591,10 +49846,10 @@
         "1": {
           "steam64": "76561198058690608",
           "name": "judgeguns",
-          "before": 1432.71,
-          "after": 1418.81,
-          "delta": -13.91,
-          "expected": 0.6953,
+          "before": 1432.29,
+          "after": 1418.24,
+          "delta": -14.05,
+          "expected": 0.7025,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -49606,10 +49861,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1389.87,
-          "after": 1403.78,
-          "delta": 13.91,
-          "expected": 0.3047,
+          "before": 1383.49,
+          "after": 1397.54,
+          "delta": 14.05,
+          "expected": 0.2975,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -49739,10 +49994,10 @@
         "1": {
           "steam64": "76561199066952713",
           "name": "Nomad",
-          "before": 1404.16,
-          "after": 1416.82,
-          "delta": 12.65,
-          "expected": 0.3674,
+          "before": 1404.15,
+          "after": 1416.63,
+          "delta": 12.48,
+          "expected": 0.3758,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -49754,10 +50009,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1403.78,
-          "after": 1391.13,
-          "delta": -12.65,
-          "expected": 0.6326,
+          "before": 1397.54,
+          "after": 1385.05,
+          "delta": -12.48,
+          "expected": 0.6242,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -49887,10 +50142,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1605.55,
-          "after": 1610.32,
-          "delta": 4.77,
-          "expected": 0.7615,
+          "before": 1594.08,
+          "after": 1598.96,
+          "delta": 4.88,
+          "expected": 0.7558,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -49902,10 +50157,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1391.13,
-          "after": 1386.36,
-          "delta": -4.77,
-          "expected": 0.2385,
+          "before": 1385.05,
+          "after": 1380.17,
+          "delta": -4.88,
+          "expected": 0.2442,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -50035,10 +50290,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1610.32,
-          "after": 1619.13,
-          "delta": 8.81,
-          "expected": 0.5596,
+          "before": 1598.96,
+          "after": 1607.91,
+          "delta": 8.95,
+          "expected": 0.5523,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -50050,10 +50305,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1386.36,
-          "after": 1377.55,
-          "delta": -8.81,
-          "expected": 0.4404,
+          "before": 1380.17,
+          "after": 1371.22,
+          "delta": -8.95,
+          "expected": 0.4477,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -50175,10 +50430,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1619.13,
-          "after": 1627.49,
-          "delta": 8.37,
-          "expected": 0.5817,
+          "before": 1607.91,
+          "after": 1616.59,
+          "delta": 8.68,
+          "expected": 0.566,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -50191,9 +50446,9 @@
           "steam64": "76561198043392032",
           "name": "blue",
           "before": 1697.53,
-          "after": 1689.17,
-          "delta": -8.37,
-          "expected": 0.4183,
+          "after": 1688.85,
+          "delta": -8.68,
+          "expected": 0.434,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -50323,10 +50578,10 @@
         "1": {
           "steam64": "76561198043392032",
           "name": "blue",
-          "before": 1689.17,
-          "after": 1680.08,
-          "delta": -9.09,
-          "expected": 0.4544,
+          "before": 1688.85,
+          "after": 1679.8,
+          "delta": -9.05,
+          "expected": 0.4527,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -50338,10 +50593,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1644.73,
-          "after": 1653.82,
-          "delta": 9.09,
-          "expected": 0.5456,
+          "before": 1645.57,
+          "after": 1654.63,
+          "delta": 9.05,
+          "expected": 0.5473,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -50471,10 +50726,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1563.48,
-          "after": 1549.27,
-          "delta": -14.21,
-          "expected": 0.7106,
+          "before": 1563.32,
+          "after": 1549.13,
+          "delta": -14.19,
+          "expected": 0.7097,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -50486,10 +50741,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1486.67,
-          "after": 1500.88,
-          "delta": 14.21,
-          "expected": 0.2894,
+          "before": 1487.27,
+          "after": 1501.47,
+          "delta": 14.19,
+          "expected": 0.2903,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -50611,10 +50866,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1549.27,
-          "after": 1555.81,
-          "delta": 6.55,
-          "expected": 0.6727,
+          "before": 1549.13,
+          "after": 1555.7,
+          "delta": 6.56,
+          "expected": 0.6718,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -50626,10 +50881,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1500.88,
-          "after": 1494.33,
-          "delta": -6.55,
-          "expected": 0.3273,
+          "before": 1501.47,
+          "after": 1494.9,
+          "delta": -6.56,
+          "expected": 0.3282,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -50734,10 +50989,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1555.81,
-          "after": 1542.95,
-          "delta": -12.87,
-          "expected": 0.6433,
+          "before": 1555.7,
+          "after": 1542.85,
+          "delta": -12.85,
+          "expected": 0.6424,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -50749,10 +51004,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1494.33,
-          "after": 1507.2,
-          "delta": 12.87,
-          "expected": 0.3567,
+          "before": 1494.9,
+          "after": 1507.75,
+          "delta": 12.85,
+          "expected": 0.3576,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -50882,10 +51137,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1542.95,
-          "after": 1553.35,
+          "before": 1542.85,
+          "after": 1553.24,
           "delta": 10.4,
-          "expected": 0.4799,
+          "expected": 0.4801,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -50897,10 +51152,10 @@
         "2": {
           "steam64": "76561198043392032",
           "name": "blue",
-          "before": 1680.08,
-          "after": 1669.67,
+          "before": 1679.8,
+          "after": 1669.4,
           "delta": -10.4,
-          "expected": 0.5201,
+          "expected": 0.5199,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -51030,10 +51285,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1553.35,
-          "after": 1565.84,
-          "delta": 12.49,
-          "expected": 0.3755,
+          "before": 1553.24,
+          "after": 1565.73,
+          "delta": 12.48,
+          "expected": 0.3758,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -51045,10 +51300,10 @@
         "2": {
           "steam64": "76561198043392032",
           "name": "blue",
-          "before": 1669.67,
-          "after": 1657.19,
-          "delta": -12.49,
-          "expected": 0.6245,
+          "before": 1669.4,
+          "after": 1656.91,
+          "delta": -12.48,
+          "expected": 0.6242,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -51170,10 +51425,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1565.84,
-          "after": 1561.0,
+          "before": 1565.73,
+          "after": 1560.89,
           "delta": -4.84,
-          "expected": 0.2418,
+          "expected": 0.242,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -51185,10 +51440,10 @@
         "2": {
           "steam64": "76561198043392032",
           "name": "blue",
-          "before": 1657.19,
-          "after": 1662.02,
+          "before": 1656.91,
+          "after": 1661.75,
           "delta": 4.84,
-          "expected": 0.7582,
+          "expected": 0.758,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -51318,10 +51573,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1507.2,
-          "after": 1502.58,
-          "delta": -4.62,
-          "expected": 0.2308,
+          "before": 1507.75,
+          "after": 1503.12,
+          "delta": -4.63,
+          "expected": 0.2314,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -51334,9 +51589,9 @@
           "steam64": "76561198877763773",
           "name": "MAX",
           "before": 1523.04,
-          "after": 1527.66,
-          "delta": 4.62,
-          "expected": 0.7692,
+          "after": 1527.67,
+          "delta": 4.63,
+          "expected": 0.7686,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -51458,10 +51713,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1502.58,
-          "after": 1517.61,
-          "delta": 15.03,
-          "expected": 0.2486,
+          "before": 1503.12,
+          "after": 1518.14,
+          "delta": 15.02,
+          "expected": 0.2492,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -51473,10 +51728,10 @@
         "2": {
           "steam64": "76561198877763773",
           "name": "MAX",
-          "before": 1527.66,
-          "after": 1512.63,
-          "delta": -15.03,
-          "expected": 0.7514,
+          "before": 1527.67,
+          "after": 1512.66,
+          "delta": -15.02,
+          "expected": 0.7508,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -51581,10 +51836,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1517.61,
-          "after": 1525.59,
-          "delta": 7.98,
-          "expected": 0.601,
+          "before": 1518.14,
+          "after": 1526.1,
+          "delta": 7.97,
+          "expected": 0.6017,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -51596,10 +51851,10 @@
         "2": {
           "steam64": "76561198877763773",
           "name": "MAX",
-          "before": 1512.63,
-          "after": 1504.65,
-          "delta": -7.98,
-          "expected": 0.399,
+          "before": 1512.66,
+          "after": 1504.69,
+          "delta": -7.97,
+          "expected": 0.3983,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -51729,10 +51984,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1525.59,
-          "after": 1517.78,
-          "delta": -7.81,
-          "expected": 0.3905,
+          "before": 1526.1,
+          "after": 1518.3,
+          "delta": -7.8,
+          "expected": 0.3901,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -51744,10 +51999,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1653.82,
-          "after": 1661.63,
-          "delta": 7.81,
-          "expected": 0.6095,
+          "before": 1654.63,
+          "after": 1662.43,
+          "delta": 7.8,
+          "expected": 0.6099,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -51869,10 +52124,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1517.78,
-          "after": 1509.05,
-          "delta": -8.73,
-          "expected": 0.4363,
+          "before": 1518.3,
+          "after": 1509.58,
+          "delta": -8.72,
+          "expected": 0.4359,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -51884,10 +52139,10 @@
         "2": {
           "steam64": "76561198006115793",
           "name": "Domakus",
-          "before": 1661.63,
-          "after": 1670.35,
-          "delta": 8.73,
-          "expected": 0.5637,
+          "before": 1662.43,
+          "after": 1671.15,
+          "delta": 8.72,
+          "expected": 0.5641,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -52017,10 +52272,10 @@
         "1": {
           "steam64": "76561199066952713",
           "name": "Nomad",
-          "before": 1416.82,
-          "after": 1410.84,
+          "before": 1416.63,
+          "after": 1410.66,
           "delta": -5.97,
-          "expected": 0.2987,
+          "expected": 0.2986,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -52032,10 +52287,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1561.0,
-          "after": 1566.98,
+          "before": 1560.89,
+          "after": 1566.86,
           "delta": 5.97,
-          "expected": 0.7013,
+          "expected": 0.7014,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -52149,10 +52404,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1656.47,
-          "after": 1660.54,
-          "delta": 4.08,
-          "expected": 0.7962,
+          "before": 1655.57,
+          "after": 1659.67,
+          "delta": 4.1,
+          "expected": 0.7948,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -52164,10 +52419,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1509.05,
-          "after": 1504.98,
-          "delta": -4.08,
-          "expected": 0.2038,
+          "before": 1509.58,
+          "after": 1505.48,
+          "delta": -4.1,
+          "expected": 0.2052,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -52281,10 +52536,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1660.54,
-          "after": 1664.26,
-          "delta": 3.72,
-          "expected": 0.814,
+          "before": 1659.67,
+          "after": 1663.41,
+          "delta": 3.74,
+          "expected": 0.8128,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -52296,10 +52551,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1504.98,
-          "after": 1501.25,
-          "delta": -3.72,
-          "expected": 0.186,
+          "before": 1505.48,
+          "after": 1501.73,
+          "delta": -3.74,
+          "expected": 0.1872,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -52419,20 +52674,22 @@
       }
     },
     {
-      "match_id": "2026-10-28T03-42-51",
-      "source": "telemetry",
-      "date": "2026-10-28T03:42:51.174790+00:00",
-      "decided_by": "attested",
-      "adjudicated": true,
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1400,
+      "date": "2026-10-27",
+      "map": "Wasteland (Aegeis)",
+      "decided_by": "external",
+      "adjudicated": false,
       "outcome": "team1",
       "commanders": {
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1627.49,
-          "after": 1633.58,
-          "delta": 6.09,
-          "expected": 0.6955,
+          "before": 1616.59,
+          "after": 1622.61,
+          "delta": 6.01,
+          "expected": 0.6995,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -52444,10 +52701,59 @@
         "2": {
           "steam64": "76561198064801924",
           "name": "HappyOtter",
-          "before": 1443.65,
-          "after": 1437.56,
-          "delta": -6.09,
-          "expected": 0.3045,
+          "before": 1443.17,
+          "after": 1437.16,
+          "delta": -6.01,
+          "expected": 0.3005,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1383.99,
+        "t2_thug_mean": 1410.65,
+        "diff": -26.66,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "2026-10-28T03-42-51",
+      "source": "telemetry",
+      "date": "2026-10-28T03:42:51.174790+00:00",
+      "decided_by": "attested",
+      "adjudicated": true,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1622.61,
+          "after": 1628.66,
+          "delta": 6.05,
+          "expected": 0.6974,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198064801924",
+          "name": "HappyOtter",
+          "before": 1437.16,
+          "after": 1431.11,
+          "delta": -6.05,
+          "expected": 0.3026,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -52577,10 +52883,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1633.58,
-          "after": 1636.27,
-          "delta": 2.69,
-          "expected": 0.8656,
+          "before": 1628.66,
+          "after": 1631.32,
+          "delta": 2.67,
+          "expected": 0.8666,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -52592,10 +52898,10 @@
         "2": {
           "steam64": "76561198064801924",
           "name": "HappyOtter",
-          "before": 1437.56,
-          "after": 1434.87,
-          "delta": -2.69,
-          "expected": 0.1344,
+          "before": 1431.11,
+          "after": 1428.44,
+          "delta": -2.67,
+          "expected": 0.1334,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -52715,6 +53021,108 @@
       }
     },
     {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1401,
+      "date": "2026-10-30",
+      "map": "Island of V8",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1631.32,
+          "after": 1634.6,
+          "delta": 3.28,
+          "expected": 0.8362,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198064801924",
+          "name": "HappyOtter",
+          "before": 1428.44,
+          "after": 1425.17,
+          "delta": -3.28,
+          "expected": 0.1638,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1432.43,
+        "t2_thug_mean": 1352.1,
+        "diff": 80.33,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1402,
+      "date": "2026-10-30",
+      "map": "Overlook",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1634.6,
+          "after": 1637.77,
+          "delta": 3.17,
+          "expected": 0.8413,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198064801924",
+          "name": "HappyOtter",
+          "before": 1425.17,
+          "after": 1421.99,
+          "delta": -3.17,
+          "expected": 0.1587,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1432.43,
+        "t2_thug_mean": 1352.1,
+        "diff": 80.33,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
       "match_id": "2026-10-31T05-45-43",
       "source": "telemetry",
       "date": "2026-10-31T05:45:43.604263+00:00",
@@ -52725,10 +53133,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1664.26,
-          "after": 1671.35,
-          "delta": 7.08,
-          "expected": 0.6458,
+          "before": 1663.41,
+          "after": 1670.56,
+          "delta": 7.15,
+          "expected": 0.6427,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -52740,10 +53148,10 @@
         "2": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1636.27,
-          "after": 1629.19,
-          "delta": -7.08,
-          "expected": 0.3542,
+          "before": 1637.77,
+          "after": 1630.63,
+          "delta": -7.15,
+          "expected": 0.3573,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -52873,10 +53281,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1671.35,
-          "after": 1674.45,
-          "delta": 3.1,
-          "expected": 0.8449,
+          "before": 1670.56,
+          "after": 1673.77,
+          "delta": 3.21,
+          "expected": 0.8393,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -52888,10 +53296,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1522.53,
-          "after": 1519.43,
-          "delta": -3.1,
-          "expected": 0.1551,
+          "before": 1529.08,
+          "after": 1525.86,
+          "delta": -3.21,
+          "expected": 0.1607,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -53022,9 +53430,9 @@
           "steam64": "76561198846500539",
           "name": "Xohm",
           "before": 1519.64,
-          "after": 1506.02,
-          "delta": -13.61,
-          "expected": 0.3781,
+          "after": 1506.35,
+          "delta": -13.29,
+          "expected": 0.3692,
           "k": 36.0,
           "score": 0.0,
           "score_blend": {
@@ -53036,10 +53444,10 @@
         "2": {
           "steam64": "76561198088149233",
           "name": "Muffin",
-          "before": 1575.69,
-          "after": 1583.25,
-          "delta": 7.56,
-          "expected": 0.6219,
+          "before": 1582.31,
+          "after": 1589.7,
+          "delta": 7.38,
+          "expected": 0.6308,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -53161,10 +53569,10 @@
         "1": {
           "steam64": "76561198824607769",
           "name": "Cyber",
-          "before": 1582.96,
-          "after": 1593.08,
-          "delta": 10.12,
-          "expected": 0.4942,
+          "before": 1589.83,
+          "after": 1599.94,
+          "delta": 10.1,
+          "expected": 0.4948,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -53176,10 +53584,10 @@
         "2": {
           "steam64": "76561198088149233",
           "name": "Muffin",
-          "before": 1583.25,
-          "after": 1573.13,
-          "delta": -10.12,
-          "expected": 0.5058,
+          "before": 1589.7,
+          "after": 1579.59,
+          "delta": -10.1,
+          "expected": 0.5052,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -53299,20 +53707,277 @@
       }
     },
     {
-      "match_id": "2026-11-02T02-40-58",
-      "source": "telemetry",
-      "date": "2026-11-02T02:40:58.344997+00:00",
-      "decided_by": "attested",
-      "adjudicated": true,
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1404,
+      "date": "2026-11-01",
+      "map": "Strategy Arena",
+      "decided_by": "external",
+      "adjudicated": false,
       "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198088149233",
+          "name": "Muffin",
+          "before": 1579.59,
+          "after": 1571.82,
+          "delta": -7.77,
+          "expected": 0.3887,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1630.63,
+          "after": 1638.4,
+          "delta": 7.77,
+          "expected": 0.6113,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1592.2,
+        "t2_thug_mean": 1619.83,
+        "diff": -27.62,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1405,
+      "date": "2026-11-01",
+      "map": "Remnant",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198088149233",
+          "name": "Muffin",
+          "before": 1571.82,
+          "after": 1576.81,
+          "delta": 4.99,
+          "expected": 0.7503,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1371.22,
+          "after": 1366.22,
+          "delta": -4.99,
+          "expected": 0.2497,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1573.76,
+        "t2_thug_mean": 1583.22,
+        "diff": -9.46,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1406,
+      "date": "2026-11-01",
+      "map": "Ravine",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
       "commanders": {
         "1": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1528.84,
-          "after": 1515.94,
-          "delta": -12.9,
-          "expected": 0.645,
+          "before": 1528.85,
+          "after": 1533.59,
+          "delta": 4.74,
+          "expected": 0.7628,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1366.22,
+          "after": 1361.48,
+          "delta": -4.74,
+          "expected": 0.2372,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1766.04,
+        "t2_thug_mean": 1725.73,
+        "diff": 40.31,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1407,
+      "date": "2026-11-01",
+      "map": "Ravine",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1361.48,
+          "after": 1355.1,
+          "delta": -6.38,
+          "expected": 0.3189,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198284800778",
+          "name": "Certified Bad Guy",
+          "before": 1533.59,
+          "after": 1539.97,
+          "delta": 6.38,
+          "expected": 0.6811,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1766.04,
+        "t2_thug_mean": 1725.73,
+        "diff": 40.31,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1408,
+      "date": "2026-11-01",
+      "map": "Nigeria",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198846500539",
+          "name": "Xohm",
+          "before": 1506.35,
+          "after": 1485.67,
+          "delta": -20.68,
+          "expected": 0.6461,
+          "k": 32.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1355.1,
+          "after": 1368.02,
+          "delta": 12.92,
+          "expected": 0.3539,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1698.13,
+        "t2_thug_mean": 1744.79,
+        "diff": -46.66,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1409,
+      "date": "2026-11-01",
+      "map": "Rectal",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198820311491",
+          "name": "M.S",
+          "before": 1491.79,
+          "after": 1487.51,
+          "delta": -4.29,
+          "expected": 0.2143,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -53324,10 +53989,59 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1674.45,
-          "after": 1687.35,
-          "delta": 12.9,
-          "expected": 0.355,
+          "before": 1673.77,
+          "after": 1678.06,
+          "delta": 4.29,
+          "expected": 0.7857,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1595.24,
+        "t2_thug_mean": 1638.97,
+        "diff": -43.73,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "2026-11-02T02-40-58",
+      "source": "telemetry",
+      "date": "2026-11-02T02:40:58.344997+00:00",
+      "decided_by": "attested",
+      "adjudicated": true,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198284800778",
+          "name": "Certified Bad Guy",
+          "before": 1539.97,
+          "after": 1526.88,
+          "delta": -13.1,
+          "expected": 0.6549,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561197974548434",
+          "name": "VTrider",
+          "before": 1678.06,
+          "after": 1691.16,
+          "delta": 13.1,
+          "expected": 0.3451,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -53447,6 +54161,108 @@
       }
     },
     {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1410,
+      "date": "2026-11-03",
+      "map": "Strategy Arena",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561199653748651",
+          "name": "Sev",
+          "before": 1566.86,
+          "after": 1569.79,
+          "delta": 2.93,
+          "expected": 0.8536,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198846500539",
+          "name": "Xohm",
+          "before": 1485.67,
+          "after": 1481.57,
+          "delta": -4.1,
+          "expected": 0.1464,
+          "k": 28.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1766.23,
+        "t2_thug_mean": 1541.12,
+        "diff": 225.11,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1411,
+      "date": "2026-11-03",
+      "map": "Red Slope",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561199653748651",
+          "name": "Sev",
+          "before": 1569.79,
+          "after": 1572.62,
+          "delta": 2.83,
+          "expected": 0.8586,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198846500539",
+          "name": "Xohm",
+          "before": 1481.57,
+          "after": 1478.18,
+          "delta": -3.39,
+          "expected": 0.1414,
+          "k": 24.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1766.23,
+        "t2_thug_mean": 1541.12,
+        "diff": 225.11,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
       "match_id": "2026-11-04T04-13-06",
       "source": "telemetry",
       "date": "2026-11-04T04:13:06.126404+00:00",
@@ -53457,11 +54273,11 @@
         "1": {
           "steam64": "76561198846500539",
           "name": "Xohm",
-          "before": 1506.02,
-          "after": 1522.44,
-          "delta": 16.42,
-          "expected": 0.4869,
-          "k": 32.0,
+          "before": 1478.18,
+          "after": 1489.5,
+          "delta": 11.32,
+          "expected": 0.434,
+          "k": 20.0,
           "score": 1.0,
           "score_blend": {
             "alpha_c": 1.0,
@@ -53472,10 +54288,10 @@
         "2": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1629.19,
-          "after": 1618.92,
-          "delta": -10.26,
-          "expected": 0.5131,
+          "before": 1638.4,
+          "after": 1627.08,
+          "delta": -11.32,
+          "expected": 0.566,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -53589,11 +54405,11 @@
         "1": {
           "steam64": "76561198846500539",
           "name": "Xohm",
-          "before": 1522.44,
-          "after": 1535.17,
-          "delta": 12.73,
-          "expected": 0.5454,
-          "k": 28.0,
+          "before": 1489.5,
+          "after": 1499.77,
+          "delta": 10.27,
+          "expected": 0.4864,
+          "k": 20.0,
           "score": 1.0,
           "score_blend": {
             "alpha_c": 1.0,
@@ -53604,10 +54420,10 @@
         "2": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1618.92,
-          "after": 1609.83,
-          "delta": -9.09,
-          "expected": 0.4546,
+          "before": 1627.08,
+          "after": 1616.81,
+          "delta": -10.27,
+          "expected": 0.5136,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -53737,10 +54553,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1609.83,
-          "after": 1612.9,
-          "delta": 3.07,
-          "expected": 0.8467,
+          "before": 1616.81,
+          "after": 1619.29,
+          "delta": 2.48,
+          "expected": 0.8758,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -53752,11 +54568,11 @@
         "2": {
           "steam64": "76561198846500539",
           "name": "Xohm",
-          "before": 1535.17,
-          "after": 1531.49,
-          "delta": -3.68,
-          "expected": 0.1533,
-          "k": 24.0,
+          "before": 1499.77,
+          "after": 1497.29,
+          "delta": -2.48,
+          "expected": 0.1242,
+          "k": 20.0,
           "score": 0.0,
           "score_blend": {
             "alpha_c": 1.0,
@@ -53885,10 +54701,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1612.9,
-          "after": 1624.89,
-          "delta": 11.99,
-          "expected": 0.4003,
+          "before": 1619.29,
+          "after": 1631.27,
+          "delta": 11.97,
+          "expected": 0.4013,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -53900,10 +54716,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1566.98,
-          "after": 1554.98,
-          "delta": -11.99,
-          "expected": 0.5997,
+          "before": 1572.62,
+          "after": 1560.65,
+          "delta": -11.97,
+          "expected": 0.5987,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -54025,10 +54841,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1624.89,
-          "after": 1615.63,
-          "delta": -9.26,
-          "expected": 0.463,
+          "before": 1631.27,
+          "after": 1621.99,
+          "delta": -9.28,
+          "expected": 0.464,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -54040,10 +54856,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1554.98,
-          "after": 1564.24,
-          "delta": 9.26,
-          "expected": 0.537,
+          "before": 1560.65,
+          "after": 1569.93,
+          "delta": 9.28,
+          "expected": 0.536,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -54173,10 +54989,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1615.63,
-          "after": 1628.63,
-          "delta": 13.0,
-          "expected": 0.3499,
+          "before": 1621.99,
+          "after": 1634.97,
+          "delta": 12.98,
+          "expected": 0.3508,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -54188,10 +55004,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1564.24,
-          "after": 1551.24,
-          "delta": -13.0,
-          "expected": 0.6501,
+          "before": 1569.93,
+          "after": 1556.94,
+          "delta": -12.98,
+          "expected": 0.6492,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -54311,6 +55127,57 @@
       }
     },
     {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1419,
+      "date": "2026-11-04",
+      "map": "Quarry",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1368.02,
+          "after": 1386.76,
+          "delta": 18.73,
+          "expected": 0.0633,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198074708788",
+          "name": "PhoebeSnowDLW",
+          "before": 1500.0,
+          "after": 1462.53,
+          "delta": -37.47,
+          "expected": 0.9367,
+          "k": 40.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1545.14,
+        "t2_thug_mean": 1881.36,
+        "diff": -336.22,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
       "match_id": "2026-11-07T05-02-39",
       "source": "telemetry",
       "date": "2026-11-07T05:02:39.150393+00:00",
@@ -54321,10 +55188,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1377.55,
-          "after": 1367.27,
-          "delta": -10.28,
-          "expected": 0.5141,
+          "before": 1386.76,
+          "after": 1376.52,
+          "delta": -10.23,
+          "expected": 0.5117,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -54336,10 +55203,10 @@
         "2": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1515.94,
-          "after": 1526.22,
-          "delta": 10.28,
-          "expected": 0.4859,
+          "before": 1526.88,
+          "after": 1537.11,
+          "delta": 10.23,
+          "expected": 0.4883,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -54469,10 +55336,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1367.27,
-          "after": 1379.29,
-          "delta": 12.02,
-          "expected": 0.3988,
+          "before": 1376.52,
+          "after": 1388.47,
+          "delta": 11.94,
+          "expected": 0.4029,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -54484,10 +55351,10 @@
         "2": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1628.63,
-          "after": 1616.61,
-          "delta": -12.02,
-          "expected": 0.6012,
+          "before": 1634.97,
+          "after": 1623.03,
+          "delta": -11.94,
+          "expected": 0.5971,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -54617,10 +55484,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1379.29,
-          "after": 1369.85,
-          "delta": -9.44,
-          "expected": 0.4721,
+          "before": 1388.47,
+          "after": 1378.95,
+          "delta": -9.52,
+          "expected": 0.476,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -54632,10 +55499,10 @@
         "2": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1616.61,
-          "after": 1626.05,
-          "delta": 9.44,
-          "expected": 0.5279,
+          "before": 1623.03,
+          "after": 1632.55,
+          "delta": 9.52,
+          "expected": 0.524,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -54765,10 +55632,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1369.85,
-          "after": 1361.38,
-          "delta": -8.47,
-          "expected": 0.4234,
+          "before": 1378.95,
+          "after": 1370.41,
+          "delta": -8.54,
+          "expected": 0.4271,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -54780,10 +55647,10 @@
         "2": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1626.05,
-          "after": 1634.52,
-          "delta": 8.47,
-          "expected": 0.5766,
+          "before": 1632.55,
+          "after": 1641.09,
+          "delta": 8.54,
+          "expected": 0.5729,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -54913,10 +55780,10 @@
         "1": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1526.22,
-          "after": 1533.81,
-          "delta": 7.59,
-          "expected": 0.6204,
+          "before": 1537.11,
+          "after": 1544.65,
+          "delta": 7.54,
+          "expected": 0.6229,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -54928,10 +55795,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1361.38,
-          "after": 1353.79,
-          "delta": -7.59,
-          "expected": 0.3796,
+          "before": 1370.41,
+          "after": 1362.86,
+          "delta": -7.54,
+          "expected": 0.3771,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -55045,10 +55912,10 @@
         "1": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1533.81,
-          "after": 1520.76,
-          "delta": -13.05,
-          "expected": 0.6527,
+          "before": 1544.65,
+          "after": 1531.55,
+          "delta": -13.1,
+          "expected": 0.655,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -55060,10 +55927,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1353.79,
-          "after": 1366.84,
-          "delta": 13.05,
-          "expected": 0.3473,
+          "before": 1362.86,
+          "after": 1375.96,
+          "delta": 13.1,
+          "expected": 0.345,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -55193,10 +56060,10 @@
         "1": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1520.76,
-          "after": 1508.29,
-          "delta": -12.47,
-          "expected": 0.6233,
+          "before": 1531.55,
+          "after": 1519.04,
+          "delta": -12.51,
+          "expected": 0.6256,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -55208,10 +56075,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1366.84,
-          "after": 1379.31,
-          "delta": 12.47,
-          "expected": 0.3767,
+          "before": 1375.96,
+          "after": 1388.48,
+          "delta": 12.51,
+          "expected": 0.3744,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -55341,10 +56208,10 @@
         "1": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1508.29,
-          "after": 1509.98,
-          "delta": 1.68,
-          "expected": 0.9158,
+          "before": 1519.04,
+          "after": 1520.63,
+          "delta": 1.59,
+          "expected": 0.9204,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -55356,10 +56223,10 @@
         "2": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1288.72,
-          "after": 1287.04,
-          "delta": -1.68,
-          "expected": 0.0842,
+          "before": 1288.68,
+          "after": 1287.09,
+          "delta": -1.59,
+          "expected": 0.0796,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -55473,10 +56340,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1287.04,
-          "after": 1277.88,
-          "delta": -9.16,
-          "expected": 0.4578,
+          "before": 1287.09,
+          "after": 1278.23,
+          "delta": -8.85,
+          "expected": 0.4427,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -55488,10 +56355,10 @@
         "2": {
           "steam64": "76561198284800778",
           "name": "Certified Bad Guy",
-          "before": 1509.98,
-          "after": 1519.13,
-          "delta": 9.16,
-          "expected": 0.5422,
+          "before": 1520.63,
+          "after": 1529.48,
+          "delta": 8.85,
+          "expected": 0.5573,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -55613,10 +56480,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1277.88,
-          "after": 1276.19,
-          "delta": -1.69,
-          "expected": 0.0847,
+          "before": 1278.23,
+          "after": 1276.59,
+          "delta": -1.65,
+          "expected": 0.0823,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -55628,10 +56495,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1551.24,
-          "after": 1552.93,
-          "delta": 1.69,
-          "expected": 0.9153,
+          "before": 1556.94,
+          "after": 1558.59,
+          "delta": 1.65,
+          "expected": 0.9177,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -55751,6 +56618,57 @@
       }
     },
     {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1431,
+      "date": "2026-11-10",
+      "map": "Red Slope",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1641.09,
+          "after": 1650.88,
+          "delta": 9.79,
+          "expected": 0.5103,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198136459671",
+          "name": "Darkvale",
+          "before": 1276.59,
+          "after": 1266.8,
+          "delta": -9.79,
+          "expected": 0.4897,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1449.22,
+        "t2_thug_mean": 1806.54,
+        "diff": -357.31,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
       "match_id": "2026-11-11T03-36-42",
       "source": "telemetry",
       "date": "2026-11-11T03:36:42.130900+00:00",
@@ -55761,10 +56679,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1379.31,
-          "after": 1370.11,
-          "delta": -9.21,
-          "expected": 0.4603,
+          "before": 1388.48,
+          "after": 1378.74,
+          "delta": -9.74,
+          "expected": 0.4869,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -55776,10 +56694,10 @@
         "2": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1276.19,
-          "after": 1285.39,
-          "delta": 9.21,
-          "expected": 0.5397,
+          "before": 1266.8,
+          "after": 1276.53,
+          "delta": 9.74,
+          "expected": 0.5131,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -55909,10 +56827,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1285.39,
-          "after": 1281.08,
-          "delta": -4.32,
-          "expected": 0.216,
+          "before": 1276.53,
+          "after": 1272.55,
+          "delta": -3.99,
+          "expected": 0.1994,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -55924,10 +56842,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1370.11,
-          "after": 1374.42,
-          "delta": 4.32,
-          "expected": 0.784,
+          "before": 1378.74,
+          "after": 1382.73,
+          "delta": 3.99,
+          "expected": 0.8006,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -56041,10 +56959,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1281.08,
-          "after": 1270.23,
-          "delta": -10.85,
-          "expected": 0.5424,
+          "before": 1272.55,
+          "after": 1262.18,
+          "delta": -10.37,
+          "expected": 0.5183,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -56056,10 +56974,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1374.42,
-          "after": 1385.27,
-          "delta": 10.85,
-          "expected": 0.4576,
+          "before": 1382.73,
+          "after": 1393.09,
+          "delta": 10.37,
+          "expected": 0.4817,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -56189,10 +57107,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1687.35,
-          "after": 1691.51,
-          "delta": 4.16,
-          "expected": 0.7919,
+          "before": 1691.16,
+          "after": 1695.39,
+          "delta": 4.24,
+          "expected": 0.7881,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -56204,10 +57122,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1385.27,
-          "after": 1381.11,
-          "delta": -4.16,
-          "expected": 0.2081,
+          "before": 1393.09,
+          "after": 1388.85,
+          "delta": -4.24,
+          "expected": 0.2119,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -56327,6 +57245,159 @@
       }
     },
     {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1440,
+      "date": "2026-11-11",
+      "map": "Rapemas",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1650.88,
+          "after": 1641.01,
+          "delta": -9.87,
+          "expected": 0.4936,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1525.86,
+          "after": 1535.74,
+          "delta": 9.87,
+          "expected": 0.5064,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1622.02,
+        "t2_thug_mean": 1751.48,
+        "diff": -129.46,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1442,
+      "date": "2026-11-11",
+      "map": "Egypt",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198136459671",
+          "name": "Darkvale",
+          "before": 1262.18,
+          "after": 1257.39,
+          "delta": -4.79,
+          "expected": 0.2395,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1535.74,
+          "after": 1540.53,
+          "delta": 4.79,
+          "expected": 0.7605,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1583.11,
+        "t2_thug_mean": 1510.28,
+        "diff": 72.82,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1443,
+      "date": "2026-11-11",
+      "map": "Haven",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1540.53,
+          "after": 1525.63,
+          "delta": -14.89,
+          "expected": 0.7446,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198136459671",
+          "name": "Darkvale",
+          "before": 1257.39,
+          "after": 1272.28,
+          "delta": 14.89,
+          "expected": 0.2554,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1480.47,
+        "t2_thug_mean": 1577.72,
+        "diff": -97.24,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
       "match_id": "2026-11-12T03-54-23",
       "source": "telemetry",
       "date": "2026-11-12T03:54:23.332207+00:00",
@@ -56337,10 +57408,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1501.25,
-          "after": 1493.23,
-          "delta": -8.02,
-          "expected": 0.401,
+          "before": 1501.73,
+          "after": 1493.91,
+          "delta": -7.82,
+          "expected": 0.391,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -56352,10 +57423,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1381.11,
-          "after": 1389.13,
-          "delta": 8.02,
-          "expected": 0.599,
+          "before": 1388.85,
+          "after": 1396.67,
+          "delta": 7.82,
+          "expected": 0.609,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -56486,9 +57557,9 @@
           "steam64": "76561198088036138",
           "name": "dd",
           "before": 1564.82,
-          "after": 1567.26,
-          "delta": 2.44,
-          "expected": 0.8779,
+          "after": 1567.36,
+          "delta": 2.54,
+          "expected": 0.8732,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -56500,10 +57571,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1389.13,
-          "after": 1386.69,
-          "delta": -2.44,
-          "expected": 0.1221,
+          "before": 1396.67,
+          "after": 1394.14,
+          "delta": -2.54,
+          "expected": 0.1268,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -56625,10 +57696,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1552.93,
-          "after": 1565.48,
-          "delta": 12.54,
-          "expected": 0.3729,
+          "before": 1558.59,
+          "after": 1571.18,
+          "delta": 12.59,
+          "expected": 0.3705,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -56640,10 +57711,10 @@
         "2": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1386.69,
-          "after": 1374.15,
-          "delta": -12.54,
-          "expected": 0.6271,
+          "before": 1394.14,
+          "after": 1381.55,
+          "delta": -12.59,
+          "expected": 0.6295,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -56765,10 +57836,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1374.15,
-          "after": 1371.44,
-          "delta": -2.7,
-          "expected": 0.1352,
+          "before": 1381.55,
+          "after": 1378.82,
+          "delta": -2.73,
+          "expected": 0.1363,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -56780,10 +57851,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1565.48,
-          "after": 1568.18,
-          "delta": 2.7,
-          "expected": 0.8648,
+          "before": 1571.18,
+          "after": 1573.9,
+          "delta": 2.73,
+          "expected": 0.8637,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -56913,10 +57984,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1371.44,
-          "after": 1367.16,
-          "delta": -4.28,
-          "expected": 0.2141,
+          "before": 1378.82,
+          "after": 1374.51,
+          "delta": -4.31,
+          "expected": 0.2157,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -56928,10 +57999,10 @@
         "2": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1568.18,
-          "after": 1572.46,
-          "delta": 4.28,
-          "expected": 0.7859,
+          "before": 1573.9,
+          "after": 1578.22,
+          "delta": 4.31,
+          "expected": 0.7843,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -57045,10 +58116,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1367.16,
-          "after": 1358.3,
-          "delta": -8.86,
-          "expected": 0.4432,
+          "before": 1374.51,
+          "after": 1365.43,
+          "delta": -9.07,
+          "expected": 0.4537,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -57061,9 +58132,9 @@
           "steam64": "76561199732480793",
           "name": "Monkey",
           "before": 1449.05,
-          "after": 1457.91,
-          "delta": 8.86,
-          "expected": 0.5568,
+          "after": 1458.12,
+          "delta": 9.07,
+          "expected": 0.5463,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -57177,10 +58248,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1493.23,
-          "after": 1509.01,
-          "delta": 15.77,
-          "expected": 0.2114,
+          "before": 1493.91,
+          "after": 1509.75,
+          "delta": 15.83,
+          "expected": 0.2084,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -57192,10 +58263,10 @@
         "2": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1691.51,
-          "after": 1675.74,
-          "delta": -15.77,
-          "expected": 0.7886,
+          "before": 1695.39,
+          "after": 1679.56,
+          "delta": -15.83,
+          "expected": 0.7916,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -57317,10 +58388,10 @@
         "1": {
           "steam64": "76561197974548434",
           "name": "VTrider",
-          "before": 1675.74,
-          "after": 1661.44,
-          "delta": -14.3,
-          "expected": 0.7151,
+          "before": 1679.56,
+          "after": 1665.19,
+          "delta": -14.37,
+          "expected": 0.7187,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -57332,10 +58403,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1509.01,
-          "after": 1523.31,
-          "delta": 14.3,
-          "expected": 0.2849,
+          "before": 1509.75,
+          "after": 1524.12,
+          "delta": 14.37,
+          "expected": 0.2813,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -57449,10 +58520,10 @@
         "1": {
           "steam64": "76561198820311491",
           "name": "M.S",
-          "before": 1491.79,
-          "after": 1481.1,
-          "delta": -10.69,
-          "expected": 0.5344,
+          "before": 1487.51,
+          "after": 1477.12,
+          "delta": -10.39,
+          "expected": 0.5194,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -57464,10 +58535,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1519.43,
-          "after": 1530.12,
-          "delta": 10.69,
-          "expected": 0.4656,
+          "before": 1525.63,
+          "after": 1536.02,
+          "delta": 10.39,
+          "expected": 0.4806,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -57581,10 +58652,10 @@
         "1": {
           "steam64": "76561198820311491",
           "name": "M.S",
-          "before": 1481.1,
-          "after": 1484.27,
-          "delta": 3.17,
-          "expected": 0.8417,
+          "before": 1477.12,
+          "after": 1480.44,
+          "delta": 3.32,
+          "expected": 0.834,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -57596,10 +58667,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1530.12,
-          "after": 1526.95,
-          "delta": -3.17,
-          "expected": 0.1583,
+          "before": 1536.02,
+          "after": 1532.7,
+          "delta": -3.32,
+          "expected": 0.166,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -57721,10 +58792,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1358.3,
-          "after": 1348.82,
-          "delta": -9.48,
-          "expected": 0.474,
+          "before": 1365.43,
+          "after": 1355.91,
+          "delta": -9.52,
+          "expected": 0.476,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -57736,10 +58807,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1526.95,
-          "after": 1536.43,
-          "delta": 9.48,
-          "expected": 0.526,
+          "before": 1532.7,
+          "after": 1542.22,
+          "delta": 9.52,
+          "expected": 0.524,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -57844,10 +58915,10 @@
         "1": {
           "steam64": "76561199066952713",
           "name": "Nomad",
-          "before": 1410.84,
-          "after": 1419.67,
-          "delta": 8.83,
-          "expected": 0.5586,
+          "before": 1410.66,
+          "after": 1419.66,
+          "delta": 9.0,
+          "expected": 0.5501,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -57859,10 +58930,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1536.43,
-          "after": 1527.6,
-          "delta": -8.83,
-          "expected": 0.4414,
+          "before": 1542.22,
+          "after": 1533.22,
+          "delta": -9.0,
+          "expected": 0.4499,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -57992,10 +59063,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1348.82,
-          "after": 1353.83,
-          "delta": 5.02,
-          "expected": 0.7492,
+          "before": 1355.91,
+          "after": 1360.9,
+          "delta": 4.98,
+          "expected": 0.7508,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -58007,10 +59078,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1527.6,
-          "after": 1522.59,
-          "delta": -5.02,
-          "expected": 0.2508,
+          "before": 1533.22,
+          "after": 1528.24,
+          "delta": -4.98,
+          "expected": 0.2492,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -58115,10 +59186,10 @@
         "1": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1523.31,
-          "after": 1534.17,
-          "delta": 10.86,
-          "expected": 0.4568,
+          "before": 1524.12,
+          "after": 1535.12,
+          "delta": 11.0,
+          "expected": 0.4499,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -58130,10 +59201,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1522.59,
-          "after": 1511.72,
-          "delta": -10.86,
-          "expected": 0.5432,
+          "before": 1528.24,
+          "after": 1517.24,
+          "delta": -11.0,
+          "expected": 0.5501,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -58263,10 +59334,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1634.52,
-          "after": 1637.89,
-          "delta": 3.37,
-          "expected": 0.8317,
+          "before": 1641.01,
+          "after": 1644.29,
+          "delta": 3.28,
+          "expected": 0.8361,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -58278,10 +59349,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1534.17,
-          "after": 1530.81,
-          "delta": -3.37,
-          "expected": 0.1683,
+          "before": 1535.12,
+          "after": 1531.84,
+          "delta": -3.28,
+          "expected": 0.1639,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -58403,10 +59474,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1572.46,
-          "after": 1573.71,
-          "delta": 1.25,
-          "expected": 0.9377,
+          "before": 1578.22,
+          "after": 1579.43,
+          "delta": 1.21,
+          "expected": 0.9393,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -58418,10 +59489,10 @@
         "2": {
           "steam64": "76561198025032941",
           "name": "Cloaket",
-          "before": 1530.81,
-          "after": 1529.56,
-          "delta": -1.25,
-          "expected": 0.0623,
+          "before": 1531.84,
+          "after": 1530.63,
+          "delta": -1.21,
+          "expected": 0.0607,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -58516,20 +59587,22 @@
       }
     },
     {
-      "match_id": "2026-11-16T04-19-05",
-      "source": "telemetry",
-      "date": "2026-11-16T04:19:05.769773+00:00",
-      "decided_by": "attested",
-      "adjudicated": true,
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1455,
+      "date": "2026-11-15",
+      "map": "Forgotten",
+      "decided_by": "external",
+      "adjudicated": false,
       "outcome": "team2",
       "commanders": {
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1353.83,
-          "after": 1348.71,
-          "delta": -5.13,
-          "expected": 0.2563,
+          "before": 1360.9,
+          "after": 1351.73,
+          "delta": -9.16,
+          "expected": 0.4582,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -58541,10 +59614,59 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1511.72,
-          "after": 1516.85,
-          "delta": 5.13,
-          "expected": 0.7437,
+          "before": 1517.24,
+          "after": 1526.4,
+          "delta": 9.16,
+          "expected": 0.5418,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1654.15,
+        "t2_thug_mean": 1526.95,
+        "diff": 127.2,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "2026-11-16T04-19-05",
+      "source": "telemetry",
+      "date": "2026-11-16T04:19:05.769773+00:00",
+      "decided_by": "attested",
+      "adjudicated": true,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1351.73,
+          "after": 1346.97,
+          "delta": -4.77,
+          "expected": 0.2383,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1526.4,
+          "after": 1531.17,
+          "delta": 4.77,
+          "expected": 0.7617,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -58674,10 +59796,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1348.71,
-          "after": 1363.66,
-          "delta": 14.95,
-          "expected": 0.2523,
+          "before": 1346.97,
+          "after": 1362.26,
+          "delta": 15.29,
+          "expected": 0.2353,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -58689,10 +59811,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1516.85,
-          "after": 1501.89,
-          "delta": -14.95,
-          "expected": 0.7477,
+          "before": 1531.17,
+          "after": 1515.87,
+          "delta": -15.29,
+          "expected": 0.7647,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -58822,10 +59944,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1363.66,
-          "after": 1374.2,
-          "delta": 10.54,
-          "expected": 0.4729,
+          "before": 1362.26,
+          "after": 1373.24,
+          "delta": 10.98,
+          "expected": 0.4509,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -58837,10 +59959,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1501.89,
-          "after": 1491.35,
-          "delta": -10.54,
-          "expected": 0.5271,
+          "before": 1515.87,
+          "after": 1504.89,
+          "delta": -10.98,
+          "expected": 0.5491,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -58962,10 +60084,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1374.2,
-          "after": 1384.13,
-          "delta": 9.93,
-          "expected": 0.5035,
+          "before": 1373.24,
+          "after": 1383.59,
+          "delta": 10.35,
+          "expected": 0.4826,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -58977,10 +60099,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1491.35,
-          "after": 1481.42,
-          "delta": -9.93,
-          "expected": 0.4965,
+          "before": 1504.89,
+          "after": 1494.54,
+          "delta": -10.35,
+          "expected": 0.5174,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -59110,10 +60232,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1384.13,
-          "after": 1376.12,
-          "delta": -8.01,
-          "expected": 0.4006,
+          "before": 1383.59,
+          "after": 1375.95,
+          "delta": -7.64,
+          "expected": 0.3818,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -59125,10 +60247,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1481.42,
-          "after": 1489.43,
-          "delta": 8.01,
-          "expected": 0.5994,
+          "before": 1494.54,
+          "after": 1502.18,
+          "delta": 7.64,
+          "expected": 0.6182,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -59250,10 +60372,10 @@
         "1": {
           "steam64": "76561198048896649",
           "name": "DraconisMarch",
-          "before": 1376.12,
-          "after": 1363.62,
-          "delta": -12.5,
-          "expected": 0.625,
+          "before": 1375.95,
+          "after": 1363.81,
+          "delta": -12.15,
+          "expected": 0.6074,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -59265,10 +60387,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1489.43,
-          "after": 1501.93,
-          "delta": 12.5,
-          "expected": 0.375,
+          "before": 1502.18,
+          "after": 1514.33,
+          "delta": 12.15,
+          "expected": 0.3926,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -59390,10 +60512,10 @@
         "1": {
           "steam64": "76561198026325621",
           "name": "F9bomber",
-          "before": 1637.89,
-          "after": 1642.56,
-          "delta": 4.67,
-          "expected": 0.7663,
+          "before": 1644.29,
+          "after": 1649.09,
+          "delta": 4.8,
+          "expected": 0.7601,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -59405,10 +60527,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1501.93,
-          "after": 1497.26,
-          "delta": -4.67,
-          "expected": 0.2337,
+          "before": 1514.33,
+          "after": 1509.53,
+          "delta": -4.8,
+          "expected": 0.2399,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -59530,10 +60652,10 @@
         "1": {
           "steam64": "76561199653748651",
           "name": "Sev",
-          "before": 1573.71,
-          "after": 1579.09,
-          "delta": 5.38,
-          "expected": 0.7309,
+          "before": 1579.43,
+          "after": 1584.96,
+          "delta": 5.53,
+          "expected": 0.7235,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -59545,10 +60667,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1497.26,
-          "after": 1491.88,
-          "delta": -5.38,
-          "expected": 0.2691,
+          "before": 1509.53,
+          "after": 1504.0,
+          "delta": -5.53,
+          "expected": 0.2765,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -59670,10 +60792,10 @@
         "1": {
           "steam64": "76561198136459671",
           "name": "Darkvale",
-          "before": 1270.23,
-          "after": 1284.4,
-          "delta": 14.17,
-          "expected": 0.2914,
+          "before": 1272.28,
+          "after": 1286.69,
+          "delta": 14.41,
+          "expected": 0.2796,
           "k": 20.0,
           "score": 1.0,
           "score_blend": {
@@ -59685,10 +60807,10 @@
         "2": {
           "steam64": "76561198005099553",
           "name": "mort",
-          "before": 1491.88,
-          "after": 1477.71,
-          "delta": -14.17,
-          "expected": 0.7086,
+          "before": 1504.0,
+          "after": 1489.59,
+          "delta": -14.41,
+          "expected": 0.7204,
           "k": 20.0,
           "score": 0.0,
           "score_blend": {
@@ -59805,6 +60927,669 @@
             "replacement_ratio_real": -0.1556
           }
         }
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1463,
+      "date": "2026-11-19",
+      "map": "Quagmire",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1363.81,
+          "after": 1357.24,
+          "delta": -6.56,
+          "expected": 0.3281,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1489.59,
+          "after": 1496.15,
+          "delta": 6.56,
+          "expected": 0.6719,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1643.74,
+        "t2_thug_mean": 1642.49,
+        "diff": 1.25,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1464,
+      "date": "2026-11-19",
+      "map": "Throbbing Gristle",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1357.24,
+          "after": 1351.01,
+          "delta": -6.23,
+          "expected": 0.3117,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1496.15,
+          "after": 1502.38,
+          "delta": 6.23,
+          "expected": 0.6883,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1643.74,
+        "t2_thug_mean": 1642.49,
+        "diff": 1.25,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1465,
+      "date": "2026-11-19",
+      "map": "Mojave",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1351.01,
+          "after": 1345.08,
+          "delta": -5.93,
+          "expected": 0.2965,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1502.38,
+          "after": 1508.31,
+          "delta": 5.93,
+          "expected": 0.7035,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1643.74,
+        "t2_thug_mean": 1642.49,
+        "diff": 1.25,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1466,
+      "date": "2026-11-19",
+      "map": "Mojave",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1649.09,
+          "after": 1634.9,
+          "delta": -14.19,
+          "expected": 0.7094,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1508.31,
+          "after": 1522.5,
+          "delta": 14.19,
+          "expected": 0.2906,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1599.95,
+        "t2_thug_mean": 1585.7,
+        "diff": 14.25,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1467,
+      "date": "2026-11-19",
+      "map": "Haven",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1634.9,
+          "after": 1641.75,
+          "delta": 6.85,
+          "expected": 0.6577,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1522.5,
+          "after": 1515.66,
+          "delta": -6.85,
+          "expected": 0.3423,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1593.35,
+        "t2_thug_mean": 1592.31,
+        "diff": 1.04,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1468,
+      "date": "2026-11-19",
+      "map": "Quagmire",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198026325621",
+          "name": "F9bomber",
+          "before": 1641.75,
+          "after": 1644.97,
+          "delta": 3.22,
+          "expected": 0.8388,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1515.66,
+          "after": 1512.43,
+          "delta": -3.22,
+          "expected": 0.1612,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1746.17,
+        "t2_thug_mean": 1585.7,
+        "diff": 160.47,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1470,
+      "date": "2026-11-20",
+      "map": "Europa Night",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198068133931",
+          "name": "econchump",
+          "before": 1526.3,
+          "after": 1521.06,
+          "delta": -5.24,
+          "expected": 0.2619,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1512.43,
+          "after": 1517.67,
+          "delta": 5.24,
+          "expected": 0.7381,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1606.5,
+        "t2_thug_mean": 1800.4,
+        "diff": -193.9,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1471,
+      "date": "2026-11-21",
+      "map": "Remnant",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198068133931",
+          "name": "econchump",
+          "before": 1521.06,
+          "after": 1529.9,
+          "delta": 8.84,
+          "expected": 0.5581,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561199066952713",
+          "name": "Nomad",
+          "before": 1419.66,
+          "after": 1410.82,
+          "delta": -8.84,
+          "expected": 0.4419,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1629.97,
+        "t2_thug_mean": 1690.83,
+        "diff": -60.86,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1475,
+      "date": "2026-11-22",
+      "map": "Twin Peaks",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198088036138",
+          "name": "dd",
+          "before": 1567.36,
+          "after": 1570.51,
+          "delta": 3.15,
+          "expected": 0.8424,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1345.08,
+          "after": 1341.93,
+          "delta": -3.15,
+          "expected": 0.1576,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1721.1,
+        "t2_thug_mean": 1652.23,
+        "diff": 68.86,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1476,
+      "date": "2026-11-23",
+      "map": "Aztec",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1517.67,
+          "after": 1512.99,
+          "delta": -4.68,
+          "expected": 0.2339,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561199732480793",
+          "name": "Monkey",
+          "before": 1458.12,
+          "after": 1462.8,
+          "delta": 4.68,
+          "expected": 0.7661,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1553.47,
+        "t2_thug_mean": 1819.1,
+        "diff": -265.62,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1477,
+      "date": "2026-11-27",
+      "map": "Overlook",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198136459671",
+          "name": "Darkvale",
+          "before": 1286.69,
+          "after": 1280.61,
+          "delta": -6.08,
+          "expected": 0.304,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561199066952713",
+          "name": "Nomad",
+          "before": 1410.82,
+          "after": 1416.9,
+          "delta": 6.08,
+          "expected": 0.696,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1543.56,
+        "t2_thug_mean": 1563.35,
+        "diff": -19.79,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1478,
+      "date": "2026-11-27",
+      "map": "Mojave",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561197974548434",
+          "name": "VTrider",
+          "before": 1665.19,
+          "after": 1651.78,
+          "delta": -13.41,
+          "expected": 0.6705,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198068133931",
+          "name": "econchump",
+          "before": 1529.9,
+          "after": 1543.31,
+          "delta": 13.41,
+          "expected": 0.3295,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1599.1,
+        "t2_thug_mean": 1610.99,
+        "diff": -11.9,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1479,
+      "date": "2026-11-27",
+      "map": "Terron",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561197974548434",
+          "name": "VTrider",
+          "before": 1651.78,
+          "after": 1638.38,
+          "delta": -13.4,
+          "expected": 0.6698,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198068133931",
+          "name": "econchump",
+          "before": 1543.31,
+          "after": 1556.71,
+          "delta": 13.4,
+          "expected": 0.3302,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1665.68,
+        "t2_thug_mean": 1651.3,
+        "diff": 14.38,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
       }
     }
   ]

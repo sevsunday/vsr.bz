@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "provenance": {
     "provider": "F9bomber",
     "url": "https://f9bomber.com",
@@ -8,7 +8,14 @@
     "imported_at": "2026-09-17T07:10:42Z",
     "importer": "scripts/import_f9_ledger.py",
     "amended_at": "2026-11-08T08:01:46Z",
-    "amendment": "2026-11-08: duration floor removed; rows 896, 1066, 1069 added from the same sheet, every other field as imported"
+    "amendment": "2026-11-08: duration floor removed; rows 896, 1066, 1069 added from the same sheet, every other field as imported",
+    "feed": {
+      "url": "https://bz2stats.us/data/data.json",
+      "page": "https://bz2stats.us/pages/vsr.html",
+      "section": "vsr",
+      "sha256": "cf8643b1a0216699310e748884f78ad8d0764ad6593ac08af9f0c7405fafd8a6",
+      "game_count": 1478
+    }
   },
   "funnel": {
     "FINAL": 509,
@@ -27762,6 +27769,1979 @@
         "1": "ISDF",
         "2": "Scion"
       }
+    },
+    {
+      "row": 1331,
+      "date": "2026-09-18",
+      "map_title": "Vegan",
+      "map_key": "vsrvegan",
+      "size": "3v3",
+      "duration_sec": 880,
+      "commanders": {
+        "1": {
+          "name": "Vivify",
+          "steam64": "76561198345909972"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "09.18.26/Vegan"
+    },
+    {
+      "row": 1354,
+      "date": "2026-10-02",
+      "map_title": "Insula",
+      "map_key": "vsrinsula",
+      "size": "3v3",
+      "duration_sec": 868,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Muffin",
+          "steam64": "76561198088149233"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Cloaket",
+            "steam64": "76561198025032941"
+          },
+          {
+            "name": "Econchump",
+            "steam64": "76561198068133931"
+          }
+        ],
+        "2": [
+          {
+            "name": "Maverick",
+            "steam64": "76561198825563594"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "10.02.26/Insula"
+    },
+    {
+      "row": 1378,
+      "date": "2026-10-16",
+      "map_title": "Mesa",
+      "map_key": "stmesavsr",
+      "size": "5v5",
+      "duration_sec": 1305,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "Vivify",
+          "steam64": "76561198345909972"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "Lamper",
+            "steam64": "76561198825004088"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "Scion",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "10.16.26/Mesa"
+    },
+    {
+      "row": 1379,
+      "date": "2026-10-16",
+      "map_title": "Hound",
+      "map_key": "shound",
+      "size": "5v5",
+      "duration_sec": 436,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "Vivify",
+          "steam64": "76561198345909972"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "Cyber",
+            "steam64": "76561198824607769"
+          },
+          {
+            "name": "Lamper",
+            "steam64": "76561198825004088"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "Scion",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "10.16.26/Hound"
+    },
+    {
+      "row": 1380,
+      "date": "2026-10-16",
+      "map_title": "Remnant",
+      "map_key": "vsrremnant",
+      "size": "5v5",
+      "duration_sec": 807,
+      "commanders": {
+        "1": {
+          "name": "Cyber",
+          "steam64": "76561198824607769"
+        },
+        "2": {
+          "name": "Vivify",
+          "steam64": "76561198345909972"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          },
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233"
+          }
+        ],
+        "2": [
+          {
+            "name": "Lamper",
+            "steam64": "76561198825004088"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "10.16.26/Remnant"
+    },
+    {
+      "row": 1400,
+      "date": "2026-10-27",
+      "map_title": "Wasteland (Aegeis)",
+      "map_key": null,
+      "size": "3v3",
+      "duration_sec": 817,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "HappyOtter",
+          "steam64": "76561198064801924"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "The Wanderer",
+            "steam64": "76561198169179560"
+          }
+        ],
+        "2": [
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "Hadean",
+        "2": "Scion"
+      },
+      "source": "feed",
+      "key": "10.27.26/Wasteland (Aegeis)"
+    },
+    {
+      "row": 1401,
+      "date": "2026-10-30",
+      "map_title": "Island of V8",
+      "map_key": "vsrv8",
+      "size": "3v3",
+      "duration_sec": 384,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "HappyOtter",
+          "steam64": "76561198064801924"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Bylarge",
+            "steam64": "76561198834945971"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "Hadean",
+        "2": "Scion"
+      },
+      "source": "feed",
+      "key": "10.30.26/Island of V8"
+    },
+    {
+      "row": 1402,
+      "date": "2026-10-30",
+      "map_title": "Overlook",
+      "map_key": "vsroverlook",
+      "size": "3v3",
+      "duration_sec": 976,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "HappyOtter",
+          "steam64": "76561198064801924"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Bylarge",
+            "steam64": "76561198834945971"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "Hadean",
+        "2": "Scion"
+      },
+      "source": "feed",
+      "key": "10.30.26/Overlook"
+    },
+    {
+      "row": 1404,
+      "date": "2026-11-01",
+      "map_title": "Strategy Arena",
+      "map_key": "starena",
+      "size": "3v3",
+      "duration_sec": 1220,
+      "commanders": {
+        "1": {
+          "name": "Muffin",
+          "steam64": "76561198088149233"
+        },
+        "2": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Xohm",
+            "steam64": "76561198846500539"
+          }
+        ],
+        "2": [
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "Hadean",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.01.26/Strategy Arena"
+    },
+    {
+      "row": 1405,
+      "date": "2026-11-01",
+      "map_title": "Remnant",
+      "map_key": "vsrremnant",
+      "size": "5v5",
+      "duration_sec": 1102,
+      "commanders": {
+        "1": {
+          "name": "Muffin",
+          "steam64": "76561198088149233"
+        },
+        "2": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ],
+        "2": [
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773"
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491"
+          },
+          {
+            "name": "Xohm",
+            "steam64": "76561198846500539"
+          },
+          {
+            "name": "Monkey",
+            "steam64": "76561199732480793"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.01.26/Remnant"
+    },
+    {
+      "row": 1406,
+      "date": "2026-11-01",
+      "map_title": "Ravine",
+      "map_key": "vsrravine",
+      "size": "5v5",
+      "duration_sec": 677,
+      "commanders": {
+        "1": {
+          "name": "Certified Bad Guy",
+          "steam64": "76561198284800778"
+        },
+        "2": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Xohm",
+            "steam64": "76561198846500539"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "Sev",
+            "steam64": "76561199653748651"
+          }
+        ],
+        "2": [
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773"
+          },
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233"
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.01.26/Ravine"
+    },
+    {
+      "row": 1407,
+      "date": "2026-11-01",
+      "map_title": "Ravine",
+      "map_key": "vsrravine",
+      "size": "5v5",
+      "duration_sec": 844,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Certified Bad Guy",
+          "steam64": "76561198284800778"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Xohm",
+            "steam64": "76561198846500539"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "Sev",
+            "steam64": "76561199653748651"
+          }
+        ],
+        "2": [
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773"
+          },
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233"
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.01.26/Ravine_1"
+    },
+    {
+      "row": 1408,
+      "date": "2026-11-01",
+      "map_title": "Nigeria",
+      "map_key": "vsrnigeria",
+      "size": "4v4",
+      "duration_sec": 980,
+      "commanders": {
+        "1": {
+          "name": "Xohm",
+          "steam64": "76561198846500539"
+        },
+        "2": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491"
+          }
+        ],
+        "2": [
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.01.26/Nigeria"
+    },
+    {
+      "row": 1409,
+      "date": "2026-11-01",
+      "map_title": "Rectal",
+      "map_key": "vsrrectal",
+      "size": "5v5",
+      "duration_sec": 957,
+      "commanders": {
+        "1": {
+          "name": "M.S",
+          "steam64": "76561198820311491"
+        },
+        "2": {
+          "name": "VTrider",
+          "steam64": "76561197974548434"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "Monkey",
+            "steam64": "76561199732480793"
+          },
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233"
+          },
+          {
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778"
+          }
+        ],
+        "2": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Cloaket",
+            "steam64": "76561198025032941"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "Scion"
+      },
+      "source": "feed",
+      "key": "11.01.26/Rectal"
+    },
+    {
+      "row": 1410,
+      "date": "2026-11-03",
+      "map_title": "Strategy Arena",
+      "map_key": "starena",
+      "size": "5v5",
+      "duration_sec": 329,
+      "commanders": {
+        "1": {
+          "name": "Sev",
+          "steam64": "76561199653748651"
+        },
+        "2": {
+          "name": "Xohm",
+          "steam64": "76561198846500539"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Cloaket",
+            "steam64": "76561198025032941"
+          }
+        ],
+        "2": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Econchump",
+            "steam64": "76561198068133931"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "Hadean",
+        "2": "Scion"
+      },
+      "source": "feed",
+      "key": "11.03.26/Strategy Arena"
+    },
+    {
+      "row": 1411,
+      "date": "2026-11-03",
+      "map_title": "Red Slope",
+      "map_key": "stredslopevsr",
+      "size": "5v5",
+      "duration_sec": 351,
+      "commanders": {
+        "1": {
+          "name": "Sev",
+          "steam64": "76561199653748651"
+        },
+        "2": {
+          "name": "Xohm",
+          "steam64": "76561198846500539"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Cloaket",
+            "steam64": "76561198025032941"
+          }
+        ],
+        "2": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Econchump",
+            "steam64": "76561198068133931"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "Hadean",
+        "2": "Scion"
+      },
+      "source": "feed",
+      "key": "11.03.26/Red Slope"
+    },
+    {
+      "row": 1419,
+      "date": "2026-11-04",
+      "map_title": "Quarry",
+      "map_key": "vsrquarry2",
+      "size": "3v3",
+      "duration_sec": 2226,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "PhoebeSnowDLW",
+          "steam64": "76561198074708788"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.04.26/Quarry"
+    },
+    {
+      "row": 1431,
+      "date": "2026-11-10",
+      "map_title": "Red Slope",
+      "map_key": "stredslopevsr",
+      "size": "3v3",
+      "duration_sec": 727,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "Darkvale",
+          "steam64": "76561198136459671"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          }
+        ],
+        "2": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "The Wanderer",
+            "steam64": "76561198169179560"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "Hadean",
+        "2": "Scion"
+      },
+      "source": "feed",
+      "key": "11.10.26/Red Slope"
+    },
+    {
+      "row": 1440,
+      "date": "2026-11-11",
+      "map_title": "Rapemas",
+      "map_key": "vsrrapemas",
+      "size": "3v3",
+      "duration_sec": 1254,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773"
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491"
+          }
+        ],
+        "2": [
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "Cloaket",
+            "steam64": "76561198025032941"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.11.26/Rapemas"
+    },
+    {
+      "row": 1442,
+      "date": "2026-11-11",
+      "map_title": "Egypt",
+      "map_key": "vsregypt",
+      "size": "4v4",
+      "duration_sec": 1060,
+      "commanders": {
+        "1": {
+          "name": "Darkvale",
+          "steam64": "76561198136459671"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Bylarge",
+            "steam64": "76561198834945971"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ],
+        "2": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          },
+          {
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.11.26/Egypt"
+    },
+    {
+      "row": 1443,
+      "date": "2026-11-11",
+      "map_title": "Haven",
+      "map_key": "havenvsr",
+      "size": "3v3",
+      "duration_sec": 4637,
+      "commanders": {
+        "1": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        },
+        "2": {
+          "name": "Darkvale",
+          "steam64": "76561198136459671"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482"
+          }
+        ],
+        "2": [
+          {
+            "name": "Bylarge",
+            "steam64": "76561198834945971"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "Scion",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.11.26/Haven"
+    },
+    {
+      "row": 1455,
+      "date": "2026-11-15",
+      "map_title": "Forgotten",
+      "map_key": "vsrforgot",
+      "size": "3v3",
+      "duration_sec": 1308,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.15.26/Forgotten"
+    },
+    {
+      "row": 1463,
+      "date": "2026-11-19",
+      "map_title": "Quagmire",
+      "map_key": "stquagmirevsr",
+      "size": "5v5",
+      "duration_sec": 443,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "DD",
+            "steam64": "76561198088036138"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ],
+        "2": [
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.19.26/Quagmire"
+    },
+    {
+      "row": 1464,
+      "date": "2026-11-19",
+      "map_title": "Throbbing Gristle",
+      "map_key": "vsrthrob",
+      "size": "5v5",
+      "duration_sec": 113,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "DD",
+            "steam64": "76561198088036138"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ],
+        "2": [
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.19.26/Throbbing Gristle"
+    },
+    {
+      "row": 1465,
+      "date": "2026-11-19",
+      "map_title": "Mojave",
+      "map_key": "vsrmojave",
+      "size": "5v5",
+      "duration_sec": 155,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "DD",
+            "steam64": "76561198088036138"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ],
+        "2": [
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.19.26/Mojave"
+    },
+    {
+      "row": 1466,
+      "date": "2026-11-19",
+      "map_title": "Mojave",
+      "map_key": "vsrmojave",
+      "size": "5v5",
+      "duration_sec": 728,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "DD",
+            "steam64": "76561198088036138"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.19.26/Mojave_1"
+    },
+    {
+      "row": 1467,
+      "date": "2026-11-19",
+      "map_title": "Haven",
+      "map_key": "havenvsr",
+      "size": "5v5",
+      "duration_sec": 1125,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "DD",
+            "steam64": "76561198088036138"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          }
+        ],
+        "2": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "Hadean",
+        "2": "Scion"
+      },
+      "source": "feed",
+      "key": "11.19.26/Haven"
+    },
+    {
+      "row": 1468,
+      "date": "2026-11-19",
+      "map_title": "Quagmire",
+      "map_key": "stquagmirevsr",
+      "size": "5v5",
+      "duration_sec": 621,
+      "commanders": {
+        "1": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.19.26/Quagmire_1"
+    },
+    {
+      "row": 1470,
+      "date": "2026-11-20",
+      "map_title": "Europa Night",
+      "map_key": "vsreuronig",
+      "size": "4v4",
+      "duration_sec": 904,
+      "commanders": {
+        "1": {
+          "name": "Econchump",
+          "steam64": "76561198068133931"
+        },
+        "2": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Sev",
+            "steam64": "76561199653748651"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Monkey",
+            "steam64": "76561199732480793"
+          }
+        ],
+        "2": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.20.26/Europa Night"
+    },
+    {
+      "row": 1471,
+      "date": "2026-11-21",
+      "map_title": "Remnant",
+      "map_key": "vsrremnant",
+      "size": "5v5",
+      "duration_sec": 501,
+      "commanders": {
+        "1": {
+          "name": "Econchump",
+          "steam64": "76561198068133931"
+        },
+        "2": {
+          "name": "Nomad",
+          "steam64": "76561199066952713"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "DD",
+            "steam64": "76561198088036138"
+          },
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          }
+        ],
+        "2": [
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.21.26/Remnant"
+    },
+    {
+      "row": 1475,
+      "date": "2026-11-22",
+      "map_title": "Twin Peaks",
+      "map_key": "vsrtwinpeaks",
+      "size": "4v4",
+      "duration_sec": 1173,
+      "commanders": {
+        "1": {
+          "name": "DD",
+          "steam64": "76561198088036138"
+        },
+        "2": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "The Wanderer",
+            "steam64": "76561198169179560"
+          }
+        ],
+        "2": [
+          {
+            "name": "Sev",
+            "steam64": "76561199653748651"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.22.26/Twin Peaks"
+    },
+    {
+      "row": 1476,
+      "date": "2026-11-23",
+      "map_title": "Aztec",
+      "map_key": "staztecvsr",
+      "size": "3v3",
+      "duration_sec": 1026,
+      "commanders": {
+        "1": {
+          "name": "Muerte",
+          "steam64": "76561198005099553"
+        },
+        "2": {
+          "name": "Monkey",
+          "steam64": "76561199732480793"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "Hadean",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.23.26/Aztec"
+    },
+    {
+      "row": 1477,
+      "date": "2026-11-27",
+      "map_title": "Overlook",
+      "map_key": "vsroverlook",
+      "size": "5v5",
+      "duration_sec": 4403,
+      "commanders": {
+        "1": {
+          "name": "Darkvale",
+          "steam64": "76561198136459671"
+        },
+        "2": {
+          "name": "Nomad",
+          "steam64": "76561199066952713"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649"
+          },
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "Econchump",
+            "steam64": "76561198068133931"
+          }
+        ],
+        "2": [
+          {
+            "name": "Bylarge",
+            "steam64": "76561198834945971"
+          },
+          {
+            "name": "Herp McDerperson",
+            "steam64": "76561197962996353"
+          },
+          {
+            "name": "F9mama",
+            "steam64": "76561198819202598"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "Scion",
+        "2": "Hadean"
+      },
+      "source": "feed",
+      "key": "11.27.26/Overlook"
+    },
+    {
+      "row": 1478,
+      "date": "2026-11-27",
+      "map_title": "Mojave",
+      "map_key": "vsrmojave",
+      "size": "5v5",
+      "duration_sec": 945,
+      "commanders": {
+        "1": {
+          "name": "VTrider",
+          "steam64": "76561197974548434"
+        },
+        "2": {
+          "name": "Econchump",
+          "steam64": "76561198068133931"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Herp McDerperson",
+            "steam64": "76561197962996353"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          },
+          {
+            "name": "F9mama",
+            "steam64": "76561198819202598"
+          }
+        ],
+        "2": [
+          {
+            "name": "Bylarge",
+            "steam64": "76561198834945971"
+          },
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "Scion",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.27.26/Mojave"
+    },
+    {
+      "row": 1479,
+      "date": "2026-11-27",
+      "map_title": "Terron",
+      "map_key": "vsrterron",
+      "size": "4v4",
+      "duration_sec": 1525,
+      "commanders": {
+        "1": {
+          "name": "VTrider",
+          "steam64": "76561197974548434"
+        },
+        "2": {
+          "name": "Econchump",
+          "steam64": "76561198068133931"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Xohm",
+            "steam64": "76561198846500539"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          }
+        ],
+        "2": [
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "Scion",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.27.26/Terron"
     }
   ],
   "overlaps": [
@@ -28444,6 +30424,1227 @@
       "f9_winner_name": "F9bomber",
       "our_team": 1,
       "our_decided_by_at_import": "clean_win"
+    },
+    {
+      "f9_row": 1311,
+      "match_id": "2026-09-11T02-04-43",
+      "jaccard": 1.0,
+      "duration_gap_sec": 5.2,
+      "f9_winner_name": "Lithium",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.10.26/Mojave"
+    },
+    {
+      "f9_row": 1312,
+      "match_id": "2026-09-11T02-17-19",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Lithium",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.10.26/Excavation"
+    },
+    {
+      "f9_row": 1313,
+      "match_id": "2026-09-11T02-45-52",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Muffin",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.10.26/Oasis"
+    },
+    {
+      "f9_row": 1314,
+      "match_id": "2026-09-11T03-17-55",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.5,
+      "f9_winner_name": "Lithium",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.10.26/Aussault"
+    },
+    {
+      "f9_row": 1315,
+      "match_id": "2026-09-11T03-45-55",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Lithium",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.10.26/Consciousness"
+    },
+    {
+      "f9_row": 1316,
+      "match_id": "2026-09-13T01-32-32",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Domakus",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.12.26/Wales"
+    },
+    {
+      "f9_row": 1317,
+      "match_id": "2026-09-13T01-59-09",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Muffin",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.12.26/Plaza"
+    },
+    {
+      "f9_row": 1318,
+      "match_id": "2026-09-13T02-32-33",
+      "jaccard": 0.889,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Sev",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.12.26/Egypt"
+    },
+    {
+      "f9_row": 1319,
+      "match_id": "2026-09-13T03-28-46",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Domakus",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.12.26/Titan"
+    },
+    {
+      "f9_row": 1320,
+      "match_id": "2026-09-13T04-05-29",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.6,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.12.26/Reflex"
+    },
+    {
+      "f9_row": 1321,
+      "match_id": "2026-09-14T01-01-16",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "VTrider",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.13.26/Overlook"
+    },
+    {
+      "f9_row": 1322,
+      "match_id": "2026-09-14T01-13-54",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Domakus",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.13.26/Insula"
+    },
+    {
+      "f9_row": 1323,
+      "match_id": "2026-09-14T04-15-16",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.7,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.13.26/Aussault"
+    },
+    {
+      "f9_row": 1324,
+      "match_id": "2026-09-14T04-40-07",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Lithium",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.13.26/Ancient Hills"
+    },
+    {
+      "f9_row": 1325,
+      "match_id": "2026-09-17T02-51-37",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.3,
+      "f9_winner_name": "VTrider",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.16.26/Quarry"
+    },
+    {
+      "f9_row": 1326,
+      "match_id": "2026-09-17T03-08-26",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "VTrider",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.16.26/Red Slope"
+    },
+    {
+      "f9_row": 1327,
+      "match_id": "2026-09-17T03-54-17",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.5,
+      "f9_winner_name": "F9bomber",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.16.26/Giza"
+    },
+    {
+      "f9_row": 1328,
+      "match_id": "2026-09-17T04-15-55",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.4,
+      "f9_winner_name": "F9bomber",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.16.26/Mojave"
+    },
+    {
+      "f9_row": 1329,
+      "match_id": "2026-09-17T04-43-53",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.4,
+      "f9_winner_name": "F9bomber",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.16.26/Reflex"
+    },
+    {
+      "f9_row": 1332,
+      "match_id": "2026-09-19T05-15-50",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Vivify",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.18.26/Sahara"
+    },
+    {
+      "f9_row": 1333,
+      "match_id": "2026-09-19T05-27-47",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Muerte",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.18.26/Terron"
+    },
+    {
+      "f9_row": 1334,
+      "match_id": "2026-09-19T05-59-05",
+      "jaccard": 1.0,
+      "duration_gap_sec": 9.1,
+      "f9_winner_name": "Muerte",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.18.26/Europa Night"
+    },
+    {
+      "f9_row": 1335,
+      "match_id": "2026-09-20T02-40-02",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Cloaket",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.19.26/Overlook"
+    },
+    {
+      "f9_row": 1336,
+      "match_id": "2026-09-20T03-09-09",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Nomad",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.19.26/Excavation"
+    },
+    {
+      "f9_row": 1337,
+      "match_id": "2026-09-21T04-45-58",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Vivify",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.20.26/Strategy Arena"
+    },
+    {
+      "f9_row": 1338,
+      "match_id": "2026-09-21T05-16-10",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.4,
+      "f9_winner_name": "Vivify",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.20.26/Throbbing Gristle"
+    },
+    {
+      "f9_row": 1339,
+      "match_id": "2026-09-26T03-20-52",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "Cloaket",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.25.26/Lunar"
+    },
+    {
+      "f9_row": 1340,
+      "match_id": "2026-09-26T03-52-04",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.6,
+      "f9_winner_name": "Muffin",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.25.26/Giza"
+    },
+    {
+      "f9_row": 1341,
+      "match_id": "2026-09-26T04-36-13",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.4,
+      "f9_winner_name": "Muffin",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.25.26/Domain"
+    },
+    {
+      "f9_row": 1344,
+      "match_id": "2026-09-28T02-40-35",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.8,
+      "f9_winner_name": "Darkvale",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "09.27.26/Overlook"
+    },
+    {
+      "f9_row": 1345,
+      "match_id": "2026-10-02T02-32-46",
+      "jaccard": 0.889,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Darkvale",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.01.26/Mojave"
+    },
+    {
+      "f9_row": 1346,
+      "match_id": "2026-10-02T03-31-33",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.4,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.01.26/Jade Green"
+    },
+    {
+      "f9_row": 1347,
+      "match_id": "2026-10-02T03-53-23",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.5,
+      "f9_winner_name": "Cloaket",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.01.26/Quagmire"
+    },
+    {
+      "f9_row": 1348,
+      "match_id": "2026-10-02T04-09-57",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.01.26/Remnant"
+    },
+    {
+      "f9_row": 1349,
+      "match_id": "2026-10-03T02-12-12",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.02.26/Cracked"
+    },
+    {
+      "f9_row": 1350,
+      "match_id": "2026-10-03T03-47-33",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Darkvale",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.02.26/Strategy Arena"
+    },
+    {
+      "f9_row": 1351,
+      "match_id": "2026-10-03T04-58-17",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.1,
+      "f9_winner_name": "Econchump",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.02.26/Lunix"
+    },
+    {
+      "f9_row": 1352,
+      "match_id": "2026-10-03T05-24-16",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.9,
+      "f9_winner_name": "Maverick",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.02.26/Terron"
+    },
+    {
+      "f9_row": 1355,
+      "match_id": "2026-10-07T01-47-04",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.6,
+      "f9_winner_name": "Cloaket",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.06.26/Forgotten"
+    },
+    {
+      "f9_row": 1356,
+      "match_id": "2026-10-07T01-58-30",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Muerte",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.06.26/Plaza"
+    },
+    {
+      "f9_row": 1357,
+      "match_id": "2026-10-07T02-24-43",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Cloaket",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.06.26/Vortex"
+    },
+    {
+      "f9_row": 1358,
+      "match_id": "2026-10-07T02-41-33",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Cloaket",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.06.26/Remnant"
+    },
+    {
+      "f9_row": 1359,
+      "match_id": "2026-10-07T02-59-21",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Muerte",
+      "our_team": 1,
+      "our_decided_by_at_import": "adjudicated",
+      "source": "feed",
+      "key": "10.06.26/Egypt"
+    },
+    {
+      "f9_row": 1360,
+      "match_id": "2026-10-07T03-16-57",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.06.26/Ebola"
+    },
+    {
+      "f9_row": 1361,
+      "match_id": "2026-10-12T03-53-24",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.4,
+      "f9_winner_name": "Judgeguns",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.11.26/Domain"
+    },
+    {
+      "f9_row": 1362,
+      "match_id": "2026-10-12T04-16-51",
+      "jaccard": 0.889,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Judgeguns",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.11.26/Domain_1"
+    },
+    {
+      "f9_row": 1363,
+      "match_id": "2026-10-12T04-40-11",
+      "jaccard": 0.8,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "VTrider",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.11.26/Excavation"
+    },
+    {
+      "f9_row": 1364,
+      "match_id": "2026-10-12T04-55-51",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Cloaket",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.11.26/Excavation_1"
+    },
+    {
+      "f9_row": 1366,
+      "match_id": "2026-10-12T05-38-58",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.6,
+      "f9_winner_name": "Muerte",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.11.26/Rectal"
+    },
+    {
+      "f9_row": 1367,
+      "match_id": "2026-10-13T02-31-33",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.12.26/Bowl"
+    },
+    {
+      "f9_row": 1368,
+      "match_id": "2026-10-13T02-48-06",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.12.26/Bowl_1"
+    },
+    {
+      "f9_row": 1371,
+      "match_id": "2026-10-16T02-25-09",
+      "jaccard": 1.0,
+      "duration_gap_sec": 8.4,
+      "f9_winner_name": "Sev",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.15.26/Throbbing Gristle"
+    },
+    {
+      "f9_row": 1372,
+      "match_id": "2026-10-16T03-40-03",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "Sev",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.15.26/Remnant"
+    },
+    {
+      "f9_row": 1373,
+      "match_id": "2026-10-16T04-47-52",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.8,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.15.26/Consciousness"
+    },
+    {
+      "f9_row": 1374,
+      "match_id": "2026-10-16T05-02-27",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.9,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.15.26/Vegan"
+    },
+    {
+      "f9_row": 1375,
+      "match_id": "2026-10-16T05-15-23",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.6,
+      "f9_winner_name": "F9bomber",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.15.26/Titan"
+    },
+    {
+      "f9_row": 1376,
+      "match_id": "2026-10-17T03-09-08",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Vivify",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.16.26/Phoenix"
+    },
+    {
+      "f9_row": 1377,
+      "match_id": "2026-10-17T03-29-08",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.4,
+      "f9_winner_name": "Vivify",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.16.26/Magma"
+    },
+    {
+      "f9_row": 1381,
+      "match_id": "2026-10-18T03-16-08",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.9,
+      "f9_winner_name": "Domakus",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.17.26/Rectal"
+    },
+    {
+      "f9_row": 1382,
+      "match_id": "2026-10-18T03-42-48",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.3,
+      "f9_winner_name": "Domakus",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.17.26/Aussault"
+    },
+    {
+      "f9_row": 1383,
+      "match_id": "2026-10-18T04-19-43",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Cloaket",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.17.26/Abuse"
+    },
+    {
+      "f9_row": 1384,
+      "match_id": "2026-10-18T05-08-13",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "VTrider",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.17.26/DuneNight"
+    },
+    {
+      "f9_row": 1385,
+      "match_id": "2026-10-21T03-36-31",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.20.26/Finland Daylight"
+    },
+    {
+      "f9_row": 1386,
+      "match_id": "2026-10-21T03-58-35",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.5,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.20.26/Finland Daylight_1"
+    },
+    {
+      "f9_row": 1388,
+      "match_id": "2026-10-23T03-08-39",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.22.26/Vegan"
+    },
+    {
+      "f9_row": 1389,
+      "match_id": "2026-10-24T03-30-09",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.5,
+      "f9_winner_name": "Cloaket",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.23.26/Reflex"
+    },
+    {
+      "f9_row": 1390,
+      "match_id": "2026-10-24T03-42-46",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Sev",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.23.26/Excavation"
+    },
+    {
+      "f9_row": 1391,
+      "match_id": "2026-10-24T03-49-10",
+      "jaccard": 0.889,
+      "duration_gap_sec": 0.7,
+      "f9_winner_name": "Sev",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.23.26/Excavation_1"
+    },
+    {
+      "f9_row": 1392,
+      "match_id": "2026-10-24T04-12-59",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.5,
+      "f9_winner_name": "Sev",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.23.26/Moonshroud"
+    },
+    {
+      "f9_row": 1393,
+      "match_id": "2026-10-24T04-41-39",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Sev",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.23.26/Fort 12C"
+    },
+    {
+      "f9_row": 1395,
+      "match_id": "2026-10-24T20-13-52",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Cloaket",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.24.26/Garden"
+    },
+    {
+      "f9_row": 1396,
+      "match_id": "2026-10-26T00-53-54",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.4,
+      "f9_winner_name": "VTrider",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.25.26/Haven"
+    },
+    {
+      "f9_row": 1397,
+      "match_id": "2026-10-26T01-00-00",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "VTrider",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.25.26/Haven_1"
+    },
+    {
+      "f9_row": 1398,
+      "match_id": "2026-10-28T03-42-51",
+      "jaccard": 1.0,
+      "duration_gap_sec": 10.0,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.27.26/Trench"
+    },
+    {
+      "f9_row": 1403,
+      "match_id": "2026-10-31T05-45-43",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "VTrider",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "10.30.26/Scammed"
+    },
+    {
+      "f9_row": 1412,
+      "match_id": "2026-11-04T04-13-06",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.5,
+      "f9_winner_name": "Xohm",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.03.26/Ravine"
+    },
+    {
+      "f9_row": 1413,
+      "match_id": "2026-11-04T04-20-24",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Xohm",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.03.26/Reflex"
+    },
+    {
+      "f9_row": 1415,
+      "match_id": "2026-11-04T04-52-47",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.03.26/Oldboy"
+    },
+    {
+      "f9_row": 1416,
+      "match_id": "2026-11-04T05-05-09",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "Sev",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.03.26/Murky"
+    },
+    {
+      "f9_row": 1417,
+      "match_id": "2026-11-04T05-31-39",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.03.26/Giza"
+    },
+    {
+      "f9_row": 1422,
+      "match_id": "2026-11-07T05-02-39",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Certified Bad Guy",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.06.26/Dream"
+    },
+    {
+      "f9_row": 1423,
+      "match_id": "2026-11-07T05-45-58",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.06.26/Excavation"
+    },
+    {
+      "f9_row": 1424,
+      "match_id": "2026-11-07T06-05-29",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "F9bomber",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.06.26/Excavation_1"
+    },
+    {
+      "f9_row": 1425,
+      "match_id": "2026-11-07T06-27-07",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "F9bomber",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.06.26/Oasis"
+    },
+    {
+      "f9_row": 1426,
+      "match_id": "2026-11-08T02-47-50",
+      "jaccard": 0.8,
+      "duration_gap_sec": 0.6,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.07.26/Oxide"
+    },
+    {
+      "f9_row": 1427,
+      "match_id": "2026-11-08T03-13-30",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.6,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.07.26/Strategy Arena"
+    },
+    {
+      "f9_row": 1428,
+      "match_id": "2026-11-08T03-43-27",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Certified Bad Guy",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.07.26/Egypt"
+    },
+    {
+      "f9_row": 1429,
+      "match_id": "2026-11-08T03-54-28",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Certified Bad Guy",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.07.26/Oasis"
+    },
+    {
+      "f9_row": 1430,
+      "match_id": "2026-11-08T04-22-45",
+      "jaccard": 1.0,
+      "duration_gap_sec": 1.7,
+      "f9_winner_name": "Sev",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.07.26/Mojave"
+    },
+    {
+      "f9_row": 1432,
+      "match_id": "2026-11-11T03-36-42",
+      "jaccard": 1.0,
+      "duration_gap_sec": 1.8,
+      "f9_winner_name": "Darkvale",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.10.26/Scammed"
+    },
+    {
+      "f9_row": 1433,
+      "match_id": "2026-11-11T04-02-17",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.6,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.10.26/Strategy Arena"
+    },
+    {
+      "f9_row": 1434,
+      "match_id": "2026-11-11T04-22-07",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.4,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.10.26/Remnant"
+    },
+    {
+      "f9_row": 1435,
+      "match_id": "2026-11-11T05-05-00",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "VTrider",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.10.26/Fort 12C"
+    },
+    {
+      "f9_row": 1444,
+      "match_id": "2026-11-14T03-16-51",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Sev",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Stack"
+    },
+    {
+      "f9_row": 1445,
+      "match_id": "2026-11-14T03-30-55",
+      "jaccard": 1.0,
+      "duration_gap_sec": 5.0,
+      "f9_winner_name": "Sev",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Vegan"
+    },
+    {
+      "f9_row": 1446,
+      "match_id": "2026-11-14T04-07-54",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Sev",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Overlook"
+    },
+    {
+      "f9_row": 1447,
+      "match_id": "2026-11-14T04-23-22",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Monkey",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Sahara"
+    },
+    {
+      "f9_row": 1448,
+      "match_id": "2026-11-14T04-42-04",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.6,
+      "f9_winner_name": "Cloaket",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Insula"
+    },
+    {
+      "f9_row": 1449,
+      "match_id": "2026-11-14T04-59-03",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Cloaket",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Excavation"
+    },
+    {
+      "f9_row": 1450,
+      "match_id": "2026-11-14T05-16-01",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Muerte",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Ebola"
+    },
+    {
+      "f9_row": 1451,
+      "match_id": "2026-11-14T05-32-52",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "M.S",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Terron"
+    },
+    {
+      "f9_row": 1452,
+      "match_id": "2026-11-14T05-57-22",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "Muerte",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.13.26/Scammed"
+    },
+    {
+      "f9_row": 1453,
+      "match_id": "2026-11-15T03-27-25",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.3,
+      "f9_winner_name": "Cloaket",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.14.26/Stack"
+    },
+    {
+      "f9_row": 1454,
+      "match_id": "2026-11-15T04-27-26",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.14.26/Oldboy"
+    },
+    {
+      "f9_row": 1456,
+      "match_id": "2026-11-16T04-19-05",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "Muerte",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.15.26/Hilo Blues"
+    },
+    {
+      "f9_row": 1457,
+      "match_id": "2026-11-16T04-35-57",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.15.26/Insula"
+    },
+    {
+      "f9_row": 1458,
+      "match_id": "2026-11-16T05-13-14",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.2,
+      "f9_winner_name": "DraconisMarch",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.15.26/Jade Green"
+    },
+    {
+      "f9_row": 1459,
+      "match_id": "2026-11-18T04-40-18",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.8,
+      "f9_winner_name": "Muerte",
+      "our_team": 2,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.17.26/XMAS-Overlook"
+    },
+    {
+      "f9_row": 1460,
+      "match_id": "2026-11-18T05-00-15",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.1,
+      "f9_winner_name": "F9bomber",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.17.26/Strategy Arena"
+    },
+    {
+      "f9_row": 1461,
+      "match_id": "2026-11-18T05-20-02",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.5,
+      "f9_winner_name": "Sev",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.17.26/XMAS-Giza"
+    },
+    {
+      "f9_row": 1462,
+      "match_id": "2026-11-18T05-43-51",
+      "jaccard": 1.0,
+      "duration_gap_sec": 0.0,
+      "f9_winner_name": "Darkvale",
+      "our_team": 1,
+      "our_decided_by_at_import": "attested",
+      "source": "feed",
+      "key": "11.17.26/Oasis"
     }
   ],
   "excluded": {
@@ -28456,5 +31657,21 @@
       "rollypolly": 25,
       "systeme": 27
     }
-  }
+  },
+  "feed_funnel": {
+    "FINAL": 35,
+    "g6_pre_overlap": 146,
+    "g7_overlap": 111,
+    "rows_total": 169,
+    "x_late_joiner": 1,
+    "x_no_rosters": 4,
+    "x_nodur": 1,
+    "x_size": 5,
+    "x_uneven": 12,
+    "note_cmdr_in_thugs": 2
+  },
+  "feed_excluded": {
+    "by_name": {}
+  },
+  "held": []
 }

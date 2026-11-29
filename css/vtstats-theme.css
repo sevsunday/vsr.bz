@@ -4703,6 +4703,98 @@ td.vt-col-split {
     color: var(--vt-youtube);
 }
 
+/* "F9" on a recording F9bomber also logged. Games we never recorded carry
+   the .vt-f9-chip provenance marker instead. */
+.vt-f9-tag {
+    display: inline-block;
+    margin-left: 0.3rem;
+    padding: 0 0.3rem;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.58rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--kb-text-muted);
+    border: 1px solid color-mix(in oklab, var(--kb-text-muted) 28%, transparent);
+    border-radius: 999px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.vt-match-picker-card--f9 .vt-match-picker-card-thumb {
+    opacity: 0.85;
+}
+
+/* Community mode: an F9 game has no per-match JSON. Every pane keeps its
+   tab; its own content hides and the .vt-community-pane host shows. */
+.vt-community-pane {
+    display: none;
+}
+
+#dashboard[data-mode="community"] .vt-community-pane {
+    display: block;
+}
+
+#dashboard[data-mode="community"] #match-tab-content > .tab-pane > :not(.vt-community-pane),
+#dashboard[data-mode="community"] #filter-bar,
+#dashboard[data-mode="community"] #info-raw-link,
+#dashboard[data-mode="community"] #match-void-banner {
+    display: none !important;
+}
+
+.vt-community-teams {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .vt-community-teams {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.vt-community-teams .vt-faction-roster {
+    margin-bottom: 0;
+}
+
+.vt-community-read {
+    margin-top: 1.35rem;
+}
+
+/* The greyed "No telemetry for this match" note. */
+.vt-no-telemetry {
+    max-width: 34rem;
+    margin: 1.5rem auto 2rem;
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+    color: var(--kb-text-muted);
+    background: var(--kb-bg-subtle);
+    border: 1px dashed var(--kb-border-subtle);
+    border-radius: 0.75rem;
+}
+
+.vt-no-telemetry-icon {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
+    opacity: 0.7;
+}
+
+.vt-no-telemetry-title {
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+    color: var(--kb-text-secondary);
+}
+
+.vt-no-telemetry-lead {
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+}
+
+.vt-no-telemetry-upload {
+    margin-bottom: 0;
+    font-size: 0.85rem;
+}
+
 .vt-match-picker-you {
     color: var(--kb-primary);
 }
@@ -6129,6 +6221,15 @@ td.vt-col-split {
     vertical-align: middle;
     cursor: default;
     white-space: nowrap;
+}
+
+a.vt-f9-chip {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+a.vt-f9-chip:hover {
+    color: var(--kb-text-primary);
 }
 
 .vt-vtsr-delta-positive { color: var(--kb-success); }

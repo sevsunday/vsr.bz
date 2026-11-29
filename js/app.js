@@ -20,6 +20,10 @@
   // var so a vt-who-change during the first await (before the later
   // lets run) is not a temporal-dead-zone throw.
   var currentData = null;
+  // The open F9bomber game (a community entry from f9_games.json), or null.
+  // Set only while the dashboard is in community mode; currentData is null
+  // then, because an F9 game has no per-match JSON.
+  var communityCurrent = null;
 
   // Registered during parse, before who.js can write a choice.
   document.addEventListener('vt-who-change', () => {
@@ -54,6 +58,7 @@
   const $clearBtn           = document.getElementById('match-picker-clear');
   const $facetDuration      = $filtersBody && $filtersBody.querySelector('[data-facet="duration"]');
   const $facetVod           = $filtersBody && $filtersBody.querySelector('[data-facet="vod"]');
+  const $facetSource        = $filtersBody && $filtersBody.querySelector('[data-facet="source"]');
   // `$facetPlayerCounts` is the checkbox menu for the active player count
   // (manifest[].active_player_count). The toggle button sits beside it.
   const $facetPlayerCounts  = document.getElementById('match-picker-facet-players');
@@ -121,7 +126,11 @@
     // scripts/match_format.py — the same classifier that decides which
     // ladder rates a game. Empty = any.
     formats: [],                    // subset of MATCH_FORMATS
+    // Optional v2 key (no storage-key bump). Recordings vs F9bomber games
+    // we never recorded (data/processed/f9_games.json).
+    source: 'any',                  // 'any' | 'recorded' | 'f9'
   });
+  const PICKER_SOURCES = ['any', 'recorded', 'f9'];
   const MATCH_FORMATS = ['1v1', '2v2', 'team', 'other'];
   const MATCH_FORMAT_LABEL = { '1v1': '1v1', '2v2': '2v2', team: '3+v3+', other: 'Other' };
   // i = ISDF, f = Scion, e = Hadean. Letters on the picker cards are I/S/H.
@@ -229,6 +238,7 @@
         vod:    p.get('vod'),
         fac:    p.get('fac'),
         vs:     p.get('vs'),
+        src:    p.get('src'),
       },
     };
   }
@@ -321,11 +331,15 @@
   function buildShareUrl() {
     const params = new URLSearchParams();
 
-    if (currentData && currentTarget) {
+    if (communityCurrent) {
+      params.set('match', communityCurrent.id);
+    } else if (currentData && currentTarget) {
       params.set('match', currentData.match.id);
     }
 
-    if (filterState.mode === 'team' && filterState.team) {
+    if (communityCurrent) {
+      // An F9 game has no roster rows to filter.
+    } else if (filterState.mode === 'team' && filterState.team) {
       params.set('filter', 'team');
       params.set('team', String(filterState.team));
     } else if (filterState.mode === 'player' && filterState.players.length > 0) {
@@ -354,6 +368,7 @@
       params.set('fac', ps.faction);
       if (ps.factionVs && ps.factionVs !== 'any') params.set('vs', ps.factionVs);
     }
+    if (ps.source && ps.source !== 'any')         params.set('src', ps.source);
 
     const slug = getActiveTabSlug();
     if (slug && slug !== 'overview') params.set('tab', slug);
@@ -400,7 +415,7 @@
   // Picker query keys, in the order buildShareUrl() emits them.
   // `outcome` is retired (the facet was removed) and is deleted on sync
   // so a leftover `?outcome=` from an old link does not stick around.
-  const PICKER_URL_KEYS = ['q', 'dur', 'cnt', 'fmt', 'sub', 'roster', 'mode', 'role', 'sort', 'vod', 'fac', 'vs'];
+  const PICKER_URL_KEYS = ['q', 'dur', 'cnt', 'fmt', 'sub', 'roster', 'mode', 'role', 'sort', 'vod', 'fac', 'vs', 'src'];
 
   // Picker-only URL writer — always fires (unlike `syncUrl()`), but only
   // touches the picker keys. Existing non-picker params (match,
@@ -434,6 +449,7 @@
       cur.set('fac', ps.faction);
       if (ps.factionVs && ps.factionVs !== 'any') cur.set('vs', ps.factionVs);
     }
+    if (ps.source && ps.source !== 'any')         cur.set('src', ps.source);
 
     const qs = paramsToString(cur);
     const next = window.location.pathname + (qs ? '?' + qs : '');
@@ -783,6 +799,79 @@
   // specific-match picker, and the not-found error picker.
   manifest.sort((a, b) => new Date(b.date) - new Date(a.date));
 
+  // F9bomber games we never recorded (data/processed/f9_games.json: the
+  // rated VSR-C duels only). They join the gallery as community entries
+  // shaped like manifest rows; matches.json stays recordings-only, so
+  // `manifest` never holds one. Loaded after boot so it never delays a
+  // match. `f9Matched` maps a row to the recording that superseded it.
+  let communityEntries = [];
+  const communityById = new Map();
+  let f9Matched = {};
+  let f9VideoLinks = {};
+  const communityReady = Promise.all([
+    fetch('data/processed/f9_games.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('data/external/f9_video_links.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
+  ]).then(([games, links]) => {
+    f9VideoLinks = (links && links.links) || {};
+    f9Matched = (games && games.matched) || {};
+    communityEntries = ((games && games.games) || []).map(communityEntryFromGame);
+    communityEntries.forEach(e => communityById.set(e.id, e));
+    return communityEntries;
+  });
+
+  function isCommunity(entry) {
+    return !!(entry && entry.kind === 'f9');
+  }
+
+  // A manifest-shaped row for one F9 game, so the picker's filters, sort
+  // and card builder treat it like a recording. F9 logs the calendar day
+  // only, so it sorts at the end of that day (local time).
+  function communityEntryFromGame(g) {
+    const leaders = {};
+    const factions = {};
+    const players = [];
+    for (const side of ['1', '2']) {
+      const c = (g.commanders && g.commanders[side]) || {};
+      leaders[side] = { name: c.name || '', s64: c.steam64 || null };
+      factions[side] = c.faction ? { code: c.faction, name: FACTION_TITLE[c.faction] || '' } : null;
+      if (c.name) players.push(c.name);
+      ((g.thugs && g.thugs[side]) || []).forEach(t => { if (t && t.name) players.push(t.name); });
+    }
+    const perSide = parseInt(String(g.size || '').split('v')[0], 10) || 0;
+    return {
+      kind: 'f9',
+      id: g.id,
+      file: g.id,
+      row: g.row,
+      game: g,
+      name: g.map_title || 'F9bomber game',
+      map: g.map_key || '',
+      date: `${g.date}T23:59:00`,
+      day: g.date,
+      duration_sec: g.duration_sec || 0,
+      player_count: perSide * 2,
+      active_player_count: perSide * 2,
+      match_format: 'team',
+      submitter: '',
+      team_leaders: leaders,
+      team_factions: factions,
+      winner_team: (g.winner_side === 1 || g.winner_side === 2) ? g.winner_side : null,
+      players,
+      void: false,
+    };
+  }
+
+  function fmtDay(isoDay) {
+    const d = new Date(`${isoDay}T12:00:00`);
+    if (Number.isNaN(d.getTime())) return isoDay || '';
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  // Every card the picker can show: recordings, then F9 games.
+  function pickerEntries() {
+    return communityEntries.length ? manifest.concat(communityEntries) : manifest;
+  }
+
   // Newest match that still counts. Void matches stay in the picker and
   // open via ?match=, but they are not the default landing.
   function newestOpenMatch() {
@@ -826,6 +915,7 @@
   // --- Match picker: build + wire ---
 
   function matchHasVod(entry) {
+    if (isCommunity(entry)) return !!f9VideoLinks[String(entry.row)];
     return !!(entry && window.VTVideoLinks && VTVideoLinks.videosFor(entry.id).length);
   }
 
@@ -966,15 +1056,22 @@
       ? '<i class="bi bi-youtube vt-match-picker-vod" data-bs-toggle="tooltip" data-bs-title="YouTube VOD" aria-label="YouTube VOD"></i>'
       : '';
     const voidChip = entry.void ? '<span class="vt-void-chip">Void</span>' : '';
+    const community = isCommunity(entry);
+    const f9Mark = community
+      ? '<span class="vt-f9-chip" data-bs-toggle="tooltip" data-bs-title="F9bomber logged this game. We have no recording of it." aria-label="Logged by F9bomber">F9bomber</span>'
+      : (entry.f9_row != null
+        ? '<span class="vt-f9-tag" data-bs-toggle="tooltip" data-bs-title="F9bomber logged this game too" aria-label="F9bomber logged this game too">F9</span>'
+        : '');
+    const dateText = community ? fmtDay(entry.day) : fmtDateFull(entry.date);
 
     const href = 'matches/?match=' + encodeURIComponent(entry.id || '');
     return `
-      <a class="vt-match-picker-card" href="${esc(href)}" data-target="${esc(entry.file)}" role="listitem">
+      <a class="vt-match-picker-card${community ? ' vt-match-picker-card--f9' : ''}" href="${esc(href)}" data-target="${esc(entry.file)}" role="listitem">
         ${thumbHtml}
         <div class="vt-match-picker-card-body">
-          <div class="vt-match-picker-card-title"><span class="vt-match-picker-card-name">${esc(entry.name || entry.id)}</span>${vodMark}${voidChip}</div>
+          <div class="vt-match-picker-card-title"><span class="vt-match-picker-card-name">${esc(entry.name || entry.id)}</span>${vodMark}${voidChip}${f9Mark}</div>
           <div class="vt-match-picker-card-facts">
-            <span class="vt-match-picker-card-date">${esc(fmtDateFull(entry.date))}</span>
+            <span class="vt-match-picker-card-date">${esc(dateText)}</span>
             <span class="vt-match-picker-card-meta">${esc(fmtDurationShort(entry.duration_sec))} \u00b7 ${pickerPlayerCount(entry)}p</span>
           </div>
           ${leadersHtml}
@@ -982,25 +1079,30 @@
       </a>`;
   }
 
-  function buildMatchPicker() {
-    if (!$pickerGrid) return;
-    // Newest-first: `manifest` has already been sorted desc-by-date above.
-    $pickerGrid.innerHTML = manifest.map(buildMatchPickerCardHtml).join('');
-    wirePickerMarkTips();
-
-    // Stash a lowercased search blob on each card element. Searched on
-    // every keystroke; cheaper than re-querying DOM.
+  // Stash a lowercased search blob on each card element. Searched on
+  // every keystroke; cheaper than re-querying DOM.
+  function stampCardSearchBlobs(entries) {
+    const byFile = new Map(entries.map(m => [m.file, m]));
     $pickerGrid.querySelectorAll('.vt-match-picker-card').forEach(el => {
-      const entry = manifest.find(m => m.file === el.dataset.target);
+      const entry = byFile.get(el.dataset.target);
       if (!entry) return;
       const l1 = entry.team_leaders && entry.team_leaders['1'] && entry.team_leaders['1'].name;
       const l2 = entry.team_leaders && entry.team_leaders['2'] && entry.team_leaders['2'].name;
       el.dataset.searchBlob = [
         entry.name, entry.map, ...entrySubmitters(entry),
-        fmtDateFull(entry.date),
+        isCommunity(entry) ? fmtDay(entry.day) : fmtDateFull(entry.date),
+        isCommunity(entry) ? 'F9bomber' : '',
         l1, l2,
       ].filter(Boolean).join(' ').toLowerCase();
     });
+  }
+
+  function buildMatchPicker() {
+    if (!$pickerGrid) return;
+    // Newest-first: `manifest` has already been sorted desc-by-date above.
+    $pickerGrid.innerHTML = manifest.map(buildMatchPickerCardHtml).join('');
+    wirePickerMarkTips();
+    stampCardSearchBlobs(manifest);
 
     // Plain left-click stays in this page. Modified clicks and middle-click
     // follow the card's href (matches/?match=<id>) in a new tab.
@@ -1018,7 +1120,7 @@
   function resolveTarget(target) {
     if (target == null || target === '__all__' || target === 'all') return null;
     if (typeof target === 'object') return target;
-    return manifest.find(m => m.file === target) || null;
+    return manifest.find(m => m.file === target) || communityById.get(target) || null;
   }
 
   // Click / activation handler — dismisses the modal, updates the trigger,
@@ -1043,7 +1145,10 @@
     currentTarget = resolved;
 
     let name, sub;
-    if (resolved && typeof resolved === 'object') {
+    if (isCommunity(resolved)) {
+      name = resolved.name;
+      sub = `F9bomber \u00B7 ${fmtDay(resolved.day)}`;
+    } else if (resolved && typeof resolved === 'object') {
       name = resolved.name || resolved.id;
       const rawMap = resolved.map && resolved.map !== resolved.name ? `${resolved.map} \u00B7 ` : '';
       sub = `${rawMap}${fmtDateFull(resolved.date)}`;
@@ -1126,21 +1231,22 @@
   // We no longer derive a separate commanders list — the role toggle makes
   // it redundant, and we want the chip list to surface non-commanders too.
   function deriveFacets() {
+    const entries = pickerEntries();
     const playerCounts = Array.from(new Set(
-      manifest.map(pickerPlayerCount).filter(n => Number.isFinite(n) && n > 0)
+      entries.map(pickerPlayerCount).filter(n => Number.isFinite(n) && n > 0)
     )).sort((a, b) => a - b);
 
     const submitters = Array.from(new Set(
-      manifest.flatMap(m => entrySubmitters(m))
+      entries.flatMap(m => entrySubmitters(m))
     )).sort((a, b) => a.localeCompare(b));
 
     const roster = Array.from(new Set(
-      manifest.flatMap(m => Array.isArray(m.players) ? m.players : [])
+      entries.flatMap(m => Array.isArray(m.players) ? m.players : [])
         .filter(Boolean)
     )).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
     const formatCounts = {};
-    for (const m of manifest) {
+    for (const m of entries) {
       const f = pickerMatchFormat(m);
       formatCounts[f] = (formatCounts[f] || 0) + 1;
     }
@@ -1155,7 +1261,8 @@
     return MATCH_FORMATS.includes(f) ? f : 'other';
   }
 
-  const pickerFacets = deriveFacets();
+  // `let`: rebuilt once the F9 games arrive (refreshFacetsWithCommunity).
+  let pickerFacets = deriveFacets();
 
   function buildMatchPickerFilters() {
     if (!$facetPlayerCounts || !$facetSubmitters || !$facetPlayers) return;
@@ -1204,6 +1311,10 @@
 
   // Predicate: does this manifest entry pass the current filter state?
   function entryMatchesState(entry, state) {
+    // Source: recordings vs F9bomber games we never recorded.
+    if (state.source === 'recorded' && isCommunity(entry)) return false;
+    if (state.source === 'f9' && !isCommunity(entry)) return false;
+
     // Free-text query — matches the same fields the Phase 1 searchBlob used.
     if (state.query) {
       const blob = (entry.__searchBlob ||= buildEntrySearchBlob(entry));
@@ -1253,7 +1364,7 @@
     // Has-VOD facet — client-side join against the loaded match_videos
     // store. Missing module / empty store treats every match as "no VOD".
     if (state.hasVod && state.hasVod !== 'any') {
-      const has = !!(window.VTVideoLinks && VTVideoLinks.videosFor(entry.id).length);
+      const has = matchHasVod(entry);
       if (state.hasVod === 'yes' && !has) return false;
       if (state.hasVod === 'no' && has) return false;
     }
@@ -1286,7 +1397,7 @@
   // millisecond loop).
   function countFilteredManifest() {
     let n = 0;
-    for (const m of manifest) {
+    for (const m of pickerEntries()) {
       if (entryMatchesState(m, pickerState)) n++;
     }
     return n;
@@ -1297,7 +1408,8 @@
     const roster = Array.isArray(entry.players) ? entry.players : [];
     return [
       entry.name, entry.map, ...entrySubmitters(entry),
-      fmtDateFull(entry.date),
+      isCommunity(entry) ? fmtDay(entry.day) : fmtDateFull(entry.date),
+      isCommunity(entry) ? 'F9bomber' : '',
       tl['1'] && tl['1'].name, tl['2'] && tl['2'].name,
       ...roster,
     ].filter(Boolean).join(' ').toLowerCase();
@@ -1331,6 +1443,7 @@
     if (state.sort && state.sort !== 'date-desc') n++;
     if (state.hasVod && state.hasVod !== 'any') n++;
     if (state.faction && state.faction !== 'any') n++;
+    if (state.source && state.source !== 'any') n++;
     return n;
   }
 
@@ -1345,7 +1458,8 @@
     const cards = Array.from($pickerGrid.querySelectorAll('.vt-match-picker-card'));
 
     // Build a file->entry index once for O(1) lookup during sort/filter.
-    const entryByFile = new Map(manifest.map(m => [m.file, m]));
+    const allEntries = pickerEntries();
+    const entryByFile = new Map(allEntries.map(m => [m.file, m]));
 
     const comparator = comparatorForSort(state.sort);
     cards.sort((a, b) => {
@@ -1378,7 +1492,8 @@
 
     // Result counter.
     if ($resultCount) {
-      $resultCount.textContent = `${visibleRegular} of ${manifest.length} match${manifest.length === 1 ? '' : 'es'}`;
+      const total = allEntries.length;
+      $resultCount.textContent = `${visibleRegular} of ${total} match${total === 1 ? '' : 'es'}`;
     }
 
     // Empty state (with variant copy depending on whether it's search vs filters).
@@ -1482,6 +1597,7 @@
       faction:      FACTION_CODES.includes(saved.faction) ? saved.faction : d.faction,
       factionVs:    FACTION_CODES.includes(saved.factionVs) ? saved.factionVs : d.factionVs,
       formats:      Array.isArray(saved.formats) ? saved.formats.filter(f => MATCH_FORMATS.includes(f)) : d.formats,
+      source:       PICKER_SOURCES.includes(saved.source) ? saved.source : d.source,
     };
     if (pickerState.faction === 'any') pickerState.factionVs = 'any';
   }
@@ -1542,6 +1658,9 @@
       pickerState.faction = u.fac;
       pickerState.factionVs = (u.fac !== 'any' && FACTION_CODES.includes(u.vs)) ? u.vs : 'any';
     }
+    if (PICKER_SOURCES.includes(u.src)) {
+      pickerState.source = u.src;
+    }
   }
 
   // Push pickerState into the UI controls (chip active classes, sort select,
@@ -1561,6 +1680,13 @@
     if ($facetVod) {
       $facetVod.querySelectorAll('.vt-match-picker-chip').forEach(c => {
         const active = c.dataset.value === pickerState.hasVod;
+        c.classList.toggle('is-active', active);
+        c.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+    }
+    if ($facetSource) {
+      $facetSource.querySelectorAll('.vt-match-picker-chip').forEach(c => {
+        const active = c.dataset.value === pickerState.source;
         c.classList.toggle('is-active', active);
         c.setAttribute('aria-checked', active ? 'true' : 'false');
       });
@@ -1677,6 +1803,17 @@
       const chip = e.target.closest('.vt-match-picker-chip');
       if (!chip) return;
       pickerState.hasVod = chip.dataset.value || 'any';
+      applyPickerStateToUI();
+      applyPickerFilters();
+    });
+  }
+
+  if ($facetSource) {
+    $facetSource.addEventListener('click', (e) => {
+      const chip = e.target.closest('.vt-match-picker-chip');
+      if (!chip) return;
+      const v = chip.dataset.value;
+      pickerState.source = PICKER_SOURCES.includes(v) ? v : 'any';
       applyPickerStateToUI();
       applyPickerFilters();
     });
@@ -1863,6 +2000,20 @@
   if (window.VTVideoLinks) {
     VTVideoLinks.ensureLoaded().then(() => applyPickerFilters());
   }
+
+  // F9 games arrive after boot: add their cards, fold their players and
+  // counts into the facets, and re-apply the filters. Cards for recordings
+  // are already in the grid; only the new ones are appended.
+  communityReady.then(() => {
+    if (!$pickerGrid || !communityEntries.length) return;
+    $pickerGrid.insertAdjacentHTML('beforeend', communityEntries.map(buildMatchPickerCardHtml).join(''));
+    stampCardSearchBlobs(communityEntries);
+    pickerFacets = deriveFacets();
+    buildMatchPickerFilters();
+    applyPickerStateToUI();
+    applyPickerFilters();
+    if (currentTarget) updateMatchPickerTriggers(currentTarget);
+  });
 
   // --- Match picker: modal lifecycle ---
 
@@ -3268,6 +3419,7 @@
   }
 
   async function showGallery() {
+    exitCommunityMode();
     mountPickerIn('gallery');
     fitMatchesHeader();
     $dashboard.classList.add('d-none');
@@ -3294,6 +3446,11 @@
   }
 
   async function loadMatch(file, urlState) {
+    if (communityById.has(file)) {
+      await loadCommunityMatch(communityById.get(file), urlState);
+      return;
+    }
+    exitCommunityMode();
     hideGallery();
     clearAllMatchesUrl();
     $dashboard.classList.add('d-none');
@@ -3402,6 +3559,116 @@
 
     syncUrl(dashboardHistoryLive ? 'push' : 'replace');
     dashboardHistoryLive = true;
+  }
+
+  // --- F9bomber games we never recorded (community mode) ---
+  // The dashboard keeps every tab. Each pane gets one .vt-community-pane
+  // host; CSS hides the pane's own content while #dashboard carries
+  // data-mode="community". Overview and Elo show what F9 logged and the
+  // VSR-C change; every other pane shows the no-telemetry note.
+  const COMMUNITY_TAB_LIS = ['tab-you-li', 'tab-economy-li', 'tab-storyline-li'];
+
+  async function loadCommunityMatch(entry, urlState) {
+    hideGallery();
+    clearAllMatchesUrl();
+    clearReplayTab();
+    if (window.VTBalonce) VTBalonce.destroyMatchSection();
+    if (window.VTMatchElo) VTMatchElo.destroy();
+    destroyAllCharts();
+    resetTabState();
+    Object.keys(tabRenderers).forEach(k => { delete tabRenderers[k]; });
+    currentData = null;
+    currentFilteredData = null;
+    communityCurrent = entry;
+    updateMatchPickerTriggers(entry);
+    // Slug map (player links) and the commander history (the duel).
+    await Promise.all([
+      ensureEloLoaded(),
+      window.VTBalonce ? VTBalonce.ensureCmdrHistoryLoaded() : Promise.resolve(),
+    ]);
+    if (communityCurrent !== entry) return;
+    const duel = window.VTCommunityMatch ? VTCommunityMatch.findDuel(entry.row) : null;
+    enterCommunityMode(entry, duel);
+
+    const reveal = () => $dashboard.classList.remove('d-none');
+    if ($loading && !$loading.classList.contains('d-none')) {
+      await revealAfterBoot('Rendering F9bomber game', reveal);
+    } else {
+      reveal();
+    }
+    const tabSlug = urlState ? urlState.tab : getActiveTabSlug();
+    if (!activateTabFromSlug(tabSlug, MATCH_TAB_SLUGS)) {
+      const overviewBtn = document.getElementById('tab-overview-btn');
+      if (overviewBtn) bootstrap.Tab.getOrCreateInstance(overviewBtn).show();
+    }
+    syncUrl(dashboardHistoryLive ? 'push' : 'replace');
+    dashboardHistoryLive = true;
+  }
+
+  function enterCommunityMode(entry, duel) {
+    const g = entry.game;
+    $dashboard.dataset.mode = 'community';
+    // Banner: map thumbnail and page link from the registry, F9's time and
+    // size, F9bomber as the source, and an F9 VOD when one is linked.
+    document.getElementById('info-duration').textContent = fmtDurationShort(entry.duration_sec);
+    document.getElementById('info-players').textContent = `${entry.player_count} (${g.size})`;
+    document.getElementById('info-submitter').textContent = 'F9bomber';
+    const voidBanner = document.getElementById('match-void-banner');
+    if (voidBanner) voidBanner.classList.add('d-none');
+    renderMapBannerFields({ map: entry.map, name: entry.name });
+    renderCommunityVideo(entry);
+    setF9Link('Logged by F9bomber');
+    COMMUNITY_TAB_LIS.forEach(id => {
+      const li = document.getElementById(id);
+      if (li) li.classList.remove('d-none');
+    });
+    document.querySelectorAll('#match-tab-content > .tab-pane').forEach(pane => {
+      let host = pane.querySelector(':scope > .vt-community-pane');
+      if (!host) {
+        host = document.createElement('div');
+        host.className = 'vt-community-pane';
+        pane.prepend(host);
+      }
+      if (!window.VTCommunityMatch) {
+        host.innerHTML = '';
+      } else if (pane.id === 'tab-overview') {
+        host.innerHTML = VTCommunityMatch.overviewHtml(g, duel);
+        ensureTooltips(host);
+      } else if (pane.id === 'tab-elo') {
+        VTCommunityMatch.renderElo(host, duel);
+      } else {
+        host.innerHTML = VTCommunityMatch.noteHtml();
+      }
+    });
+  }
+
+  function renderCommunityVideo(entry) {
+    const cell = document.getElementById('info-video-cell');
+    const linkEl = document.getElementById('info-video-link');
+    const dropWrap = document.getElementById('info-video-dropdown');
+    const vod = f9VideoLinks[String(entry.row)];
+    if (dropWrap) dropWrap.classList.add('d-none');
+    if (!vod || !vod.url || !cell || !linkEl) {
+      if (cell) cell.classList.add('d-none');
+      if (linkEl) linkEl.classList.add('d-none');
+      return;
+    }
+    cell.classList.remove('d-none');
+    linkEl.classList.remove('d-none');
+    linkEl.href = vod.url;
+    const ch = (vod.channel && vod.channel.name) || 'YouTube';
+    linkEl.title = `Watch on YouTube: ${vod.title || ''} (${ch})`;
+  }
+
+  function exitCommunityMode() {
+    if ($dashboard.dataset.mode !== 'community') return;
+    delete $dashboard.dataset.mode;
+    communityCurrent = null;
+    document.querySelectorAll('.vt-community-pane').forEach(el => { el.innerHTML = ''; });
+    // match-you.js shows this pill again when the followed player played.
+    const youLi = document.getElementById('tab-you-li');
+    if (youLi) youLi.classList.add('d-none');
+    setF9Link(null);
   }
 
   function syncFilterUI() {
@@ -4839,6 +5106,17 @@
     // + thumbnail. Sources are merged by getMapMeta() below.
     renderMapBannerFields(info);
     renderMatchVideoBanner(info);
+    const entry = manifest.find(m => m.id === info.id);
+    setF9Link(entry && entry.f9_row != null ? 'F9 Match Log' : null);
+  }
+
+  // The banner's F9bomber link: shown with `text`, hidden on null.
+  function setF9Link(text) {
+    const link = document.getElementById('info-f9-link');
+    const label = document.getElementById('info-f9-link-text');
+    if (!link) return;
+    link.classList.toggle('d-none', !text);
+    if (text && label) label.textContent = text;
   }
 
   function renderMatchVideoBanner(info) {
@@ -7256,7 +7534,7 @@
       return;
     }
     if (want) {
-      const entry = manifest.find(m => m.id === want);
+      const entry = manifest.find(m => m.id === want) || communityById.get(want);
       if (openEntry(entry)) return;
     }
 
@@ -7311,6 +7589,32 @@
     || initialUrlState.team
     || (initialUrlState.players && initialUrlState.players.length);
 
+  // ?match=f9-<row>: an F9 game we never recorded. When a recording has
+  // since superseded it, the link forwards to that recording so old links
+  // keep working. An unknown row shows the usual not-found panel.
+  function openCommunityLink(id, urlState) {
+    const entry = communityById.get(id);
+    if (entry) {
+      updateMatchPickerTriggers(entry);
+      loadMatch(entry.file, urlState);
+      return;
+    }
+    const recordingId = f9Matched[id.slice(3)];
+    const recording = recordingId && manifest.find(m => m.id === recordingId);
+    if (recording) {
+      const cur = new URLSearchParams(window.location.search);
+      cur.set('match', recording.id);
+      const qs = paramsToString(cur);
+      const next = window.location.pathname + (qs ? '?' + qs : '');
+      history.replaceState(null, '', next);
+      shownUrl = next;
+      updateMatchPickerTriggers(recording);
+      loadMatch(recording.file, urlState);
+      return;
+    }
+    showMatchNotFound(id);
+  }
+
   function runInitialBoot() {
     if (redirectLegacyAllTab(new URLSearchParams(window.location.search))) return;
     if (initialUrlState.match === 'all') {
@@ -7324,6 +7628,8 @@
       } else {
         showGallery();
       }
+    } else if (initialUrlState.match && /^f9-\d+$/.test(initialUrlState.match)) {
+      communityReady.then(() => openCommunityLink(initialUrlState.match, initialUrlState));
     } else if (initialUrlState.match) {
       const entry = manifest.find(m => m.id === initialUrlState.match);
       if (entry) {

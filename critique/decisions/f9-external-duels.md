@@ -163,3 +163,41 @@ duels that pass every other gate and pair with no recording: row 896
 (2026-04-05, Oasis, 228 s, VTrider beat Blue Banana). VTSR-C goes to
 `CMDR_ELO_SCHEMA_VERSION` 13 together with the recorded short games
 that scripts/elo.py now rates.
+
+## Amendment (2026-11-28): continuous feed
+
+Operator decision: keep reading F9bomber's log after the September
+import. He publishes it at `https://bz2stats.us/data/data.json`
+(human page: `https://bz2stats.us/pages/vsr.html`). Every pipeline run
+reads it through `scripts/f9_feed.py`, including every upload the
+portal processes in Actions, and an hourly check starts a run when the
+feed's VSR games change.
+
+**What the feed is.** The spreadsheet's successor: 1,478 VSR games on
+2026-11-28 against the sheet's 1,309 rows. Up to the sheet's last date
+it matches the sheet row for row except four winner corrections. The
+same funnel over the feed reproduces all 509 imported duels.
+
+**Rules (ratified 2026-11-28):**
+
+| Rule | Value |
+|---|---|
+| Source | Only the game records under the feed's top-level `vsr` key. `stock`, `BZCC-2025-Tournament` and `last_updated` are never read, hashed, stored or used to start a run. |
+| History | The September import is frozen as `data/external/f9_sheet_ledger.json`. Feed games that map to a sheet row are skipped; F9's later edits to those rows are listed on the audit page and change nothing (10 on 2026-11-28: six early-2024 rosters added, four winner fixes). |
+| Gates | The sheet's funnel unchanged, plus `lateJoiners` excluded like stragglers, `cameras` ignored, and a sheet game under a new key dropped as a duplicate. |
+| Pairing | Our recording within ±1 day, the same commander pair, roster Jaccard ≥ 0.4, and the same map or a duration within 30 s at Jaccard ≥ 0.6; closest duration first. Measured: F9 logs the engine timer (median gap 0.3 s over 197 pairs). This fixed four errors of map-only pairing: a missed duplicate (XMAS-Giza = Snowy Giza), a swapped Excavation pair on 10-12, an Oxide game paired with a 285 s restart, and six same-night games the map-blind runtime guard would have blocked. |
+| Timing | A feed game rates on the first run that sees it. A recording supersedes its F9 game whenever it arrives, with no time limit. (A 3-day wait was considered and dropped: VTrider's collector was broken at the time, so no recordings could arrive.) |
+| Names | A feed game whose commander does not resolve is held until an alias lands; unresolved thugs rate as before. |
+| Guard | Feed duels skip the map-blind runtime guard (their pairing is the guard). Sheet duels keep it with exactly the sheet overlap ids, so the 509 duels walk exactly as before. |
+| Display | F9 games VSR-C rated and we never recorded appear in the match list (`data/processed/f9_games.json`, `?match=f9-<row>`), with every tab kept and a no-telemetry note where there is no data. Recordings F9 also logged carry an "F9" tag. An unlinked `/f9/` page lists every feed game's fate and the frozen spreadsheet pull. |
+
+**Effect on 2026-11-28.** 35 new VSR-C duels (36 after September,
+minus the XMAS-Giza duplicate); 111 post-September feed games pair
+with recordings. VTSR-T unchanged (`elo_history.json` byte-identical).
+No schema bump: the 509 sheet duels walk unchanged, and new duels are
+new data. Freeze gate: with the feed emptied, the merged ledger equals
+the sheet ledger and `elo_commander_*.json` match the pre-feed run.
+
+**Undo.** Delete `data/external/f9_feed.json` and `f9_row_ids.json`
+and run with `--no-f9-fetch`: the ledger falls back to the frozen
+sheet duels.
