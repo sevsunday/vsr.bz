@@ -769,7 +769,7 @@ html.vt-odf-embed .vt-odf-detail-compare {
 }
 
 /* The ODF page adds four page-local controls to the canonical bar. From md
-   (where the menu expands) up to xl they compact so the bar fits: the count
+   (where the menu expands) up to xxl they compact so the bar fits: the count
    pill hides and the Guide / Compare buttons go icon-only. */
 @media (max-width: 575.98px) {
     .vt-odf-nav-compare-label {
@@ -783,7 +783,7 @@ html.vt-odf-embed .vt-odf-detail-compare {
     }
 }
 
-@media (min-width: 768px) and (max-width: 1199.98px) {
+@media (min-width: 768px) and (max-width: 1399.98px) {
     .vt-nav-odf-total,
     .vt-odf-nav-compare-label,
     .vt-odf-guide-label {

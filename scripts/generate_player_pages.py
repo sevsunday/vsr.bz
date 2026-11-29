@@ -86,7 +86,8 @@ SITE_URL = "https://vsr.bz"
 # (Browse matches, Most recent).
 # v34 adds YouTube to the Tools dropdown, after Discord Time.
 # v35 rebrands the site to VSR on vsr.bz.
-PLAYER_TEMPLATE_VERSION = 35
+# v36 adds the Upload link (upload.vsr.bz) before the Matches dropdown.
+PLAYER_TEMPLATE_VERSION = 36
 
 # Pre-gen stub path within the repo. Each player slug becomes
 # `player/<slug>/index.html`. The directory is created if missing,

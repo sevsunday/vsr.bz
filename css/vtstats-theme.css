@@ -925,10 +925,8 @@ body::before {
 }
 
 /* Primary-tinted variant of .vt-nav-icon-btn — for a high-emphasis
-   action in the topnav. No shell uses it today (the Record button it
-   was built for now lives inside the Tools dropdown); kept for the
-   next one. Mirrors the visual weight of .btn-primary while keeping the topnav's
-   sizing and typography. Specificity matches the base .vt-nav-icon-btn
+   action in the topnav (the Upload link). Mirrors the visual weight of
+   .btn-primary while keeping the topnav's sizing and typography. Specificity matches the base .vt-nav-icon-btn
    hover/focus rules above; defined later in source so it wins. */
 .vt-nav-icon-btn--primary {
     background: var(--kb-primary);
@@ -948,11 +946,28 @@ body::before {
     box-shadow: 0 1px 6px var(--kb-primary-muted);
 }
 
-/* The generic current-page rule paints --kb-primary text. On the filled
-   Record button that would sit on a primary background, so keep the
+/* The generic current-page rule paints --kb-primary text. On a filled
+   button that would sit on a primary background, so keep the
    foreground token when this control is the current page. */
 .vt-nav-icon-btn--primary[aria-current="page"] {
     color: var(--kb-primary-fg);
+}
+
+/* From md (where the menu expands) up to xl the full bar does not fit:
+   the Upload link goes icon-only and the items sit closer together.
+   .gap-2 and .me-1 are !important utilities, hence the overrides. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .vt-nav-menu.gap-2 {
+        gap: 0.25rem !important;
+    }
+
+    .vt-nav-upload-label {
+        display: none;
+    }
+
+    .vt-nav-icon-btn--primary > .bi {
+        margin-right: 0 !important;
+    }
 }
 
 /* Secondary-background variant of .vt-nav-icon-btn — uses --kb-bg-muted as a

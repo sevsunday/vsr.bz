@@ -80,7 +80,8 @@ SITE_URL = "https://vsr.bz"
 # (Browse matches, Most recent).
 # v24 adds YouTube to the Tools dropdown, after Discord Time.
 # v25 rebrands the site to VSR on vsr.bz.
-MAP_TEMPLATE_VERSION = 25
+# v26 adds the Upload link (upload.vsr.bz) before the Matches dropdown.
+MAP_TEMPLATE_VERSION = 26
 
 # Pre-gen stub path within the repo. Each map slug becomes
 # `map/<slug>/index.html`. Created if missing, written idempotently
