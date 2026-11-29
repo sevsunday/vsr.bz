@@ -324,7 +324,7 @@
             'In-game client that captures match data and writes the <code>.binpb</code> sessions this dashboard consumes.', true)}
           ${aboutEntryHtml('Community match ledger', 'https://f9bomber.com', 'bi-journal-text',
             'F9bomber',
-            'Hand-kept log of VSR games: teams, map, time and winner. Games nobody recorded count toward VSR-C. '
+            'The OG stats collection that inspired this site. F9\'s own logs of VSR games: teams, map, time and winner. Games nobody recorded count toward VSR-C. '
             + '<a href="https://bz2stats.us/pages/vsr.html" target="_blank" rel="noopener noreferrer">bz2stats.us</a>', true)}
           ${aboutEntryHtml('Game session data', 'https://github.com/Nielk1/MultiplayerSessionList', 'bi-github',
             'Nielk1/MultiplayerSessionList',
