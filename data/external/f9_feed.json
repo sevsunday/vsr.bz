@@ -5,8 +5,8 @@
     "page": "https://bz2stats.us/pages/vsr.html",
     "section": "vsr"
   },
-  "sha256": "cf8643b1a0216699310e748884f78ad8d0764ad6593ac08af9f0c7405fafd8a6",
-  "game_count": 1478,
+  "sha256": "7b70ac315d014e8cb7db012e43b1b26456af60eaaaed64010d9143d59136e8d7",
+  "game_count": 1481,
   "games": [
     {
       "key": "3.20.24/Aztec",
@@ -34499,6 +34499,73 @@
         "Vivify",
         "Judgeguns",
         "F9bomber"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "11.28.26/Giza",
+      "date": "11.28.26",
+      "map": "Giza",
+      "commanders": "MAX vs M.S",
+      "factions": "[I.S.D.F, I.S.D.F]",
+      "winner": "MAX",
+      "winning_faction": "I.S.D.F",
+      "time": "16:22",
+      "team_one": [
+        "DD"
+      ],
+      "team_two": [
+        "F9bomber"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "11.28.26/Jade Green",
+      "date": "11.28.26",
+      "map": "Jade Green",
+      "commanders": "MAX vs M.S",
+      "factions": "[I.S.D.F, I.S.D.F]",
+      "winner": "MAX",
+      "winning_faction": "I.S.D.F",
+      "time": "7:56",
+      "team_one": [
+        "DD",
+        "Nomad"
+      ],
+      "team_two": [
+        "F9bomber",
+        "Econchump"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "11.28.26/Iraq",
+      "date": "11.28.26",
+      "map": "Iraq",
+      "commanders": "Nomad vs F9bomber",
+      "factions": "[I.S.D.F, I.S.D.F]",
+      "winner": "F9bomber",
+      "winning_faction": "I.S.D.F",
+      "time": "1:09:23",
+      "team_one": [
+        "Ultimate",
+        "M.S"
+      ],
+      "team_two": [
+        "MAX",
+        "DD"
       ],
       "team_one_straggler": [],
       "team_two_straggler": [],
