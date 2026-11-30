@@ -5,10 +5,10 @@
     "url": "https://f9bomber.com"
   },
   "generated_at": null,
-  "duel_count": 544,
+  "duel_count": 546,
   "date_range": [
     "2025-01-02",
-    "2026-11-27"
+    "2026-11-28"
   ],
   "play_dates": [
     "2025-01-02",
@@ -554,22 +554,24 @@
     "2026-11-23",
     "2026-11-27",
     "2026-11-27",
-    "2026-11-27"
+    "2026-11-27",
+    "2026-11-28",
+    "2026-11-28"
   ],
   "thug_records": [
     {
       "steam64": "76561198026325621",
       "name": "F9bomber",
       "team_wins": 199,
-      "team_losses": 195,
-      "games": 394
+      "team_losses": 196,
+      "games": 395
     },
     {
       "steam64": "76561199066952713",
       "name": "Nomad",
-      "team_wins": 125,
+      "team_wins": 126,
       "team_losses": 154,
-      "games": 279
+      "games": 280
     },
     {
       "steam64": "76561198058690608",
@@ -638,8 +640,8 @@
       "steam64": "76561198068133931",
       "name": "econchump",
       "team_wins": 46,
-      "team_losses": 55,
-      "games": 101
+      "team_losses": 56,
+      "games": 102
     },
     {
       "steam64": "76561198284800778",
@@ -687,8 +689,8 @@
       "steam64": "76561198820311491",
       "name": "M.S",
       "team_wins": 40,
-      "team_losses": 28,
-      "games": 68
+      "team_losses": 29,
+      "games": 69
     },
     {
       "steam64": "76561198043392032",
@@ -721,9 +723,9 @@
     {
       "steam64": "76561198088036138",
       "name": "dd",
-      "team_wins": 13,
+      "team_wins": 15,
       "team_losses": 23,
-      "games": 36
+      "games": 38
     },
     {
       "steam64": "76561198825563594",
@@ -735,9 +737,9 @@
     {
       "steam64": "76561198877763773",
       "name": "MAX",
-      "team_wins": 18,
+      "team_wins": 19,
       "team_losses": 16,
-      "games": 34
+      "games": 35
     },
     {
       "steam64": "76561198065981902",
@@ -761,17 +763,17 @@
       "games": 23
     },
     {
+      "steam64": "76561198079394192",
+      "name": "tom",
+      "team_wins": 10,
+      "team_losses": 13,
+      "games": 23
+    },
+    {
       "steam64": "76561198064801924",
       "name": "HappyOtter",
       "team_wins": 14,
       "team_losses": 8,
-      "games": 22
-    },
-    {
-      "steam64": "76561198079394192",
-      "name": "tom",
-      "team_wins": 10,
-      "team_losses": 12,
       "games": 22
     },
     {
@@ -1094,9 +1096,9 @@
     {
       "steam64": "76561198026325621",
       "name": "F9bomber",
-      "wins": 97,
+      "wins": 98,
       "losses": 43,
-      "games": 140
+      "games": 141
     },
     {
       "steam64": "76561197974548434",
@@ -1151,8 +1153,8 @@
       "steam64": "76561199066952713",
       "name": "Nomad",
       "wins": 13,
-      "losses": 27,
-      "games": 40
+      "losses": 28,
+      "games": 41
     },
     {
       "steam64": "76561198068133931",
@@ -1211,18 +1213,18 @@
       "games": 18
     },
     {
+      "steam64": "76561198820311491",
+      "name": "M.S",
+      "wins": 7,
+      "losses": 10,
+      "games": 17
+    },
+    {
       "steam64": "76561198005099553",
       "name": "mort",
       "wins": 10,
       "losses": 7,
       "games": 17
-    },
-    {
-      "steam64": "76561198820311491",
-      "name": "M.S",
-      "wins": 7,
-      "losses": 9,
-      "games": 16
     },
     {
       "steam64": "76561198824607769",
@@ -1309,6 +1311,13 @@
       "games": 4
     },
     {
+      "steam64": "76561198877763773",
+      "name": "MAX",
+      "wins": 2,
+      "losses": 2,
+      "games": 4
+    },
+    {
       "steam64": "76561199294161366",
       "name": "Rosario",
       "wins": 2,
@@ -1334,13 +1343,6 @@
       "name": "HappyOtter",
       "wins": 0,
       "losses": 3,
-      "games": 3
-    },
-    {
-      "steam64": "76561198877763773",
-      "name": "MAX",
-      "wins": 1,
-      "losses": 2,
       "games": 3
     },
     {
@@ -1416,8 +1418,8 @@
   ],
   "faction_stats": {
     "i": {
-      "picks": 624,
-      "wins": 296
+      "picks": 628,
+      "wins": 298
     },
     "e": {
       "picks": 196,
@@ -1555,6 +1557,11 @@
       "games": 8
     },
     {
+      "map_key": "vsrjade",
+      "title": "Jade Green",
+      "games": 8
+    },
+    {
       "map_key": "vsrlunar",
       "title": "Lunar",
       "games": 8
@@ -1572,11 +1579,6 @@
     {
       "map_key": "vsrforgot",
       "title": "Forgotten",
-      "games": 7
-    },
-    {
-      "map_key": "vsrjade",
-      "title": "Jade Green",
       "games": 7
     },
     {
@@ -1620,14 +1622,14 @@
       "games": 5
     },
     {
-      "map_key": "vsrlunix",
-      "title": "Lunix",
+      "map_key": "stvsriraq",
+      "title": "Iraq",
       "games": 5
     },
     {
-      "map_key": "stvsriraq",
-      "title": "Iraq",
-      "games": 4
+      "map_key": "vsrlunix",
+      "title": "Lunix",
+      "games": 5
     },
     {
       "map_key": "vsrmortwasteland",
@@ -1902,6 +1904,6 @@
   ],
   "sources": {
     "sheet_sha256": "9e3b5812db200407c3321023fc7ff4878124bc8e45039517daca229794874e3b",
-    "feed_sha256": "cf8643b1a0216699310e748884f78ad8d0764ad6593ac08af9f0c7405fafd8a6"
+    "feed_sha256": "7b70ac315d014e8cb7db012e43b1b26456af60eaaaed64010d9143d59136e8d7"
   }
 }

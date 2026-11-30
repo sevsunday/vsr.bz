@@ -8,21 +8,21 @@
     "section": "vsr"
   },
   "feed": {
-    "sha256": "cf8643b1a0216699310e748884f78ad8d0764ad6593ac08af9f0c7405fafd8a6",
-    "game_count": 1478,
+    "sha256": "7b70ac315d014e8cb7db012e43b1b26456af60eaaaed64010d9143d59136e8d7",
+    "game_count": 1481,
     "sheet_era": 1309,
-    "feed_era": 169,
+    "feed_era": 172,
     "sheet_rows_absent": []
   },
   "funnel": {
-    "FINAL": 35,
-    "g6_pre_overlap": 146,
+    "FINAL": 37,
+    "g6_pre_overlap": 148,
     "g7_overlap": 111,
-    "rows_total": 169,
+    "rows_total": 172,
     "x_late_joiner": 1,
     "x_no_rosters": 4,
     "x_nodur": 1,
-    "x_size": 5,
+    "x_size": 6,
     "x_uneven": 12,
     "note_cmdr_in_thugs": 2
   },
@@ -2095,6 +2095,37 @@
       "winner": "Econchump",
       "duration_sec": 1525,
       "fate": "rated"
+    },
+    {
+      "row": 1480,
+      "key": "11.28.26/Giza",
+      "date": "11.28.26",
+      "map": "Giza",
+      "commanders": "MAX vs M.S",
+      "winner": "MAX",
+      "duration_sec": 982,
+      "fate": "excluded",
+      "reason": "x_size"
+    },
+    {
+      "row": 1481,
+      "key": "11.28.26/Jade Green",
+      "date": "11.28.26",
+      "map": "Jade Green",
+      "commanders": "MAX vs M.S",
+      "winner": "MAX",
+      "duration_sec": 476,
+      "fate": "rated"
+    },
+    {
+      "row": 1482,
+      "key": "11.28.26/Iraq",
+      "date": "11.28.26",
+      "map": "Iraq",
+      "commanders": "Nomad vs F9bomber",
+      "winner": "F9bomber",
+      "duration_sec": 4163,
+      "fate": "rated"
     }
   ],
   "edits_ignored": [
@@ -2337,5 +2368,5 @@
     ]
   },
   "recordings_labelled": 216,
-  "games_listed": 543
+  "games_listed": 545
 }

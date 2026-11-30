@@ -13,8 +13,8 @@
       "url": "https://bz2stats.us/data/data.json",
       "page": "https://bz2stats.us/pages/vsr.html",
       "section": "vsr",
-      "sha256": "cf8643b1a0216699310e748884f78ad8d0764ad6593ac08af9f0c7405fafd8a6",
-      "game_count": 1478
+      "sha256": "7b70ac315d014e8cb7db012e43b1b26456af60eaaaed64010d9143d59136e8d7",
+      "game_count": 1481
     }
   },
   "funnel": {
@@ -29742,6 +29742,100 @@
       },
       "source": "feed",
       "key": "11.27.26/Terron"
+    },
+    {
+      "row": 1481,
+      "date": "2026-11-28",
+      "map_title": "Jade Green",
+      "map_key": "vsrjade",
+      "size": "3v3",
+      "duration_sec": 476,
+      "commanders": {
+        "1": {
+          "name": "MAX",
+          "steam64": "76561198877763773"
+        },
+        "2": {
+          "name": "M.S",
+          "steam64": "76561198820311491"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "DD",
+            "steam64": "76561198088036138"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          }
+        ],
+        "2": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Econchump",
+            "steam64": "76561198068133931"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.28.26/Jade Green"
+    },
+    {
+      "row": 1482,
+      "date": "2026-11-28",
+      "map_title": "Iraq",
+      "map_key": "stvsriraq",
+      "size": "3v3",
+      "duration_sec": 4163,
+      "commanders": {
+        "1": {
+          "name": "Nomad",
+          "steam64": "76561199066952713"
+        },
+        "2": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Ultimate",
+            "steam64": "76561198079394192"
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491"
+          }
+        ],
+        "2": [
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773"
+          },
+          {
+            "name": "DD",
+            "steam64": "76561198088036138"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "11.28.26/Iraq"
     }
   ],
   "overlaps": [
@@ -31659,14 +31753,14 @@
     }
   },
   "feed_funnel": {
-    "FINAL": 35,
-    "g6_pre_overlap": 146,
+    "FINAL": 37,
+    "g6_pre_overlap": 148,
     "g7_overlap": 111,
-    "rows_total": 169,
+    "rows_total": 172,
     "x_late_joiner": 1,
     "x_no_rosters": 4,
     "x_nodur": 1,
-    "x_size": 5,
+    "x_size": 6,
     "x_uneven": 12,
     "note_cmdr_in_thugs": 2
   },

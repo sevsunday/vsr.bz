@@ -30503,6 +30503,130 @@
       },
       "chain": "8b5fc40c051a0c3e9884",
       "complete": true
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1481,
+      "date": "2026-11-28",
+      "block": "2026Q4",
+      "outcome": "team1",
+      "expected": 0.641946,
+      "damage_rows": 0,
+      "teams": {
+        "1": {
+          "commander": {
+            "steam64": "76561198877763773",
+            "name": "MAX",
+            "c_before": 0.18197,
+            "c_after": 0.262248,
+            "f_before": 2.494429,
+            "f_after": 2.58053
+          },
+          "thugs": [
+            {
+              "steam64": "76561198088036138",
+              "name": "DD",
+              "f_before": 0.110558,
+              "f_after": 0.156085
+            },
+            {
+              "steam64": "76561199066952713",
+              "name": "Nomad",
+              "f_before": 0.885668,
+              "f_after": 0.890051
+            }
+          ]
+        },
+        "2": {
+          "commander": {
+            "steam64": "76561198820311491",
+            "name": "M.S",
+            "c_before": 0.065045,
+            "c_after": 0.004343,
+            "f_before": 0.017091,
+            "f_after": -0.032319
+          },
+          "thugs": [
+            {
+              "steam64": "76561198026325621",
+              "name": "F9bomber",
+              "f_before": 1.70322,
+              "f_after": 1.691932
+            },
+            {
+              "steam64": "76561198068133931",
+              "name": "Econchump",
+              "f_before": 0.369657,
+              "f_after": 0.349961
+            }
+          ]
+        }
+      },
+      "chain": "4cbcaa8e03bd2c07d41d",
+      "complete": true
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1482,
+      "date": "2026-11-28",
+      "block": "2026Q4",
+      "outcome": "team2",
+      "expected": 0.221894,
+      "damage_rows": 0,
+      "teams": {
+        "1": {
+          "commander": {
+            "steam64": "76561199066952713",
+            "name": "Nomad",
+            "c_before": -0.546582,
+            "c_after": -0.563385,
+            "f_before": 0.890051,
+            "f_after": 0.886186
+          },
+          "thugs": [
+            {
+              "steam64": "76561198079394192",
+              "name": "Ultimate",
+              "f_before": 2.993201,
+              "f_after": 2.918891
+            },
+            {
+              "steam64": "76561198820311491",
+              "name": "M.S",
+              "f_before": -0.032319,
+              "f_after": -0.071829
+            }
+          ]
+        },
+        "2": {
+          "commander": {
+            "steam64": "76561198026325621",
+            "name": "F9bomber",
+            "c_before": 0.51554,
+            "c_after": 0.522065,
+            "f_before": 1.691932,
+            "f_after": 1.69564
+          },
+          "thugs": [
+            {
+              "steam64": "76561198877763773",
+              "name": "MAX",
+              "f_before": 2.58053,
+              "f_after": 2.655421
+            },
+            {
+              "steam64": "76561198088036138",
+              "name": "DD",
+              "f_before": 0.156085,
+              "f_after": 0.187185
+            }
+          ]
+        }
+      },
+      "chain": "18966c6f0f2d22b51ff5",
+      "complete": true
     }
   ]
 }

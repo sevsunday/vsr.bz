@@ -7,6 +7,96 @@
   },
   "games": [
     {
+      "id": "f9-1482",
+      "row": 1482,
+      "date": "2026-11-28",
+      "map_title": "Iraq",
+      "map_key": "stvsriraq",
+      "size": "3v3",
+      "duration_sec": 4163,
+      "commanders": {
+        "1": {
+          "name": "Nomad",
+          "steam64": "76561199066952713",
+          "faction": "i"
+        },
+        "2": {
+          "name": "F9bomber",
+          "steam64": "76561198026325621",
+          "faction": "i"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "tom",
+            "steam64": "76561198079394192"
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491"
+          }
+        ],
+        "2": [
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773"
+          },
+          {
+            "name": "dd",
+            "steam64": "76561198088036138"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "source": "feed"
+    },
+    {
+      "id": "f9-1481",
+      "row": 1481,
+      "date": "2026-11-28",
+      "map_title": "Jade Green",
+      "map_key": "vsrjade",
+      "size": "3v3",
+      "duration_sec": 476,
+      "commanders": {
+        "1": {
+          "name": "MAX",
+          "steam64": "76561198877763773",
+          "faction": "i"
+        },
+        "2": {
+          "name": "M.S",
+          "steam64": "76561198820311491",
+          "faction": "i"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "dd",
+            "steam64": "76561198088036138"
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713"
+          }
+        ],
+        "2": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "econchump",
+            "steam64": "76561198068133931"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "source": "feed"
+    },
+    {
       "id": "f9-1479",
       "row": 1479,
       "date": "2026-11-27",
@@ -110,112 +200,6 @@
           {
             "name": "Darkvale",
             "steam64": "76561198136459671"
-          },
-          {
-            "name": "F9bomber",
-            "steam64": "76561198026325621"
-          }
-        ]
-      },
-      "winner_side": 2,
-      "source": "feed"
-    },
-    {
-      "id": "f9-1477",
-      "row": 1477,
-      "date": "2026-11-27",
-      "map_title": "Overlook",
-      "map_key": "vsroverlook",
-      "size": "5v5",
-      "duration_sec": 4403,
-      "commanders": {
-        "1": {
-          "name": "Darkvale",
-          "steam64": "76561198136459671",
-          "faction": "f"
-        },
-        "2": {
-          "name": "Nomad",
-          "steam64": "76561199066952713",
-          "faction": "e"
-        }
-      },
-      "thugs": {
-        "1": [
-          {
-            "name": "DraconisMarch",
-            "steam64": "76561198048896649"
-          },
-          {
-            "name": "Vivify",
-            "steam64": "76561198345909972"
-          },
-          {
-            "name": "judgeguns",
-            "steam64": "76561198058690608"
-          },
-          {
-            "name": "econchump",
-            "steam64": "76561198068133931"
-          }
-        ],
-        "2": [
-          {
-            "name": "The_Bylarge",
-            "steam64": "76561198834945971"
-          },
-          {
-            "name": "Herp McDerperson",
-            "steam64": "76561197962996353"
-          },
-          {
-            "name": "F9mama",
-            "steam64": "76561198819202598"
-          },
-          {
-            "name": "F9bomber",
-            "steam64": "76561198026325621"
-          }
-        ]
-      },
-      "winner_side": 2,
-      "source": "feed"
-    },
-    {
-      "id": "f9-1476",
-      "row": 1476,
-      "date": "2026-11-23",
-      "map_title": "Aztec",
-      "map_key": "staztecvsr",
-      "size": "3v3",
-      "duration_sec": 1026,
-      "commanders": {
-        "1": {
-          "name": "mort",
-          "steam64": "76561198005099553",
-          "faction": "e"
-        },
-        "2": {
-          "name": "Monkey",
-          "steam64": "76561199732480793",
-          "faction": "i"
-        }
-      },
-      "thugs": {
-        "1": [
-          {
-            "name": "HappyOtter",
-            "steam64": "76561198064801924"
-          },
-          {
-            "name": "Darkvale",
-            "steam64": "76561198136459671"
-          }
-        ],
-        "2": [
-          {
-            "name": "Nomad",
-            "steam64": "76561199066952713"
           },
           {
             "name": "F9bomber",

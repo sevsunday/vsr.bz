@@ -496,6 +496,28 @@
       ],
       "held": [],
       "released": []
+    },
+    {
+      "id": "2026-11-30T02:03:56Z-7b70ac31",
+      "at": "2026-11-30T02:03:56Z",
+      "kind": "pull",
+      "sha256": "7b70ac315d014e8cb7db012e43b1b26456af60eaaaed64010d9143d59136e8d7",
+      "first": false,
+      "added": [
+        "11.28.26/Giza",
+        "11.28.26/Iraq",
+        "11.28.26/Jade Green"
+      ],
+      "removed": [],
+      "edited": [],
+      "rated": [
+        1481,
+        1482
+      ],
+      "unrated": [],
+      "matched": [],
+      "held": [],
+      "released": []
     }
   ]
 }
