@@ -22,6 +22,10 @@ been reviewed. The parsed field still wins.
 
 A row from a channel in TOPIC_CHECKED_HANDLES is skipped, with a printed
 line, when neither its title nor its description names Battlezone.
+
+A video yt-dlp reports as private or unavailable is left out of the
+catalog. That probe is cached for 7 days. A network or bot-check failure
+keeps the previous catalog row.
 """
 
 from __future__ import annotations
@@ -93,6 +97,14 @@ LEAD_NOTE_RE = re.compile(r"^\*[^*]*\*\s*")
 TOPIC_CHECKED_HANDLES = {"@f9bomber"}
 TOPIC_RE = re.compile(r"battlezone|bzcc|bzii|\bvsr\b", re.IGNORECASE)
 NULL_WORDS = {"", "unknown"}
+AVAILABILITY_TTL_SEC = 7 * 24 * 3600
+# needs_auth is deliberately absent: a bot wall uses that value too.
+GONE_RE = re.compile(
+    r"private video|video unavailable|this video is unavailable|"
+    r"has been removed|no longer available|account associated|"
+    r"video is private",
+    re.IGNORECASE,
+)
 
 
 def log(msg: str) -> None:
@@ -529,16 +541,67 @@ def cap_description(text: str) -> str:
     return text[:DESCRIPTION_CAP].rstrip() + "…"
 
 
-def fetch_meta(url: str) -> dict:
-    yt_dlp = ext.require_ytdlp()
-    opts = {
+def classify_availability(info: dict | None, error: str | None) -> str:
+    """Return gone, ok, or unknown.
+
+    A successful extract with availability needs_auth stays unknown. That
+    value is also what a bot wall looks like, and a bad day at YouTube must
+    not empty the gallery.
+    """
+    if error:
+        if GONE_RE.search(error):
+            return "gone"
+        return "unknown"
+    availability = str((info or {}).get("availability") or "public")
+    if availability == "private":
+        return "gone"
+    if availability == "needs_auth":
+        return "unknown"
+    return "ok"
+
+
+def _yt_opts() -> dict:
+    return {
         "quiet": True,
         "no_warnings": True,
         "skip_download": True,
         "noplaylist": True,
+        "logger": _SilentLogger(),
     }
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=False) or {}
+
+
+class _SilentLogger:
+    """yt-dlp prints private-video errors even with quiet. The probe logs its own line."""
+
+    def debug(self, msg):
+        return None
+
+    def info(self, msg):
+        return None
+
+    def warning(self, msg):
+        return None
+
+    def error(self, msg):
+        return None
+
+
+def brief_detail(detail: str) -> str:
+    text = (detail or "").strip().splitlines()[0] if detail else ""
+    text = re.sub(r"^ERROR:\s*\[[^\]]+\]\s*\S+:\s*", "", text)
+    text = re.split(r"\s+Use --cookies\b", text, maxsplit=1)[0].strip()
+    if len(text) > 160:
+        text = text[:160].rstrip() + "…"
+    return text
+
+
+def yt_info(url: str) -> dict:
+    yt_dlp = ext.require_ytdlp()
+    with yt_dlp.YoutubeDL(_yt_opts()) as ydl:
+        return ydl.extract_info(url, download=False) or {}
+
+
+def meta_from_info(info: dict) -> dict:
     return {
         "title": info.get("title") or "",
         "description": info.get("description") or "",
@@ -549,19 +612,128 @@ def fetch_meta(url: str) -> dict:
     }
 
 
-def cached_meta(video_id: str, url: str, refresh: bool) -> dict:
-    path = CACHE_DIR / f"{video_id}.json"
+def fetch_meta(url: str) -> dict:
+    return meta_from_info(yt_info(url))
+
+
+def meta_cache_path(video_id: str) -> Path:
+    return CACHE_DIR / f"{video_id}.json"
+
+
+def availability_cache_path(video_id: str) -> Path:
+    return CACHE_DIR / f"{video_id}.availability.json"
+
+
+def write_meta_cache(video_id: str, meta: dict) -> None:
+    path = meta_cache_path(video_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+
+def load_meta(video_id: str, url: str, refresh: bool) -> tuple[dict, dict | None]:
+    """Return (meta, live_info). live_info is set only when this call extracted."""
+    path = meta_cache_path(video_id)
     if path.exists() and not refresh:
         try:
             data = load_json(path)
             if data.get("title") and data.get("description") is not None:
-                return data
+                return data, None
         except (OSError, json.JSONDecodeError):
             pass
-    data = fetch_meta(url)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    info = yt_info(url)
+    data = meta_from_info(info)
+    write_meta_cache(video_id, data)
+    return data, info
+
+
+def cached_meta(video_id: str, url: str, refresh: bool) -> dict:
+    meta, _info = load_meta(video_id, url, refresh)
+    return meta
+
+
+def read_availability(video_id: str) -> dict | None:
+    path = availability_cache_path(video_id)
+    if not path.exists():
+        return None
+    try:
+        data = load_json(path)
+    except (OSError, json.JSONDecodeError):
+        return None
+    if data.get("status") not in {"ok", "gone", "unknown"}:
+        return None
     return data
+
+
+def availability_is_fresh(data: dict | None, force: bool) -> bool:
+    if force or not data:
+        return False
+    raw = str(data.get("checked_at") or "")
+    try:
+        checked = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if checked.tzinfo is None:
+        checked = checked.replace(tzinfo=timezone.utc)
+    age = (datetime.now(timezone.utc) - checked).total_seconds()
+    return age < AVAILABILITY_TTL_SEC
+
+
+def write_availability(video_id: str, status: str, detail: str) -> None:
+    path = availability_cache_path(video_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "status": status,
+        "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "detail": detail,
+    }
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def note_probe_failure(video_id: str, detail: str) -> str:
+    status = classify_availability(None, detail)
+    if status == "gone":
+        write_availability(video_id, "gone", detail)
+        return "gone"
+    write_availability(video_id, "unknown", detail)
+    return "unknown"
+
+
+def probe_availability(url: str) -> tuple[str, dict | None, str]:
+    try:
+        info = yt_info(url)
+    except Exception as exc:
+        detail = str(exc)
+        return classify_availability(None, detail), None, detail
+    status = classify_availability(info, None)
+    detail = str(info.get("availability") or "")
+    meta = meta_from_info(info) if status == "ok" else None
+    return status, meta, detail
+
+
+def resolve_availability(video_id: str, url: str, force: bool,
+                         live: dict | None) -> tuple[str, str, dict | None]:
+    """Return status, detail, and meta when a live extract refreshed it.
+
+    A fresh cache suppresses a new request. An extract this call already
+    paid for is classified anyway, so a hint refresh cannot keep a video
+    the cache still calls gone.
+    """
+    cached = None if force else read_availability(video_id)
+    if live is None and availability_is_fresh(cached, force):
+        return cached["status"], str(cached.get("detail") or ""), None
+    if live is None:
+        status, meta, detail = probe_availability(url)
+        write_availability(video_id, status, detail)
+        if meta is not None:
+            write_meta_cache(video_id, meta)
+        return status, detail, meta
+    status = classify_availability(live, None)
+    detail = str(live.get("availability") or "")
+    write_availability(video_id, status, detail)
+    meta = meta_from_info(live) if status == "ok" else None
+    if meta is not None:
+        write_meta_cache(video_id, meta)
+    return status, detail, meta
 
 
 def stored_match_index(store: dict) -> dict[str, str]:
@@ -774,20 +946,66 @@ def run(args) -> int:
     videos = []
     problems = []
     skipped = 0
+    unavailable = 0
     for vid, hint in by_id.items():
         prior = existing.get(vid)
-        refresh = args.refresh or prior is None or prior.get("inbox_hint") != hint.key()
-        try:
-            meta = cached_meta(vid, hint.url, refresh)
-        except Exception as exc:
-            log(f"  meta-failed {vid}: {exc}")
+        refresh_meta = bool(
+            args.refresh or prior is None or prior.get("inbox_hint") != hint.key()
+        )
+        handle = hint.handle or ""
+        meta = None
+        live = None
+        # Off-topic posts are a local string check and are not probed.
+        if handle.lower() in TOPIC_CHECKED_HANDLES:
+            try:
+                meta, live = load_meta(vid, hint.url, refresh_meta)
+            except Exception as exc:
+                status = note_probe_failure(vid, str(exc))
+                if status == "gone":
+                    log(f"  skip unavailable {vid}  {brief_detail(str(exc))}")
+                    unavailable += 1
+                elif prior is not None:
+                    log(f"  probe unknown {vid}  kept previous row  {brief_detail(str(exc))}")
+                    videos.append(prior)
+                else:
+                    log(f"  probe unknown {vid}  not cataloged  {brief_detail(str(exc))}")
+                continue
+            if off_topic(handle, meta.get("title") or "", meta.get("description") or ""):
+                log(f"  skip off-topic {vid}  {handle}  {meta.get('title') or ''}")
+                skipped += 1
+                continue
+        status, detail, probed = resolve_availability(
+            vid, hint.url, bool(args.refresh), live,
+        )
+        if probed is not None:
+            meta = probed
+        if status == "gone":
+            log(f"  skip unavailable {vid}  {brief_detail(detail)}")
+            unavailable += 1
             continue
-        if off_topic(hint.handle, meta.get("title") or "", meta.get("description") or ""):
-            log(f"  skip off-topic {vid}  {hint.handle}  {meta.get('title') or ''}")
-            skipped += 1
+        if status == "unknown":
+            if prior is not None:
+                log(f"  probe unknown {vid}  kept previous row  {brief_detail(detail)}")
+                videos.append(prior)
+            else:
+                log(f"  probe unknown {vid}  not cataloged  {brief_detail(detail)}")
             continue
+        if meta is None:
+            try:
+                meta, _live = load_meta(vid, hint.url, refresh_meta)
+            except Exception as exc:
+                status = note_probe_failure(vid, str(exc))
+                if status == "gone":
+                    log(f"  skip unavailable {vid}  {brief_detail(str(exc))}")
+                    unavailable += 1
+                elif prior is not None:
+                    log(f"  probe unknown {vid}  kept previous row  {brief_detail(str(exc))}")
+                    videos.append(prior)
+                else:
+                    log(f"  probe unknown {vid}  not cataloged  {brief_detail(str(exc))}")
+                continue
         extracted = extract_for(
-            hint.handle, meta.get("title") or "", meta.get("description") or "")
+            handle, meta.get("title") or "", meta.get("description") or "")
         for reason in disagreements(extracted, hint, context):
             problems.append({
                 "video_id": vid,
@@ -799,6 +1017,8 @@ def run(args) -> int:
 
     if skipped:
         log(f"off-topic: {skipped} inbox row(s) not cataloged")
+    if unavailable:
+        log(f"unavailable: {unavailable} inbox row(s) not cataloged")
     write_catalog(videos)
     if problems:
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -1053,6 +1273,19 @@ def _self_test() -> int:
     }})
     assert rows[0].get("winner") is None and rows[1].get("winner") is True, rows
     assert rows[0]["faction"] == "ISDF" and rows[1]["faction"] == "Hadean"
+    assert classify_availability(
+        None, "Private video. Sign in if you've been granted access",
+    ) == "gone"
+    assert classify_availability(
+        None, "Sign in to confirm you're not a bot",
+    ) == "unknown"
+    assert classify_availability({"availability": "public"}, None) == "ok"
+    assert classify_availability({"availability": "unlisted"}, None) == "ok"
+    assert classify_availability({"availability": "private"}, None) == "gone"
+    assert classify_availability({"availability": "needs_auth"}, None) == "unknown"
+    assert brief_detail(
+        "ERROR: [youtube] abc: Private video. Sign in. Use --cookies-from-browser or --cookies"
+    ) == "Private video. Sign in."
     log("self-test ok")
     return 0
 
@@ -1066,7 +1299,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--skip-map", action="store_true",
                         help="write the gallery file only")
     parser.add_argument("--refresh", action="store_true",
-                        help="re-fetch yt-dlp metadata")
+                        help="re-fetch yt-dlp metadata and availability")
     parser.add_argument("--accept-disagreements", action="store_true",
                         help="run the HUD pass after printing CSV disagreements")
     parser.add_argument("--no-gpu", action="store_true")
