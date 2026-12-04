@@ -13,7 +13,8 @@ normal map image: R/G = (x|y + 1) / 2, B = reconstructed z = sqrt(1 - x^2 - y^2)
 remapped the same way.
 
 Only what the texture step needs: decode an image. Returns a PIL.Image (RGBA).
-Raises UnsupportedDDS for formats we don't handle.
+Raises UnsupportedDDS for formats we don't handle. Uncompressed B8G8R8A8
+(DXGI 87/90/91) is also accepted; that is how the vacuum map minimaps ship.
 
 `decode_dds(path, max_dim=N)` skips the BC mip pyramid down to the smallest mip
 whose largest side is still `>= N` and decodes only that mip (then downscales to
@@ -39,6 +40,9 @@ DXGI_BC2 = {73, 74, 75}
 DXGI_BC3 = {76, 77, 78}        # BC3_TYPELESS / UNORM / UNORM_SRGB
 DXGI_BC5_UNORM = {82, 83}      # BC5_TYPELESS / UNORM
 DXGI_BC5_SNORM = {84}          # BC5_SNORM (matches legacy fourcc BC5S)
+# Uncompressed B8G8R8A8. Map minimaps from the vacuum pack are DXGI 91
+# (UNORM_SRGB), 1024 or 1034 square, pitch = width * 4, no mip chain.
+DXGI_BGRA8 = {87, 90, 91}      # TYPELESS / UNORM / UNORM_SRGB
 
 
 class UnsupportedDDS(Exception):
@@ -199,6 +203,8 @@ def decode_dds(path, max_dim: int | None = None) -> Image.Image:
         elif dxgi in DXGI_BC5_SNORM:
             bc = 5
             bc5_signed = True
+        elif dxgi in DXGI_BGRA8:
+            return _decode_bgra8(b, data_off, width, height, pitch, max_dim)
         else:
             raise UnsupportedDDS(f"DXGI format {dxgi}")
     else:
@@ -234,6 +240,30 @@ def decode_dds(path, max_dim: int | None = None) -> Image.Image:
             off += block_bytes
 
     return _image_from_blocks(out, mw, mh, max_dim)
+
+
+def _decode_bgra8(data, off, width, height, pitch, max_dim):
+    """Uncompressed B8G8R8A8 (DXGI 87/90/91) as an RGBA image.
+
+    Bytes are already display sRGB for UNORM_SRGB. Do not linearize.
+    """
+    if width <= 0 or height <= 0:
+        raise UnsupportedDDS(f"BGRA size {width}x{height}")
+    row_bytes = pitch if pitch >= width * 4 else width * 4
+    need = row_bytes * height
+    have = len(data) - off
+    if have < need:
+        raise UnsupportedDDS(f"BGRA truncated: have {have} bytes, need {need}")
+    img = Image.frombytes(
+        "RGBA", (width, height), data[off:off + need], "raw", "BGRA", row_bytes, 1,
+    )
+    if max_dim and max(width, height) > max_dim:
+        scale = max_dim / max(width, height)
+        img = img.resize(
+            (max(1, round(width * scale)), max(1, round(height * scale))),
+            Image.LANCZOS,
+        )
+    return img
 
 
 def _image_from_blocks(out, w, h, max_dim):

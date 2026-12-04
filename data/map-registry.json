@@ -108,6 +108,30 @@
     "tags": [],
     "title": "VSR: Beyond"
   },
+  "braveliltoaster": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "Pools: 8\nLoose: 225\nMap size: Medium\n\nBlue Today at 8:36 PM\ni have my suspicions about lamper\ni will keep an eye on them\nagain im not sure if lamper is a man, woman, or beyond\n\nStealthMode Today at 8:55 PM\nIm fairly certain he is an old friend of BAC.\nKnown as Brave Lil Toaster\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:18:49Z",
+    "formatted_size": "Medium",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/braveliltoaster.png",
+    "loose": 225,
+    "luma_band": "dim",
+    "map_file": "braveliltoaster",
+    "mean_luminance": 81,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 8,
+    "tags": [],
+    "title": "VSR: Brave Lil Toaster"
+  },
   "bridges": {
     "attribution": {
       "map_author": null,
@@ -761,6 +785,30 @@
     "tags": [],
     "title": "VSR: Dusk"
   },
+  "gram": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "Pools: 6\nLoose: 200\nMap size: Small\n\nbecause fact: there's not much pressure to exit maps from vsr because we all know the names to the good ones anyways.\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:18:52Z",
+    "formatted_size": "Small",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/gram.png",
+    "loose": 200,
+    "luma_band": "normal",
+    "map_file": "gram",
+    "mean_luminance": 106,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 6,
+    "tags": [],
+    "title": "VSR: Gram"
+  },
   "ground0": {
     "attribution": {
       "map_author": null,
@@ -1306,6 +1354,102 @@
     "tags": [],
     "title": "VSR: Ice Cold Strat"
   },
+  "illuminate": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": 900,
+    "canonical_size": null,
+    "description": "Pools: 6\nLoose: 125\nMap size: Small\nBase to Base: 900 Meters\n\n*** YOU HAVE 1 UNREAD MESSAGE ***\n\nStealthMode\nToday at 9:07 PM\n\nIn this case though, ( I dont want yall thinking like that ). I have it here. Just in case. Cause ya never know. Here one day, gone the next. I cant tell you about the other work I do behind the scenes of the real world ( not software related ).\nBut I am putting this all here, so it can be developed. Even if something happens to me.\nI cant really talk about it. But I ILLUMINATE things ( targets ). And sometimes travel on contracts. While developing strategies to counter things occurring in the real world.\nI can tell you this much.\nWorld Leaders get advised by me. Especially related to Anti-Corruption, or Military Conflict. On a Volunteer Basis.\nI stand with Israel in the middle east. and point shit talking terrorists out for them to hit.\nIn Russia, I have advised them how to counter every weapon system give to Ukraine\ngiven*\nHow to set up their defenses. what logistics to target, how to target them, and some electronics warfare. So they arent surprised by drones or missiles.\nI also advise President Trump sometimes.\nRelated to his campaign.\nwhich i can tell by his rallys speeches, words used verbatim at times. Lets me know he listeened.\nI wont lie. I also have a shitload of Defense Contractors that are always monitoring me.\nCause I do things like that.\nas well\nIm not just a gamer, an applied physicist, or game developer.\nis all I will say\nI have to start checkin my typing better. I look freakin' dyslexic some of the errors I am making.\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:18:55Z",
+    "formatted_size": "Small",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/illuminate.png",
+    "loose": 125,
+    "luma_band": "dim",
+    "map_file": "illuminate",
+    "mean_luminance": 73,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 6,
+    "tags": [],
+    "title": "VSR: Illuminate"
+  },
+  "imposter": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": 1100,
+    "canonical_size": null,
+    "description": "Pools: 8\nLoose: 200\nMap size: Large\nBase to Base: 1100 Meters\n\nI have to restrict you until we can verify your indentify. Seems you may be an imposter. Who just commited industrial Espionage.\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:18:58Z",
+    "formatted_size": "Large",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/imposter.png",
+    "loose": 200,
+    "luma_band": "dim",
+    "map_file": "imposter",
+    "mean_luminance": 77,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 8,
+    "tags": [],
+    "title": "VSR: Imposter"
+  },
+  "landscape-hover": {
+    "attribution": {
+      "map_author": "Darkvale",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "Darkvale",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "ST: Landscape\n\nOpen map with lots of water.\n\nMedium, 7 Pools\n\nMap by Darkvale",
+    "fetched_at": "2026-12-04T19:19:00Z",
+    "formatted_size": "Medium",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/landscape-hover.png",
+    "loose": null,
+    "luma_band": "dark",
+    "map_file": "landscape-hover",
+    "mean_luminance": 38,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: Landscape"
+  },
+  "midas": {
+    "attribution": {
+      "map_author": "Darkvale",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "Darkvale",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "ST: Midas\n\nThe untamed wilderness beckons those willing to pass.\n\nMedium Map, 7 Pools\n\nMap by Darkvale",
+    "fetched_at": "2026-12-04T19:19:02Z",
+    "formatted_size": "Medium",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/midas.png",
+    "loose": null,
+    "luma_band": "dark",
+    "map_file": "midas",
+    "mean_luminance": 21,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: Midas"
+  },
   "mntnpass": {
     "attribution": {
       "map_author": "BZ2CP",
@@ -1522,6 +1666,30 @@
     "pools": 7,
     "tags": [],
     "title": "VSR: Mountain Top"
+  },
+  "ramide": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "Pools: 6\nLoose: 310\nMap size: Small\n\nRespawning:\n- Edge of the map 3 scrap - 10 minutes.\n- Edge near pools 3 scrap - 15 minutes.\n- Service pods at the cardinal points - 20 minutes.\n\nPeople don't play VSR games for the sake of filming, they play them for the competition.\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:19:05Z",
+    "formatted_size": "Small",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/ramide.png",
+    "loose": 310,
+    "luma_band": "normal",
+    "map_file": "ramide",
+    "mean_luminance": 121,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 6,
+    "tags": [],
+    "title": "VSR: Ramide"
   },
   "rjx-mars": {
     "attribution": {
@@ -1849,6 +2017,30 @@
     "pools": null,
     "tags": [],
     "title": "ST: Patton's Proving Ground"
+  },
+  "stable": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "Pools: 7\nLoose: 360\nMap size: Medium\n\nweve all been using 200 again because of the crashing issue but gbd says hes got fixes in on 201 so should be playable.\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:19:08Z",
+    "formatted_size": "Medium",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/stable.png",
+    "loose": 360,
+    "luma_band": "normal",
+    "map_file": "stable",
+    "mean_luminance": 126,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: Stable"
   },
   "stancientposts": {
     "attribution": {
@@ -9441,6 +9633,54 @@
     "tags": [],
     "title": "VSR: Golden Sun"
   },
+  "vsrgreenyard": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": 1150,
+    "canonical_size": null,
+    "description": "VSR: Greenyard\n\nPools: 7\nLoose: 250\nMap size: Medium\nBase to Base: 1150 M\n\nJust do your best and stay alive.\n\nFight till the end. Be a true Combat Commander. Stay calm.\n\nGood Luck and Have Fun.\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:19:11Z",
+    "formatted_size": "Medium",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/vsrgreenyard.png",
+    "loose": 250,
+    "luma_band": "dim",
+    "map_file": "vsrgreenyard",
+    "mean_luminance": 81,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: Greenyard"
+  },
+  "vsrhard": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": 900,
+    "canonical_size": null,
+    "description": "Pools: 7\nLoose: 250\nMap size: Small\nBase to Base: 900 Meters\n\nmaybe i enjoy it because its hard...\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:19:14Z",
+    "formatted_size": "Small",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/vsrhard.png",
+    "loose": 250,
+    "luma_band": "dark",
+    "map_file": "vsrhard",
+    "mean_luminance": 45,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: Hard"
+  },
   "vsrhubris": {
     "attribution": {
       "map_author": "Gravey",
@@ -14586,6 +14826,30 @@
     "tags": [],
     "title": "VSR: Snow Central"
   },
+  "vsrspecial": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "Pools: 7\nLoose: 350\nMap size: Medium\n\nall races were created by the father in heaven, but some were made special\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:19:17Z",
+    "formatted_size": "Medium",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/vsrspecial.png",
+    "loose": 350,
+    "luma_band": "dim",
+    "map_file": "vsrspecial",
+    "mean_luminance": 70,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: Special"
+  },
   "vsrstack": {
     "attribution": {
       "map_author": "Vearidons",
@@ -16556,6 +16820,30 @@
     "tags": [],
     "title": "VSR: Wipeout"
   },
+  "whiteassnow": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "Pools: 7\nLoose: 260\nMap size: Large\n\njust because someone has the same skin color as a someone else doesnt mean they live by the same moral codes\nits as simple as that\nbut one thing to remember\nwhen we eventually get to heaven, all skin will be shed and our new skin will all be white as snow\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:19:19Z",
+    "formatted_size": "Large",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/whiteassnow.png",
+    "loose": 260,
+    "luma_band": "normal",
+    "map_file": "whiteassnow",
+    "mean_luminance": 169,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: White as Snow"
+  },
   "wintervalley": {
     "attribution": {
       "map_author": "Feared_1",
@@ -16664,6 +16952,30 @@
     "pools": 7,
     "tags": [],
     "title": "VSR: Winter Valley"
+  },
+  "wireless": {
+    "attribution": {
+      "map_author": "vacuum34",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "vacuum34",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "Pools: 7\nLoose: 240\nMap size: Small\n\nWireless headset will COOK your brain. Same for 5g.\n\nCreated for VSR by vacuum34.",
+    "fetched_at": "2026-12-04T19:19:22Z",
+    "formatted_size": "Small",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/wireless.png",
+    "loose": 240,
+    "luma_band": "dim",
+    "map_file": "wireless",
+    "mean_luminance": 71,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: Wireless"
   },
   "xmasoverlook": {
     "attribution": {

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "map_stem": "braveliltoaster",
+  "map_name": "VSR: Brave Lil Toaster",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -901.5232919311524,
+        "z": -694.1706101989746
+      },
+      "max": {
+        "x": 897.3371957397461,
+        "z": 680.104295501709
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_failed_fallback",
+    "rmse_max": null,
+    "detector": "inferred_bbox_fallback"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:12:46Z"
+  }
+}

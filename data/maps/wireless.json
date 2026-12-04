@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "vacuum34",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "vacuum34",
+  "canonical_b2b": null,
+  "canonical_size": null,
+  "description": "Pools: 7\nLoose: 240\nMap size: Small\n\nWireless headset will COOK your brain. Same for 5g.\n\nCreated for VSR by vacuum34.",
+  "fetched_at": "2026-12-04T19:19:22Z",
+  "formatted_size": "Small",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/wireless.png",
+  "loose": 240,
+  "luma_band": "dim",
+  "map_file": "wireless",
+  "mean_luminance": 71,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 7,
+  "tags": [],
+  "title": "VSR: Wireless"
+}

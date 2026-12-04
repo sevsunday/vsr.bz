@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "vacuum34",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "vacuum34",
+  "canonical_b2b": 1150,
+  "canonical_size": null,
+  "description": "VSR: Greenyard\n\nPools: 7\nLoose: 250\nMap size: Medium\nBase to Base: 1150 M\n\nJust do your best and stay alive.\n\nFight till the end. Be a true Combat Commander. Stay calm.\n\nGood Luck and Have Fun.\n\nCreated for VSR by vacuum34.",
+  "fetched_at": "2026-12-04T19:19:11Z",
+  "formatted_size": "Medium",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/vsrgreenyard.png",
+  "loose": 250,
+  "luma_band": "dim",
+  "map_file": "vsrgreenyard",
+  "mean_luminance": 81,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 7,
+  "tags": [],
+  "title": "VSR: Greenyard"
+}

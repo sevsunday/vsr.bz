@@ -52,6 +52,10 @@ CLI:
         [--include-custom]    also ingest .bzn files not in vsrmaplist.json
                               (default: skip; production catalog is
                               vsrmaplist-only)
+        [--extra-root PATH]   also scan this directory for .bzn files
+                              (repeatable). Later roots win a stem
+                              collision. Use for maps that are not in
+                              the Steam workshop walk.
         [--no-prune]          skip the cleanup of existing non-vsrmaplist
                               folders. Folders with calibration.json are
                               always kept regardless of this flag.
@@ -110,16 +114,20 @@ ILLEGAL_FS_CHARS_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 # vsrmaplist.json lookup
 # ---------------------------------------------------------------------------
 
-def load_catalog_extra_stems() -> set[str]:
-    """Stems in data/map-catalog-extra.json. Soft-fails to an empty set."""
+def load_catalog_extra_records() -> dict[str, dict[str, Any]]:
+    """Records in data/map-catalog-extra.json, keyed by lowercased stem.
+
+    Soft-fails to an empty dict. The raw record is kept so a `title`
+    can name the destination folder when vsrmaplist has no Name.
+    """
     if not CATALOG_EXTRA_PATH.is_file():
-        return set()
+        return {}
     try:
         data = json.loads(CATALOG_EXTRA_PATH.read_text(encoding="utf-8"))
     except Exception as e:
         print(f"WARN: map-catalog-extra.json parse failed: {e}", file=sys.stderr)
-        return set()
-    out: set[str] = set()
+        return {}
+    out: dict[str, dict[str, Any]] = {}
     if not isinstance(data, list):
         return out
     for entry in data:
@@ -128,8 +136,35 @@ def load_catalog_extra_stems() -> set[str]:
         raw = entry.get("file") or entry.get("File") or ""
         key = str(raw).lower().removesuffix(".bzn").strip()
         if key:
-            out.add(key)
+            out[key] = entry
     return out
+
+
+def load_catalog_extra_stems() -> set[str]:
+    """Stems in data/map-catalog-extra.json. Soft-fails to an empty set."""
+    return set(load_catalog_extra_records())
+
+
+def overlay_catalog_titles(
+    vsrmaplist_lookup: dict[str, dict[str, Any]],
+    extra_records: dict[str, dict[str, Any]],
+) -> None:
+    """Give catalog-extra maps a Name so the folder is the mission title.
+
+    Does not touch a stem that already has a vsrmaplist row. A parent
+    folder like `map1` would otherwise win for Greenyard.
+    """
+    for key, entry in extra_records.items():
+        if key in vsrmaplist_lookup:
+            continue
+        title = str(entry.get("title") or "").strip()
+        if not title:
+            continue
+        vsrmaplist_lookup[key] = {
+            "File": key,
+            "Name": title,
+            "_catalog_extra": True,
+        }
 
 
 def load_vsrmaplist() -> dict[str, dict[str, Any]]:
@@ -195,7 +230,8 @@ def resolve_destination_name(
         title = entry.get("Name") or ""
         stripped = strip_title_prefixes(title)
         if stripped:
-            return clean_fs_name(stripped), "vsrmaplist"
+            source = "catalog_extra" if entry.get("_catalog_extra") else "vsrmaplist"
+            return clean_fs_name(stripped), source
     if source_parent:
         return clean_fs_name(source_parent), "parent_folder"
     return clean_fs_name(bzn_stem), "stem"
@@ -564,6 +600,12 @@ def main(argv: list[str]) -> int:
                         "(campaign maps, base-game MP, third-party workshop "
                         "maps, etc.). Off by default."
                     ))
+    ap.add_argument("--extra-root", action="append", default=[],
+                    help=(
+                        "Additional directory to scan for .bzn files "
+                        "(repeatable). Scanned after the Steam roots, so "
+                        "an extra-root copy wins a stem collision."
+                    ))
     ap.add_argument("--no-prune", action="store_true",
                     help=(
                         "Skip the cleanup that deletes vsrmaplist/<folder>/ "
@@ -587,7 +629,9 @@ def main(argv: list[str]) -> int:
     # 1. vsrmaplist lookup (needed by prune + discovery filter).
     print("Loading vsrmaplist.json manifest...")
     vsrmaplist = load_vsrmaplist()
-    extra_stems = load_catalog_extra_stems()
+    extra_records = load_catalog_extra_records()
+    extra_stems = set(extra_records)
+    overlay_catalog_titles(vsrmaplist, extra_records)
     print(f"  manifest entries: {len(vsrmaplist)}")
     print(f"  catalog supplement: {len(extra_stems)}\n")
 
@@ -608,6 +652,14 @@ def main(argv: list[str]) -> int:
     # 3. Resolve Steam roots.
     print("Resolving Steam roots...")
     roots = resolve_root_dirs(steam_override=args.steam_base, no_deps=args.no_deps)
+    for raw in args.extra_root:
+        extra = Path(raw).expanduser()
+        if not extra.is_dir():
+            print(f"  WARN: --extra-root is not a directory: {extra}",
+                  file=sys.stderr)
+            continue
+        roots.append((extra.resolve(), f"extra: {extra}"))
+        print(f"  extra root: {extra.resolve()}")
     print()
 
     # 4. Walk + discover .bzn files.

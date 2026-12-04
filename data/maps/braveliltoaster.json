@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "vacuum34",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "vacuum34",
+  "canonical_b2b": null,
+  "canonical_size": null,
+  "description": "Pools: 8\nLoose: 225\nMap size: Medium\n\nBlue Today at 8:36 PM\ni have my suspicions about lamper\ni will keep an eye on them\nagain im not sure if lamper is a man, woman, or beyond\n\nStealthMode Today at 8:55 PM\nIm fairly certain he is an old friend of BAC.\nKnown as Brave Lil Toaster\n\nCreated for VSR by vacuum34.",
+  "fetched_at": "2026-12-04T19:18:49Z",
+  "formatted_size": "Medium",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/braveliltoaster.png",
+  "loose": 225,
+  "luma_band": "dim",
+  "map_file": "braveliltoaster",
+  "mean_luminance": 81,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 8,
+  "tags": [],
+  "title": "VSR: Brave Lil Toaster"
+}

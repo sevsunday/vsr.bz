@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "map_stem": "gram",
+  "map_name": "VSR: Gram",
+  "iondriver_png_rel": "../../data/maps/gram.png",
+  "iondriver_dim": [
+    1024,
+    1024
+  ],
+  "objects": [
+    {
+      "uid": "scrap_pool#0",
+      "kind": "scrap_pool",
+      "obj_class": "uepool01",
+      "world": {
+        "x": -464.0,
+        "z": 496.0
+      }
+    },
+    {
+      "uid": "scrap_pool#1",
+      "kind": "scrap_pool",
+      "obj_class": "uepool01",
+      "world": {
+        "x": 464.0,
+        "z": -496.0
+      }
+    },
+    {
+      "uid": "scrap_pool#2",
+      "kind": "scrap_pool",
+      "obj_class": "mepool01",
+      "world": {
+        "x": -464.0,
+        "z": -496.0
+      }
+    },
+    {
+      "uid": "scrap_pool#3",
+      "kind": "scrap_pool",
+      "obj_class": "mepool01",
+      "world": {
+        "x": 464.0,
+        "z": 496.0
+      }
+    },
+    {
+      "uid": "scrap_pool#4",
+      "kind": "scrap_pool",
+      "obj_class": "uepool01",
+      "world": {
+        "x": -400.0,
+        "z": 80.0
+      }
+    },
+    {
+      "uid": "scrap_pool#5",
+      "kind": "scrap_pool",
+      "obj_class": "uepool01",
+      "world": {
+        "x": 400.0,
+        "z": -80.0
+      }
+    },
+    {
+      "uid": "spawn_point#0",
+      "kind": "spawn_point",
+      "obj_class": "pspwn_1",
+      "world": {
+        "x": -461.57196044921875,
+        "z": 391.84576416015625
+      }
+    },
+    {
+      "uid": "spawn_point#1",
+      "kind": "spawn_point",
+      "obj_class": "pspwn_1",
+      "world": {
+        "x": 475.10400390625,
+        "z": -377.0059509277344
+      }
+    },
+    {
+      "uid": "loose_scrap#0",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 313.6307067871094,
+        "z": -415.4414978027344
+      }
+    },
+    {
+      "uid": "loose_scrap#1",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 314.00836181640625,
+        "z": -385.3293762207031
+      }
+    },
+    {
+      "uid": "loose_scrap#2",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 313.3193359375,
+        "z": -353.771728515625
+      }
+    },
+    {
+      "uid": "loose_scrap#3",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 313.1761169433594,
+        "z": -325.34307861328125
+      }
+    },
+    {
+      "uid": "loose_scrap#4",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 312.4444274902344,
+        "z": -292.65789794921875
+      }
+    },
+    {
+      "uid": "loose_scrap#5",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -342.810791015625,
+        "z": 284.7640380859375
+      }
+    },
+    {
+      "uid": "loose_scrap#6",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -337.1831970214844,
+        "z": 315.68243408203125
+      }
+    },
+    {
+      "uid": "loose_scrap#7",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -339.7002868652344,
+        "z": 348.23736572265625
+      }
+    },
+    {
+      "uid": "loose_scrap#8",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -341.80267333984375,
+        "z": 383.70428466796875
+      }
+    },
+    {
+      "uid": "loose_scrap#9",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -344.5965881347656,
+        "z": 421.026611328125
+      }
+    },
+    {
+      "uid": "loose_scrap#10",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 395.97723388671875,
+        "z": 496.451416015625
+      }
+    },
+    {
+      "uid": "loose_scrap#11",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 350.0134582519531,
+        "z": 494.20703125
+      }
+    },
+    {
+      "uid": "loose_scrap#12",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 296.61767578125,
+        "z": 494.4528503417969
+      }
+    },
+    {
+      "uid": "loose_scrap#13",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 243.2622528076172,
+        "z": 494.28656005859375
+      }
+    },
+    {
+      "uid": "loose_scrap#14",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 188.38026428222656,
+        "z": 491.60546875
+      }
+    },
+    {
+      "uid": "loose_scrap#15",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -411.1931457519531,
+        "z": -500.6387634277344
+      }
+    },
+    {
+      "uid": "loose_scrap#16",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -366.0234680175781,
+        "z": -502.65045166015625
+      }
+    },
+    {
+      "uid": "loose_scrap#17",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -322.172119140625,
+        "z": -502.0582275390625
+      }
+    },
+    {
+      "uid": "loose_scrap#18",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -267.9236755371094,
+        "z": -502.578125
+      }
+    },
+    {
+      "uid": "loose_scrap#19",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -206.69985961914062,
+        "z": -500.5064697265625
+      }
+    },
+    {
+      "uid": "loose_scrap#20",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -136.37332153320312,
+        "z": -66.39265441894531
+      }
+    },
+    {
+      "uid": "loose_scrap#21",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 148.50576782226562,
+        "z": -292.8057861328125
+      }
+    },
+    {
+      "uid": "loose_scrap#22",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -42.0424919128418,
+        "z": -123.10096740722656
+      }
+    },
+    {
+      "uid": "loose_scrap#23",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 27.623924255371094,
+        "z": -185.79360961914062
+      }
+    },
+    {
+      "uid": "loose_scrap#24",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 82.95417022705078,
+        "z": -235.76409912109375
+      }
+    },
+    {
+      "uid": "loose_scrap#25",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -140.3408203125,
+        "z": 263.38629150390625
+      }
+    },
+    {
+      "uid": "loose_scrap#26",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -90.03443908691406,
+        "z": 224.98748779296875
+      }
+    },
+    {
+      "uid": "loose_scrap#27",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -20.229713439941406,
+        "z": 166.93997192382812
+      }
+    },
+    {
+      "uid": "loose_scrap#28",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 51.56230163574219,
+        "z": 106.37825775146484
+      }
+    },
+    {
+      "uid": "loose_scrap#29",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 121.92244720458984,
+        "z": 60.74591064453125
+      }
+    },
+    {
+      "uid": "loose_scrap#30",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -301.75433349609375,
+        "z": -79.87970733642578
+      }
+    },
+    {
+      "uid": "loose_scrap#31",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -304.20184326171875,
+        "z": -28.49573516845703
+      }
+    },
+    {
+      "uid": "loose_scrap#32",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -307.7751770019531,
+        "z": 13.990997314453125
+      }
+    },
+    {
+      "uid": "loose_scrap#33",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -309.08209228515625,
+        "z": 58.2843017578125
+      }
+    },
+    {
+      "uid": "loose_scrap#34",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": -286.17340087890625,
+        "z": 96.68600463867188
+      }
+    },
+    {
+      "uid": "loose_scrap#35",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 251.58474731445312,
+        "z": -119.74226379394531
+      }
+    },
+    {
+      "uid": "loose_scrap#36",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 277.1443786621094,
+        "z": -60.97149658203125
+      }
+    },
+    {
+      "uid": "loose_scrap#37",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 282.0223083496094,
+        "z": -21.404022216796875
+      }
+    },
+    {
+      "uid": "loose_scrap#38",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 278.4617004394531,
+        "z": 38.33735656738281
+      }
+    },
+    {
+      "uid": "loose_scrap#39",
+      "kind": "loose_scrap",
+      "obj_class": "npscrx",
+      "world": {
+        "x": 274.2091369628906,
+        "z": 93.55715942382812
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "map_stem": "vsrhard",
+  "map_name": "VSR: Hard",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -813.1751643871747,
+        "z": -813.1751643871747
+      },
+      "max": {
+        "x": 813.1751643871747,
+        "z": 813.1751643871747
+      }
+    },
+    "x_flipped": true,
+    "y_flipped": true,
+    "source": "auto_registered",
+    "rmse_max": null,
+    "detector": "bake_minimap_registration"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:16:56Z",
+    "registration": {
+      "score": 0.3764572035910588,
+      "margin": 0.0495381747153138,
+      "k": 1.3736066965999574,
+      "high_confidence": true,
+      "registered_at": "2026-12-04T19:16:56Z"
+    }
+  }
+}

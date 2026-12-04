@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "map_stem": "imposter",
+  "map_name": "VSR: Imposter",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -851.259616394043,
+        "z": -933.2342095947265
+      },
+      "max": {
+        "x": 835.7525973510742,
+        "z": 1109.4214654541015
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_failed_fallback",
+    "rmse_max": null,
+    "detector": "inferred_bbox_fallback"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:13:09Z"
+  }
+}

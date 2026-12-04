@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "map_stem": "landscape-hover",
+  "map_name": "VSR: Landscape",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -490.0799999999999,
+        "z": -1254.2150375366211
+      },
+      "max": {
+        "x": 1386.08,
+        "z": 1370.647105407715
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_failed_fallback",
+    "rmse_max": null,
+    "detector": "inferred_bbox_fallback"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:13:10Z"
+  }
+}

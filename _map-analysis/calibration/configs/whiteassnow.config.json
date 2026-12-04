@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "map_stem": "whiteassnow",
+  "map_name": "VSR: White as Snow",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -872.0829274455765,
+        "z": -872.0829274455765
+      },
+      "max": {
+        "x": 904.0829274455765,
+        "z": 904.0829274455765
+      }
+    },
+    "x_flipped": true,
+    "y_flipped": true,
+    "source": "auto_registered",
+    "rmse_max": null,
+    "detector": "bake_minimap_registration"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:17:11Z",
+    "registration": {
+      "score": 0.24693962303039915,
+      "margin": 0.01513169901905198,
+      "k": 1.156357978444761,
+      "high_confidence": true,
+      "registered_at": "2026-12-04T19:17:11Z"
+    }
+  }
+}

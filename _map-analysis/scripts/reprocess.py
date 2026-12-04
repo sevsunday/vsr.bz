@@ -38,25 +38,29 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+CAL_SCRIPTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(CAL_SCRIPTS))
 from _paths import (  # noqa: E402
     CONFIGS_DIR,
     CALIBRATION_DIR,
-    THIS_DIR,
 )
 from _schema import load_config, save_config  # noqa: E402
 
 
 def _run_script(script_name: str, extra_args: list[str] | None = None) -> int:
-    """Exec another script in scripts/ via subprocess. Returns exit code."""
-    path = THIS_DIR / script_name
+    """Exec a calibration script next to this file. Returns exit code.
+
+    `scripts/_paths.py` THIS_DIR is the production scripts folder. The
+    overlay renderer and the calibration index live here, not there.
+    """
+    path = CAL_SCRIPTS / script_name
     if not path.is_file():
         print(f"WARN: {script_name} not found at {path}; skipping",
               file=sys.stderr)
         return 0
     cmd = [sys.executable, str(path)] + (extra_args or [])
     print(f"\n>>> {script_name} {' '.join(extra_args or [])}")
-    return subprocess.call(cmd, cwd=str(THIS_DIR))
+    return subprocess.call(cmd, cwd=str(CAL_SCRIPTS))
 
 
 def step_regen_map_data(maps_filter: str | None) -> int:

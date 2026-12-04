@@ -227,8 +227,10 @@ def load_catalog_extra() -> dict[str, dict]:
 
     Each record carries `mod` (iondriver mod to try first) plus `author`,
     `pools`, and `loose` only when that map's own description stated them.
-    Soft-fails with an empty dict so a missing file leaves the website
-    catalog as the sole unplayed source.
+    Optional `title`, `description`, `size` (edge meters, or a label such
+    as "Small"), and `b2b` fill the same registry fields when iondriver
+    has no listing. Soft-fails with an empty dict so a missing file leaves
+    the website catalog as the sole unplayed source.
     """
     if not CATALOG_EXTRA_PATH.exists():
         return {}
@@ -255,8 +257,46 @@ def load_catalog_extra() -> dict[str, dict]:
             rec["pools"] = int(entry["pools"])
         if entry.get("loose") is not None:
             rec["loose"] = int(entry["loose"])
+        if entry.get("title"):
+            rec["title"] = str(entry["title"])
+        if entry.get("description"):
+            rec["description"] = str(entry["description"])
+        if entry.get("size") is not None:
+            rec["size"] = entry["size"]
+        if entry.get("b2b") is not None:
+            rec["b2b"] = int(entry["b2b"])
+        if entry.get("formatted_size"):
+            rec["formatted_size"] = str(entry["formatted_size"])
         out[key] = rec
     return out
+
+
+def _size_block_from_extra(extra: dict) -> dict:
+    """Map catalog-extra size fields onto a vsrmaplist `Size` object.
+
+    `size` is an edge length in meters when it is a number, and a label
+    such as "Small" when it is a string. `b2b` is base-to-base meters.
+    """
+    block: dict = {}
+    raw = extra.get("size")
+    if isinstance(raw, bool):
+        raw = None
+    if isinstance(raw, (int, float)):
+        block["size"] = int(raw)
+    elif isinstance(raw, str) and raw.strip():
+        block["formattedSize"] = raw.strip()
+    elif isinstance(raw, dict):
+        if raw.get("size") is not None and not isinstance(raw.get("size"), bool):
+            block["size"] = int(raw["size"])
+        if raw.get("formattedSize"):
+            block["formattedSize"] = str(raw["formattedSize"])
+        if raw.get("baseToBase") is not None:
+            block["baseToBase"] = int(raw["baseToBase"])
+    if extra.get("formatted_size"):
+        block["formattedSize"] = str(extra["formatted_size"])
+    if extra.get("b2b") is not None:
+        block["baseToBase"] = int(extra["b2b"])
+    return block
 
 
 def _extra_as_catalog_row(extra: dict) -> dict | None:
@@ -268,10 +308,17 @@ def _extra_as_catalog_row(extra: dict) -> dict | None:
     row: dict = {"_catalog_extra": True}
     if extra.get("author"):
         row["Author"] = extra["author"]
+    if extra.get("title"):
+        row["Name"] = extra["title"]
+    if extra.get("description"):
+        row["Description"] = extra["description"]
     if extra.get("pools") is not None:
         row["Pools"] = extra["pools"]
     if extra.get("loose") is not None:
         row["Loose"] = extra["loose"]
+    size_block = _size_block_from_extra(extra)
+    if size_block:
+        row["Size"] = size_block
     if len(row) == 1:
         return None
     return row
@@ -411,7 +458,7 @@ def build_per_map(
       - author: vsrmaplist `Author` -> `VSR_MAP_DATA[key].author` (legacy)
       - canonical_size: vsrmaplist `Size.size` (full edge) -> `VSR_MAP_DATA[key].size * 2` (legacy half-edge doubled)
       - canonical_b2b: vsrmaplist `Size.baseToBase` -> `VSR_MAP_DATA[key].baseToBase` (legacy)
-      - image_path: iondriver `data.image` -> vsrmaplist `Image` (same SHA URL on iondriver host)
+      - image_path: iondriver `data.image` -> vsrmaplist `Image` (same SHA URL on iondriver host) -> `data/maps/<stem>.png` already on disk
       - net_vars: iondriver only (no vsrmaplist source)
       - pools / loose / tags / formatted_size: vsrmaplist only
 
@@ -537,6 +584,15 @@ def build_per_map(
         except (HTTPError, URLError) as e:
             print(f"  {map_file}: image download failed: {e}")
             # Keep metadata without image.
+
+    # Workshop maps that iondriver has never listed still ship a minimap
+    # we decoded locally. Use it instead of leaving image_path null.
+    if image_abs_for_luma is None:
+        local_png = MAPS_DIR / f"{map_file}.png"
+        if local_png.is_file():
+            image_path_rel = f"maps/{local_png.name}"
+            image_abs_for_luma = local_png
+            print(f"  {map_file}: using local {local_png.name}")
 
     # Title / description / author / canonical_* merge per the precedence
     # documented in the docstring.

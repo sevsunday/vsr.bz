@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "map_stem": "midas",
+  "map_name": "VSR: Midas",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -418.93015096936176,
+        "z": -882.9301504925246
+      },
+      "max": {
+        "x": 1506.9301500156876,
+        "z": 1042.9301504925247
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_registered",
+    "rmse_max": null,
+    "detector": "bake_minimap_registration"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:17:21Z",
+    "registration": {
+      "score": 0.3381924940939098,
+      "margin": 0.22598078225934182,
+      "k": 1.8237313439827685,
+      "high_confidence": true,
+      "registered_at": "2026-12-04T19:17:21Z"
+    }
+  }
+}

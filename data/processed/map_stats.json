@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T02:03:58Z",
+  "generated_at": "2026-12-04T19:19:43Z",
   "maps": {
     "beyond": {
       "avg_duration_sec": 0.0,
@@ -52,6 +52,64 @@
       },
       "last_played": null,
       "map_file": "beyond",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
+    "braveliltoaster": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "braveliltoaster",
       "match_count": 0,
       "play_count": 0,
       "popular": false,
@@ -523,6 +581,64 @@
           "wins": 0
         }
       ],
+      "total_duration_sec": 0.0
+    },
+    "gram": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "gram",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
       "total_duration_sec": 0.0
     },
     "ground0": {
@@ -1229,6 +1345,238 @@
       "top_commanders": [],
       "total_duration_sec": 0.0
     },
+    "illuminate": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "illuminate",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
+    "imposter": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "imposter",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
+    "landscape-hover": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "landscape-hover",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
+    "midas": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "midas",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
     "mntnpass": {
       "avg_duration_sec": 1010.5,
       "community_games": 1,
@@ -1672,6 +2020,64 @@
       ],
       "total_duration_sec": 1490.3
     },
+    "ramide": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "ramide",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
     "rjx-mars": {
       "avg_duration_sec": 0.0,
       "community_games": 0,
@@ -1987,6 +2393,64 @@
         }
       ],
       "total_duration_sec": 931.5
+    },
+    "stable": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "stable",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
     },
     "stancientposts": {
       "avg_duration_sec": 884.5,
@@ -16295,6 +16759,122 @@
       "top_commanders": [],
       "total_duration_sec": 0.0
     },
+    "vsrgreenyard": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "vsrgreenyard",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
+    "vsrhard": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "vsrhard",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
     "vsrhubris": {
       "avg_duration_sec": 0.0,
       "community_games": 0,
@@ -26490,6 +27070,64 @@
       ],
       "total_duration_sec": 0.0
     },
+    "vsrspecial": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "vsrspecial",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
     "vsrstack": {
       "avg_duration_sec": 1390.7,
       "community_games": 1,
@@ -29083,7 +29721,7 @@
       "total_duration_sec": 2527.2
     },
     "vsrvegan": {
-      "avg_duration_sec": 1762.6,
+      "avg_duration_sec": 1762.5,
       "community_games": 18,
       "first_played": "2026-04-17T04:09:54.937274+00:00",
       "insights": {
@@ -29884,6 +30522,64 @@
           "wins": 0
         }
       ],
+      "total_duration_sec": 0.0
+    },
+    "whiteassnow": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "whiteassnow",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
       "total_duration_sec": 0.0
     },
     "wintervalley": {

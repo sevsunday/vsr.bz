@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "vacuum34",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "vacuum34",
+  "canonical_b2b": null,
+  "canonical_size": null,
+  "description": "Pools: 7\nLoose: 360\nMap size: Medium\n\nweve all been using 200 again because of the crashing issue but gbd says hes got fixes in on 201 so should be playable.\n\nCreated for VSR by vacuum34.",
+  "fetched_at": "2026-12-04T19:19:08Z",
+  "formatted_size": "Medium",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/stable.png",
+  "loose": 360,
+  "luma_band": "normal",
+  "map_file": "stable",
+  "mean_luminance": 126,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 7,
+  "tags": [],
+  "title": "VSR: Stable"
+}

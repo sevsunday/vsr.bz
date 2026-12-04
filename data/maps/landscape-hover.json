@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "Darkvale",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "Darkvale",
+  "canonical_b2b": null,
+  "canonical_size": null,
+  "description": "ST: Landscape\n\nOpen map with lots of water.\n\nMedium, 7 Pools\n\nMap by Darkvale",
+  "fetched_at": "2026-12-04T19:19:00Z",
+  "formatted_size": "Medium",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/landscape-hover.png",
+  "loose": null,
+  "luma_band": "dark",
+  "map_file": "landscape-hover",
+  "mean_luminance": 38,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 7,
+  "tags": [],
+  "title": "VSR: Landscape"
+}

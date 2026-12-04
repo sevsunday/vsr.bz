@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "map_stem": "illuminate",
+  "map_name": "VSR: Illuminate",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -620.4760168251117,
+        "z": -620.4760168251117
+      },
+      "max": {
+        "x": 620.4760168251117,
+        "z": 620.4760168251117
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_registered",
+    "rmse_max": null,
+    "detector": "bake_minimap_registration"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:16:57Z",
+    "registration": {
+      "score": 0.5926144494340903,
+      "margin": 0.11829386124298341,
+      "k": 1.1751439712596814,
+      "high_confidence": true,
+      "registered_at": "2026-12-04T19:16:57Z"
+    }
+  }
+}

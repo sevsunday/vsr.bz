@@ -186,6 +186,13 @@
       "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\BZ2R\\bz2r_res\\baked\\Worlds\\Bane\\Props\\Textures\\beruin04.dds"
     },
     {
+      "name": "blue_granite_d",
+      "format": "dds",
+      "filename": "blue_granite_d.dds",
+      "bytes": 2796364,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\blue_granite_d.dds"
+    },
+    {
       "name": "brick01",
       "format": "dds",
       "filename": "brick01.dds",
@@ -205,6 +212,13 @@
       "filename": "bz1titan00.dds",
       "bytes": 2796364,
       "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1325933293\\VSR\\Missions\\Multiplayer\\Custom Maps\\blue_banana\\Marden Warfare\\Assets\\bz1Titan00.dds"
+    },
+    {
+      "name": "carrara_marble_d",
+      "format": "dds",
+      "filename": "carrara_marble_d.dds",
+      "bytes": 2796364,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\carrara_marble_d.dds"
     },
     {
       "name": "cbdata00",
@@ -358,6 +372,13 @@
       "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\crackedconcrete01_d.dds"
     },
     {
+      "name": "crumbled_limestone_d",
+      "format": "dds",
+      "filename": "crumbled_limestone_d.dds",
+      "bytes": 2796364,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\crumbled_limestone_d.dds"
+    },
+    {
       "name": "dark",
       "format": "dds",
       "filename": "dark.dds",
@@ -405,6 +426,13 @@
       "filename": "dark7.dds",
       "bytes": 2796364,
       "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\BZ2R\\bz2r_res\\baked\\Worlds\\Dark\\dark7.dds"
+    },
+    {
+      "name": "dark8",
+      "format": "dds",
+      "filename": "dark8.dds",
+      "bytes": 2796364,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\BZ2R\\bz2r_res\\baked\\Worlds\\Dark\\dark8.dds"
     },
     {
       "name": "dbworm01",
@@ -498,6 +526,13 @@
       "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\BZ2R\\bz2r_res\\baked\\Worlds\\Dune\\Dune9.dds"
     },
     {
+      "name": "gold_granite_d",
+      "format": "dds",
+      "filename": "gold_granite_d.dds",
+      "bytes": 2796364,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\gold_granite_d.dds"
+    },
+    {
       "name": "grass",
       "format": "dds",
       "filename": "grass.dds",
@@ -545,6 +580,20 @@
       "filename": "lavastone11_d.dds",
       "bytes": 2796364,
       "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\lavastone11_d.dds"
+    },
+    {
+      "name": "marble62",
+      "format": "dds",
+      "filename": "marble62.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\marble62.dds"
+    },
+    {
+      "name": "marble_weave_d",
+      "format": "dds",
+      "filename": "marble_weave_d.dds",
+      "bytes": 2796364,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\marble_weave_d.dds"
     },
     {
       "name": "mars1",
@@ -1172,6 +1221,13 @@
       "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\rockface3.dds"
     },
     {
+      "name": "rust07",
+      "format": "dds",
+      "filename": "rust07.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\rust07.dds"
+    },
+    {
       "name": "sandydarkstone01_d",
       "format": "dds",
       "filename": "sandydarkstone01_d.dds",
@@ -1278,6 +1334,13 @@
       "format": "missing"
     },
     {
+      "name": "tiles05",
+      "format": "dds",
+      "filename": "tiles05.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\Assets\\Textures\\tiles05.dds"
+    },
+    {
       "name": "titan",
       "format": "dds",
       "filename": "titan.dds",
@@ -1297,6 +1360,139 @@
       "filename": "titan4.dds",
       "bytes": 2796364,
       "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\BZ2R\\bz2r_res\\baked\\Worlds\\Titan\\Titan4.dds"
+    },
+    {
+      "name": "tonn01",
+      "format": "dds",
+      "filename": "tonn01.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\tonn01.dds"
+    },
+    {
+      "name": "tonn02",
+      "format": "dds",
+      "filename": "tonn02.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\tonn02.dds"
+    },
+    {
+      "name": "tonn03",
+      "format": "dds",
+      "filename": "tonn03.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\tonn03.dds"
+    },
+    {
+      "name": "tonn04",
+      "format": "dds",
+      "filename": "tonn04.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\tonn04.dds"
+    },
+    {
+      "name": "tonn05",
+      "format": "dds",
+      "filename": "tonn05.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\tonn05.dds"
+    },
+    {
+      "name": "tonn07",
+      "format": "dds",
+      "filename": "tonn07.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\tonn07.dds"
+    },
+    {
+      "name": "toon01",
+      "format": "dds",
+      "filename": "toon01.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon01.dds"
+    },
+    {
+      "name": "toon02",
+      "format": "dds",
+      "filename": "toon02.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon02.dds"
+    },
+    {
+      "name": "toon03",
+      "format": "dds",
+      "filename": "toon03.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon03.dds"
+    },
+    {
+      "name": "toon04",
+      "format": "dds",
+      "filename": "toon04.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon04.dds"
+    },
+    {
+      "name": "toon05",
+      "format": "dds",
+      "filename": "toon05.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon05.dds"
+    },
+    {
+      "name": "toon06",
+      "format": "dds",
+      "filename": "toon06.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon06.dds"
+    },
+    {
+      "name": "toon07",
+      "format": "dds",
+      "filename": "toon07.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon07.dds"
+    },
+    {
+      "name": "toon12",
+      "format": "dds",
+      "filename": "toon12.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon12.dds"
+    },
+    {
+      "name": "toon13",
+      "format": "dds",
+      "filename": "toon13.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon13.dds"
+    },
+    {
+      "name": "toon14",
+      "format": "dds",
+      "filename": "toon14.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon14.dds"
+    },
+    {
+      "name": "toon15",
+      "format": "dds",
+      "filename": "toon15.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon15.dds"
+    },
+    {
+      "name": "toonsky5",
+      "format": "dds",
+      "filename": "toonsky5.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toonsky5.dds"
+    },
+    {
+      "name": "toonwat",
+      "format": "dds",
+      "filename": "toonwat.dds",
+      "bytes": 699212,
+      "source_path": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toonwat.dds"
     },
     {
       "name": "toxic_1",
@@ -1699,11 +1895,73 @@
       "rejected": [
         "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\STHelenas\\rockface3.dds"
       ]
+    },
+    {
+      "name": "toon01",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon01.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toon01.dds"
+      ]
+    },
+    {
+      "name": "toon02",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon02.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toon02.dds"
+      ]
+    },
+    {
+      "name": "toon03",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon03.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toon03.dds"
+      ]
+    },
+    {
+      "name": "toon04",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon04.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toon04.dds"
+      ]
+    },
+    {
+      "name": "toon05",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon05.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toon05.dds"
+      ]
+    },
+    {
+      "name": "toon06",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon06.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toon06.dds"
+      ]
+    },
+    {
+      "name": "toon07",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toon07.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toon07.dds"
+      ]
+    },
+    {
+      "name": "toonsky5",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toonsky5.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toonsky5.dds"
+      ]
+    },
+    {
+      "name": "toonwat",
+      "winner": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\1329659846\\Missions\\Multiplayer\\BZCC Toon World\\Toon Assets\\Toon Textures 1\\toonwat.dds",
+      "rejected": [
+        "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\624970\\3493433992\\FERemastered\\BZ2CP\\Missions\\Multiplayer\\MPI\\VnBmpi\\VnB Assets\\Toon Assets\\toonwat.dds"
+      ]
     }
   ],
   "source_roots": [
-    "C:\\Program Files (x86)\\Steam",
-    "_map-analysis\\vsrmaplist"
+    "C:\\Program Files (x86)\\Steam"
   ],
   "by_map_tile_lists": {
     "vsr310": [
@@ -1956,6 +2214,96 @@
       null,
       null,
       null,
+      null
+    ],
+    "braveliltoaster": [
+      "dune1",
+      "mire",
+      "dune2",
+      "dune3",
+      "dune4",
+      "dune5",
+      "dune6",
+      "dune7",
+      "wasteland1",
+      "wasteland2",
+      "wasteland3",
+      "wasteland4",
+      "wasteland5",
+      "wasteland6",
+      "wasteland7",
+      "wasteland8"
+    ],
+    "bridges": [
+      null,
+      "mire",
+      "mire2",
+      "mire3",
+      "mire4",
+      "mire5",
+      "mire6",
+      "mire7",
+      "mbextf02",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "stnaturalbzcc": [
+      null,
+      "blue_granite_d",
+      "carrara_marble_d",
+      "crumbled_limestone_d",
+      "gold_granite_d",
+      "marble_weave_d",
+      "marble62",
+      "rust07",
+      "tiles05",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "toonnbzcc": [
+      null,
+      "tonn07",
+      "tonn02",
+      "tonn03",
+      "tonn04",
+      "tonn05",
+      "toon01",
+      "toon07",
+      "toon02",
+      "toon03",
+      "toon04",
+      "toon05",
+      "toon06",
+      "tonn01",
+      null,
+      null
+    ],
+    "toonwrldbzcc": [
+      null,
+      "toon07",
+      "toon02",
+      "toon03",
+      "toon04",
+      "toon05",
+      "toon06",
+      "toon12",
+      "toon13",
+      "toon14",
+      "toon15",
+      "toonsky5",
+      "toonwat",
+      "mbextf02",
+      "toon01",
       null
     ],
     "vsrcanyons": [
@@ -2390,6 +2738,24 @@
       null,
       null
     ],
+    "vsrfever": [
+      null,
+      "dune1",
+      "dune2",
+      "mars6",
+      "dune5",
+      "dune4",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      "pluto",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
     "vsrfinday": [
       null,
       "bane3",
@@ -2533,6 +2899,78 @@
       null,
       null,
       null
+    ],
+    "gram": [
+      null,
+      "mire",
+      "dune2",
+      "dune3",
+      "dune1",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      null,
+      "dune4",
+      null,
+      null,
+      null,
+      null
+    ],
+    "vsrgreenyard": [
+      null,
+      "mire",
+      "dune2",
+      "dune3",
+      "dune1",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      null,
+      "dune4",
+      null,
+      null,
+      null,
+      null
+    ],
+    "ground0": [
+      null,
+      "toxic_1",
+      "toxic_2",
+      "toxic_3",
+      "toxic_4",
+      "toxic_5",
+      "toxic_6",
+      "toxic_7",
+      "toxic_8",
+      "toxic_9",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "vsrhard": [
+      "bane",
+      "mars1",
+      "mars2",
+      "mars3",
+      "mars4",
+      "mars5",
+      "mars6",
+      "mars7",
+      "dark7",
+      "dark3",
+      "dark6",
+      "dark8",
+      "dark2",
+      "dune3",
+      "dune6",
+      "dune7"
     ],
     "havenvsr": [
       null,
@@ -2696,6 +3134,24 @@
       null,
       null
     ],
+    "illuminate": [
+      "dune1",
+      "mire",
+      "dune2",
+      "dune3",
+      "dune4",
+      "dune5",
+      "dune6",
+      "dune7",
+      "wasteland1",
+      "wasteland2",
+      "wasteland3",
+      "wasteland4",
+      "wasteland5",
+      "wasteland6",
+      "wasteland7",
+      "wasteland8"
+    ],
     "vsrimpact2": [
       null,
       "mire4",
@@ -2713,6 +3169,24 @@
       null,
       null,
       null
+    ],
+    "imposter": [
+      "bane",
+      "mire",
+      "dune2",
+      "dune3",
+      "dune1",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      "rend",
+      "dune4",
+      "dark2",
+      "mire3",
+      "mire5",
+      "mire7"
     ],
     "vsrinsula": [
       null,
@@ -2761,6 +3235,24 @@
       "vsr_rock1",
       null,
       null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "vsrix7forts": [
+      null,
+      "dune1",
+      "dune2",
+      "dune3",
+      "dune4",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
       null,
       null,
       null,
@@ -2834,6 +3326,24 @@
       null,
       null,
       null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "landscape-hover": [
+      null,
+      "mire3",
+      "dune2",
+      "dune3",
+      "dune4",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      "rbextw00",
       null,
       null,
       null,
@@ -2984,6 +3494,24 @@
       null,
       null
     ],
+    "midas": [
+      null,
+      "mire",
+      "dune2",
+      "dune3",
+      "dune4",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      "rbextw00",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
     "vsrmidwars": [
       null,
       "bane5",
@@ -2995,6 +3523,24 @@
       "wasteland6",
       "metal13",
       "pluto",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "vsrmirador": [
+      null,
+      "miradorbrick",
+      "hardwater",
+      "miradorcracked",
+      "mossyrock01",
+      null,
+      null,
+      null,
+      null,
+      null,
       null,
       null,
       null,
@@ -3434,6 +3980,24 @@
       null,
       null
     ],
+    "ramide": [
+      null,
+      "mire",
+      "dune2",
+      "dune3",
+      "dune1",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      null,
+      "dune4",
+      null,
+      null,
+      null,
+      null
+    ],
     "vsrrapemas": [
       "dune1",
       "dune3",
@@ -3794,6 +4358,42 @@
       null,
       null
     ],
+    "vsrspecial": [
+      "dune6",
+      "wasteland1",
+      "wasteland2",
+      "wasteland3",
+      "wasteland4",
+      "wasteland5",
+      "wasteland6",
+      "wasteland7",
+      "wasteland8",
+      "dark3",
+      "dark6",
+      "dune7",
+      "dune2",
+      "dune3",
+      "dune1",
+      "dune5"
+    ],
+    "stable": [
+      null,
+      "mire",
+      "dune2",
+      "dune3",
+      "dune1",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      null,
+      "dune4",
+      null,
+      null,
+      null,
+      null
+    ],
     "vsrstack": [
       "metal",
       "metal",
@@ -3810,6 +4410,24 @@
       "metal12",
       "metal13",
       "bane3",
+      null
+    ],
+    "st_dunes": [
+      null,
+      "dune1",
+      "dune2",
+      "dune3",
+      "dune4",
+      "dune5",
+      "dune6",
+      "dune7",
+      "dune8",
+      "dune9",
+      null,
+      null,
+      null,
+      null,
+      null,
       null
     ],
     "stonevsr": [
@@ -3896,6 +4514,24 @@
       null,
       "dark3",
       "dark6",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "sttemple": [
+      null,
+      "mire",
+      "sculptedrock01",
+      "brick01",
+      "mire4",
+      "mire5",
+      "mire6",
+      "mire7",
+      "mbextf02",
+      null,
+      null,
       null,
       null,
       null,
@@ -4226,6 +4862,24 @@
       null,
       null
     ],
+    "whiteassnow": [
+      "bane",
+      "bane2",
+      "bane3",
+      "bane4",
+      "bane5",
+      "wasteland1",
+      "wasteland3",
+      "wasteland5",
+      "dark7",
+      "dark3",
+      "dark6",
+      "dark8",
+      "dark2",
+      "dune3",
+      "dune6",
+      "dune7"
+    ],
     "wintervalley": [
       null,
       "bane4",
@@ -4262,23 +4916,23 @@
       "ibfoun00",
       "ibfoun00"
     ],
-    "vsrmirador": [
-      null,
-      "miradorbrick",
-      "hardwater",
-      "miradorcracked",
-      "mossyrock01",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+    "wireless": [
+      "dune6",
+      "wasteland1",
+      "wasteland2",
+      "wasteland3",
+      "wasteland4",
+      "wasteland5",
+      "wasteland6",
+      "wasteland7",
+      "wasteland8",
+      "dark3",
+      "dark6",
+      "dune7",
+      "dune2",
+      "dune3",
+      "dune1",
+      "dune5"
     ]
   }
 }

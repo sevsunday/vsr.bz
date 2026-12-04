@@ -13,6 +13,17 @@
       "has_tier3": false
     },
     {
+      "stem": "braveliltoaster",
+      "name": "VSR: Brave Lil Toaster",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 100.00000762939453,
+      "height_max_m": 200.00001525878906,
+      "has_visible_water": true,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
       "stem": "bridges",
       "name": "ST: A Bridge Too Far",
       "src_cells_x": 640,
@@ -79,6 +90,17 @@
       "has_tier3": true
     },
     {
+      "stem": "gram",
+      "name": "VSR: Gram",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 35.56362700462341,
+      "height_max_m": 299.982702255249,
+      "has_visible_water": false,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
       "stem": "ground0",
       "name": "ST: Ground Zero",
       "src_cells_x": 1024,
@@ -134,6 +156,50 @@
       "has_tier3": true
     },
     {
+      "stem": "illuminate",
+      "name": "VSR: Illuminate",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 100.00000762939453,
+      "height_max_m": 289.90207862854004,
+      "has_visible_water": false,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
+      "stem": "imposter",
+      "name": "VSR: Imposter",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 19.472313284873962,
+      "height_max_m": 204.2746343612671,
+      "has_visible_water": false,
+      "has_visible_lava": true,
+      "has_tier3": true
+    },
+    {
+      "stem": "landscape-hover",
+      "name": "VSR: Landscape",
+      "src_cells_x": 2048,
+      "src_cells_z": 2048,
+      "height_min_m": 55.000003814697266,
+      "height_max_m": 162.35332202911377,
+      "has_visible_water": true,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
+      "stem": "midas",
+      "name": "VSR: Midas",
+      "src_cells_x": 2048,
+      "src_cells_z": 2048,
+      "height_min_m": 46.87500250339508,
+      "height_max_m": 412.29063987731934,
+      "has_visible_water": false,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
       "stem": "mntnpass",
       "name": "VSR: Mountain Pass",
       "src_cells_x": 1280,
@@ -151,6 +217,17 @@
       "src_cells_z": 1024,
       "height_min_m": 88.73644208908081,
       "height_max_m": 1060.376091003418,
+      "has_visible_water": true,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
+      "stem": "ramide",
+      "name": "VSR: Ramide",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 0.649625027552247,
+      "height_max_m": 209.2425079345703,
       "has_visible_water": true,
       "has_visible_lava": false,
       "has_tier3": true
@@ -184,6 +261,17 @@
       "src_cells_z": 2048,
       "height_min_m": -7.500000476837158,
       "height_max_m": 67.4000015258789,
+      "has_visible_water": false,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
+      "stem": "stable",
+      "name": "VSR: Stable",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": -3.6349376887083054,
+      "height_max_m": 138.30481815338135,
       "has_visible_water": false,
       "has_visible_lava": false,
       "has_tier3": true
@@ -362,7 +450,7 @@
       "height_max_m": 439.0108947753906,
       "has_visible_water": true,
       "has_visible_lava": false,
-      "has_tier3": false
+      "has_tier3": true
     },
     {
       "stem": "stonevsr",
@@ -549,7 +637,7 @@
       "height_max_m": 369.573766708374,
       "has_visible_water": true,
       "has_visible_lava": false,
-      "has_tier3": false
+      "has_tier3": true
     },
     {
       "stem": "toonwrldbzcc",
@@ -560,7 +648,7 @@
       "height_max_m": 394.95839500427246,
       "has_visible_water": true,
       "has_visible_lava": false,
-      "has_tier3": false
+      "has_tier3": true
     },
     {
       "stem": "vsr310",
@@ -933,6 +1021,28 @@
       "height_min_m": -8.560625404119492,
       "height_max_m": 461.3531436920166,
       "has_visible_water": true,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
+      "stem": "vsrgreenyard",
+      "name": "VSR: Greenyard",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 67.80181550979614,
+      "height_max_m": 200.00001525878906,
+      "has_visible_water": false,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
+      "stem": "vsrhard",
+      "name": "VSR: Hard",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 100.00000762939453,
+      "height_max_m": 412.60033226013184,
+      "has_visible_water": false,
       "has_visible_lava": false,
       "has_tier3": true
     },
@@ -1454,6 +1564,17 @@
       "has_tier3": false
     },
     {
+      "stem": "vsrspecial",
+      "name": "VSR: Special",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 100.00000762939453,
+      "height_max_m": 224.99638557434082,
+      "has_visible_water": false,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
       "stem": "vsrstack",
       "name": "VSR: Stack",
       "src_cells_x": 1024,
@@ -1641,6 +1762,17 @@
       "has_tier3": true
     },
     {
+      "stem": "whiteassnow",
+      "name": "VSR: White as Snow",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": 100.39200592041016,
+      "height_max_m": 252.67932605743408,
+      "has_visible_water": true,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
       "stem": "wintervalley",
       "name": "VSR: Winter Valley",
       "src_cells_x": 640,
@@ -1648,6 +1780,17 @@
       "height_min_m": 2.8000001907348633,
       "height_max_m": 202.95688438415527,
       "has_visible_water": false,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
+      "stem": "wireless",
+      "name": "VSR: Wireless",
+      "src_cells_x": 1024,
+      "src_cells_z": 1024,
+      "height_min_m": -40.0,
+      "height_max_m": 527.4439659118652,
+      "has_visible_water": true,
       "has_visible_lava": false,
       "has_tier3": true
     },

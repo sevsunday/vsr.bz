@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "map_stem": "gram",
+  "map_name": "VSR: Gram",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -1182.3005657958984,
+        "z": -1235.480316467285
+      },
+      "max": {
+        "x": 1191.0995159912109,
+        "z": 1174.3461001586913
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_failed_fallback",
+    "rmse_max": null,
+    "detector": "inferred_bbox_fallback"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:12:50Z"
+  }
+}

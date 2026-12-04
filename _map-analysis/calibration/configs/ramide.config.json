@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "map_stem": "ramide",
+  "map_name": "VSR: Ramide",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -651.3809326450316,
+        "z": -651.3809326450316
+      },
+      "max": {
+        "x": 651.3809326450316,
+        "z": 651.3809326450316
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_registered",
+    "rmse_max": null,
+    "detector": "bake_minimap_registration"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:17:04Z",
+    "registration": {
+      "score": 0.423641117759669,
+      "margin": 0.21272196240520716,
+      "k": 1.5078262329746104,
+      "high_confidence": true,
+      "registered_at": "2026-12-04T19:17:04Z"
+    }
+  }
+}

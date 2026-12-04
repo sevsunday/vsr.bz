@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "vacuum34",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "vacuum34",
+  "canonical_b2b": 1100,
+  "canonical_size": null,
+  "description": "Pools: 8\nLoose: 200\nMap size: Large\nBase to Base: 1100 Meters\n\nI have to restrict you until we can verify your indentify. Seems you may be an imposter. Who just commited industrial Espionage.\n\nCreated for VSR by vacuum34.",
+  "fetched_at": "2026-12-04T19:18:58Z",
+  "formatted_size": "Large",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/imposter.png",
+  "loose": 200,
+  "luma_band": "dim",
+  "map_file": "imposter",
+  "mean_luminance": 77,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 8,
+  "tags": [],
+  "title": "VSR: Imposter"
+}

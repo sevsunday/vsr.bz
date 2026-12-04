@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "map_stem": "stable",
+  "map_name": "VSR: Stable",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -660.8829274455765,
+        "z": -660.8829274455765
+      },
+      "max": {
+        "x": 692.8829274455765,
+        "z": 692.8829274455765
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_registered",
+    "rmse_max": null,
+    "detector": "bake_minimap_registration"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:17:09Z",
+    "registration": {
+      "score": 0.2726549288552458,
+      "margin": 0.035037853505639094,
+      "k": 1.1751439712596814,
+      "high_confidence": true,
+      "registered_at": "2026-12-04T19:17:09Z"
+    }
+  }
+}

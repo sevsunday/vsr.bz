@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "map_stem": "wireless",
+  "map_name": "VSR: Wireless",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -1166.4751911280293,
+        "z": -852.154300562648
+      },
+      "max": {
+        "x": 894.4925573985855,
+        "z": 1208.8134479639668
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_registered",
+    "rmse_max": null,
+    "detector": "bake_minimap_registration"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:17:14Z",
+    "registration": {
+      "score": 0.22774295520800455,
+      "margin": 0.03380520134662829,
+      "k": 1.76855030445012,
+      "high_confidence": true,
+      "registered_at": "2026-12-04T19:17:14Z"
+    }
+  }
+}

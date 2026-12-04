@@ -1273,3 +1273,56 @@ def _render_map_stubs(
         written += 1
 
     return written, skipped, eligible
+
+
+def _cli() -> int:
+    """Rebuild map_stats and the per-map stubs from the files already on disk.
+
+    Does not reprocess sessions. Loads the manifest's per-match JSON and
+    elo_history so unplayed catalog maps get a zeroed row without wiping
+    the stats of maps that already have games.
+    """
+    root = Path(__file__).resolve().parents[1]
+    processed = root / "data" / "processed"
+    registry_path = root / "data" / "map-registry.json"
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    manifest = json.loads((processed / "matches.json").read_text(encoding="utf-8"))
+    matches: list[dict] = []
+    missing = 0
+    for entry in manifest:
+        mid = entry.get("id")
+        if not mid:
+            continue
+        path = processed / f"{mid}.json"
+        if not path.is_file():
+            missing += 1
+            continue
+        matches.append(json.loads(path.read_text(encoding="utf-8")))
+    if missing:
+        print(f"  WARN: {missing} manifest matches have no per-match JSON")
+    elo_path = processed / "elo_history.json"
+    elo_history = json.loads(elo_path.read_text(encoding="utf-8")) if elo_path.is_file() else None
+    summary = run(
+        all_match_data=matches,
+        registry=registry,
+        output_dir=processed,
+        project_root=root,
+        elo_history=elo_history,
+    )
+    verb = "Rewrote" if summary["wrote_map_stats"] else "No change to"
+    print(
+        f"Map stats: {verb} map_stats.json "
+        f"({summary['n_total_maps']} total · "
+        f"{summary['n_played_maps']} with matches · "
+        f"{summary['n_unplayed_maps']} unplayed)"
+    )
+    print(
+        f"Map stubs: {summary['stubs_written']} written, "
+        f"{summary['stubs_skipped_unchanged']} unchanged, "
+        f"{summary['stubs_eligible']} eligible"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "map_stem": "vsrspecial",
+  "map_name": "VSR: Special",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -1075.261346130371,
+        "z": -979.1894137573241
+      },
+      "max": {
+        "x": 1066.3655331420898,
+        "z": 962.3076388549804
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": false,
+    "source": "auto_failed_fallback",
+    "rmse_max": null,
+    "detector": "inferred_bbox_fallback"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-04T19:13:20Z"
+  }
+}
