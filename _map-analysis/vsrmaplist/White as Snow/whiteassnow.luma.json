@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "vacuum34",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "vacuum34",
+  "canonical_b2b": null,
+  "canonical_size": null,
+  "description": "Pools: 7\nLoose: 260\nMap size: Large\n\njust because someone has the same skin color as a someone else doesnt mean they live by the same moral codes\nits as simple as that\nbut one thing to remember\nwhen we eventually get to heaven, all skin will be shed and our new skin will all be white as snow\n\nCreated for VSR by vacuum34.",
+  "fetched_at": "2026-12-04T19:19:19Z",
+  "formatted_size": "Large",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/whiteassnow.png",
+  "loose": 260,
+  "luma_band": "normal",
+  "map_file": "whiteassnow",
+  "mean_luminance": 169,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 7,
+  "tags": [],
+  "title": "VSR: White as Snow"
+}

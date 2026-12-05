@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "Darkvale",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "Darkvale",
+  "canonical_b2b": null,
+  "canonical_size": null,
+  "description": "ST: Midas\n\nThe untamed wilderness beckons those willing to pass.\n\nMedium Map, 7 Pools\n\nMap by Darkvale",
+  "fetched_at": "2026-12-04T19:19:02Z",
+  "formatted_size": "Medium",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/midas.png",
+  "loose": null,
+  "luma_band": "dark",
+  "map_file": "midas",
+  "mean_luminance": 21,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 7,
+  "tags": [],
+  "title": "VSR: Midas"
+}

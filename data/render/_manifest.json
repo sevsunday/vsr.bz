@@ -156,6 +156,17 @@
       "has_tier3": true
     },
     {
+      "stem": "icewall",
+      "name": "VSR: Ice Wall",
+      "src_cells_x": 2048,
+      "src_cells_z": 2048,
+      "height_min_m": 0.0,
+      "height_max_m": 548.3277168273926,
+      "has_visible_water": true,
+      "has_visible_lava": false,
+      "has_tier3": true
+    },
+    {
       "stem": "illuminate",
       "name": "VSR: Illuminate",
       "src_cells_x": 1024,

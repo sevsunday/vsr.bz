@@ -180,5 +180,13 @@
     "pools": 7,
     "size": "Medium",
     "title": "VSR: Midas"
+  },
+  {
+    "author": "Darkvale",
+    "description": "ST: Ice Wall\n\nAnyways heres Icewall.\n\nMedium, 7 Pools\n\nMap by Darkvale",
+    "file": "icewall",
+    "pools": 7,
+    "size": "Medium",
+    "title": "VSR: Ice Wall"
   }
 ]

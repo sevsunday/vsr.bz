@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "vacuum34",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "vacuum34",
+  "canonical_b2b": null,
+  "canonical_size": null,
+  "description": "Pools: 6\nLoose: 310\nMap size: Small\n\nRespawning:\n- Edge of the map 3 scrap - 10 minutes.\n- Edge near pools 3 scrap - 15 minutes.\n- Service pods at the cardinal points - 20 minutes.\n\nPeople don't play VSR games for the sake of filming, they play them for the competition.\n\nCreated for VSR by vacuum34.",
+  "fetched_at": "2026-12-04T19:19:05Z",
+  "formatted_size": "Small",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/ramide.png",
+  "loose": 310,
+  "luma_band": "normal",
+  "map_file": "ramide",
+  "mean_luminance": 121,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 6,
+  "tags": [],
+  "title": "VSR: Ramide"
+}

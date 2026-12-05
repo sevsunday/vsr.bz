@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "map_stem": "icewall",
+  "map_name": "VSR: Ice Wall",
+  "affine": {
+    "world_rect": {
+      "min": {
+        "x": -243.7187971092875,
+        "z": -885.6804512605539
+      },
+      "max": {
+        "x": 1655.6421054118205,
+        "z": 1013.6804512605539
+      }
+    },
+    "x_flipped": false,
+    "y_flipped": true,
+    "source": "auto_registered",
+    "rmse_max": null,
+    "detector": "bake_minimap_registration"
+  },
+  "overrides": [],
+  "metadata": {
+    "tier_at_last_render": null,
+    "first_calibrated": null,
+    "last_modified": "2026-12-05T01:46:48Z",
+    "registration": {
+      "score": 0.32714315002127586,
+      "margin": 0.00813442061295172,
+      "k": 1.1199061925242382,
+      "high_confidence": false,
+      "registered_at": "2026-12-05T01:46:48Z"
+    }
+  }
+}

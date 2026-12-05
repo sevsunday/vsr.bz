@@ -1,7 +1,7 @@
 /* Game Explorer boot: real terrain, a driven ship, weapons, placed units. */
 
 import * as THREE from 'three';
-import { loadWorld } from './world.js';
+import { loadWorld } from './world.js?v=liquids2';
 import { loadManifest } from '../../_map-analysis/render/js/loader.js?v=terrain1';
 import {
   loadModelIndex, loadOdfDb, loadReticles, loadExplorerHud, loadMapRegistry,

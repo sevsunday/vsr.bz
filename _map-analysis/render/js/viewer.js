@@ -39,7 +39,7 @@ import {
   sunDirectionAt,
 } from './atmosphere.js?v=atmo1';
 import { buildPropsGroup } from './props.js?v=props6';
-import { mountLiquids } from './liquids.js?v=terrain1';
+import { mountLiquids } from './liquids.js?v=liquids2';
 import { buildTerrainSurface } from './terrain-owners.js?v=3';
 
 // ---------------- State ----------------

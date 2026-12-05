@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T19:19:43Z",
+  "generated_at": "2026-12-05T01:48:26Z",
   "maps": {
     "beyond": {
       "avg_duration_sec": 0.0,
@@ -1338,6 +1338,64 @@
       },
       "last_played": null,
       "map_file": "icecoldbzcc",
+      "match_count": 0,
+      "play_count": 0,
+      "popular": false,
+      "recent_matches": [],
+      "top_commanders": [],
+      "total_duration_sec": 0.0
+    },
+    "icewall": {
+      "avg_duration_sec": 0.0,
+      "community_games": 0,
+      "first_played": null,
+      "insights": {
+        "best_commanders": [],
+        "best_players": [],
+        "factions": {
+          "by_side": {
+            "1": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            },
+            "2": {
+              "e": 0,
+              "f": 0,
+              "i": 0
+            }
+          },
+          "win_rate": {
+            "e": {
+              "decided": 0,
+              "wins": 0
+            },
+            "f": {
+              "decided": 0,
+              "wins": 0
+            },
+            "i": {
+              "decided": 0,
+              "wins": 0
+            }
+          }
+        },
+        "player_counts": [],
+        "records": {
+          "biggest_blowout": null,
+          "closest_call": null,
+          "highest_scoring": null,
+          "longest": null
+        },
+        "wins": {
+          "contested": 0,
+          "t1": 0,
+          "t2": 0,
+          "unclear": 0
+        }
+      },
+      "last_played": null,
+      "map_file": "icewall",
       "match_count": 0,
       "play_count": 0,
       "popular": false,

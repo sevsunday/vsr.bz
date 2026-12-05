@@ -21,42 +21,102 @@ export const LIQUID_KIND_BIT = { water: 0x02, lava: 0x08 };
 // Meters above the .WAT plane. See the file header for the measurement.
 export const LIQUID_SURFACE_BIAS_M = 0.4;
 
-function liquidMaterial(kind, lighting, alphaMap) {
-  if (kind === 'water') {
-    const colorHex = lighting.water_color_hex || '#1a4a70';
-    const opacity = (lighting.water_opacity != null)
-      ? Math.max(0.55, lighting.water_opacity * 1.5)
-      : 0.85;
-    return new THREE.MeshStandardMaterial({
-      color: new THREE.Color(colorHex),
-      alphaMap,
-      transparent: true,
-      opacity,
-      alphaTest: 0.5,
-      metalness: 0.35,
-      roughness: 0.2,
-      depthWrite: true,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -4,
-      side: THREE.DoubleSide,
-    });
-  }
+// Plain rendlava.dds averages the same orange this sheet already used.
+// rendlava_blue.dds averages (3, 84, 218). Other rendlava* names stay orange
+// until a measured tint is added here. lavastone is not a lava sheet.
+const LAVA_ORANGE = '#ff5a18';
+const RENDLAVA_TINT = {
+  rendlava_blue: '#0354da',
+};
+
+function sheetMaterial(opts) {
   return new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#ff5a18'),
-    emissive: new THREE.Color('#cc2200'),
-    emissiveIntensity: 0.6,
-    alphaMap,
+    alphaMap: opts.alphaMap,
     transparent: true,
-    opacity: 0.95,
-    alphaTest: 0.5,
-    metalness: 0.1,
-    roughness: 0.6,
+    opacity: opts.opacity,
+    alphaTest: opts.alphaTest,
+    metalness: opts.metalness,
+    roughness: opts.roughness,
     depthWrite: true,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -4,
     side: THREE.DoubleSide,
+    color: new THREE.Color(opts.color),
+    emissive: opts.emissive ? new THREE.Color(opts.emissive) : new THREE.Color(0x000000),
+    emissiveIntensity: opts.emissive ? opts.emissiveIntensity : 0,
+  });
+}
+
+function rendlavaStem(tileNames) {
+  if (!tileNames) return null;
+  let plain = false;
+  let variant = null;
+  for (const raw of tileNames) {
+    if (!raw) continue;
+    const name = String(raw).toLowerCase();
+    if (!name.startsWith('rendlava')) continue;
+    if (name === 'rendlava') plain = true;
+    else if (!variant) variant = name;
+  }
+  if (variant) return variant;
+  return plain ? 'rendlava' : null;
+}
+
+function liquidMaterial(kind, lighting, alphaMap, tileNames) {
+  if (kind === 'water') {
+    const colorHex = lighting.water_color_hex || '#1a4a70';
+    const opacity = (lighting.water_opacity != null)
+      ? Math.max(0.55, lighting.water_opacity * 1.5)
+      : 0.85;
+    return sheetMaterial({
+      color: colorHex,
+      alphaMap,
+      opacity,
+      alphaTest: 0.5,
+      metalness: 0.35,
+      roughness: 0.2,
+    });
+  }
+
+  const lavaTile = rendlavaStem(tileNames);
+  const tint = lavaTile && RENDLAVA_TINT[lavaTile];
+  if (tint) {
+    // Emissive follows the tile tint. The old red glow would paint blue lava orange.
+    return sheetMaterial({
+      color: tint,
+      emissive: tint,
+      emissiveIntensity: 0.25,
+      alphaMap,
+      opacity: 0.95,
+      alphaTest: 0.5,
+      metalness: 0.1,
+      roughness: 0.6,
+    });
+  }
+  if (!lavaTile && lighting.water_color_hex) {
+    // Lava-flagged cells on a map that only authored a water color (Imposter).
+    // Keep the .TRN alpha. The water path's 0.55 floor would hide the floor.
+    // alphaTest stays under that alpha so a 0.25 sheet is not discarded.
+    const opacity = (lighting.water_opacity != null) ? lighting.water_opacity : 0.85;
+    return sheetMaterial({
+      color: lighting.water_color_hex,
+      alphaMap,
+      opacity,
+      alphaTest: Math.min(0.5, opacity * 0.5),
+      metalness: 0.35,
+      roughness: 0.2,
+    });
+  }
+  return sheetMaterial({
+    color: LAVA_ORANGE,
+    emissive: '#cc2200',
+    emissiveIntensity: 0.6,
+    alphaMap,
+    opacity: 0.95,
+    alphaTest: 0.5,
+    metalness: 0.1,
+    roughness: 0.6,
   });
 }
 
@@ -123,7 +183,8 @@ export function buildLiquidMesh(data, kind) {
   }
   geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 
-  const mesh = new THREE.Mesh(geom, liquidMaterial(kind, lighting, tex));
+  const tileNames = data.tileComposite && data.tileComposite.tile_texture_names;
+  const mesh = new THREE.Mesh(geom, liquidMaterial(kind, lighting, tex, tileNames));
   mesh.name = kind;
   mesh.renderOrder = 1;
   mesh.visible = true;

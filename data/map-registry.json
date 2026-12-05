@@ -1354,6 +1354,30 @@
     "tags": [],
     "title": "VSR: Ice Cold Strat"
   },
+  "icewall": {
+    "attribution": {
+      "map_author": "Darkvale",
+      "source": "data/map-catalog-extra.json"
+    },
+    "author": "Darkvale",
+    "canonical_b2b": null,
+    "canonical_size": null,
+    "description": "ST: Ice Wall\n\nAnyways heres Icewall.\n\nMedium, 7 Pools\n\nMap by Darkvale",
+    "fetched_at": "2026-12-05T01:47:49Z",
+    "formatted_size": "Medium",
+    "image_calibration": null,
+    "image_hash_origin": null,
+    "image_path": "maps/icewall.png",
+    "loose": null,
+    "luma_band": "normal",
+    "map_file": "icewall",
+    "mean_luminance": 125,
+    "mod_resolved": null,
+    "net_vars": null,
+    "pools": 7,
+    "tags": [],
+    "title": "VSR: Ice Wall"
+  },
   "illuminate": {
     "attribution": {
       "map_author": "vacuum34",

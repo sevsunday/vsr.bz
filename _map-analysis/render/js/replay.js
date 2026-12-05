@@ -28,7 +28,7 @@ import {
 } from './atmosphere.js?v=atmo1';
 import { createSunShadows, sceneMapBounds } from './shadows.js?v=shadows1';
 import { buildPropsGroup } from './props.js?v=props6';
-import { mountLiquids } from './liquids.js?v=terrain1';
+import { mountLiquids } from './liquids.js?v=liquids2';
 import { buildTerrainSurface, buildTunnelIndex, tunnelAt, stampStructurePads } from './terrain-owners.js?v=orient1';
 
 import { sampleSheetHeight, sampleTerrainHeight, unmeshedPools } from './objects.js?v=pools4';

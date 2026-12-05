@@ -1,0 +1,24 @@
+{
+  "attribution": {
+    "map_author": "vacuum34",
+    "source": "data/map-catalog-extra.json"
+  },
+  "author": "vacuum34",
+  "canonical_b2b": 900,
+  "canonical_size": null,
+  "description": "Pools: 7\nLoose: 250\nMap size: Small\nBase to Base: 900 Meters\n\nmaybe i enjoy it because its hard...\n\nCreated for VSR by vacuum34.",
+  "fetched_at": "2026-12-04T19:19:14Z",
+  "formatted_size": "Small",
+  "image_calibration": null,
+  "image_hash_origin": null,
+  "image_path": "maps/vsrhard.png",
+  "loose": 250,
+  "luma_band": "dark",
+  "map_file": "vsrhard",
+  "mean_luminance": 45,
+  "mod_resolved": null,
+  "net_vars": null,
+  "pools": 7,
+  "tags": [],
+  "title": "VSR: Hard"
+}
