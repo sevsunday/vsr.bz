@@ -4453,30 +4453,23 @@
   // number. Empty when elo_seasons.json is absent or the player has no
   // game this half. The main band and Peak above stay career.
   function seasonLineHtml(rating) {
-    const S = state.seasons;
-    const list = (S && Array.isArray(S.seasons)) ? S.seasons : [];
-    const season = list.find(s => s.id === S.open_season);
-    const sid = String((rating && rating.steam64) || '');
-    if (!season || !sid) return '';
-    const t = ((season.vsr_t && season.vsr_t.rows) || []).find(r => String(r.steam64 || '') === sid);
-    const c = ((season.vsr_c && season.vsr_c.rows) || []).find(r => String(r.steam64 || '') === sid);
-    if (!t && !c) return '';
+    const { season, t, c } = VTSRDisplay.seasonStanding(state.seasons, rating && rating.steam64);
+    if (!season || (!t && !c)) return '';
     const wl = (rec) => {
       const d = (rec && rec.d) || 0;
       return `${(rec && rec.w) || 0}–${(rec && rec.l) || 0}${d ? `–${d}` : ''}`;
     };
     const parts = [];
     if (t) {
-      const band = t.placed ? VTSRDisplay.bandFor(VTSRDisplay.seasonVtsrRow(t)) : null;
-      const what = band && !band.provisional
-        ? escapeHtml(band.label)
-        : `Placing: <span class="num">${formatNumber(t.games)}</span> of ${formatNumber(S.season_place_games || 10)} games`;
+      const what = t.bandLabel
+        ? escapeHtml(t.bandLabel)
+        : `Placing: <span class="num">${formatNumber(t.games)}</span> of ${formatNumber(t.need)} games`;
       parts.push(`VSR-T ${what} (<span class="num">${wl(t.record)}</span>)`);
     }
     if (c) {
       const what = c.placed
         ? `<span class="num">${Math.round(c.rating)}</span>`
-        : `Placing: <span class="num">${formatNumber(c.duels)}</span> of ${formatNumber(S.season_place_duels || 5)} duels`;
+        : `Placing: <span class="num">${formatNumber(c.duels)}</span> of ${formatNumber(c.need)} duels`;
       parts.push(`VSR-C ${what} (<span class="num">${wl(c.record)}</span>)`);
     }
     const lead = season.name ? season.name : `${season.label} season`;

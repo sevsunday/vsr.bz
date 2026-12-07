@@ -155,6 +155,54 @@ body.vt-home-body {
 
 .vt-home-card-head a:not(.btn):hover { text-decoration: underline; }
 
+/* Season branding (js/landing.js placeSeasonChip / seasonYouLine). The
+   chip sits before the ladder link in the climbers view; margin-left
+   auto keeps it beside that link instead of mid-head. */
+.vt-home-card-head a.vt-home-season-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid color-mix(in oklab, var(--kb-primary) 32%, var(--kb-border-subtle));
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--kb-primary) 10%, transparent);
+  color: color-mix(in oklab, var(--kb-primary) 62%, var(--kb-text-secondary));
+  font-size: 0.66rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.vt-home-card-head a.vt-home-season-chip i { font-size: 0.72rem; }
+
+.vt-home-card-head a.vt-home-season-chip:hover,
+.vt-home-card-head a.vt-home-season-chip:focus-visible {
+  border-color: var(--kb-primary);
+  color: var(--kb-text-primary);
+  text-decoration: none;
+  outline: none;
+}
+
+/* Short form ("Season 1") on narrow screens and when the You / Climbers
+   toggle shares the head. The days stay in the tooltip. */
+.vt-home-card-head:has(.vt-home-who-toggle:not([hidden])) .vt-home-season-left { display: none; }
+
+@media (max-width: 399.98px) {
+  .vt-home-season-left { display: none; }
+}
+
+a.vt-home-season-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--kb-text-secondary);
+  text-decoration: none;
+}
+
+a.vt-home-season-line i { color: var(--kb-primary); }
+
+a.vt-home-season-line:hover { color: var(--kb-text-primary); text-decoration: underline; }
+
 .vt-home-who-toggle {
   display: inline-flex;
   gap: 0.15rem;
@@ -199,7 +247,24 @@ body.vt-home-body {
   color: var(--kb-text-secondary);
 }
 
-/* The followed player's block on the Command / Thug form cards, between
+/* Name, then the career rating on the same line: VSR-C number and record,
+   or the VSR-T band as text in its tier color. */
+.vt-home-you-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+}
+
+.vt-home-you-band {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--vt-band-color, var(--kb-text-secondary));
+}
+
+.vt-home-you-band[data-tier="provisional"] { color: var(--kb-text-muted); font-weight: 600; }
+
+/* The followed player's block on the VSR-C / VSR-T cards, between
    the ladder neighbors. Padded to line up with those rows. It takes no
    live-presence wash (js/presence.js); the neighbor rows do. */
 .vt-home-you {

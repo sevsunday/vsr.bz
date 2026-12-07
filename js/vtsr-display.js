@@ -236,6 +236,62 @@
     };
   }
 
+  // ---- Open season lookups (elo_seasons.json) ---------------------------
+  // Shared by the profile season line and the landing cards so both read
+  // the same season, place lines and records. Display only: every value
+  // comes from the pipeline file.
+
+  function openSeason(file) {
+    const list = (file && Array.isArray(file.seasons)) ? file.seasons : [];
+    return list.find(s => s.id === file.open_season) || null;
+  }
+
+  // Whole days until the season's exclusive end (ceil), 0 on its last
+  // day, negative once it has passed.
+  function seasonDaysLeft(season, now) {
+    const end = Date.parse(season && season.end);
+    if (!Number.isFinite(end)) return null;
+    return Math.ceil((end - (now == null ? Date.now() : now)) / 86400000) - 1;
+  }
+
+  // "24 days left", "1 day left", "last day", or "final standings".
+  function seasonLeftText(season, now) {
+    const d = seasonDaysLeft(season, now);
+    if (d == null) return '';
+    if (d < 0) return 'final standings';
+    if (d === 0) return 'last day';
+    return `${d} day${d === 1 ? '' : 's'} left`;
+  }
+
+  // The player's open-season standing on each ladder. `t` / `c` are null
+  // when the player has no game on that ladder this half. The VSR-T
+  // season rating is never returned, only its band label once placed.
+  function seasonStanding(file, steam64) {
+    const season = openSeason(file);
+    const sid = String(steam64 || '');
+    if (!season || !sid) return { season, t: null, c: null };
+    const t = ((season.vsr_t && season.vsr_t.rows) || []).find(r => String(r.steam64 || '') === sid);
+    const c = ((season.vsr_c && season.vsr_c.rows) || []).find(r => String(r.steam64 || '') === sid);
+    const band = t && t.placed ? bandFor(seasonVtsrRow(t)) : null;
+    return {
+      season,
+      t: t ? {
+        placed: !!t.placed,
+        bandLabel: band && !band.provisional ? band.label : null,
+        games: t.games || 0,
+        need: file.season_place_games || 10,
+        record: t.record || {},
+      } : null,
+      c: c ? {
+        placed: !!c.placed,
+        rating: c.rating,
+        duels: c.duels || 0,
+        need: file.season_place_duels || 5,
+        record: c.record || {},
+      } : null,
+    };
+  }
+
   // Fuzzy marker inside the displayed tier's track. `row` needs vtsr;
   // `band` defaults to bandFor(row). No digits are rendered. The pin
   // is positionPinPct; the soft width is the shared noise band.
@@ -344,6 +400,10 @@
     positionPinPct,
     ladderCompare,
     seasonVtsrRow,
+    openSeason,
+    seasonDaysLeft,
+    seasonLeftText,
+    seasonStanding,
     positionBarHtml,
     deltaVerdict,
     verdictChipHtml,

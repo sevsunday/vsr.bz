@@ -42,6 +42,7 @@
   let homeElo = null;
   let homeCmdr = null;
   let homeSlugs = null;
+  let homeSeasons = null; // elo_seasons.json, loaded after first paint
   let f9Games = null;
   let f9Loading = null;
   let matchesLoaded = false;
@@ -1137,7 +1138,7 @@
     const title = document.getElementById(titleId);
     if (!title) return;
     const head = title.parentElement;
-    const link = head.querySelector('a[href]');
+    const link = head.querySelector('a[href]:not(.vt-home-season-chip)');
     const set = window.VTWho && VTWho.status() === 'set';
     const youOn = set && !homeCommunity();
     if (set && !youOn) {
@@ -1252,21 +1253,32 @@
     const display = window.VTSRDisplay;
     if (display && display.setConfig) display.setConfig(elo);
     const band = display && display.bandFor ? display.bandFor(row) : null;
-    const chip = band && display.bandChipHtml
-      ? display.bandChipHtml(band, { compact: true, bsTooltip: false })
-      : '';
     const prov = row.matches_provisional ? '<span class="vt-who-chip">Provisional</span>' : '';
     const hist = histOf(row);
     const form = formChart(hist, 'thug');
     const near = ladderNeighbors(elo && elo.ratings, sid, display && display.ladderCompare);
     placeHeadNet('vt-home-thugs', form && form.net);
     list.innerHTML = thugNear(near.above, 'above', slugFile)
-      + open + link
-      + '<span class="vt-home-you-line">' + chip + prov + statusChip(row.inactive_status) + '</span>'
+      + open
+      + '<div class="vt-home-you-head">' + link + bandText(band) + prov + statusChip(row.inactive_status) + '</div>'
+      + seasonYouLine('t', sid)
       + (form ? form.chart : '')
       + '<p class="vt-home-you-line">' + thugWhen(row) + '</p>'
       + '</div>'
       + thugNear(near.below, 'below', slugFile);
+  }
+
+  // The followed player's career band as text ("T2 Lower") in its tier
+  // color, beside their name. Never a number.
+  function bandText(band) {
+    if (!band) return '';
+    const display = window.VTSRDisplay;
+    const explainer = display && display.BAND_EXPLAINER ? ' ' + display.BAND_EXPLAINER : '';
+    if (band.provisional) {
+      return '<span class="vt-home-you-band" data-tier="provisional" title="' + esc('Provisional: still placing.' + explainer) + '">Provisional</span>';
+    }
+    return '<span class="vt-home-you-band" data-tier="' + esc(band.tier) + '" style="--vt-band-color: var(--vt-tier-' + esc(band.tier) + ')"'
+      + ' title="' + esc(band.label + '.' + explainer) + '">T' + esc(band.tier) + ' ' + esc(band.halfLabel || '') + '</span>';
   }
 
   function thugWhen(row) {
@@ -1303,9 +1315,11 @@
     const href = playerHref(slugFile, sid);
     list.innerHTML = commanderNear(near.above, 'above', slugFile)
       + '<div class="vt-home-you"' + steamAttr(sid) + '>'
+      + '<div class="vt-home-you-head">'
       + '<a class="vt-home-you-name" href="' + esc(href) + '">' + esc(row.name || 'You') + '</a>'
-      + '<span class="vt-home-you-line vt-mono">' + Math.round(row.vtsr_c || 0) + ' · ' + record + '</span> '
-      + prov
+      + '<span class="vt-home-you-line vt-mono">' + Math.round(row.vtsr_c || 0) + ' · ' + record + '</span>'
+      + prov + '</div>'
+      + seasonYouLine('c', sid)
       + (form ? form.chart : '')
       + '<p class="vt-home-you-line">' + commandWhen(row) + '</p>'
       + '</div>'
@@ -1324,18 +1338,81 @@
     return 'Last commanded ' + date + map;
   }
 
+  // ---- Season branding (elo_seasons.json) -------------------------------
+  // The open season, named by the pipeline ("Season 1"). Null while the
+  // file is loading or missing, or when the open half is a Preseason.
+  // The lists on these cards stay career; the chip and line only point
+  // at the season ladders on the ELO page.
+  function namedSeason() {
+    const display = window.VTSRDisplay;
+    const s = display && display.openSeason ? display.openSeason(homeSeasons) : null;
+    return s && s.name ? s : null;
+  }
+
+  // Climbers view: a chip in the card head, just before the ladder link
+  // (syncHomeHead() skips it when it looks that link up).
+  function placeSeasonChip(titleId, href, show) {
+    const title = document.getElementById(titleId);
+    const head = title && title.parentElement;
+    if (!head) return;
+    const old = head.querySelector('.vt-home-season-chip');
+    if (old) old.remove();
+    const s = show ? namedSeason() : null;
+    if (!s) return;
+    const left = VTSRDisplay.seasonLeftText(s);
+    const tip = s.name + ' runs ' + s.label + (left ? ', ' + left : '') + '. Season standings are on the ELO page. This list ranks career climbers.';
+    const link = head.querySelector('a[href]:not(.vt-home-season-chip)');
+    (link || head).insertAdjacentHTML(link ? 'beforebegin' : 'beforeend', '<a class="vt-home-season-chip" href="' + esc(href) + '" title="' + esc(tip) + '">'
+      + '<i class="bi bi-calendar3" aria-hidden="true"></i>' + esc(s.name)
+      + (left ? '<span class="vt-home-season-left"> · ' + esc(left) + '</span>' : '')
+      + '</a>');
+  }
+
+  function seasonRecord(rec) {
+    const d = (rec && rec.d) || 0;
+    return ((rec && rec.w) || 0) + '–' + ((rec && rec.l) || 0) + (d ? '–' + d : '');
+  }
+
+  // Personal view: one line in the followed player's own block. The VSR-T
+  // season rating shows only as a band label, never as a number.
+  function seasonYouLine(ladder, sid) {
+    const s = namedSeason();
+    if (!s) return '';
+    const st = VTSRDisplay.seasonStanding(homeSeasons, sid);
+    const r = ladder === 't' ? st.t : st.c;
+    let what;
+    if (!r) {
+      what = 'no games yet';
+    } else if (ladder === 't') {
+      what = r.bandLabel
+        ? esc(r.bandLabel) + ' · ' + seasonRecord(r.record)
+        : 'placing, ' + r.games + ' of ' + r.need + ' games · ' + seasonRecord(r.record);
+    } else {
+      what = r.placed
+        ? Math.round(r.rating) + ' · ' + seasonRecord(r.record)
+        : 'placing, ' + r.duels + ' of ' + r.need + ' duels · ' + seasonRecord(r.record);
+    }
+    const left = VTSRDisplay.seasonLeftText(s);
+    const tip = s.name + ' runs ' + s.label + (left ? ', ' + left : '') + '. The rating above and the neighbors are career.';
+    const href = ladder === 't' ? 'elo/?tab=vsr-t' : 'elo/';
+    return '<a class="vt-home-you-line vt-home-season-line" href="' + href + '" title="' + esc(tip) + '">'
+      + '<i class="bi bi-calendar3" aria-hidden="true"></i>' + esc(s.name) + ': ' + what + '</a>';
+  }
+
   function paintHomeLists() {
     const youOn = window.VTWho && VTWho.status() === 'set' && !homeCommunity();
     syncHomeHead(
       'vt-home-cmdr-title',
       '<i class="bi bi-trophy"></i>Rising commanders',
-      '<i class="bi bi-trophy"></i>Command'
+      '<i class="bi bi-trophy"></i>VSR-C'
     );
     syncHomeHead(
       'vt-home-thug-title',
       '<i class="bi bi-graph-up-arrow"></i>Rising thugs',
-      '<i class="bi bi-graph-up-arrow"></i>Thug form'
+      '<i class="bi bi-graph-up-arrow"></i>VSR-T'
     );
+    placeSeasonChip('vt-home-cmdr-title', 'elo/', !youOn);
+    placeSeasonChip('vt-home-thug-title', 'elo/?tab=vsr-t', !youOn);
     if (youOn) {
       paintYouThug(homeElo, homeSlugs);
       paintYouCommand(homeCmdr, homeSlugs);
@@ -1390,6 +1467,13 @@
       paintHomeLists();
       paintMeta();
       requestAnimationFrame(fitRising);
+      // Season branding loads after first paint and never blocks it.
+      json('data/processed/elo_seasons.json').then((seasons) => {
+        if (!seasons) return;
+        homeSeasons = seasons;
+        paintHomeLists();
+        requestAnimationFrame(fitRising);
+      });
     });
     ensureStack().then(startPoller).catch(paintLiveError);
   }
