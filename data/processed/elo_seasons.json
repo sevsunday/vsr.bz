@@ -1,0 +1,5138 @@
+{
+  "season_schema_version": 1,
+  "season_compression": 0.5,
+  "season_place_games": 10,
+  "season_place_duels": 5,
+  "open_season": "2026-H2",
+  "external_provider": {
+    "name": "F9bomber",
+    "url": "https://f9bomber.com"
+  },
+  "seasons": [
+    {
+      "id": "2025-H1",
+      "label": "Jan–Jun 2025",
+      "start": "2025-01-01T00:00:00Z",
+      "end": "2025-07-01T00:00:00Z",
+      "open": false,
+      "vsr_t": {
+        "matches": 0,
+        "players": 0,
+        "rows": []
+      },
+      "vsr_c": {
+        "duels": 65,
+        "duels_external": 65,
+        "rows": [
+          {
+            "key": "76561198026325621",
+            "name": "F9bomber",
+            "steam64": "76561198026325621",
+            "placed": true,
+            "duels": 15,
+            "duels_external": 15,
+            "record": {
+              "w": 11,
+              "l": 4
+            },
+            "rating": 1560.4,
+            "peak": 1576.35,
+            "peak_at": "f9:442",
+            "peak_date": "2025-05-02",
+            "seed": 1500.0,
+            "win_history": [
+              -11.32,
+              6.84,
+              9.32,
+              6.55,
+              6.22,
+              8.29,
+              8.18,
+              -11.72,
+              8.33,
+              -12.56
+            ]
+          },
+          {
+            "key": "76561198079394192",
+            "name": "tom",
+            "steam64": "76561198079394192",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 2,
+            "record": {
+              "w": 2,
+              "l": 0
+            },
+            "rating": 1535.88,
+            "peak": 1535.88,
+            "peak_at": "f9:452",
+            "peak_date": "2025-05-09",
+            "seed": 1500.0,
+            "win_history": [
+              20.0,
+              15.88
+            ]
+          },
+          {
+            "key": "76561198006115793",
+            "name": "Domakus",
+            "steam64": "76561198006115793",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 2,
+            "record": {
+              "w": 2,
+              "l": 0
+            },
+            "rating": 1534.99,
+            "peak": 1534.99,
+            "peak_at": "f9:444",
+            "peak_date": "2025-05-03",
+            "seed": 1500.0,
+            "win_history": [
+              20.0,
+              14.99
+            ]
+          },
+          {
+            "key": "76561197974548434",
+            "name": "VTrider",
+            "steam64": "76561197974548434",
+            "placed": true,
+            "duels": 18,
+            "duels_external": 18,
+            "record": {
+              "w": 11,
+              "l": 7
+            },
+            "rating": 1528.94,
+            "peak": 1553.08,
+            "peak_at": "f9:348",
+            "peak_date": "2025-02-14",
+            "seed": 1500.0,
+            "win_history": [
+              -13.07,
+              -9.32,
+              7.88,
+              9.64,
+              6.86,
+              -13.49,
+              7.21,
+              8.17,
+              -11.43,
+              9.39
+            ]
+          },
+          {
+            "key": "76561199653748651",
+            "name": "Sev",
+            "steam64": "76561199653748651",
+            "placed": true,
+            "duels": 16,
+            "duels_external": 16,
+            "record": {
+              "w": 9,
+              "l": 7
+            },
+            "rating": 1527.68,
+            "peak": 1527.68,
+            "peak_at": "f9:446",
+            "peak_date": "2025-05-03",
+            "seed": 1500.0,
+            "win_history": [
+              -9.18,
+              -9.82,
+              -8.26,
+              12.19,
+              8.23,
+              11.32,
+              -10.79,
+              10.08,
+              9.33,
+              11.72
+            ]
+          },
+          {
+            "key": "76561198825563594",
+            "name": "Maverick",
+            "steam64": "76561198825563594",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1521.04,
+            "peak": 1521.04,
+            "peak_at": "f9:402",
+            "peak_date": "2025-04-09",
+            "seed": 1500.0,
+            "win_history": [
+              21.04
+            ]
+          },
+          {
+            "key": "76561198824607769",
+            "name": "Cyber",
+            "steam64": "76561198824607769",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1520.74,
+            "peak": 1520.74,
+            "peak_at": "f9:356",
+            "peak_date": "2025-02-21",
+            "seed": 1500.0,
+            "win_history": [
+              20.74
+            ]
+          },
+          {
+            "key": "76561198846500539",
+            "name": "Xohm",
+            "steam64": "76561198846500539",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1519.64,
+            "peak": 1519.64,
+            "peak_at": "f9:347",
+            "peak_date": "2025-02-14",
+            "seed": 1500.0,
+            "win_history": [
+              19.64
+            ]
+          },
+          {
+            "key": "76561198076339639",
+            "name": "Sly",
+            "steam64": "76561198076339639",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1518.85,
+            "peak": 1518.85,
+            "peak_at": "f9:316",
+            "peak_date": "2025-01-05",
+            "seed": 1500.0,
+            "win_history": [
+              18.85
+            ]
+          },
+          {
+            "key": "76561198136459671",
+            "name": "Darkvale",
+            "steam64": "76561198136459671",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 4,
+            "record": {
+              "w": 2,
+              "l": 2
+            },
+            "rating": 1499.98,
+            "peak": 1515.24,
+            "peak_at": "f9:461",
+            "peak_date": "2025-06-01",
+            "seed": 1500.0,
+            "win_history": [
+              -19.81,
+              19.03,
+              16.03,
+              -15.26
+            ]
+          },
+          {
+            "key": "76561198068133931",
+            "name": "econchump",
+            "steam64": "76561198068133931",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 4,
+            "record": {
+              "w": 2,
+              "l": 2
+            },
+            "rating": 1499.63,
+            "peak": 1499.63,
+            "peak_at": "f9:465",
+            "peak_date": "2025-06-08",
+            "seed": 1500.0,
+            "win_history": [
+              -16.59,
+              -19.7,
+              18.34,
+              17.58
+            ]
+          },
+          {
+            "key": "76561199294161366",
+            "name": "Rosario",
+            "steam64": "76561199294161366",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 4,
+            "record": {
+              "w": 2,
+              "l": 2
+            },
+            "rating": 1498.33,
+            "peak": 1512.85,
+            "peak_at": "f9:340",
+            "peak_date": "2025-01-28",
+            "seed": 1500.0,
+            "win_history": [
+              -17.88,
+              17.04,
+              13.68,
+              -14.52
+            ]
+          },
+          {
+            "key": "76561199732480793",
+            "name": "Monkey",
+            "steam64": "76561199732480793",
+            "placed": true,
+            "duels": 9,
+            "duels_external": 9,
+            "record": {
+              "w": 4,
+              "l": 5
+            },
+            "rating": 1497.79,
+            "peak": 1518.04,
+            "peak_at": "f9:359",
+            "peak_date": "2025-01-23",
+            "seed": 1500.0,
+            "win_history": [
+              -18.85,
+              20.35,
+              16.54,
+              -14.73,
+              11.89,
+              -11.01,
+              -8.18,
+              10.11,
+              -8.33
+            ]
+          },
+          {
+            "key": "76561198088036138",
+            "name": "dd",
+            "steam64": "76561198088036138",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 2,
+            "record": {
+              "w": 1,
+              "l": 1
+            },
+            "rating": 1496.34,
+            "peak": 1496.34,
+            "peak_at": "f9:352",
+            "peak_date": "2025-02-19",
+            "seed": 1500.0,
+            "win_history": [
+              -22.12,
+              18.46
+            ]
+          },
+          {
+            "key": "76561198088149233",
+            "name": "Muffin",
+            "steam64": "76561198088149233",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 2,
+            "record": {
+              "w": 1,
+              "l": 1
+            },
+            "rating": 1494.32,
+            "peak": 1514.96,
+            "peak_at": "f9:392",
+            "peak_date": "2025-04-05",
+            "seed": 1500.0,
+            "win_history": [
+              14.96,
+              -20.64
+            ]
+          },
+          {
+            "key": "76561198043392032",
+            "name": "blue",
+            "steam64": "76561198043392032",
+            "placed": true,
+            "duels": 8,
+            "duels_external": 8,
+            "record": {
+              "w": 4,
+              "l": 4
+            },
+            "rating": 1492.45,
+            "peak": 1492.45,
+            "peak_at": "f9:438",
+            "peak_date": "2025-04-26",
+            "seed": 1500.0,
+            "win_history": [
+              -20.0,
+              -16.96,
+              17.7,
+              -14.03,
+              10.96,
+              12.09,
+              -8.72,
+              11.43
+            ]
+          },
+          {
+            "key": "76561198058222745",
+            "name": "Totokomo",
+            "steam64": "76561198058222745",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 5,
+            "record": {
+              "w": 2,
+              "l": 3
+            },
+            "rating": 1484.0,
+            "peak": 1499.82,
+            "peak_at": "f9:441",
+            "peak_date": "2025-05-02",
+            "seed": 1500.0,
+            "win_history": [
+              -20.0,
+              19.82,
+              -16.03,
+              15.26,
+              -15.05
+            ]
+          },
+          {
+            "key": "76561197962996353",
+            "name": "Herp McDerperson",
+            "steam64": "76561197962996353",
+            "placed": false,
+            "duels": 3,
+            "duels_external": 3,
+            "record": {
+              "w": 1,
+              "l": 2
+            },
+            "rating": 1483.16,
+            "peak": 1498.18,
+            "peak_at": "f9:430",
+            "peak_date": "2025-04-24",
+            "seed": 1500.0,
+            "win_history": [
+              -19.28,
+              17.46,
+              -15.02
+            ]
+          },
+          {
+            "key": "76561198058690608",
+            "name": "judgeguns",
+            "steam64": "76561198058690608",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 0,
+              "l": 1
+            },
+            "rating": 1479.77,
+            "peak": 1479.77,
+            "peak_at": "f9:447",
+            "peak_date": "2025-05-05",
+            "seed": 1500.0,
+            "win_history": [
+              -20.23
+            ]
+          },
+          {
+            "key": "76561198820311491",
+            "name": "M.S",
+            "steam64": "76561198820311491",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 4,
+            "record": {
+              "w": 1,
+              "l": 3
+            },
+            "rating": 1472.47,
+            "peak": 1521.15,
+            "peak_at": "f9:310",
+            "peak_date": "2025-01-02",
+            "seed": 1500.0,
+            "win_history": [
+              21.15,
+              -19.04,
+              -15.27,
+              -14.36
+            ]
+          },
+          {
+            "key": "76561198055219939",
+            "name": "Whatever",
+            "steam64": "76561198055219939",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 2,
+            "record": {
+              "w": 0,
+              "l": 2
+            },
+            "rating": 1462.98,
+            "peak": 1478.86,
+            "peak_at": "f9:451",
+            "peak_date": "2025-05-09",
+            "seed": 1500.0,
+            "win_history": [
+              -21.14,
+              -15.88
+            ]
+          },
+          {
+            "key": "76561197970538803",
+            "name": "Gravey",
+            "steam64": "76561197970538803",
+            "placed": true,
+            "duels": 8,
+            "duels_external": 8,
+            "record": {
+              "w": 2,
+              "l": 6
+            },
+            "rating": 1453.03,
+            "peak": 1499.41,
+            "peak_at": "f9:427",
+            "peak_date": "2025-04-24",
+            "seed": 1500.0,
+            "win_history": [
+              -20.0,
+              19.41,
+              -16.13,
+              -13.06,
+              -11.64,
+              -8.17,
+              10.95,
+              -8.33
+            ]
+          },
+          {
+            "key": "76561198045619216",
+            "name": "Zack",
+            "steam64": "76561198045619216",
+            "placed": true,
+            "duels": 17,
+            "duels_external": 17,
+            "record": {
+              "w": 4,
+              "l": 13
+            },
+            "rating": 1421.2,
+            "peak": 1479.89,
+            "peak_at": "f9:326",
+            "peak_date": "2025-01-19",
+            "seed": 1500.0,
+            "win_history": [
+              -7.48,
+              13.77,
+              13.07,
+              -7.88,
+              -6.55,
+              -6.22,
+              -6.86,
+              13.49,
+              -7.21,
+              12.54
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "2025-H2",
+      "label": "Jul–Dec 2025",
+      "start": "2025-07-01T00:00:00Z",
+      "end": "2026-01-01T00:00:00Z",
+      "open": false,
+      "vsr_t": {
+        "matches": 0,
+        "players": 0,
+        "rows": []
+      },
+      "vsr_c": {
+        "duels": 166,
+        "duels_external": 166,
+        "rows": [
+          {
+            "key": "76561197974548434",
+            "name": "VTrider",
+            "steam64": "76561197974548434",
+            "placed": true,
+            "duels": 52,
+            "duels_external": 52,
+            "record": {
+              "w": 37,
+              "l": 15
+            },
+            "rating": 1634.72,
+            "peak": 1641.18,
+            "peak_at": "f9:670",
+            "peak_date": "2025-11-24",
+            "seed": 1514.47,
+            "win_history": [
+              6.48,
+              8.6,
+              5.26,
+              7.98,
+              7.27,
+              7.37,
+              5.22,
+              -15.01,
+              4.36,
+              4.19
+            ]
+          },
+          {
+            "key": "76561198026325621",
+            "name": "F9bomber",
+            "steam64": "76561198026325621",
+            "placed": true,
+            "duels": 22,
+            "duels_external": 22,
+            "record": {
+              "w": 14,
+              "l": 8
+            },
+            "rating": 1541.9,
+            "peak": 1563.74,
+            "peak_at": "f9:709",
+            "peak_date": "2025-12-19",
+            "seed": 1530.2,
+            "win_history": [
+              8.2,
+              7.43,
+              6.19,
+              5.69,
+              -14.96,
+              -14.28,
+              8.7,
+              -14.09,
+              6.61,
+              6.17
+            ]
+          },
+          {
+            "key": "76561198006115793",
+            "name": "Domakus",
+            "steam64": "76561198006115793",
+            "placed": true,
+            "duels": 7,
+            "duels_external": 7,
+            "record": {
+              "w": 5,
+              "l": 2
+            },
+            "rating": 1541.43,
+            "peak": 1555.43,
+            "peak_at": "f9:716",
+            "peak_date": "2025-12-21",
+            "seed": 1517.49,
+            "win_history": [
+              -15.96,
+              14.61,
+              9.6,
+              8.23,
+              11.1,
+              10.35,
+              -14.0
+            ]
+          },
+          {
+            "key": "76561198824607769",
+            "name": "Cyber",
+            "steam64": "76561198824607769",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 4,
+            "record": {
+              "w": 3,
+              "l": 1
+            },
+            "rating": 1539.8,
+            "peak": 1556.89,
+            "peak_at": "f9:686",
+            "peak_date": "2025-11-30",
+            "seed": 1510.37,
+            "win_history": [
+              15.35,
+              16.38,
+              14.78,
+              -17.08
+            ]
+          },
+          {
+            "key": "76561198043392032",
+            "name": "blue",
+            "steam64": "76561198043392032",
+            "placed": true,
+            "duels": 39,
+            "duels_external": 39,
+            "record": {
+              "w": 24,
+              "l": 15
+            },
+            "rating": 1535.13,
+            "peak": 1572.51,
+            "peak_at": "f9:680",
+            "peak_date": "2025-11-29",
+            "seed": 1496.22,
+            "win_history": [
+              -11.1,
+              -10.55,
+              6.56,
+              -10.35,
+              6.35,
+              -14.14,
+              6.56,
+              -10.84,
+              -10.22,
+              10.37
+            ]
+          },
+          {
+            "key": "76561197962996353",
+            "name": "Herp McDerperson",
+            "steam64": "76561197962996353",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 4,
+            "record": {
+              "w": 4,
+              "l": 0
+            },
+            "rating": 1529.38,
+            "peak": 1529.38,
+            "peak_at": "f9:725",
+            "peak_date": "2025-12-23",
+            "seed": 1491.58,
+            "win_history": [
+              13.39,
+              11.74,
+              6.49,
+              6.17
+            ]
+          },
+          {
+            "key": "76561198025032941",
+            "name": "Cloaket",
+            "steam64": "76561198025032941",
+            "placed": true,
+            "duels": 20,
+            "duels_external": 20,
+            "record": {
+              "w": 10,
+              "l": 10
+            },
+            "rating": 1527.42,
+            "peak": 1550.66,
+            "peak_at": "f9:610",
+            "peak_date": "2025-10-05",
+            "seed": 1500.0,
+            "win_history": [
+              11.4,
+              12.81,
+              12.12,
+              10.94,
+              11.13,
+              -8.6,
+              -7.98,
+              -10.24,
+              -7.27,
+              10.85
+            ]
+          },
+          {
+            "key": "76561198284800778",
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778",
+            "placed": true,
+            "duels": 31,
+            "duels_external": 31,
+            "record": {
+              "w": 17,
+              "l": 14
+            },
+            "rating": 1527.25,
+            "peak": 1537.62,
+            "peak_at": "f9:737",
+            "peak_date": "2025-12-27",
+            "seed": 1500.0,
+            "win_history": [
+              -8.3,
+              12.16,
+              -8.52,
+              -8.04,
+              7.12,
+              6.75,
+              7.15,
+              10.84,
+              10.22,
+              -10.37
+            ]
+          },
+          {
+            "key": "76561199653748651",
+            "name": "Sev",
+            "steam64": "76561199653748651",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 4,
+            "record": {
+              "w": 3,
+              "l": 1
+            },
+            "rating": 1523.27,
+            "peak": 1534.26,
+            "peak_at": "f9:666",
+            "peak_date": "2025-11-14",
+            "seed": 1513.84,
+            "win_history": [
+              7.13,
+              7.06,
+              6.23,
+              -10.98
+            ]
+          },
+          {
+            "key": "76561198825004088",
+            "name": "Lamper",
+            "steam64": "76561198825004088",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1521.97,
+            "peak": 1521.97,
+            "peak_at": "f9:739",
+            "peak_date": "2025-12-27",
+            "seed": 1500.0,
+            "win_history": [
+              21.97
+            ]
+          },
+          {
+            "key": "76561198049001181",
+            "name": "Bacon",
+            "steam64": "76561198049001181",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1520.69,
+            "peak": 1520.69,
+            "peak_at": "f9:477",
+            "peak_date": "2025-07-25",
+            "seed": 1500.0,
+            "win_history": [
+              20.69
+            ]
+          },
+          {
+            "key": "76561198819202598",
+            "name": "F9mama",
+            "steam64": "76561198819202598",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1520.0,
+            "peak": 1520.0,
+            "peak_at": "f9:521",
+            "peak_date": "2025-08-23",
+            "seed": 1500.0,
+            "win_history": [
+              20.0
+            ]
+          },
+          {
+            "key": "76561198058222745",
+            "name": "Totokomo",
+            "steam64": "76561198058222745",
+            "placed": true,
+            "duels": 6,
+            "duels_external": 6,
+            "record": {
+              "w": 4,
+              "l": 2
+            },
+            "rating": 1511.02,
+            "peak": 1511.02,
+            "peak_at": "f9:556",
+            "peak_date": "2025-09-05",
+            "seed": 1492.0,
+            "win_history": [
+              -10.41,
+              10.43,
+              -10.67,
+              9.59,
+              10.49,
+              9.61
+            ]
+          },
+          {
+            "key": "76561198088149233",
+            "name": "Muffin",
+            "steam64": "76561198088149233",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1510.87,
+            "peak": 1510.87,
+            "peak_at": "f9:580",
+            "peak_date": "2025-09-12",
+            "seed": 1497.16,
+            "win_history": [
+              13.71
+            ]
+          },
+          {
+            "key": "76561198825563594",
+            "name": "Maverick",
+            "steam64": "76561198825563594",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 2,
+            "record": {
+              "w": 1,
+              "l": 1
+            },
+            "rating": 1507.17,
+            "peak": 1526.93,
+            "peak_at": "f9:492",
+            "peak_date": "2025-07-30",
+            "seed": 1510.52,
+            "win_history": [
+              16.41,
+              -19.76
+            ]
+          },
+          {
+            "key": "76561198068133931",
+            "name": "econchump",
+            "steam64": "76561198068133931",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 5,
+            "record": {
+              "w": 2,
+              "l": 3
+            },
+            "rating": 1495.98,
+            "peak": 1513.15,
+            "peak_at": "f9:527",
+            "peak_date": "2025-08-24",
+            "seed": 1499.82,
+            "win_history": [
+              12.11,
+              -9.47,
+              10.69,
+              -9.25,
+              -7.91
+            ]
+          },
+          {
+            "key": "76561198025561228",
+            "name": "DesUxSAsU",
+            "steam64": "76561198025561228",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 2,
+            "record": {
+              "w": 1,
+              "l": 1
+            },
+            "rating": 1494.23,
+            "peak": 1494.23,
+            "peak_at": "f9:565",
+            "peak_date": "2025-09-07",
+            "seed": 1500.0,
+            "win_history": [
+              -23.04,
+              17.27
+            ]
+          },
+          {
+            "key": "76561199732480793",
+            "name": "Monkey",
+            "steam64": "76561199732480793",
+            "placed": false,
+            "duels": 3,
+            "duels_external": 3,
+            "record": {
+              "w": 1,
+              "l": 2
+            },
+            "rating": 1491.86,
+            "peak": 1508.68,
+            "peak_at": "f9:549",
+            "peak_date": "2025-09-04",
+            "seed": 1498.89,
+            "win_history": [
+              9.79,
+              -8.66,
+              -8.17
+            ]
+          },
+          {
+            "key": "76561198088036138",
+            "name": "dd",
+            "steam64": "76561198088036138",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 0,
+              "l": 1
+            },
+            "rating": 1482.15,
+            "peak": 1482.15,
+            "peak_at": "f9:495",
+            "peak_date": "2025-08-02",
+            "seed": 1498.17,
+            "win_history": [
+              -16.02
+            ]
+          },
+          {
+            "key": "76561198065981902",
+            "name": "vacuum34",
+            "steam64": "76561198065981902",
+            "placed": true,
+            "duels": 6,
+            "duels_external": 6,
+            "record": {
+              "w": 2,
+              "l": 4
+            },
+            "rating": 1480.51,
+            "peak": 1517.76,
+            "peak_at": "f9:589",
+            "peak_date": "2025-09-16",
+            "seed": 1500.0,
+            "win_history": [
+              17.76,
+              -18.53,
+              -12.11,
+              12.34,
+              -10.25,
+              -8.7
+            ]
+          },
+          {
+            "key": "76561198834945971",
+            "name": "Bylarge",
+            "steam64": "76561198834945971",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 0,
+              "l": 1
+            },
+            "rating": 1480.0,
+            "peak": 1480.0,
+            "peak_at": "f9:466",
+            "peak_date": "2025-07-08",
+            "seed": 1500.0,
+            "win_history": [
+              -20.0
+            ]
+          },
+          {
+            "key": "76561198065368630",
+            "name": "Shock",
+            "steam64": "76561198065368630",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 0,
+              "l": 1
+            },
+            "rating": 1478.32,
+            "peak": 1478.32,
+            "peak_at": "f9:570",
+            "peak_date": "2025-09-10",
+            "seed": 1500.0,
+            "win_history": [
+              -21.68
+            ]
+          },
+          {
+            "key": "76561198058690608",
+            "name": "judgeguns",
+            "steam64": "76561198058690608",
+            "placed": false,
+            "duels": 3,
+            "duels_external": 3,
+            "record": {
+              "w": 1,
+              "l": 2
+            },
+            "rating": 1477.85,
+            "peak": 1508.03,
+            "peak_at": "f9:522",
+            "peak_date": "2025-08-23",
+            "seed": 1489.88,
+            "win_history": [
+              18.15,
+              -16.48,
+              -13.7
+            ]
+          },
+          {
+            "key": "76561198820311491",
+            "name": "M.S",
+            "steam64": "76561198820311491",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 0,
+              "l": 1
+            },
+            "rating": 1475.66,
+            "peak": 1475.66,
+            "peak_at": "f9:660",
+            "peak_date": "2025-11-01",
+            "seed": 1486.24,
+            "win_history": [
+              -10.57
+            ]
+          },
+          {
+            "key": "76561197970538803",
+            "name": "Gravey",
+            "steam64": "76561197970538803",
+            "placed": true,
+            "duels": 18,
+            "duels_external": 18,
+            "record": {
+              "w": 7,
+              "l": 11
+            },
+            "rating": 1464.99,
+            "peak": 1490.82,
+            "peak_at": "f9:562",
+            "peak_date": "2025-09-06",
+            "seed": 1476.51,
+            "win_history": [
+              8.87,
+              -7.77,
+              -7.26,
+              -10.38,
+              -6.48,
+              -8.53,
+              13.03,
+              -8.23,
+              -5.22,
+              15.01
+            ]
+          },
+          {
+            "key": "76561198136459671",
+            "name": "Darkvale",
+            "steam64": "76561198136459671",
+            "placed": true,
+            "duels": 22,
+            "duels_external": 22,
+            "record": {
+              "w": 7,
+              "l": 15
+            },
+            "rating": 1429.08,
+            "peak": 1511.99,
+            "peak_at": "f9:466",
+            "peak_date": "2025-07-08",
+            "seed": 1499.99,
+            "win_history": [
+              -11.27,
+              -10.63,
+              -9.02,
+              -8.57,
+              -9.63,
+              -8.0,
+              -5.42,
+              -7.06,
+              11.61,
+              8.96
+            ]
+          },
+          {
+            "key": "76561198045619216",
+            "name": "Zack",
+            "steam64": "76561198045619216",
+            "placed": true,
+            "duels": 25,
+            "duels_external": 25,
+            "record": {
+              "w": 7,
+              "l": 18
+            },
+            "rating": 1422.09,
+            "peak": 1474.32,
+            "peak_at": "f9:482",
+            "peak_date": "2025-07-27",
+            "seed": 1460.6,
+            "win_history": [
+              -6.04,
+              -5.69,
+              14.09,
+              -6.61,
+              14.24,
+              -6.35,
+              -7.15,
+              14.14,
+              -6.56,
+              14.0
+            ]
+          },
+          {
+            "key": "76561199066952713",
+            "name": "Nomad",
+            "steam64": "76561199066952713",
+            "placed": true,
+            "duels": 17,
+            "duels_external": 17,
+            "record": {
+              "w": 5,
+              "l": 12
+            },
+            "rating": 1419.52,
+            "peak": 1480.0,
+            "peak_at": "f9:521",
+            "peak_date": "2025-08-23",
+            "seed": 1500.0,
+            "win_history": [
+              9.35,
+              8.82,
+              -7.64,
+              10.38,
+              -8.2,
+              -11.61,
+              -7.43,
+              -8.82,
+              -10.88,
+              -6.56
+            ]
+          },
+          {
+            "key": "76561198002930482",
+            "name": "Lithium",
+            "steam64": "76561198002930482",
+            "placed": true,
+            "duels": 32,
+            "duels_external": 32,
+            "record": {
+              "w": 7,
+              "l": 25
+            },
+            "rating": 1376.78,
+            "peak": 1496.37,
+            "peak_at": "f9:490",
+            "peak_date": "2025-07-30",
+            "seed": 1500.0,
+            "win_history": [
+              11.28,
+              -6.23,
+              -8.96,
+              14.96,
+              14.28,
+              -4.36,
+              -4.19,
+              -6.17,
+              -6.49,
+              -6.17
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "2026-H1",
+      "label": "Jan–Jun 2026",
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-07-01T00:00:00Z",
+      "open": false,
+      "vsr_t": {
+        "matches": 82,
+        "players": 34,
+        "rows": [
+          {
+            "name": "Snake",
+            "steam64": "76561198045727092",
+            "placed": true,
+            "games": 39,
+            "record": {
+              "w": 21,
+              "l": 18,
+              "d": 0
+            },
+            "rating": 2020.5,
+            "peak": 2020.5,
+            "peak_at": "2026-05-29T21-23-11",
+            "seed": 1500.0,
+            "band_index": 9,
+            "band_tier": 1,
+            "band_half": "upper",
+            "band_label": "Tier 1 · Upper",
+            "win_history": [
+              20.65,
+              -11.9,
+              5.56,
+              -3.47,
+              -21.45,
+              -5.98,
+              15.29,
+              32.28,
+              0.89,
+              16.24
+            ]
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434",
+            "placed": true,
+            "games": 37,
+            "record": {
+              "w": 19,
+              "l": 18,
+              "d": 0
+            },
+            "rating": 1969.4,
+            "peak": 1969.4,
+            "peak_at": "2026-05-12T04-03-15",
+            "seed": 1500.0,
+            "band_index": 8,
+            "band_tier": 1,
+            "band_half": "lower",
+            "band_label": "Tier 1 · Lower",
+            "win_history": [
+              13.13,
+              30.49,
+              32.2,
+              -8.2,
+              -26.78,
+              12.46,
+              25.21,
+              -18.9,
+              14.38,
+              8.92
+            ]
+          },
+          {
+            "name": "Cyber",
+            "steam64": "76561198824607769",
+            "placed": true,
+            "games": 19,
+            "record": {
+              "w": 12,
+              "l": 7,
+              "d": 0
+            },
+            "rating": 1862.5,
+            "peak": 1899.9,
+            "peak_at": "2026-05-08T23-15-37",
+            "seed": 1500.0,
+            "band_index": 7,
+            "band_tier": 2,
+            "band_half": "upper",
+            "band_label": "Tier 2 · Upper",
+            "win_history": [
+              -28.3,
+              -55.99,
+              -18.58,
+              -35.71,
+              19.94,
+              6.29,
+              34.78,
+              3.29,
+              31.0,
+              5.87
+            ]
+          },
+          {
+            "name": "tom",
+            "steam64": "76561198079394192",
+            "placed": false,
+            "games": 8,
+            "record": {
+              "w": 6,
+              "l": 2,
+              "d": 0
+            },
+            "rating": 1800.5,
+            "peak": 1800.5,
+            "peak_at": "2026-05-22T22-04-31",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              41.7,
+              68.65,
+              -3.03,
+              92.72,
+              -27.69,
+              41.69,
+              -4.86,
+              91.33
+            ]
+          },
+          {
+            "name": "Sly",
+            "steam64": "76561198076339639",
+            "placed": false,
+            "games": 6,
+            "record": {
+              "w": 5,
+              "l": 1,
+              "d": 0
+            },
+            "rating": 1778.4,
+            "peak": 1800.2,
+            "peak_at": "2026-04-23T02-22-52",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              130.45,
+              82.13,
+              87.61,
+              -20.49,
+              13.12,
+              -14.46
+            ]
+          },
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233",
+            "placed": true,
+            "games": 10,
+            "record": {
+              "w": 5,
+              "l": 5,
+              "d": 0
+            },
+            "rating": 1718.6,
+            "peak": 1746.6,
+            "peak_at": "2026-05-22T22-04-31",
+            "seed": 1500.0,
+            "band_index": 6,
+            "band_tier": 2,
+            "band_half": "lower",
+            "band_label": "Tier 2 · Lower",
+            "win_history": [
+              27.45,
+              108.49,
+              27.48,
+              -17.08,
+              -10.68,
+              61.13,
+              -23.0,
+              59.56,
+              13.23,
+              -27.97
+            ]
+          },
+          {
+            "name": "blue",
+            "steam64": "76561198043392032",
+            "placed": true,
+            "games": 15,
+            "record": {
+              "w": 12,
+              "l": 3,
+              "d": 0
+            },
+            "rating": 1707.2,
+            "peak": 1707.2,
+            "peak_at": "2026-05-22T03-21-34",
+            "seed": 1500.0,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              107.82,
+              4.08,
+              -17.05,
+              -33.59,
+              35.51,
+              36.69,
+              -6.25,
+              -28.0,
+              36.7,
+              49.85
+            ]
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713",
+            "placed": true,
+            "games": 53,
+            "record": {
+              "w": 30,
+              "l": 23,
+              "d": 0
+            },
+            "rating": 1704.3,
+            "peak": 1723.9,
+            "peak_at": "2026-06-07T00-36-15",
+            "seed": 1500.0,
+            "band_index": 6,
+            "band_tier": 2,
+            "band_half": "lower",
+            "band_label": "Tier 2 · Lower",
+            "win_history": [
+              2.39,
+              -8.95,
+              -20.09,
+              17.4,
+              3.26,
+              17.25,
+              0.07,
+              -14.16,
+              -1.83,
+              -3.54
+            ]
+          },
+          {
+            "name": "Sev",
+            "steam64": "76561199653748651",
+            "placed": true,
+            "games": 50,
+            "record": {
+              "w": 25,
+              "l": 25,
+              "d": 0
+            },
+            "rating": 1697.5,
+            "peak": 1697.5,
+            "peak_at": "2026-06-07T02-24-17",
+            "seed": 1500.0,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              -4.76,
+              38.74,
+              33.01,
+              -18.97,
+              11.98,
+              -10.6,
+              -37.52,
+              4.7,
+              31.65,
+              32.21
+            ]
+          },
+          {
+            "name": "Domakus",
+            "steam64": "76561198006115793",
+            "placed": true,
+            "games": 42,
+            "record": {
+              "w": 21,
+              "l": 21,
+              "d": 0
+            },
+            "rating": 1691.7,
+            "peak": 1846.3,
+            "peak_at": "2026-05-09T00-33-12",
+            "seed": 1500.0,
+            "band_index": 6,
+            "band_tier": 2,
+            "band_half": "lower",
+            "band_label": "Tier 2 · Lower",
+            "win_history": [
+              -7.9,
+              33.41,
+              -12.88,
+              5.09,
+              -7.91,
+              34.5,
+              -13.39,
+              -15.84,
+              5.58,
+              -17.85
+            ]
+          },
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773",
+            "placed": false,
+            "games": 3,
+            "record": {
+              "w": 3,
+              "l": 0,
+              "d": 0
+            },
+            "rating": 1668.9,
+            "peak": 1668.9,
+            "peak_at": "2026-05-29T21-23-11",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              22.32,
+              41.66,
+              104.96
+            ]
+          },
+          {
+            "name": "Cloaket",
+            "steam64": "76561198025032941",
+            "placed": true,
+            "games": 23,
+            "record": {
+              "w": 6,
+              "l": 17,
+              "d": 0
+            },
+            "rating": 1648.1,
+            "peak": 1786.6,
+            "peak_at": "2026-05-21T02-10-14",
+            "seed": 1500.0,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              36.92,
+              23.98,
+              -3.85,
+              -30.18,
+              47.06,
+              27.24,
+              -38.5,
+              -41.2,
+              -20.68,
+              -38.13
+            ]
+          },
+          {
+            "name": "econchump",
+            "steam64": "76561198068133931",
+            "placed": true,
+            "games": 26,
+            "record": {
+              "w": 14,
+              "l": 12,
+              "d": 0
+            },
+            "rating": 1623.3,
+            "peak": 1633.0,
+            "peak_at": "2026-06-07T01-14-40",
+            "seed": 1500.0,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              39.8,
+              28.43,
+              46.99,
+              2.61,
+              -2.13,
+              -9.7,
+              3.08,
+              -21.98,
+              38.45,
+              -9.71
+            ]
+          },
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972",
+            "placed": true,
+            "games": 31,
+            "record": {
+              "w": 16,
+              "l": 15,
+              "d": 0
+            },
+            "rating": 1616.5,
+            "peak": 1653.4,
+            "peak_at": "2026-05-01T01-34-24",
+            "seed": 1500.0,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              27.04,
+              31.6,
+              21.8,
+              -31.0,
+              -15.85,
+              10.7,
+              -0.86,
+              -15.67,
+              31.07,
+              5.37
+            ]
+          },
+          {
+            "name": "Zack",
+            "steam64": "76561198045619216",
+            "placed": false,
+            "games": 2,
+            "record": {
+              "w": 1,
+              "l": 1,
+              "d": 0
+            },
+            "rating": 1614.3,
+            "peak": 1624.3,
+            "peak_at": "2026-05-08T23-15-37",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              124.32,
+              -10.06
+            ]
+          },
+          {
+            "name": "dd",
+            "steam64": "76561198088036138",
+            "placed": true,
+            "games": 20,
+            "record": {
+              "w": 10,
+              "l": 10,
+              "d": 0
+            },
+            "rating": 1582.1,
+            "peak": 1582.1,
+            "peak_at": "2026-06-07T02-24-17",
+            "seed": 1500.0,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              -16.9,
+              -17.38,
+              -37.59,
+              7.46,
+              55.68,
+              22.29,
+              -37.82,
+              -6.12,
+              67.06,
+              31.66
+            ]
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621",
+            "placed": true,
+            "games": 75,
+            "record": {
+              "w": 34,
+              "l": 41,
+              "d": 0
+            },
+            "rating": 1579.1,
+            "peak": 1634.0,
+            "peak_at": "2026-06-07T00-36-15",
+            "seed": 1500.0,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              26.01,
+              37.94,
+              -22.82,
+              -10.77,
+              -16.33,
+              27.79,
+              25.26,
+              -18.66,
+              -17.32,
+              -18.93
+            ]
+          },
+          {
+            "name": "sponge",
+            "steam64": "76561198163015714",
+            "placed": true,
+            "games": 21,
+            "record": {
+              "w": 8,
+              "l": 13,
+              "d": 0
+            },
+            "rating": 1572.9,
+            "peak": 1572.9,
+            "peak_at": "2026-05-21T03-17-23",
+            "seed": 1500.0,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              102.75,
+              51.32,
+              -39.73,
+              13.38,
+              1.68,
+              -6.37,
+              -1.2,
+              50.67,
+              57.42,
+              9.8
+            ]
+          },
+          {
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778",
+            "placed": true,
+            "games": 39,
+            "record": {
+              "w": 20,
+              "l": 19,
+              "d": 0
+            },
+            "rating": 1549.2,
+            "peak": 1559.0,
+            "peak_at": "2026-04-24T00-53-20",
+            "seed": 1500.0,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              -37.55,
+              -3.87,
+              -18.12,
+              69.42,
+              -20.86,
+              17.0,
+              33.96,
+              48.63,
+              -17.99,
+              9.58
+            ]
+          },
+          {
+            "name": "Infinity",
+            "steam64": "76561198123805650",
+            "placed": false,
+            "games": 1,
+            "record": {
+              "w": 1,
+              "l": 0,
+              "d": 0
+            },
+            "rating": 1546.2,
+            "peak": 1546.2,
+            "peak_at": "2026-04-18T03-56-02",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              46.19
+            ]
+          },
+          {
+            "name": "Lamper",
+            "steam64": "76561198825004088",
+            "placed": false,
+            "games": 9,
+            "record": {
+              "w": 3,
+              "l": 6,
+              "d": 0
+            },
+            "rating": 1496.5,
+            "peak": 1586.8,
+            "peak_at": "2026-04-26T22-09-13",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              54.49,
+              32.29,
+              -48.1,
+              8.26,
+              -57.76,
+              28.43,
+              -10.54,
+              43.22,
+              -53.77
+            ]
+          },
+          {
+            "name": "Shock",
+            "steam64": "76561198065368630",
+            "placed": false,
+            "games": 1,
+            "record": {
+              "w": 0,
+              "l": 1,
+              "d": 0
+            },
+            "rating": 1469.2,
+            "peak": 1469.2,
+            "peak_at": "2026-04-18T03-56-02",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -30.83
+            ]
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491",
+            "placed": false,
+            "games": 6,
+            "record": {
+              "w": 4,
+              "l": 2,
+              "d": 0
+            },
+            "rating": 1461.1,
+            "peak": 1520.6,
+            "peak_at": "2026-05-09T22-30-42",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              20.62,
+              -67.37,
+              -27.36,
+              -59.87,
+              54.79,
+              40.33
+            ]
+          },
+          {
+            "name": "Sahd0w",
+            "steam64": "76561197980582292",
+            "placed": false,
+            "games": 1,
+            "record": {
+              "w": 1,
+              "l": 0,
+              "d": 0
+            },
+            "rating": 1458.1,
+            "peak": 1458.1,
+            "peak_at": "2026-04-27T00-00-33",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -41.86
+            ]
+          },
+          {
+            "name": "appel",
+            "steam64": "76561198071605768",
+            "placed": false,
+            "games": 3,
+            "record": {
+              "w": 2,
+              "l": 1,
+              "d": 0
+            },
+            "rating": 1441.2,
+            "peak": 1489.7,
+            "peak_at": "2026-05-03T02-15-55",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -50.64,
+              40.35,
+              -48.56
+            ]
+          },
+          {
+            "name": "Herp McDerperson",
+            "steam64": "76561197962996353",
+            "placed": true,
+            "games": 19,
+            "record": {
+              "w": 6,
+              "l": 13,
+              "d": 0
+            },
+            "rating": 1429.0,
+            "peak": 1559.2,
+            "peak_at": "2026-05-09T02-08-49",
+            "seed": 1500.0,
+            "band_index": 3,
+            "band_tier": 4,
+            "band_half": "upper",
+            "band_label": "Tier 4 · Upper",
+            "win_history": [
+              19.06,
+              39.06,
+              -5.88,
+              -32.45,
+              -46.93,
+              1.42,
+              -15.37,
+              -23.74,
+              14.41,
+              -21.6
+            ]
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671",
+            "placed": true,
+            "games": 33,
+            "record": {
+              "w": 11,
+              "l": 22,
+              "d": 0
+            },
+            "rating": 1398.8,
+            "peak": 1541.1,
+            "peak_at": "2026-04-26T22-56-31",
+            "seed": 1500.0,
+            "band_index": 3,
+            "band_tier": 4,
+            "band_half": "upper",
+            "band_label": "Tier 4 · Upper",
+            "win_history": [
+              7.31,
+              4.05,
+              -4.41,
+              -27.06,
+              0.9,
+              17.01,
+              -16.01,
+              20.65,
+              -5.46,
+              -16.05
+            ]
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482",
+            "placed": true,
+            "games": 52,
+            "record": {
+              "w": 31,
+              "l": 21,
+              "d": 0
+            },
+            "rating": 1393.6,
+            "peak": 1647.4,
+            "peak_at": "2026-04-23T02-07-13",
+            "seed": 1500.0,
+            "band_index": 3,
+            "band_tier": 4,
+            "band_half": "upper",
+            "band_label": "Tier 4 · Upper",
+            "win_history": [
+              7.63,
+              -0.2,
+              -7.67,
+              2.39,
+              -3.13,
+              1.8,
+              -15.8,
+              -16.35,
+              0.22,
+              -3.35
+            ]
+          },
+          {
+            "name": "Monkey",
+            "steam64": "76561199732480793",
+            "placed": true,
+            "games": 19,
+            "record": {
+              "w": 7,
+              "l": 12,
+              "d": 0
+            },
+            "rating": 1385.6,
+            "peak": 1571.1,
+            "peak_at": "2026-04-21T23-15-13",
+            "seed": 1500.0,
+            "band_index": 3,
+            "band_tier": 4,
+            "band_half": "upper",
+            "band_label": "Tier 4 · Upper",
+            "win_history": [
+              -16.86,
+              -20.73,
+              -9.81,
+              20.74,
+              -15.36,
+              -10.93,
+              -15.18,
+              1.27,
+              -33.38,
+              -6.77
+            ]
+          },
+          {
+            "name": "The_Bylarge",
+            "steam64": "76561198834945971",
+            "placed": false,
+            "games": 6,
+            "record": {
+              "w": 1,
+              "l": 5,
+              "d": 0
+            },
+            "rating": 1369.2,
+            "peak": 1534.2,
+            "peak_at": "2026-04-21T22-34-34",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              34.18,
+              -98.03,
+              24.79,
+              -60.95,
+              19.69,
+              -50.49
+            ]
+          },
+          {
+            "name": "DesUxSAsU",
+            "steam64": "76561198025561228",
+            "placed": false,
+            "games": 3,
+            "record": {
+              "w": 0,
+              "l": 3,
+              "d": 0
+            },
+            "rating": 1361.2,
+            "peak": 1427.8,
+            "peak_at": "2026-04-16T01-27-48",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -72.18,
+              -0.28,
+              -66.33
+            ]
+          },
+          {
+            "name": "Totokomo",
+            "steam64": "76561198058222745",
+            "placed": true,
+            "games": 21,
+            "record": {
+              "w": 12,
+              "l": 9,
+              "d": 0
+            },
+            "rating": 1353.3,
+            "peak": 1497.4,
+            "peak_at": "2026-04-21T22-34-34",
+            "seed": 1500.0,
+            "band_index": 2,
+            "band_tier": 4,
+            "band_half": "lower",
+            "band_label": "Tier 4 · Lower",
+            "win_history": [
+              -31.5,
+              10.79,
+              -7.13,
+              -0.2,
+              31.08,
+              -18.13,
+              -33.27,
+              42.84,
+              -28.07,
+              29.29
+            ]
+          },
+          {
+            "name": "vacuum34",
+            "steam64": "76561198065981902",
+            "placed": false,
+            "games": 4,
+            "record": {
+              "w": 1,
+              "l": 3,
+              "d": 0
+            },
+            "rating": 1342.3,
+            "peak": 1438.2,
+            "peak_at": "2026-04-21T22-34-34",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -61.79,
+              -50.25,
+              -20.36,
+              -25.28
+            ]
+          },
+          {
+            "name": "judgeguns",
+            "steam64": "76561198058690608",
+            "placed": true,
+            "games": 24,
+            "record": {
+              "w": 13,
+              "l": 11,
+              "d": 0
+            },
+            "rating": 1321.6,
+            "peak": 1556.4,
+            "peak_at": "2026-04-24T02-09-48",
+            "seed": 1500.0,
+            "band_index": 2,
+            "band_tier": 4,
+            "band_half": "lower",
+            "band_label": "Tier 4 · Lower",
+            "win_history": [
+              -37.12,
+              -26.22,
+              -5.36,
+              25.02,
+              2.7,
+              -4.46,
+              21.15,
+              -4.23,
+              -2.46,
+              5.52
+            ]
+          }
+        ]
+      },
+      "vsr_c": {
+        "duels": 331,
+        "duels_external": 249,
+        "rows": [
+          {
+            "key": "76561198043392032",
+            "name": "blue",
+            "steam64": "76561198043392032",
+            "placed": true,
+            "duels": 36,
+            "duels_external": 26,
+            "record": {
+              "w": 30,
+              "l": 6
+            },
+            "rating": 1682.51,
+            "peak": 1682.51,
+            "peak_at": "2026-05-22T03-21-34",
+            "peak_date": "2026-05-22T03:21:34.424952+00:00",
+            "seed": 1515.85,
+            "win_history": [
+              -17.72,
+              4.33,
+              6.35,
+              7.05,
+              12.92,
+              4.87,
+              8.68,
+              12.29,
+              3.51,
+              5.83
+            ]
+          },
+          {
+            "key": "76561197974548434",
+            "name": "VTrider",
+            "steam64": "76561197974548434",
+            "placed": true,
+            "duels": 33,
+            "duels_external": 31,
+            "record": {
+              "w": 18,
+              "l": 15
+            },
+            "rating": 1587.11,
+            "peak": 1599.49,
+            "peak_at": "f9:1094",
+            "peak_date": "2026-04-09",
+            "seed": 1567.54,
+            "win_history": [
+              13.08,
+              12.38,
+              11.7,
+              4.87,
+              9.9,
+              -11.07,
+              -10.44,
+              10.54,
+              -11.84,
+              10.43
+            ]
+          },
+          {
+            "key": "76561198006115793",
+            "name": "Domakus",
+            "steam64": "76561198006115793",
+            "placed": true,
+            "duels": 21,
+            "duels_external": 16,
+            "record": {
+              "w": 14,
+              "l": 7
+            },
+            "rating": 1580.79,
+            "peak": 1583.48,
+            "peak_at": "f9:1228",
+            "peak_date": "2026-05-16",
+            "seed": 1527.03,
+            "win_history": [
+              8.81,
+              10.63,
+              11.61,
+              9.17,
+              6.87,
+              -13.48,
+              8.6,
+              7.16,
+              -10.81,
+              8.13
+            ]
+          },
+          {
+            "key": "76561198088036138",
+            "name": "dd",
+            "steam64": "76561198088036138",
+            "placed": true,
+            "duels": 19,
+            "duels_external": 14,
+            "record": {
+              "w": 15,
+              "l": 4
+            },
+            "rating": 1574.24,
+            "peak": 1574.24,
+            "peak_at": "2026-05-16T02-25-32",
+            "peak_date": "2026-05-16T02:25:32.047918+00:00",
+            "seed": 1490.13,
+            "win_history": [
+              5.82,
+              6.2,
+              -8.18,
+              5.24,
+              11.21,
+              10.45,
+              6.98,
+              4.54,
+              7.01,
+              8.92
+            ]
+          },
+          {
+            "key": "76561198026325621",
+            "name": "F9bomber",
+            "steam64": "76561198026325621",
+            "placed": true,
+            "duels": 88,
+            "duels_external": 74,
+            "record": {
+              "w": 58,
+              "l": 30
+            },
+            "rating": 1573.35,
+            "peak": 1614.04,
+            "peak_at": "f9:1112",
+            "peak_date": "2026-04-14",
+            "seed": 1528.18,
+            "win_history": [
+              6.51,
+              6.87,
+              6.68,
+              -9.35,
+              6.18,
+              9.78,
+              -10.11,
+              -12.83,
+              3.59,
+              8.95
+            ]
+          },
+          {
+            "key": "76561198824607769",
+            "name": "Cyber",
+            "steam64": "76561198824607769",
+            "placed": true,
+            "duels": 12,
+            "duels_external": 9,
+            "record": {
+              "w": 8,
+              "l": 4
+            },
+            "rating": 1562.2,
+            "peak": 1565.87,
+            "peak_at": "2026-04-26T22-09-13",
+            "peak_date": "2026-04-26T22:09:13.925113+00:00",
+            "seed": 1523.58,
+            "win_history": [
+              -9.55,
+              10.51,
+              11.44,
+              12.27,
+              9.94,
+              9.88,
+              -11.88,
+              8.78,
+              -12.04,
+              11.46
+            ]
+          },
+          {
+            "key": "76561199653748651",
+            "name": "Sev",
+            "steam64": "76561199653748651",
+            "placed": true,
+            "duels": 40,
+            "duels_external": 16,
+            "record": {
+              "w": 25,
+              "l": 15
+            },
+            "rating": 1550.57,
+            "peak": 1567.96,
+            "peak_at": "f9:1171",
+            "peak_date": "2026-05-03",
+            "seed": 1517.85,
+            "win_history": [
+              -9.17,
+              5.18,
+              12.73,
+              11.09,
+              8.45,
+              -12.29,
+              -3.51,
+              -5.83,
+              6.24,
+              10.11
+            ]
+          },
+          {
+            "key": "name:Scorpion",
+            "name": "Scorpion",
+            "steam64": null,
+            "placed": false,
+            "duels": 4,
+            "duels_external": 4,
+            "record": {
+              "w": 3,
+              "l": 1
+            },
+            "rating": 1544.45,
+            "peak": 1544.45,
+            "peak_at": "f9:1124",
+            "peak_date": "2026-04-17",
+            "seed": 1500.0,
+            "win_history": [
+              -13.41,
+              21.62,
+              18.52,
+              17.72
+            ]
+          },
+          {
+            "key": "76561198079394192",
+            "name": "tom",
+            "steam64": "76561198079394192",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 1,
+            "record": {
+              "w": 2,
+              "l": 0
+            },
+            "rating": 1541.3,
+            "peak": 1541.3,
+            "peak_at": "2026-05-16T02-00-01",
+            "peak_date": "2026-05-16T02:00:01.869735+00:00",
+            "seed": 1517.94,
+            "win_history": [
+              11.17,
+              12.19
+            ]
+          },
+          {
+            "key": "76561198088149233",
+            "name": "Muffin",
+            "steam64": "76561198088149233",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 4,
+            "record": {
+              "w": 4,
+              "l": 1
+            },
+            "rating": 1531.4,
+            "peak": 1531.4,
+            "peak_at": "2026-05-15T00-03-04",
+            "peak_date": "2026-05-15T00:03:04.441084+00:00",
+            "seed": 1504.07,
+            "win_history": [
+              12.49,
+              11.82,
+              -8.99,
+              6.49,
+              5.52
+            ]
+          },
+          {
+            "key": "76561198345909972",
+            "name": "Vivify",
+            "steam64": "76561198345909972",
+            "placed": true,
+            "duels": 18,
+            "duels_external": 18,
+            "record": {
+              "w": 11,
+              "l": 7
+            },
+            "rating": 1529.17,
+            "peak": 1540.42,
+            "peak_at": "f9:915",
+            "peak_date": "2026-02-22",
+            "seed": 1500.0,
+            "win_history": [
+              -9.88,
+              -10.1,
+              -9.02,
+              -10.55,
+              10.23,
+              7.85,
+              7.42,
+              7.64,
+              -12.77,
+              7.92
+            ]
+          },
+          {
+            "key": "76561198819202598",
+            "name": "F9mama",
+            "steam64": "76561198819202598",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1527.49,
+            "peak": 1527.49,
+            "peak_at": "f9:820",
+            "peak_date": "2026-01-24",
+            "seed": 1510.0,
+            "win_history": [
+              17.49
+            ]
+          },
+          {
+            "key": "76561198045727092",
+            "name": "Snake",
+            "steam64": "76561198045727092",
+            "placed": true,
+            "duels": 22,
+            "duels_external": 5,
+            "record": {
+              "w": 12,
+              "l": 10
+            },
+            "rating": 1526.47,
+            "peak": 1534.6,
+            "peak_at": "2026-05-22T21-38-09",
+            "peak_date": "2026-05-22T21:38:09.433632+00:00",
+            "seed": 1500.0,
+            "win_history": [
+              -6.87,
+              13.48,
+              -8.6,
+              -8.59,
+              13.99,
+              -8.45,
+              10.02,
+              11.73,
+              10.81,
+              -8.13
+            ]
+          },
+          {
+            "key": "76561198123805650",
+            "name": "Infinity",
+            "steam64": "76561198123805650",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 0,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1523.27,
+            "peak": 1523.27,
+            "peak_at": "2026-04-18T03-56-02",
+            "peak_date": "2026-04-18T03:56:02.234769+00:00",
+            "seed": 1500.0,
+            "win_history": [
+              23.27
+            ]
+          },
+          {
+            "key": "76561198877763773",
+            "name": "MAX",
+            "steam64": "76561198877763773",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 3,
+            "record": {
+              "w": 3,
+              "l": 2
+            },
+            "rating": 1521.8,
+            "peak": 1521.9,
+            "peak_at": "f9:938",
+            "peak_date": "2026-02-26",
+            "seed": 1500.0,
+            "win_history": [
+              21.9,
+              -18.8,
+              -15.37,
+              19.63,
+              14.45
+            ]
+          },
+          {
+            "key": "76561198094230200",
+            "name": "KingFuryKiller",
+            "steam64": "76561198094230200",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1519.11,
+            "peak": 1519.11,
+            "peak_at": "f9:753",
+            "peak_date": "2026-01-02",
+            "seed": 1500.0,
+            "win_history": [
+              19.11
+            ]
+          },
+          {
+            "key": "76561198068133931",
+            "name": "econchump",
+            "steam64": "76561198068133931",
+            "placed": true,
+            "duels": 22,
+            "duels_external": 20,
+            "record": {
+              "w": 11,
+              "l": 11
+            },
+            "rating": 1512.66,
+            "peak": 1533.26,
+            "peak_at": "2026-04-22T01-19-20",
+            "peak_date": "2026-04-22T01:19:20.207405+00:00",
+            "seed": 1498.73,
+            "win_history": [
+              12.01,
+              11.34,
+              -9.31,
+              6.08,
+              7.74,
+              -13.1,
+              -7.01,
+              11.88,
+              -8.78,
+              -3.59
+            ]
+          },
+          {
+            "key": "76561198284800778",
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778",
+            "placed": true,
+            "duels": 44,
+            "duels_external": 32,
+            "record": {
+              "w": 24,
+              "l": 20
+            },
+            "rating": 1512.33,
+            "peak": 1542.68,
+            "peak_at": "2026-05-16T01-17-26",
+            "peak_date": "2026-05-16T01:17:26.832821+00:00",
+            "seed": 1513.35,
+            "win_history": [
+              10.18,
+              -8.42,
+              5.45,
+              8.59,
+              -7.05,
+              -12.92,
+              -4.87,
+              -8.68,
+              9.35,
+              -6.18
+            ]
+          },
+          {
+            "key": "76561198820311491",
+            "name": "M.S",
+            "steam64": "76561198820311491",
+            "placed": true,
+            "duels": 11,
+            "duels_external": 10,
+            "record": {
+              "w": 7,
+              "l": 4
+            },
+            "rating": 1508.7,
+            "peak": 1508.7,
+            "peak_at": "2026-05-15T00-23-45",
+            "peak_date": "2026-05-15T00:23:45.141649+00:00",
+            "seed": 1481.15,
+            "win_history": [
+              11.07,
+              9.25,
+              8.72,
+              -9.64,
+              -8.98,
+              10.81,
+              -9.61,
+              11.46,
+              9.87,
+              4.69
+            ]
+          },
+          {
+            "key": "76561197962996353",
+            "name": "Herp McDerperson",
+            "steam64": "76561197962996353",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 2,
+            "record": {
+              "w": 2,
+              "l": 2
+            },
+            "rating": 1505.63,
+            "peak": 1517.09,
+            "peak_at": "f9:1247",
+            "peak_date": "2026-05-26",
+            "seed": 1510.57,
+            "win_history": [
+              -11.32,
+              13.8,
+              4.05,
+              -11.46
+            ]
+          },
+          {
+            "key": "76561198076339639",
+            "name": "Sly",
+            "steam64": "76561198076339639",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 4,
+            "record": {
+              "w": 2,
+              "l": 3
+            },
+            "rating": 1494.24,
+            "peak": 1509.04,
+            "peak_at": "f9:920",
+            "peak_date": "2026-02-23",
+            "seed": 1509.42,
+            "win_history": [
+              -17.27,
+              16.89,
+              -14.33,
+              -11.88,
+              11.41
+            ]
+          },
+          {
+            "key": "76561198044400414",
+            "name": "MurphysLawUS",
+            "steam64": "76561198044400414",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 5,
+            "record": {
+              "w": 2,
+              "l": 3
+            },
+            "rating": 1487.3,
+            "peak": 1517.7,
+            "peak_at": "f9:805",
+            "peak_date": "2026-01-16",
+            "seed": 1500.0,
+            "win_history": [
+              17.7,
+              -17.58,
+              -15.55,
+              14.22,
+              -11.5
+            ]
+          },
+          {
+            "key": "76561198825563594",
+            "name": "Maverick",
+            "steam64": "76561198825563594",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 5,
+            "record": {
+              "w": 1,
+              "l": 4
+            },
+            "rating": 1481.97,
+            "peak": 1524.15,
+            "peak_at": "f9:896",
+            "peak_date": "2026-02-17",
+            "seed": 1508.27,
+            "win_history": [
+              15.88,
+              -11.32,
+              -12.75,
+              -9.5,
+              -8.61
+            ]
+          },
+          {
+            "key": "76561198025032941",
+            "name": "Cloaket",
+            "steam64": "76561198025032941",
+            "placed": true,
+            "duels": 20,
+            "duels_external": 10,
+            "record": {
+              "w": 7,
+              "l": 13
+            },
+            "rating": 1479.08,
+            "peak": 1533.03,
+            "peak_at": "f9:851",
+            "peak_date": "2026-01-31",
+            "seed": 1513.92,
+            "win_history": [
+              13.1,
+              -8.81,
+              -6.35,
+              -3.24,
+              9.57,
+              -11.61,
+              -5.45,
+              11.84,
+              -10.43,
+              -5.18
+            ]
+          },
+          {
+            "key": "name:Echoblammo",
+            "name": "Echoblammo",
+            "steam64": null,
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 0,
+              "l": 1
+            },
+            "rating": 1474.48,
+            "peak": 1474.48,
+            "peak_at": "f9:879",
+            "peak_date": "2026-02-14",
+            "seed": 1500.0,
+            "win_history": [
+              -25.52
+            ]
+          },
+          {
+            "key": "76561198065981902",
+            "name": "vacuum34",
+            "steam64": "76561198065981902",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 0,
+            "record": {
+              "w": 1,
+              "l": 3
+            },
+            "rating": 1470.29,
+            "peak": 1481.16,
+            "peak_at": "2026-04-24T00-53-20",
+            "peak_date": "2026-04-24T00:53:20.155740+00:00",
+            "seed": 1490.54,
+            "win_history": [
+              -11.21,
+              -10.45,
+              12.27,
+              -10.86
+            ]
+          },
+          {
+            "key": "76561198834945971",
+            "name": "Bylarge",
+            "steam64": "76561198834945971",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 5,
+            "record": {
+              "w": 2,
+              "l": 3
+            },
+            "rating": 1469.01,
+            "peak": 1489.69,
+            "peak_at": "f9:979",
+            "peak_date": "2026-03-07",
+            "seed": 1490.0,
+            "win_history": [
+              -18.28,
+              17.97,
+              -13.82,
+              -16.44,
+              9.58
+            ]
+          },
+          {
+            "key": "76561197970538803",
+            "name": "Gravey",
+            "steam64": "76561197970538803",
+            "placed": true,
+            "duels": 7,
+            "duels_external": 7,
+            "record": {
+              "w": 3,
+              "l": 4
+            },
+            "rating": 1467.13,
+            "peak": 1478.58,
+            "peak_at": "f9:768",
+            "peak_date": "2026-01-04",
+            "seed": 1475.8,
+            "win_history": [
+              -8.94,
+              11.57,
+              -8.97,
+              9.12,
+              -11.4,
+              -10.32,
+              10.27
+            ]
+          },
+          {
+            "key": "76561198058222745",
+            "name": "Totokomo",
+            "steam64": "76561198058222745",
+            "placed": true,
+            "duels": 14,
+            "duels_external": 13,
+            "record": {
+              "w": 5,
+              "l": 9
+            },
+            "rating": 1464.3,
+            "peak": 1525.09,
+            "peak_at": "f9:946",
+            "peak_date": "2026-02-27",
+            "seed": 1501.86,
+            "win_history": [
+              -11.23,
+              9.13,
+              -9.08,
+              -14.02,
+              9.27,
+              -7.16,
+              -6.79,
+              -8.39,
+              -6.98,
+              -5.11
+            ]
+          },
+          {
+            "key": "76561198025561228",
+            "name": "DesUxSAsU",
+            "steam64": "76561198025561228",
+            "placed": false,
+            "duels": 3,
+            "duels_external": 0,
+            "record": {
+              "w": 0,
+              "l": 3
+            },
+            "rating": 1459.6,
+            "peak": 1481.05,
+            "peak_at": "2026-04-16T01-27-48",
+            "peak_date": "2026-04-16T01:27:48.447651+00:00",
+            "seed": 1497.11,
+            "win_history": [
+              -16.06,
+              -12.31,
+              -9.14
+            ]
+          },
+          {
+            "key": "76561198825004088",
+            "name": "Lamper",
+            "steam64": "76561198825004088",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 2,
+            "record": {
+              "w": 0,
+              "l": 4
+            },
+            "rating": 1459.32,
+            "peak": 1493.62,
+            "peak_at": "f9:829",
+            "peak_date": "2026-01-27",
+            "seed": 1511.35,
+            "win_history": [
+              -17.73,
+              -15.76,
+              -8.08,
+              -10.45
+            ]
+          },
+          {
+            "key": "76561199732480793",
+            "name": "Monkey",
+            "steam64": "76561199732480793",
+            "placed": true,
+            "duels": 12,
+            "duels_external": 10,
+            "record": {
+              "w": 4,
+              "l": 8
+            },
+            "rating": 1452.76,
+            "peak": 1487.7,
+            "peak_at": "f9:756",
+            "peak_date": "2026-01-02",
+            "seed": 1495.19,
+            "win_history": [
+              10.1,
+              -7.82,
+              -6.15,
+              6.79,
+              -11.55,
+              -14.28,
+              9.05,
+              -12.73,
+              -11.09,
+              12.83
+            ]
+          },
+          {
+            "key": "76561198045619216",
+            "name": "Zack",
+            "steam64": "76561198045619216",
+            "placed": true,
+            "duels": 20,
+            "duels_external": 20,
+            "record": {
+              "w": 8,
+              "l": 12
+            },
+            "rating": 1452.02,
+            "peak": 1466.32,
+            "peak_at": "f9:782",
+            "peak_date": "2026-01-09",
+            "seed": 1451.8,
+            "win_history": [
+              -7.42,
+              -7.51,
+              -6.81,
+              10.45,
+              13.0,
+              9.11,
+              13.86,
+              13.16,
+              -6.72,
+              -6.38
+            ]
+          },
+          {
+            "key": "76561198058690608",
+            "name": "judgeguns",
+            "steam64": "76561198058690608",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 4,
+            "record": {
+              "w": 1,
+              "l": 4
+            },
+            "rating": 1446.58,
+            "peak": 1473.07,
+            "peak_at": "f9:753",
+            "peak_date": "2026-01-02",
+            "seed": 1484.54,
+            "win_history": [
+              -11.47,
+              -9.13,
+              -9.27,
+              8.39,
+              -16.49
+            ]
+          },
+          {
+            "key": "76561199066952713",
+            "name": "Nomad",
+            "steam64": "76561199066952713",
+            "placed": true,
+            "duels": 30,
+            "duels_external": 21,
+            "record": {
+              "w": 11,
+              "l": 19
+            },
+            "rating": 1427.06,
+            "peak": 1464.63,
+            "peak_at": "f9:1200",
+            "peak_date": "2026-05-11",
+            "seed": 1459.58,
+            "win_history": [
+              -3.63,
+              11.96,
+              15.17,
+              4.87,
+              -5.52,
+              -8.92,
+              -10.02,
+              -11.73,
+              8.41,
+              -9.78
+            ]
+          },
+          {
+            "key": "76561198002930482",
+            "name": "Lithium",
+            "steam64": "76561198002930482",
+            "placed": true,
+            "duels": 75,
+            "duels_external": 61,
+            "record": {
+              "w": 22,
+              "l": 53
+            },
+            "rating": 1336.34,
+            "peak": 1448.04,
+            "peak_at": "f9:927",
+            "peak_date": "2026-02-24",
+            "seed": 1438.68,
+            "win_history": [
+              -7.16,
+              -5.3,
+              9.66,
+              -6.51,
+              16.49,
+              -6.87,
+              -6.68,
+              -4.05,
+              -6.24,
+              -8.95
+            ]
+          },
+          {
+            "key": "76561198136459671",
+            "name": "Darkvale",
+            "steam64": "76561198136459671",
+            "placed": true,
+            "duels": 58,
+            "duels_external": 43,
+            "record": {
+              "w": 12,
+              "l": 46
+            },
+            "rating": 1275.93,
+            "peak": 1478.64,
+            "peak_at": "f9:833",
+            "peak_date": "2026-01-28",
+            "seed": 1464.44,
+            "win_history": [
+              -7.2,
+              -1.48,
+              -1.46,
+              -3.87,
+              -3.93,
+              -6.07,
+              11.56,
+              -4.87,
+              -7.47,
+              -8.41
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "2026-H2",
+      "label": "Jul–Dec 2026",
+      "start": "2026-07-01T00:00:00Z",
+      "end": "2027-01-01T00:00:00Z",
+      "open": true,
+      "vsr_t": {
+        "matches": 210,
+        "players": 38,
+        "rows": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434",
+            "placed": true,
+            "games": 150,
+            "record": {
+              "w": 91,
+              "l": 59,
+              "d": 0
+            },
+            "rating": 2173.6,
+            "peak": 2176.0,
+            "peak_at": "2026-11-11T04-02-17",
+            "seed": 1734.69,
+            "band_index": 10,
+            "band_tier": 0,
+            "band_half": "lower",
+            "band_label": "Tier 0 · Lower",
+            "win_history": [
+              8.86,
+              12.94,
+              -7.6,
+              11.33,
+              16.4,
+              2.88,
+              -19.42,
+              11.41,
+              10.4,
+              10.49
+            ]
+          },
+          {
+            "name": "Domakus",
+            "steam64": "76561198006115793",
+            "placed": true,
+            "games": 67,
+            "record": {
+              "w": 35,
+              "l": 32,
+              "d": 0
+            },
+            "rating": 2065.6,
+            "peak": 2065.6,
+            "peak_at": "2026-10-26T01-00-00",
+            "seed": 1595.86,
+            "band_index": 9,
+            "band_tier": 1,
+            "band_half": "upper",
+            "band_label": "Tier 1 · Upper",
+            "win_history": [
+              -8.11,
+              16.84,
+              7.05,
+              8.87,
+              0.42,
+              23.08,
+              23.09,
+              2.43,
+              18.63,
+              9.55
+            ]
+          },
+          {
+            "name": "Muffin",
+            "steam64": "76561198088149233",
+            "placed": true,
+            "games": 42,
+            "record": {
+              "w": 28,
+              "l": 14,
+              "d": 0
+            },
+            "rating": 1877.1,
+            "peak": 1942.7,
+            "peak_at": "2026-10-02T04-09-57",
+            "seed": 1609.3,
+            "band_index": 7,
+            "band_tier": 2,
+            "band_half": "upper",
+            "band_label": "Tier 2 · Upper",
+            "win_history": [
+              -16.9,
+              -19.52,
+              -8.3,
+              -16.2,
+              6.44,
+              6.36,
+              -32.9,
+              0.34,
+              22.19,
+              -7.08
+            ]
+          },
+          {
+            "name": "Cloaket",
+            "steam64": "76561198025032941",
+            "placed": true,
+            "games": 96,
+            "record": {
+              "w": 33,
+              "l": 63,
+              "d": 0
+            },
+            "rating": 1862.9,
+            "peak": 1918.6,
+            "peak_at": "2026-10-26T01-00-00",
+            "seed": 1574.06,
+            "band_index": 7,
+            "band_tier": 2,
+            "band_half": "upper",
+            "band_label": "Tier 2 · Upper",
+            "win_history": [
+              -12.69,
+              12.66,
+              6.75,
+              2.1,
+              8.85,
+              1.25,
+              -19.33,
+              -1.13,
+              -14.34,
+              -4.79
+            ]
+          },
+          {
+            "name": "Nomad",
+            "steam64": "76561199066952713",
+            "placed": true,
+            "games": 150,
+            "record": {
+              "w": 74,
+              "l": 76,
+              "d": 0
+            },
+            "rating": 1835.3,
+            "peak": 1835.3,
+            "peak_at": "2026-11-16T05-13-14",
+            "seed": 1602.17,
+            "band_index": 7,
+            "band_tier": 2,
+            "band_half": "upper",
+            "band_label": "Tier 2 · Upper",
+            "win_history": [
+              17.95,
+              4.25,
+              -4.48,
+              13.19,
+              17.01,
+              -1.18,
+              -11.93,
+              -1.51,
+              20.67,
+              11.1
+            ]
+          },
+          {
+            "name": "Cyber",
+            "steam64": "76561198824607769",
+            "placed": true,
+            "games": 13,
+            "record": {
+              "w": 7,
+              "l": 6,
+              "d": 0
+            },
+            "rating": 1780.4,
+            "peak": 1780.4,
+            "peak_at": "2026-11-16T05-13-14",
+            "seed": 1681.26,
+            "band_index": 6,
+            "band_tier": 2,
+            "band_half": "lower",
+            "band_label": "Tier 2 · Lower",
+            "win_history": [
+              -15.81,
+              13.37,
+              -16.48,
+              40.96,
+              22.78,
+              9.56,
+              27.6,
+              -13.69,
+              30.8,
+              9.52
+            ]
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621",
+            "placed": true,
+            "games": 130,
+            "record": {
+              "w": 68,
+              "l": 62,
+              "d": 0
+            },
+            "rating": 1739.6,
+            "peak": 1762.0,
+            "peak_at": "2026-10-12T05-38-58",
+            "seed": 1539.53,
+            "band_index": 6,
+            "band_tier": 2,
+            "band_half": "lower",
+            "band_label": "Tier 2 · Lower",
+            "win_history": [
+              -9.37,
+              2.15,
+              -1.15,
+              18.82,
+              6.23,
+              -8.01,
+              -1.23,
+              -2.53,
+              -0.15,
+              -1.12
+            ]
+          },
+          {
+            "name": "Manslayer",
+            "steam64": "76561198107254044",
+            "placed": false,
+            "games": 7,
+            "record": {
+              "w": 6,
+              "l": 1,
+              "d": 0
+            },
+            "rating": 1737.1,
+            "peak": 1737.1,
+            "peak_at": "2026-10-07T03-16-57",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              33.1,
+              103.07,
+              -24.29,
+              93.3,
+              -7.55,
+              -27.55,
+              66.97
+            ]
+          },
+          {
+            "name": "Sev",
+            "steam64": "76561199653748651",
+            "placed": true,
+            "games": 121,
+            "record": {
+              "w": 68,
+              "l": 53,
+              "d": 0
+            },
+            "rating": 1729.8,
+            "peak": 1777.0,
+            "peak_at": "2026-11-15T04-39-34",
+            "seed": 1598.77,
+            "band_index": 6,
+            "band_tier": 2,
+            "band_half": "lower",
+            "band_label": "Tier 2 · Lower",
+            "win_history": [
+              -11.98,
+              22.71,
+              -6.26,
+              4.44,
+              8.82,
+              -12.03,
+              26.76,
+              -21.49,
+              -12.36,
+              -13.4
+            ]
+          },
+          {
+            "name": "Vivify",
+            "steam64": "76561198345909972",
+            "placed": true,
+            "games": 82,
+            "record": {
+              "w": 40,
+              "l": 42,
+              "d": 0
+            },
+            "rating": 1727.5,
+            "peak": 1750.4,
+            "peak_at": "2026-10-25T01-44-35",
+            "seed": 1558.23,
+            "band_index": 6,
+            "band_tier": 2,
+            "band_half": "lower",
+            "band_label": "Tier 2 · Lower",
+            "win_history": [
+              29.15,
+              -19.28,
+              -7.17,
+              -12.3,
+              -19.95,
+              25.33,
+              -8.65,
+              -0.62,
+              23.03,
+              -3.23
+            ]
+          },
+          {
+            "name": "MAX",
+            "steam64": "76561198877763773",
+            "placed": false,
+            "games": 5,
+            "record": {
+              "w": 3,
+              "l": 2,
+              "d": 0
+            },
+            "rating": 1711.9,
+            "peak": 1711.9,
+            "peak_at": "2026-11-01T20-59-45",
+            "seed": 1584.47,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              25.24,
+              -24.39,
+              29.29,
+              29.97,
+              67.29
+            ]
+          },
+          {
+            "name": "Lamper",
+            "steam64": "76561198825004088",
+            "placed": true,
+            "games": 19,
+            "record": {
+              "w": 12,
+              "l": 7,
+              "d": 0
+            },
+            "rating": 1691.3,
+            "peak": 1711.7,
+            "peak_at": "2026-10-24T19-28-10",
+            "seed": 1498.26,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              32.42,
+              7.98,
+              -12.66,
+              -16.86,
+              -13.13,
+              37.41,
+              3.13,
+              -6.91,
+              31.12,
+              -20.34
+            ]
+          },
+          {
+            "name": "blue",
+            "steam64": "76561198043392032",
+            "placed": false,
+            "games": 8,
+            "record": {
+              "w": 3,
+              "l": 5,
+              "d": 0
+            },
+            "rating": 1633.6,
+            "peak": 1650.2,
+            "peak_at": "2026-10-24T01-51-11",
+            "seed": 1603.58,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              11.59,
+              34.99,
+              -14.86,
+              -23.55,
+              6.73,
+              -2.82,
+              6.34,
+              11.57
+            ]
+          },
+          {
+            "name": "mort",
+            "steam64": "76561198005099553",
+            "placed": true,
+            "games": 50,
+            "record": {
+              "w": 23,
+              "l": 27,
+              "d": 0
+            },
+            "rating": 1628.7,
+            "peak": 1704.5,
+            "peak_at": "2026-11-16T04-35-57",
+            "seed": 1500.0,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              23.26,
+              2.64,
+              26.44,
+              -28.39,
+              -7.77,
+              -5.32,
+              -3.8,
+              -4.68,
+              -6.24,
+              -19.61
+            ]
+          },
+          {
+            "name": "Herp McDerperson",
+            "steam64": "76561197962996353",
+            "placed": true,
+            "games": 32,
+            "record": {
+              "w": 20,
+              "l": 12,
+              "d": 0
+            },
+            "rating": 1616.5,
+            "peak": 1629.6,
+            "peak_at": "2026-09-13T02-32-33",
+            "seed": 1464.51,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              10.45,
+              -24.12,
+              23.13,
+              -7.23,
+              9.52,
+              -7.57,
+              31.66,
+              -5.88,
+              3.47,
+              -6.54
+            ]
+          },
+          {
+            "name": "M.S",
+            "steam64": "76561198820311491",
+            "placed": true,
+            "games": 12,
+            "record": {
+              "w": 5,
+              "l": 7,
+              "d": 0
+            },
+            "rating": 1593.8,
+            "peak": 1619.8,
+            "peak_at": "2026-11-14T05-57-22",
+            "seed": 1480.57,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              -1.31,
+              -15.22,
+              -14.44,
+              91.05,
+              -30.5,
+              45.21,
+              35.23,
+              27.25,
+              -8.64,
+              -17.43
+            ]
+          },
+          {
+            "name": "econchump",
+            "steam64": "76561198068133931",
+            "placed": true,
+            "games": 40,
+            "record": {
+              "w": 24,
+              "l": 16,
+              "d": 0
+            },
+            "rating": 1587.6,
+            "peak": 1659.0,
+            "peak_at": "2026-10-24T04-41-39",
+            "seed": 1561.63,
+            "band_index": 5,
+            "band_tier": 3,
+            "band_half": "upper",
+            "band_label": "Tier 3 · Upper",
+            "win_history": [
+              -26.84,
+              15.12,
+              0.91,
+              26.47,
+              8.63,
+              -13.03,
+              -11.69,
+              -4.18,
+              -11.09,
+              2.39
+            ]
+          },
+          {
+            "name": "dd",
+            "steam64": "76561198088036138",
+            "placed": true,
+            "games": 10,
+            "record": {
+              "w": 6,
+              "l": 4,
+              "d": 0
+            },
+            "rating": 1584.3,
+            "peak": 1612.7,
+            "peak_at": "2026-11-18T05-20-02",
+            "seed": 1541.03,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              -21.62,
+              -15.59,
+              -18.24,
+              22.93,
+              13.25,
+              32.7,
+              31.08,
+              4.85,
+              22.28,
+              -28.34
+            ]
+          },
+          {
+            "name": "Xohm",
+            "steam64": "76561198846500539",
+            "placed": false,
+            "games": 7,
+            "record": {
+              "w": 3,
+              "l": 4,
+              "d": 0
+            },
+            "rating": 1564.9,
+            "peak": 1639.4,
+            "peak_at": "2026-11-01T20-59-45",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              41.34,
+              98.03,
+              -30.33,
+              -19.14,
+              -23.67,
+              16.16,
+              -17.47
+            ]
+          },
+          {
+            "name": "Lithium",
+            "steam64": "76561198002930482",
+            "placed": true,
+            "games": 85,
+            "record": {
+              "w": 43,
+              "l": 42,
+              "d": 0
+            },
+            "rating": 1563.7,
+            "peak": 1569.7,
+            "peak_at": "2026-11-08T04-22-45",
+            "seed": 1446.82,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              -20.62,
+              -0.32,
+              1.02,
+              -2.88,
+              15.35,
+              2.11,
+              25.71,
+              -14.22,
+              -2.04,
+              10.23
+            ]
+          },
+          {
+            "name": "sponge",
+            "steam64": "76561198163015714",
+            "placed": true,
+            "games": 12,
+            "record": {
+              "w": 2,
+              "l": 10,
+              "d": 0
+            },
+            "rating": 1560.6,
+            "peak": 1560.6,
+            "peak_at": "2026-11-18T05-43-51",
+            "seed": 1536.44,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              3.94,
+              1.2,
+              5.23,
+              -9.47,
+              18.2,
+              31.78,
+              2.48,
+              6.96,
+              8.2,
+              7.88
+            ]
+          },
+          {
+            "name": "HappyOtter",
+            "steam64": "76561198064801924",
+            "placed": true,
+            "games": 89,
+            "record": {
+              "w": 43,
+              "l": 46,
+              "d": 0
+            },
+            "rating": 1536.2,
+            "peak": 1708.3,
+            "peak_at": "2026-09-07T21-06-12",
+            "seed": 1500.0,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              10.0,
+              0.27,
+              10.96,
+              2.51,
+              -2.22,
+              -18.68,
+              -2.57,
+              -13.97,
+              -5.64,
+              -15.19
+            ]
+          },
+          {
+            "name": "AussieLag",
+            "steam64": "76561198052384717",
+            "placed": false,
+            "games": 4,
+            "record": {
+              "w": 2,
+              "l": 2,
+              "d": 0
+            },
+            "rating": 1510.5,
+            "peak": 1510.5,
+            "peak_at": "2026-09-13T05-07-44",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -1.27,
+              -25.86,
+              1.55,
+              36.1
+            ]
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671",
+            "placed": true,
+            "games": 156,
+            "record": {
+              "w": 78,
+              "l": 78,
+              "d": 0
+            },
+            "rating": 1506.9,
+            "peak": 1630.0,
+            "peak_at": "2026-11-08T03-43-27",
+            "seed": 1449.41,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              -3.14,
+              -22.09,
+              5.23,
+              -7.61,
+              21.74,
+              6.67,
+              3.73,
+              -7.91,
+              -9.7,
+              -4.93
+            ]
+          },
+          {
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778",
+            "placed": true,
+            "games": 44,
+            "record": {
+              "w": 19,
+              "l": 25,
+              "d": 0
+            },
+            "rating": 1496.0,
+            "peak": 1628.7,
+            "peak_at": "2026-10-06T01-59-47",
+            "seed": 1524.61,
+            "band_index": 4,
+            "band_tier": 3,
+            "band_half": "lower",
+            "band_label": "Tier 3 · Lower",
+            "win_history": [
+              -10.6,
+              9.45,
+              2.49,
+              -11.71,
+              -10.69,
+              -1.83,
+              -23.84,
+              -0.59,
+              7.4,
+              -14.17
+            ]
+          },
+          {
+            "name": "battlezonepedro",
+            "steam64": "76561198302331404",
+            "placed": false,
+            "games": 2,
+            "record": {
+              "w": 0,
+              "l": 2,
+              "d": 0
+            },
+            "rating": 1470.2,
+            "peak": 1517.1,
+            "peak_at": "2026-09-14T04-15-16",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              17.14,
+              -46.92
+            ]
+          },
+          {
+            "name": "Shock",
+            "steam64": "76561198065368630",
+            "placed": false,
+            "games": 2,
+            "record": {
+              "w": 2,
+              "l": 0,
+              "d": 0
+            },
+            "rating": 1467.3,
+            "peak": 1490.2,
+            "peak_at": "2026-09-26T03-20-52",
+            "seed": 1484.59,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              5.6,
+              -22.86
+            ]
+          },
+          {
+            "name": "D4RKN00b",
+            "steam64": "76561197989973072",
+            "placed": false,
+            "games": 1,
+            "record": {
+              "w": 1,
+              "l": 0,
+              "d": 0
+            },
+            "rating": 1464.5,
+            "peak": 1464.5,
+            "peak_at": "2026-09-17T02-51-37",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -35.48
+            ]
+          },
+          {
+            "name": "F9mama",
+            "steam64": "76561198819202598",
+            "placed": false,
+            "games": 1,
+            "record": {
+              "w": 1,
+              "l": 0,
+              "d": 0
+            },
+            "rating": 1458.1,
+            "peak": 1458.1,
+            "peak_at": "2026-09-30T04-05-18",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -41.89
+            ]
+          },
+          {
+            "name": "Monkey",
+            "steam64": "76561199732480793",
+            "placed": true,
+            "games": 35,
+            "record": {
+              "w": 17,
+              "l": 18,
+              "d": 0
+            },
+            "rating": 1440.7,
+            "peak": 1504.0,
+            "peak_at": "2026-10-09T00-53-07",
+            "seed": 1442.78,
+            "band_index": 3,
+            "band_tier": 4,
+            "band_half": "upper",
+            "band_label": "Tier 4 · Upper",
+            "win_history": [
+              -16.1,
+              -10.63,
+              -7.48,
+              15.33,
+              1.49,
+              11.13,
+              52.78,
+              2.63,
+              1.35,
+              12.34
+            ]
+          },
+          {
+            "name": "kebbz",
+            "steam64": "76561198151116402",
+            "placed": false,
+            "games": 1,
+            "record": {
+              "w": 0,
+              "l": 1,
+              "d": 0
+            },
+            "rating": 1431.3,
+            "peak": 1431.3,
+            "peak_at": "2026-10-24T20-13-52",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -68.68
+            ]
+          },
+          {
+            "name": "PhoebeSnowDLW",
+            "steam64": "76561198074708788",
+            "placed": false,
+            "games": 2,
+            "record": {
+              "w": 0,
+              "l": 2,
+              "d": 0
+            },
+            "rating": 1397.2,
+            "peak": 1472.4,
+            "peak_at": "2026-09-17T04-15-55",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -27.63,
+              -75.13
+            ]
+          },
+          {
+            "name": "judgeguns",
+            "steam64": "76561198058690608",
+            "placed": true,
+            "games": 135,
+            "record": {
+              "w": 60,
+              "l": 75,
+              "d": 0
+            },
+            "rating": 1395.0,
+            "peak": 1479.8,
+            "peak_at": "2026-09-11T03-45-55",
+            "seed": 1410.79,
+            "band_index": 3,
+            "band_tier": 4,
+            "band_half": "upper",
+            "band_label": "Tier 4 · Upper",
+            "win_history": [
+              -0.1,
+              -15.88,
+              3.55,
+              -0.1,
+              -5.98,
+              17.72,
+              29.03,
+              -20.86,
+              -11.5,
+              -2.12
+            ]
+          },
+          {
+            "name": "The Wanderer",
+            "steam64": "76561198169179560",
+            "placed": true,
+            "games": 30,
+            "record": {
+              "w": 14,
+              "l": 16,
+              "d": 0
+            },
+            "rating": 1392.5,
+            "peak": 1455.5,
+            "peak_at": "2026-11-11T04-02-17",
+            "seed": 1500.0,
+            "band_index": 3,
+            "band_tier": 4,
+            "band_half": "upper",
+            "band_label": "Tier 4 · Upper",
+            "win_history": [
+              -15.7,
+              5.21,
+              -11.61,
+              17.45,
+              -11.69,
+              -29.34,
+              3.43,
+              -22.4,
+              4.08,
+              -2.4
+            ]
+          },
+          {
+            "name": "The_Bylarge",
+            "steam64": "76561198834945971",
+            "placed": true,
+            "games": 12,
+            "record": {
+              "w": 5,
+              "l": 7,
+              "d": 0
+            },
+            "rating": 1370.3,
+            "peak": 1468.3,
+            "peak_at": "2026-09-07T21-06-12",
+            "seed": 1434.6,
+            "band_index": 2,
+            "band_tier": 4,
+            "band_half": "lower",
+            "band_label": "Tier 4 · Lower",
+            "win_history": [
+              -50.63,
+              -44.92,
+              -7.95,
+              92.79,
+              -15.16,
+              -14.69,
+              -35.87,
+              -13.81,
+              -25.63,
+              17.87
+            ]
+          },
+          {
+            "name": "FlameFrags",
+            "steam64": "76561198760085514",
+            "placed": false,
+            "games": 2,
+            "record": {
+              "w": 2,
+              "l": 0,
+              "d": 0
+            },
+            "rating": 1340.0,
+            "peak": 1402.1,
+            "peak_at": "2026-09-19T00-27-42",
+            "seed": 1500.0,
+            "band_index": null,
+            "band_tier": null,
+            "band_half": null,
+            "band_label": null,
+            "win_history": [
+              -97.89,
+              -62.13
+            ]
+          },
+          {
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649",
+            "placed": true,
+            "games": 116,
+            "record": {
+              "w": 47,
+              "l": 69,
+              "d": 0
+            },
+            "rating": 1338.4,
+            "peak": 1407.3,
+            "peak_at": "2026-09-17T02-51-37",
+            "seed": 1500.0,
+            "band_index": 2,
+            "band_tier": 4,
+            "band_half": "lower",
+            "band_label": "Tier 4 · Lower",
+            "win_history": [
+              -1.0,
+              1.62,
+              -9.79,
+              10.59,
+              -15.2,
+              -11.22,
+              -14.91,
+              3.95,
+              -8.27,
+              40.49
+            ]
+          },
+          {
+            "name": "Maverick",
+            "steam64": "76561198825563594",
+            "placed": true,
+            "games": 14,
+            "record": {
+              "w": 6,
+              "l": 8,
+              "d": 0
+            },
+            "rating": 1284.8,
+            "peak": 1477.7,
+            "peak_at": "2026-10-03T05-24-16",
+            "seed": 1500.0,
+            "band_index": 2,
+            "band_tier": 4,
+            "band_half": "lower",
+            "band_label": "Tier 4 · Lower",
+            "win_history": [
+              -83.4,
+              -27.45,
+              -18.26,
+              2.35,
+              30.95,
+              -39.69,
+              -4.65,
+              -25.8,
+              -13.96,
+              -3.77
+            ]
+          }
+        ]
+      },
+      "vsr_c": {
+        "duels": 275,
+        "duels_external": 65,
+        "rows": [
+          {
+            "key": "76561198026325621",
+            "name": "F9bomber",
+            "steam64": "76561198026325621",
+            "placed": true,
+            "duels": 70,
+            "duels_external": 30,
+            "record": {
+              "w": 47,
+              "l": 23
+            },
+            "rating": 1646.6,
+            "peak": 1646.87,
+            "peak_at": "f9:1431",
+            "peak_date": "2026-11-10",
+            "seed": 1535.76,
+            "win_history": [
+              9.78,
+              8.78,
+              12.03,
+              -9.84,
+              3.19,
+              4.92,
+              -14.03,
+              7.01,
+              3.32,
+              5.15
+            ]
+          },
+          {
+            "key": "76561198006115793",
+            "name": "Domakus",
+            "steam64": "76561198006115793",
+            "placed": true,
+            "duels": 21,
+            "duels_external": 2,
+            "record": {
+              "w": 17,
+              "l": 4
+            },
+            "rating": 1635.04,
+            "peak": 1645.87,
+            "peak_at": "2026-10-18T03-42-48",
+            "peak_date": "2026-10-18T03:42:48.971143+00:00",
+            "seed": 1549.97,
+            "win_history": [
+              6.32,
+              6.07,
+              2.94,
+              2.59,
+              -10.28,
+              -13.75,
+              -12.42,
+              7.38,
+              8.67,
+              9.56
+            ]
+          },
+          {
+            "key": "76561197974548434",
+            "name": "VTrider",
+            "steam64": "76561197974548434",
+            "placed": true,
+            "duels": 33,
+            "duels_external": 3,
+            "record": {
+              "w": 22,
+              "l": 11
+            },
+            "rating": 1609.56,
+            "peak": 1664.49,
+            "peak_at": "2026-11-11T05-05-00",
+            "peak_date": "2026-11-11T05:05:00.844646+00:00",
+            "seed": 1559.97,
+            "win_history": [
+              4.22,
+              7.94,
+              3.73,
+              5.05,
+              13.76,
+              5.01,
+              -15.4,
+              -13.87,
+              -12.82,
+              -12.84
+            ]
+          },
+          {
+            "key": "76561198043392032",
+            "name": "blue",
+            "steam64": "76561198043392032",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 0,
+            "record": {
+              "w": 1,
+              "l": 4
+            },
+            "rating": 1573.46,
+            "peak": 1592.63,
+            "peak_at": "2026-10-23T03-08-39",
+            "peak_date": "2026-10-23T03:08:39.800829+00:00",
+            "seed": 1598.76,
+            "win_history": [
+              -6.14,
+              -7.38,
+              -8.04,
+              -10.29,
+              6.56
+            ]
+          },
+          {
+            "key": "76561199653748651",
+            "name": "Sev",
+            "steam64": "76561199653748651",
+            "placed": true,
+            "duels": 45,
+            "duels_external": 6,
+            "record": {
+              "w": 28,
+              "l": 17
+            },
+            "rating": 1571.8,
+            "peak": 1571.8,
+            "peak_at": "2026-11-18T05-20-02",
+            "peak_date": "2026-11-18T05:20:02.814370+00:00",
+            "seed": 1527.94,
+            "win_history": [
+              2.93,
+              -11.69,
+              9.56,
+              -12.74,
+              2.6,
+              13.09,
+              2.98,
+              4.66,
+              1.24,
+              5.88
+            ]
+          },
+          {
+            "key": "76561198088149233",
+            "name": "Muffin",
+            "steam64": "76561198088149233",
+            "placed": true,
+            "duels": 14,
+            "duels_external": 4,
+            "record": {
+              "w": 10,
+              "l": 4
+            },
+            "rating": 1565.52,
+            "peak": 1583.87,
+            "peak_at": "2026-10-15T02-33-25",
+            "peak_date": "2026-10-15T02:33:25.086100+00:00",
+            "seed": 1516.61,
+            "win_history": [
+              4.97,
+              7.82,
+              12.25,
+              7.49,
+              13.12,
+              -12.61,
+              7.42,
+              -10.88,
+              -7.61,
+              5.33
+            ]
+          },
+          {
+            "key": "76561198824607769",
+            "name": "Cyber",
+            "steam64": "76561198824607769",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 1,
+            "record": {
+              "w": 3,
+              "l": 1
+            },
+            "rating": 1562.63,
+            "peak": 1562.63,
+            "peak_at": "2026-11-01T20-59-45",
+            "peak_date": "2026-11-01T20:59:45.116978+00:00",
+            "seed": 1540.61,
+            "win_history": [
+              8.95,
+              -5.43,
+              7.61,
+              10.88
+            ]
+          },
+          {
+            "key": "76561198068133931",
+            "name": "econchump",
+            "steam64": "76561198068133931",
+            "placed": true,
+            "duels": 11,
+            "duels_external": 6,
+            "record": {
+              "w": 7,
+              "l": 4
+            },
+            "rating": 1548.17,
+            "peak": 1548.17,
+            "peak_at": "f9:1479",
+            "peak_date": "2026-11-27",
+            "seed": 1507.67,
+            "win_history": [
+              -13.26,
+              -7.82,
+              12.67,
+              5.84,
+              13.75,
+              12.42,
+              -4.99,
+              10.18,
+              12.82,
+              12.84
+            ]
+          },
+          {
+            "key": "76561198088036138",
+            "name": "dd",
+            "steam64": "76561198088036138",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 1,
+            "record": {
+              "w": 2,
+              "l": 0
+            },
+            "rating": 1539.19,
+            "peak": 1539.19,
+            "peak_at": "f9:1475",
+            "peak_date": "2026-11-22",
+            "seed": 1532.41,
+            "win_history": [
+              3.05,
+              3.73
+            ]
+          },
+          {
+            "key": "76561198284800778",
+            "name": "Certified Bad Guy",
+            "steam64": "76561198284800778",
+            "placed": true,
+            "duels": 15,
+            "duels_external": 3,
+            "record": {
+              "w": 10,
+              "l": 5
+            },
+            "rating": 1526.69,
+            "peak": 1538.29,
+            "peak_at": "2026-11-08T02-40-06",
+            "peak_date": "2026-11-08T02:40:06.944935+00:00",
+            "seed": 1507.05,
+            "win_history": [
+              -9.25,
+              4.96,
+              6.62,
+              -13.76,
+              10.51,
+              7.76,
+              -12.9,
+              -12.31,
+              2.44,
+              11.17
+            ]
+          },
+          {
+            "key": "76561198025032941",
+            "name": "Cloaket",
+            "steam64": "76561198025032941",
+            "placed": true,
+            "duels": 46,
+            "duels_external": 0,
+            "record": {
+              "w": 17,
+              "l": 29
+            },
+            "rating": 1521.15,
+            "peak": 1525.59,
+            "peak_at": "2026-11-15T03-27-25",
+            "peak_date": "2026-11-15T03:27:25.257272+00:00",
+            "seed": 1496.49,
+            "win_history": [
+              -8.67,
+              -9.56,
+              -4.64,
+              -4.22,
+              -7.42,
+              15.4,
+              13.87,
+              11.33,
+              -3.19,
+              -1.24
+            ]
+          },
+          {
+            "key": "76561198045727092",
+            "name": "Snake",
+            "steam64": "76561198045727092",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 1,
+              "l": 0
+            },
+            "rating": 1517.32,
+            "peak": 1517.32,
+            "peak_at": "f9:1263",
+            "peak_date": "2026-07-31",
+            "seed": 1513.94,
+            "win_history": [
+              3.38
+            ]
+          },
+          {
+            "key": "76561198005099553",
+            "name": "mort",
+            "steam64": "76561198005099553",
+            "placed": true,
+            "duels": 67,
+            "duels_external": 17,
+            "record": {
+              "w": 33,
+              "l": 34
+            },
+            "rating": 1515.53,
+            "peak": 1542.71,
+            "peak_at": "2026-11-14T05-57-22",
+            "peak_date": "2026-11-14T05:57:22.911462+00:00",
+            "seed": 1500.0,
+            "win_history": [
+              -5.88,
+              -12.9,
+              6.58,
+              6.25,
+              5.94,
+              14.03,
+              -7.01,
+              -3.32,
+              4.99,
+              -4.23
+            ]
+          },
+          {
+            "key": "76561198877763773",
+            "name": "MAX",
+            "steam64": "76561198877763773",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 1,
+            "record": {
+              "w": 2,
+              "l": 2
+            },
+            "rating": 1501.89,
+            "peak": 1516.26,
+            "peak_at": "2026-10-24T19-28-10",
+            "peak_date": "2026-10-24T19:28:10.323130+00:00",
+            "seed": 1511.52,
+            "win_history": [
+              4.74,
+              -14.91,
+              -7.83,
+              8.38
+            ]
+          },
+          {
+            "key": "76561198052384717",
+            "name": "AussieLag",
+            "steam64": "76561198052384717",
+            "placed": false,
+            "duels": 3,
+            "duels_external": 0,
+            "record": {
+              "w": 2,
+              "l": 1
+            },
+            "rating": 1501.31,
+            "peak": 1501.31,
+            "peak_at": "2026-09-13T05-07-44",
+            "peak_date": "2026-09-13T05:07:44.220940+00:00",
+            "seed": 1500.0,
+            "win_history": [
+              -17.25,
+              13.24,
+              5.32
+            ]
+          },
+          {
+            "key": "76561198163015714",
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714",
+            "placed": false,
+            "duels": 3,
+            "duels_external": 3,
+            "record": {
+              "w": 2,
+              "l": 1
+            },
+            "rating": 1498.1,
+            "peak": 1522.27,
+            "peak_at": "f9:1278",
+            "peak_date": "2026-08-10",
+            "seed": 1500.0,
+            "win_history": [
+              14.49,
+              7.78,
+              -24.17
+            ]
+          },
+          {
+            "key": "76561197962996353",
+            "name": "Herp McDerperson",
+            "steam64": "76561197962996353",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 0,
+            "record": {
+              "w": 0,
+              "l": 2
+            },
+            "rating": 1492.43,
+            "peak": 1501.09,
+            "peak_at": "2026-09-13T03-28-46",
+            "peak_date": "2026-09-13T03:28:46.499184+00:00",
+            "seed": 1507.38,
+            "win_history": [
+              -6.29,
+              -8.66
+            ]
+          },
+          {
+            "key": "76561198846500539",
+            "name": "Xohm",
+            "steam64": "76561198846500539",
+            "placed": true,
+            "duels": 7,
+            "duels_external": 3,
+            "record": {
+              "w": 2,
+              "l": 5
+            },
+            "rating": 1487.93,
+            "peak": 1496.47,
+            "peak_at": "2026-11-01T20-28-42",
+            "peak_date": "2026-11-01T20:28:42.553791+00:00",
+            "seed": 1509.82,
+            "win_history": [
+              -13.35,
+              -20.13,
+              -4.25,
+              -3.51,
+              11.42,
+              10.37,
+              -2.44
+            ]
+          },
+          {
+            "key": "76561199732480793",
+            "name": "Monkey",
+            "steam64": "76561199732480793",
+            "placed": false,
+            "duels": 2,
+            "duels_external": 1,
+            "record": {
+              "w": 2,
+              "l": 0
+            },
+            "rating": 1487.19,
+            "peak": 1487.19,
+            "peak_at": "f9:1476",
+            "peak_date": "2026-11-23",
+            "seed": 1474.53,
+            "win_history": [
+              8.44,
+              4.23
+            ]
+          },
+          {
+            "key": "76561198825563594",
+            "name": "Maverick",
+            "steam64": "76561198825563594",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 0,
+            "record": {
+              "w": 2,
+              "l": 2
+            },
+            "rating": 1484.68,
+            "peak": 1513.98,
+            "peak_at": "2026-10-04T01-50-15",
+            "peak_date": "2026-10-04T01:50:15.436707+00:00",
+            "seed": 1494.86,
+            "win_history": [
+              9.34,
+              9.79,
+              -14.46,
+              -14.85
+            ]
+          },
+          {
+            "key": "76561198825004088",
+            "name": "Lamper",
+            "steam64": "76561198825004088",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 0,
+              "l": 1
+            },
+            "rating": 1479.59,
+            "peak": 1479.59,
+            "peak_at": "f9:1276",
+            "peak_date": "2026-08-08",
+            "seed": 1484.66,
+            "win_history": [
+              -5.08
+            ]
+          },
+          {
+            "key": "76561198820311491",
+            "name": "M.S",
+            "steam64": "76561198820311491",
+            "placed": false,
+            "duels": 4,
+            "duels_external": 2,
+            "record": {
+              "w": 1,
+              "l": 3
+            },
+            "rating": 1475.27,
+            "peak": 1490.84,
+            "peak_at": "f9:1409",
+            "peak_date": "2026-11-01",
+            "seed": 1495.89,
+            "win_history": [
+              -5.05,
+              -10.48,
+              3.27,
+              -8.38
+            ]
+          },
+          {
+            "key": "76561198074708788",
+            "name": "PhoebeSnowDLW",
+            "steam64": "76561198074708788",
+            "placed": false,
+            "duels": 1,
+            "duels_external": 1,
+            "record": {
+              "w": 0,
+              "l": 1
+            },
+            "rating": 1462.57,
+            "peak": 1462.57,
+            "peak_at": "f9:1419",
+            "peak_date": "2026-11-04",
+            "seed": 1500.0,
+            "win_history": [
+              -37.43
+            ]
+          },
+          {
+            "key": "76561198345909972",
+            "name": "Vivify",
+            "steam64": "76561198345909972",
+            "placed": true,
+            "duels": 27,
+            "duels_external": 4,
+            "record": {
+              "w": 12,
+              "l": 15
+            },
+            "rating": 1459.01,
+            "peak": 1517.19,
+            "peak_at": "2026-09-14T03-41-22",
+            "peak_date": "2026-09-14T03:41:22.643850+00:00",
+            "seed": 1510.88,
+            "win_history": [
+              -10.36,
+              -9.25,
+              6.48,
+              5.69,
+              -7.61,
+              6.07,
+              5.88,
+              12.1,
+              -13.81,
+              -7.37
+            ]
+          },
+          {
+            "key": "76561199066952713",
+            "name": "Nomad",
+            "steam64": "76561199066952713",
+            "placed": true,
+            "duels": 12,
+            "duels_external": 3,
+            "record": {
+              "w": 6,
+              "l": 6
+            },
+            "rating": 1449.05,
+            "peak": 1460.49,
+            "peak_at": "2026-09-18T03-08-03",
+            "peak_date": "2026-09-18T03:08:03.209760+00:00",
+            "seed": 1453.38,
+            "win_history": [
+              9.32,
+              -5.84,
+              6.44,
+              -12.93,
+              11.42,
+              -7.48,
+              7.91,
+              -10.18,
+              6.67,
+              -5.15
+            ]
+          },
+          {
+            "key": "76561198058690608",
+            "name": "judgeguns",
+            "steam64": "76561198058690608",
+            "placed": true,
+            "duels": 5,
+            "duels_external": 1,
+            "record": {
+              "w": 2,
+              "l": 3
+            },
+            "rating": 1448.96,
+            "peak": 1463.69,
+            "peak_at": "2026-10-12T04-16-51",
+            "peak_date": "2026-10-12T04:16:51.949446+00:00",
+            "seed": 1466.4,
+            "win_history": [
+              -6.96,
+              -13.99,
+              9.78,
+              8.44,
+              -14.72
+            ]
+          },
+          {
+            "key": "76561198064801924",
+            "name": "HappyOtter",
+            "steam64": "76561198064801924",
+            "placed": true,
+            "duels": 13,
+            "duels_external": 3,
+            "record": {
+              "w": 3,
+              "l": 10
+            },
+            "rating": 1425.59,
+            "peak": 1476.78,
+            "peak_at": "2026-09-11T02-04-43",
+            "peak_date": "2026-09-11T02:04:43.029894+00:00",
+            "seed": 1500.0,
+            "win_history": [
+              -8.83,
+              -15.59,
+              4.25,
+              10.36,
+              9.25,
+              -6.27,
+              -6.29,
+              -2.79,
+              -3.42,
+              -3.31
+            ]
+          },
+          {
+            "key": "76561198048896649",
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649",
+            "placed": true,
+            "duels": 58,
+            "duels_external": 11,
+            "record": {
+              "w": 19,
+              "l": 39
+            },
+            "rating": 1344.67,
+            "peak": 1494.13,
+            "peak_at": "2026-10-02T03-31-33",
+            "peak_date": "2026-10-02T03:31:33.313985+00:00",
+            "seed": 1500.0,
+            "win_history": [
+              -4.82,
+              15.25,
+              10.92,
+              10.29,
+              -7.69,
+              -12.2,
+              -6.58,
+              -6.25,
+              -5.94,
+              -3.73
+            ]
+          },
+          {
+            "key": "76561198136459671",
+            "name": "Darkvale",
+            "steam64": "76561198136459671",
+            "placed": true,
+            "duels": 34,
+            "duels_external": 12,
+            "record": {
+              "w": 12,
+              "l": 22
+            },
+            "rating": 1340.47,
+            "peak": 1380.48,
+            "peak_at": "f9:1283",
+            "peak_date": "2026-08-12",
+            "seed": 1380.53,
+            "win_history": [
+              -11.17,
+              -2.6,
+              -12.03,
+              7.79,
+              -5.32,
+              -12.13,
+              -6.35,
+              13.35,
+              12.9,
+              -6.67
+            ]
+          },
+          {
+            "key": "76561198002930482",
+            "name": "Lithium",
+            "steam64": "76561198002930482",
+            "placed": true,
+            "duels": 36,
+            "duels_external": 10,
+            "record": {
+              "w": 10,
+              "l": 26
+            },
+            "rating": 1326.8,
+            "peak": 1416.68,
+            "peak_at": "f9:1270",
+            "peak_date": "2026-08-02",
+            "seed": 1411.97,
+            "win_history": [
+              -9.99,
+              -3.23,
+              -5.67,
+              14.46,
+              14.85,
+              -6.44,
+              -9.4,
+              -9.47,
+              -6.17,
+              -5.43
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

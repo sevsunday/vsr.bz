@@ -45,6 +45,15 @@
  * v2.7 thug-only alt pair and the wins-weighted preview are retired.
  * Published VSR-T is always elo_current.json (alpha 0).
  *
+ * Seasons (elo_seasons.json, 404-safe): both ladder cards carry one
+ * shared Season | Career control, Season by default, plus a picker for
+ * past halves. Season VSR-T rows go through VTSRDisplay.seasonVtsrRow and
+ * the same tier grouping as career, with their own columns and no detail
+ * panel. Season VSR-C rows reuse the career row with no detail panel.
+ * Unplaced players sit under "Placing". ?view=career and ?season=<id>
+ * set the state on the two ladder panes. Without the file the control
+ * stays hidden and both ladders show career.
+ *
  * The 1v1 pill (VSR-1v1, elo_1v1_current.json + elo_1v1_history.json)
  * is a third, separate ladder: plain Elo over recorded head-to-head games.
  * The 2v2C and 2v2T pills (elo_2v2_current.json + elo_2v2_history.json)
@@ -188,6 +197,7 @@
     v1History: null,      // elo_1v1_history.json (null on 404 — game logs degrade)
     v2Elo: null,          // elo_2v2_current.json (null on 404 — 2v2 cards hide)
     v2History: null,      // elo_2v2_history.json (null on 404 — game logs degrade)
+    seasons: null,        // elo_seasons.json (null on 404: the Season control hides)
     slugMap: null,
     validation: null,
     careerStats: [],      // corpus-wide aggregate join source
@@ -231,6 +241,129 @@
       && state.validation.latest.bootstrap_proxy_std_median;
     if (typeof sigma !== 'number' || !isFinite(sigma) || sigma <= 0) return null;
     return Math.round(sigma);
+  }
+
+  // ----------------------------------------------------------------------
+  // Seasons (elo_seasons.json). One Season | Career state for both ladder
+  // cards, Season by default. ?view=career and ?season=<id> set it on the
+  // two ladder panes. With no file the control stays hidden and both
+  // ladders render career.
+  // ----------------------------------------------------------------------
+
+  const seasonState = { view: 'season', id: null };
+
+  function seasonsList() {
+    const s = state.seasons;
+    return (s && Array.isArray(s.seasons)) ? s.seasons : [];
+  }
+  function seasonsOn() { return seasonsList().length > 0; }
+  function openSeasonId() {
+    const list = seasonsList();
+    if (!list.length) return null;
+    const open = state.seasons.open_season;
+    return list.some(s => s.id === open) ? open : list[list.length - 1].id;
+  }
+  function seasonViewActive() { return seasonsOn() && seasonState.view === 'season'; }
+  function currentSeason() {
+    const list = seasonsList();
+    return list.find(s => s.id === seasonState.id)
+      || list.find(s => s.id === openSeasonId()) || null;
+  }
+  function seasonPlaceGames() {
+    const n = state.seasons && state.seasons.season_place_games;
+    return Number.isFinite(n) ? n : 10;
+  }
+  function seasonPlaceDuels() {
+    const n = state.seasons && state.seasons.season_place_duels;
+    return Number.isFinite(n) ? n : 5;
+  }
+
+  function seasonStateFromUrl() {
+    const q = new URLSearchParams(window.location.search);
+    seasonState.view = q.get('view') === 'career' ? 'career' : 'season';
+    const want = q.get('season');
+    seasonState.id = seasonsList().some(s => s.id === want) ? want : openSeasonId();
+  }
+
+  // Season params live on the two ladder panes only. The open season in
+  // Season view is the default and writes nothing.
+  function writeSeasonParams(url, target) {
+    const ladder = target === DEFAULT_TAB_TARGET || target === THUG_TAB_TARGET;
+    const on = ladder && seasonsOn();
+    if (on && seasonState.view === 'career') url.searchParams.set('view', 'career');
+    else url.searchParams.delete('view');
+    if (on && seasonState.view === 'season' && seasonState.id && seasonState.id !== openSeasonId()) {
+      url.searchParams.set('season', seasonState.id);
+    } else {
+      url.searchParams.delete('season');
+    }
+  }
+
+  function setSeasonState(view, id) {
+    seasonState.view = view === 'career' ? 'career' : 'season';
+    if (id && seasonsList().some(s => s.id === id)) seasonState.id = id;
+    const url = new URL(window.location.href);
+    const active = document.querySelector('#elo-tabs .nav-link.active');
+    writeSeasonParams(url, active ? active.getAttribute('data-bs-target') : DEFAULT_TAB_TARGET);
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    renderSeasonViews();
+  }
+
+  function renderSeasonViews() {
+    renderSeasonControls();
+    renderLeaderboard();
+    if (tabRendered[DEFAULT_TAB_TARGET]) renderCommanderLadder();
+  }
+
+  function seasonControlsHtml() {
+    const view = seasonState.view;
+    const pill = (v, label) => `<li class="nav-item"><button type="button"
+        class="nav-link${view === v ? ' active' : ''}" role="radio"
+        aria-checked="${view === v ? 'true' : 'false'}" data-season-view="${v}">${label}</button></li>`;
+    const options = seasonsList().slice().reverse().map(s => `<option value="${esc(s.id)}"${
+      s.id === seasonState.id ? ' selected' : ''}>${esc(s.label)}${s.open ? '' : ' · Final standings'}</option>`).join('');
+    return `<ul class="nav nav-pills vt-econ-log-pills" role="radiogroup" aria-label="Season or career standings">
+        ${pill('season', 'Season')}${pill('career', 'Career')}
+      </ul>
+      <select class="form-select form-select-sm vt-elo-season-pick${view === 'career' ? ' d-none' : ''}"
+              aria-label="Which season" data-season-pick>${options}</select>`;
+  }
+
+  function renderSeasonControls() {
+    document.querySelectorAll('[data-season-ctl]').forEach(el => {
+      if (!seasonsOn()) {
+        el.classList.add('d-none');
+        el.replaceChildren();
+        return;
+      }
+      el.classList.remove('d-none');
+      el.innerHTML = seasonControlsHtml();
+      if (el.dataset.vtBound) return;
+      el.dataset.vtBound = '1';
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-season-view]');
+        if (!b || b.dataset.seasonView === seasonState.view) return;
+        setSeasonState(b.dataset.seasonView, seasonState.id);
+      });
+      el.addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-season-pick]');
+        if (sel) setSeasonState('season', sel.value);
+      });
+    });
+  }
+
+  // One-sentence banner shared by both season ladders.
+  function seasonBannerHtml(s, rest) {
+    const lead = s.open ? `${esc(s.label)} season:` : `Final standings for ${esc(s.label)}:`;
+    return `<div class="alert alert-secondary py-2 px-3 mb-3 small">${lead} ${rest}</div>`;
+  }
+
+  function disposeTooltips(root) {
+    if (!root || !window.bootstrap || !window.bootstrap.Tooltip) return;
+    root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+      const t = bootstrap.Tooltip.getInstance(el);
+      if (t) t.dispose();
+    });
   }
 
   // ----------------------------------------------------------------------
@@ -716,8 +849,11 @@
   // sorts names A-Z inside a half; Position sorts by the white pin
   // inside that half and does not flip which half comes first. Any
   // other column sort reorders rows inside the whole tier group.
-  function renderVtsrGroupedRows(ranked, elo, noiseSigma) {
-    const colSpan = 9;
+  // `rowRenderer` and `colSpan` default to the career row; the season
+  // ladder passes its own six-column row.
+  function renderVtsrGroupedRows(ranked, elo, noiseSigma,
+    rowRenderer = r => renderVtsrLadderRow(r, elo, { noiseSigma, showProgress: false }),
+    colSpan = 9) {
     const sorter = vtsrSort(vtsrSortState.key, vtsrSortState.asc);
     const bandSort = vtsrSortState.key === 'band';
     const halfSort = bandSort || vtsrSortState.key === 'position';
@@ -737,7 +873,7 @@
     if (bandSort && vtsrSortState.asc) tierOrder = tierOrder.slice().reverse();
     if (buckets.has(PROVISIONAL_TIER)) tierOrder = [...tierOrder, PROVISIONAL_TIER];
 
-    const rowHtml = r => renderVtsrLadderRow(r, elo, { noiseSigma, showProgress: false });
+    const rowHtml = rowRenderer;
     let html = '';
     for (const id of tierOrder) {
       const b = buckets.get(id);
@@ -760,6 +896,95 @@
     return html;
   }
 
+  // Season VSR-T: the columns the season walk has. The season rating is
+  // never shown as a number: band, position pin and season best as a
+  // raw band only. Sort keys are vtsrSort's.
+  const SEASON_T_SORTS = new Set(['band', 'name', 'position', 'win_rate', 'peak_vtsr', 'matches_played']);
+  const SEASON_T_COLS = 6;
+  let careerVtsrTheadHtml = null;
+
+  function seasonVtsrTheadHtml() {
+    const th = (sort, cls, tip, label) => `<th data-sort="${sort}"${cls ? ` class="${cls}"` : ''}
+        data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="${tip}">${label}</th>`;
+    const need = seasonPlaceGames();
+    return `<tr>
+      ${th('band', 'vt-vtsr-tier-col', `<strong>Season band</strong><br>Tier and half from this season&#39;s games only. A player gets one after ${need} rated matches this half.`, 'Band')}
+      ${th('name', '', '<strong>Player</strong><br>Display name (most-recent canonical alias).', 'Player')}
+      ${th('position', 'vt-vtsr-position-col', '<strong>Position</strong><br>Where the player sits inside their season tier. The soft edge is the noise band: the rating can&#39;t tell apart players inside it.', 'Position')}
+      ${th('win_rate', 'text-end', '<strong>Season W&ndash;L</strong><br>Rated matches this season that this player&#39;s team won and lost. This does not move VSR-T.', 'Season W&ndash;L')}
+      ${th('peak_vtsr', 'text-end', '<strong>Season best</strong><br>Highest band reached this season.', 'Season best')}
+      ${th('matches_played', 'text-end', '<strong>Season games</strong><br>Rated matches this season.', 'Season games')}
+    </tr>`;
+  }
+
+  function renderSeasonVtsrRow(r, noiseSigma) {
+    const need = seasonPlaceGames();
+    const band = r.placed ? VTSRDisplay.bandFor(r) : null;
+    const dash = '<span class="text-muted">&mdash;</span>';
+    const badge = band
+      ? VTSRDisplay.bandChipHtml(band, { title: `${band.label} this season. ${VTSRDisplay.BAND_EXPLAINER}` })
+      : dash;
+    const bar = band ? VTSRDisplay.positionBarHtml(r, noiseSigma, { band, compact: true }) : '';
+    const rec = r.wins_record || {};
+    const w = rec.w || 0;
+    const l = rec.l || 0;
+    const d = rec.d || 0;
+    const recStr = d > 0 ? `${w}–${l}–${d}` : `${w}–${l}`;
+    const recTip = `${recStr} this season. How often this player's team won. This does not move VSR-T.`;
+    const peakBand = band ? VTSRDisplay.rawBandFor(r.peak_vtsr) : null;
+    const peakTip = peakBand
+      ? `Season best: ${peakBand.label}${r.peak_at ? `, at ${r.peak_at}` : ''}`
+      : '';
+    const left = Math.max(0, need - r.matches_played);
+    const placing = r.placed ? '' : statusChipHtml(
+      'vt-cmdr-progress-chip',
+      `${r.matches_played} of ${need} games`,
+      `${r.matches_played} of ${need} rated matches this season. ${left} more to place.`);
+    return `<tr data-vtsr-steam64="${esc(r.steam64 || '')}">
+      <td class="vt-vtsr-tier-col">${badge}</td>
+      <td class="fw-semibold">${playerLinkHtml(r.name, r.steam64)}${placing}</td>
+      <td class="vt-vtsr-position-col">${bar}</td>
+      <td class="text-end" data-bs-toggle="tooltip" data-bs-placement="top" title="${esc(recTip)}">${recStr}</td>
+      <td class="text-end">${peakBand ? VTSRDisplay.bandChipHtml(peakBand, { compact: true, muted: true, title: peakTip }) : dash}</td>
+      <td class="text-end">${r.matches_played}</td>
+    </tr>`;
+  }
+
+  // Season branch of renderLeaderboard: banner, grouped placed rows and
+  // the Placing list.
+  function renderSeasonVtsr(elo, noiseSigma, $banner, tbody, $unrankedWrap) {
+    const s = currentSeason();
+    const need = seasonPlaceGames();
+    if (!SEASON_T_SORTS.has(vtsrSortState.key)) vtsrSortState = { key: 'position', asc: false };
+    if ($banner) {
+      $banner.innerHTML = seasonBannerHtml(s,
+        `everyone starts the half halfway between their career rating and the starting rating, and places after ${fmt(need)} rated matches in it. VSR-T is a performance rating, so winning the game does not move it.`);
+    }
+    const rows = ((s.vsr_t && s.vsr_t.rows) || []).map(VTSRDisplay.seasonVtsrRow);
+    const placed = rows.filter(r => r.placed);
+    const placing = rows.filter(r => !r.placed)
+      .sort((a, b) => (b.matches_played - a.matches_played)
+        || String(a.name || '').toLowerCase().localeCompare(String(b.name || '').toLowerCase()));
+    tbody.innerHTML = placed.length
+      ? renderVtsrGroupedRows(placed, elo, noiseSigma, r => renderSeasonVtsrRow(r, noiseSigma), SEASON_T_COLS)
+      : `<tr><td colspan="${SEASON_T_COLS}" class="text-muted text-center py-4">${rows.length
+        ? `Nobody ${s.open ? 'has placed yet' : 'placed'}. Players place after ${fmt(need)} rated matches in the half.`
+        : `No rated matches ${s.open ? 'yet ' : ''}this season.`}</td></tr>`;
+    if (!$unrankedWrap) return;
+    if (!placing.length) {
+      $unrankedWrap.replaceChildren();
+      return;
+    }
+    $unrankedWrap.innerHTML = `<div class="vt-vtsr-unranked">
+        <h6 class="vt-vtsr-unranked-title">Placing</h6>
+        <p class="vt-vtsr-unranked-blurb">Players get a season band after ${fmt(need)} rated matches in the half.</p>
+        <table id="vtsr-unranked-table" class="table table-hover align-middle mb-2" style="font-size: 0.85rem;">
+          <thead>${seasonVtsrTheadHtml()}</thead>
+          <tbody>${placing.map(r => renderSeasonVtsrRow(r, noiseSigma)).join('')}</tbody>
+        </table>
+      </div>`;
+  }
+
   function renderLeaderboard() {
     const elo = state.elo;
     const $card = document.getElementById('section-vtsr');
@@ -780,10 +1005,28 @@
 
     _vtsrCareerStats = state.careerStats || [];
 
+    const $banner = document.getElementById('vtsr-ladder-banner');
+    const tbody = $card.querySelector('#vtsr-table tbody');
+    const $thead = $card.querySelector('#vtsr-table thead');
+    const $unrankedWrap = document.getElementById('vtsr-unranked-wrap');
+    disposeTooltips($card);
+    // The career <thead> is static markup; Season view swaps in its own.
+    if ($thead && careerVtsrTheadHtml == null) careerVtsrTheadHtml = $thead.innerHTML;
+    if (seasonViewActive() && currentSeason()) {
+      if ($thead) $thead.innerHTML = seasonVtsrTheadHtml();
+      renderSeasonVtsr(elo, noiseSigma, $banner, tbody, $unrankedWrap);
+    } else {
+      if ($thead && careerVtsrTheadHtml != null) $thead.innerHTML = careerVtsrTheadHtml;
+      renderCareerVtsr(elo, noiseSigma, $banner, tbody, $unrankedWrap);
+    }
+
+    bindVtsrCard($card);
+  }
+
+  function renderCareerVtsr(elo, noiseSigma, $banner, tbody, $unrankedWrap) {
     const minMatches = vtsrLadderMinMatches(elo);
     const win = inactivityWindowDays(elo);
     const need = comebackGamesRequired(elo);
-    const $banner = document.getElementById('vtsr-ladder-banner');
     if ($banner) {
       $banner.innerHTML = `<div class="alert alert-secondary py-2 px-3 mb-3 small">
         VSR-T is a performance rating, not a win/loss Elo. It moves when you play better or worse than expected, and winning the game does not move it.
@@ -795,10 +1038,8 @@
     const ranked = ratings.filter(r => vtsrLadderEligible(r, elo)).slice().sort(sorter);
     const unranked = ratings.filter(r => !vtsrLadderEligible(r, elo)).slice().sort(sorter);
 
-    const tbody = $card.querySelector('#vtsr-table tbody');
     tbody.innerHTML = renderVtsrGroupedRows(ranked, elo, noiseSigma);
 
-    const $unrankedWrap = document.getElementById('vtsr-unranked-wrap');
     if ($unrankedWrap) {
       if (unranked.length) {
         const thead = document.querySelector('#vtsr-table thead');
@@ -818,7 +1059,9 @@
         $unrankedWrap.replaceChildren();
       }
     }
+  }
 
+  function bindVtsrCard($card) {
     // Track expand/collapse on the persistent card body (covers both
     // tables; survives sort re-renders).
     const $body = document.getElementById('vtsr-card-body') || $card;
@@ -1127,7 +1370,35 @@
     };
   }
 
-  function renderCmdrLadderRow(r, c, rank) {
+  // A season VSR-C row (elo_seasons.json seasons[].vsr_c.rows[]) in the
+  // shape renderCmdrLadderRow and cmdrSort read.
+  function seasonCmdrRow(row) {
+    const rec = row.record || {};
+    const n = row.duels || 0;
+    const form = Array.isArray(row.win_history) ? row.win_history : [];
+    return {
+      key: row.key,
+      name: row.name,
+      steam64: row.steam64,
+      vtsr_c: row.rating,
+      wins: rec.w || 0,
+      losses: rec.l || 0,
+      draws: 0,
+      win_pct: n ? (rec.w || 0) / n : 0,
+      matches_commanded_rated: n,
+      peak_vtsr_c: row.peak,
+      peak_date: row.peak_date,
+      duels_external: row.duels_external || 0,
+      last_delta: form.length ? form[form.length - 1] : 0,
+      provisional: false,
+      placed: !!row.placed,
+    };
+  }
+
+  // opts.season: a season row. No detail panel, no progress chip, a W-L
+  // record, and unplaced rows carry "n of 5 duels".
+  function renderCmdrLadderRow(r, c, rank, opts = {}) {
+    if (opts.season) return renderSeasonCmdrRow(r, rank);
     const rowKey = cmdrRowKey(r);
     const expanded = expandedCmdrRows.has(rowKey);
     const prov = r.provisional
@@ -1174,8 +1445,35 @@
     </tr>`;
   }
 
-  function renderCmdrTableHtml(tableId, tbodyId, rows, c, ranked) {
-    const bodyRows = rows.map((r, i) => renderCmdrLadderRow(r, c, ranked ? i + 1 : null)).join('');
+  function renderSeasonCmdrRow(r, rank) {
+    const need = seasonPlaceDuels();
+    const n = r.matches_commanded_rated || 0;
+    const placing = rank == null ? statusChipHtml(
+      'vt-cmdr-progress-chip',
+      `${n} of ${need} duels`,
+      `${n} of ${need} commander duels this season. ${Math.max(0, need - n)} more to be numbered.`) : '';
+    const lastDelta = r.last_delta || 0;
+    const lastClass = lastDelta > 0 ? 'text-success' : (lastDelta < 0 ? 'text-danger' : 'text-muted');
+    const peakTip = r.peak_date ? `Reached ${String(r.peak_date).slice(0, 10)}` : '';
+    return `<tr>
+      <td class="vt-vtsr-expand-col"></td>
+      <td class="text-muted">${rank == null ? '\u2014' : rank}</td>
+      <td class="fw-semibold">${playerLinkHtml(r.name, r.steam64)}${placing}</td>
+      <td class="text-end vt-vtsr-rating">${Math.round(r.vtsr_c)}</td>
+      <td class="text-end" data-bs-toggle="tooltip" data-bs-placement="top"
+          title="Wins-Losses this season.">${r.wins}-${r.losses}</td>
+      <td class="text-end">${((r.win_pct || 0) * 100).toFixed(0)}%</td>
+      <td class="text-end"${(r.duels_external || 0) > 0
+        ? ` data-bs-toggle="tooltip" data-bs-placement="top" title="${r.duels_external} of these games came from F9bomber's match records"`
+        : ''}>${n}</td>
+      <td class="text-end" data-bs-toggle="tooltip" data-bs-placement="top" title="${esc(peakTip)}">${Math.round(r.peak_vtsr_c || r.vtsr_c)}</td>
+      <td class="text-end ${lastClass}">${lastDelta > 0 ? '+' : ''}${lastDelta.toFixed(1)}</td>
+    </tr>`;
+  }
+
+  function renderCmdrTableHtml(tableId, tbodyId, rows, c, ranked, opts = {}) {
+    const bodyRows = rows.map((r, i) => renderCmdrLadderRow(r, c, ranked ? i + 1 : null, opts)).join('');
+    const season = !!opts.season;
     return `<div class="table-responsive">
       <table id="${tableId}" class="table table-hover align-middle mb-2" style="font-size: 0.85rem;">
         <thead>
@@ -1188,8 +1486,10 @@
             <th data-sort="record" class="text-end${cmdrSortState.key === 'record' ? ' sort-active' : ''}">Record</th>
             <th data-sort="win_pct" class="text-end${cmdrSortState.key === 'win_pct' ? ' sort-active' : ''}">Win %</th>
             <th data-sort="matches_commanded_rated" class="text-end${cmdrSortState.key === 'matches_commanded_rated' ? ' sort-active' : ''}" data-bs-toggle="tooltip" data-bs-placement="top"
-                title="Rated commander games (matches with a verified outcome where this player led a team).">Games</th>
-            <th data-sort="peak_vtsr_c" class="text-end${cmdrSortState.key === 'peak_vtsr_c' ? ' sort-active' : ''}">Peak</th>
+                title="${season
+                  ? 'Rated commander games this season, F9bomber&#39;s included.'
+                  : 'Rated commander games (matches with a verified outcome where this player led a team).'}">Games</th>
+            <th data-sort="peak_vtsr_c" class="text-end${cmdrSortState.key === 'peak_vtsr_c' ? ' sort-active' : ''}">${season ? 'Season best' : 'Peak'}</th>
             <th data-sort="last_delta" class="text-end${cmdrSortState.key === 'last_delta' ? ' sort-active' : ''}" data-bs-toggle="tooltip" data-bs-placement="top"
                 title="Most recent rated-duel rating change.">Last</th>
           </tr>
@@ -1220,7 +1520,58 @@
     }
     if ($empty) $empty.classList.add('d-none');
     card.classList.remove('d-none');
+    disposeTooltips(card);
 
+    if (seasonViewActive() && currentSeason()) {
+      renderSeasonCommanders(body, c);
+    } else {
+      renderCareerCommanders(body, c, ratings);
+    }
+    bindCmdrCard(card, body);
+  }
+
+  function renderSeasonCommanders(body, c) {
+    const s = currentSeason();
+    const need = seasonPlaceDuels();
+    const rows = ((s.vsr_c && s.vsr_c.rows) || []).map(seasonCmdrRow);
+    const sorter = cmdrSort(cmdrSortState.key, cmdrSortState.asc);
+    const placed = rows.filter(r => r.placed).sort(sorter);
+    const placing = rows.filter(r => !r.placed).sort(sorter);
+    const banner = seasonBannerHtml(s,
+      `every commander starts the half halfway between their career rating and 1500, and is numbered after ${fmt(need)} duels in it. Winning with a weaker group of thugs raises the rating more than winning with a stronger one.`);
+    const placingHtml = placing.length
+      ? `<div class="vt-vtsr-c-unranked">
+          <h6 class="vt-vtsr-c-unranked-title">Placing</h6>
+          <p class="vt-vtsr-c-unranked-blurb">Commanders are numbered after ${fmt(need)} duels in the half, F9bomber games included.</p>
+          ${renderCmdrTableHtml('vtsr-c-unranked-table', 'vtsr-c-unranked-tbody', placing, c, false, { season: true })}
+        </div>`
+      : '';
+    const placedHtml = placed.length
+      ? renderCmdrTableHtml('vtsr-c-table', 'vtsr-c-tbody', placed, c, true, { season: true })
+      : `<p class="text-muted small">${rows.length
+        ? `Nobody ${s.open ? 'is numbered yet' : 'was numbered'}. Commanders are numbered after ${fmt(need)} duels in the half.`
+        : `No commander games ${s.open ? 'yet ' : ''}this season.`}</p>`;
+    body.innerHTML = `${banner}${placedHtml}${placingHtml}
+      <p class="text-muted small mb-0">
+        Matches with no recorded winner, and draws, are not rated.
+      </p>`;
+
+    const $credit = document.getElementById('vtsr-c-f9-credit');
+    if ($credit) {
+      const n = (s.vsr_c && s.vsr_c.duels_external) || 0;
+      if (n > 0) {
+        const prov = state.seasons.external_provider || c.external_provider || {};
+        $credit.innerHTML = `Includes ${fmt(n)} games from
+             <a href="#vtsr-c-f9-modal" data-bs-toggle="modal" data-bs-target="#vtsr-c-f9-modal">${esc(prov.name || 'F9bomber')}</a>.`;
+        $credit.hidden = false;
+      } else {
+        $credit.replaceChildren();
+        $credit.hidden = true;
+      }
+    }
+  }
+
+  function renderCareerCommanders(body, c, ratings) {
     const { minV4, minNonV4 } = cmdrLadderMins(c);
     const provN = c.provisional_threshold ?? 5;
     const win = inactivityWindowDays(c);
@@ -1265,7 +1616,9 @@
         $credit.hidden = true;
       }
     }
+  }
 
+  function bindCmdrCard(card, body) {
     // Track expand/collapse on the persistent card body (covers both
     // tables; survives sort re-renders).
     if (!body.dataset.vtCollapseListenersBound) {
@@ -2040,8 +2393,13 @@
     const url = new URL(window.location.href);
     if (target === DEFAULT_TAB_TARGET) url.searchParams.delete('tab');
     else url.searchParams.set('tab', slugForTarget(target));
-    if (target !== '#elo-tab-2v2t') url.searchParams.delete('view');
-    else if (v2View !== 'perf') url.searchParams.set('view', v2View);
+    if (target === '#elo-tab-2v2t') {
+      url.searchParams.delete('season');
+      if (v2View !== 'perf') url.searchParams.set('view', v2View);
+      else url.searchParams.delete('view');
+    } else {
+      writeSeasonParams(url, target);
+    }
     const next = url.pathname + url.search + url.hash;
     const cur = window.location.pathname + window.location.search + window.location.hash;
     if (next === cur) return;
@@ -2127,6 +2485,14 @@
         ${E.twoVTwoLaddersHtml ? E.twoVTwoLaddersHtml() : ''}
       </section>`
       : '';
+    // Only when elo_seasons.json loaded: without it the page has no
+    // Season view to point at.
+    const seasonsSection = (seasonsOn() && E.seasonsSectionHtml)
+      ? `<section class="vt-vtsr-doc-section">
+        <h6>Seasons</h6>
+        ${E.seasonsSectionHtml({ placeGames: seasonPlaceGames(), placeDuels: seasonPlaceDuels() })}
+      </section>`
+      : '';
     pane.innerHTML = `<div class="vt-elo-doc">
       <section class="vt-vtsr-doc-section">
         <h6>The short version</h6>
@@ -2164,6 +2530,8 @@
         ${E.commanderLadderHtml(' Every commander&rsquo;s rating, record and duel log is on the <a href="?tab=vsr-c" data-elo-tab-link="vsr-c">VSR-C Elo</a> tab.',
           { duel: exampleDuel, constants: state.cmdrElo })}
       </section>
+
+      ${seasonsSection}
 
       <section class="vt-vtsr-doc-section">
         <h6>Which ladder rates my game?</h6>
@@ -2874,7 +3242,7 @@
 
     // Core data, all in parallel + 404-safe.
     const [elo, eloHistory, slugMap, validation, contributions, cmdrElo, cmdrHistory,
-      v1Elo, v1History, v2Elo, v2History] = await Promise.all([
+      v1Elo, v1History, v2Elo, v2History, seasons] = await Promise.all([
       fetchJson(`${DATA}elo_current.json`),
       fetchJson(`${DATA}elo_history.json`),
       fetchJson(`${DATA}player_slugs.json`),
@@ -2886,6 +3254,7 @@
       SMALL_FORMAT_RATINGS ? fetchJson(`${DATA}elo_1v1_history.json`) : null,
       SMALL_FORMAT_RATINGS ? fetchJson(`${DATA}elo_2v2_current.json`) : null,
       SMALL_FORMAT_RATINGS ? fetchJson(`${DATA}elo_2v2_history.json`) : null,
+      fetchJson(`${DATA}elo_seasons.json`),
     ]);
     if (window.VTSRDisplay) VTSRDisplay.setConfig(elo);
     state.elo = elo;
@@ -2898,6 +3267,9 @@
     state.v1History = v1History;
     state.v2Elo = v2Elo;
     state.v2History = v2History;
+    state.seasons = seasons;
+    seasonStateFromUrl();
+    renderSeasonControls();
 
     // Corpus-wide career join source (Primary Ship / K/D / Acc columns +
     // detail panels). Threshold 0 so even fresh players get a join row —
@@ -2929,6 +3301,9 @@
       historyWrites++;
       try {
         activateTabFromUrl();
+        const before = `${seasonState.view}|${seasonState.id}`;
+        seasonStateFromUrl();
+        if (`${seasonState.view}|${seasonState.id}` !== before) renderSeasonViews();
       } finally { historyWrites--; }
     });
   }

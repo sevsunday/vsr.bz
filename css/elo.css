@@ -373,6 +373,22 @@
     pointer-events: none;
 }
 
+/* Season | Career control + season picker in the two ladder card
+   headers (js/elo.js renderSeasonControls). No !important on display, so
+   d-none hides it when elo_seasons.json is absent. */
+.vt-elo-season-ctl {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.vt-elo-season-pick {
+    width: auto;
+    font-size: 0.75rem;
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+}
+
 /* Small "Experimental" tag beside the 2v2 card titles. */
 .vt-elo-exp-chip {
     display: inline-block;

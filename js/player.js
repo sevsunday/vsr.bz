@@ -387,6 +387,7 @@
     eloHistory:    null,    // parsed data/processed/elo_history.json (lazy)
     slugMap:       null,    // parsed data/processed/player_slugs.json
     validation:    null,    // parsed data/processed/validation_summary.json (404-safe)
+    seasons:       null,    // parsed data/processed/elo_seasons.json (404-safe: no season line)
     contributions: null,    // parsed data/processed/match_contributions.json (lazy)
     cmdrElo:       undefined, // parsed elo_commander_current.json (lazy; undefined = unfetched, null = 404)
     cmdrEloHistory: undefined, // parsed elo_commander_history.json (lazy; undefined = unfetched, null = 404)
@@ -4446,6 +4447,45 @@
 
   // ---- Overview tab body ------------------------------------------------
 
+  // One line under Peak on the hero card: the open season's VSR-T band
+  // (or how far the player is from placing) and W-L, plus VSR-C when they
+  // commanded this half. The season VSR-T rating is never shown as a
+  // number. Empty when elo_seasons.json is absent or the player has no
+  // game this half. The main band and Peak above stay career.
+  function seasonLineHtml(rating) {
+    const S = state.seasons;
+    const list = (S && Array.isArray(S.seasons)) ? S.seasons : [];
+    const season = list.find(s => s.id === S.open_season);
+    const sid = String((rating && rating.steam64) || '');
+    if (!season || !sid) return '';
+    const t = ((season.vsr_t && season.vsr_t.rows) || []).find(r => String(r.steam64 || '') === sid);
+    const c = ((season.vsr_c && season.vsr_c.rows) || []).find(r => String(r.steam64 || '') === sid);
+    if (!t && !c) return '';
+    const wl = (rec) => {
+      const d = (rec && rec.d) || 0;
+      return `${(rec && rec.w) || 0}–${(rec && rec.l) || 0}${d ? `–${d}` : ''}`;
+    };
+    const parts = [];
+    if (t) {
+      const band = t.placed ? VTSRDisplay.bandFor(VTSRDisplay.seasonVtsrRow(t)) : null;
+      const what = band && !band.provisional
+        ? escapeHtml(band.label)
+        : `Placing: <span class="num">${formatNumber(t.games)}</span> of ${formatNumber(S.season_place_games || 10)} games`;
+      parts.push(`VSR-T ${what} (<span class="num">${wl(t.record)}</span>)`);
+    }
+    if (c) {
+      const what = c.placed
+        ? `<span class="num">${Math.round(c.rating)}</span>`
+        : `Placing: <span class="num">${formatNumber(c.duels)}</span> of ${formatNumber(S.season_place_duels || 5)} duels`;
+      parts.push(`VSR-C ${what} (<span class="num">${wl(c.record)}</span>)`);
+    }
+    return `<div class="vt-player-single-peak vt-player-single-season mt-1"
+        title="This half&#39;s season standings. Seasons restart every January and July; the career band above does not.">
+      <i class="bi bi-calendar3"></i>
+      ${escapeHtml(season.label)} season: ${parts.join(' &middot; ')}
+    </div>`;
+  }
+
   function renderOverviewTab(rating) {
     const career = lookupCareer(rating);
     const band = VTSRDisplay.bandFor(rating);
@@ -4478,6 +4518,7 @@
                     (<span class="num">${formatNumber(rating.matches_as_commander)}</span>C /
                      <span class="num">${formatNumber(rating.matches_as_thug)}</span>T)
                   </div>
+                  ${seasonLineHtml(rating)}
                   <div class="vt-player-single-spark mt-3" title="Last rated games: above (green) / below (red) what the rating expected">
                     ${sparkSvg(rating.win_history, 320, 64)}
                   </div>
@@ -6009,7 +6050,7 @@
     // fetches below; awaited before the first render.
     const sparkPromise = startSparkHistories();
     try {
-      const [elo, slugMap, validation, , , shipNames] = await Promise.all([
+      const [elo, slugMap, validation, , , shipNames, seasons] = await Promise.all([
         fetchJson(`${state.dataPrefix}data/processed/elo_current.json`).catch(() => null),
         fetchJson(`${state.dataPrefix}data/processed/player_slugs.json`).catch(() => null),
         // Bootstrap noise band for the Rating chart (improvement #6,
@@ -6020,11 +6061,14 @@
         ensureCmdrEloLoaded(),
         // Ship display names for the raw loadout stems (404-safe -> stems).
         fetchJson(`${state.dataPrefix}data/processed/ship_names.json`).catch(() => null),
+        // Open-season line on the hero card (404-safe -> no line).
+        fetchJson(`${state.dataPrefix}data/processed/elo_seasons.json`).catch(() => null),
       ]);
       VTSRDisplay.setConfig(elo);
       state.elo = elo;
       state.slugMap = slugMap;
       state.validation = validation;
+      state.seasons = seasons;
       state.shipNames = shipNames;
       if (window.VTPerfUI && shipNames) window.VTPerfUI.setShipNames(shipNames);
     } catch (e) {

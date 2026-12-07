@@ -210,6 +210,32 @@
     return na < nb ? -1 : (na > nb ? 1 : 0);
   }
 
+  // A season VSR-T row (elo_seasons.json seasons[].vsr_t.rows[]) in the
+  // shape the career code reads, so bandFor, positionPinPct, ladderCompare
+  // and the ELO page's sort and tier grouping work unchanged. Season games
+  // stand in for matches_played: only placed rows (10+ games) reach the
+  // band groups, so none reads as provisional.
+  function seasonVtsrRow(row) {
+    if (!row) return null;
+    const form = Array.isArray(row.win_history) ? row.win_history : [];
+    return {
+      name: row.name,
+      steam64: row.steam64,
+      vtsr: row.rating,
+      band_index: row.band_index,
+      band_tier: row.band_tier,
+      band_half: row.band_half,
+      band_label: row.band_label,
+      matches_played: row.games || 0,
+      wins_record: row.record || {},
+      peak_vtsr: row.peak,
+      peak_at: row.peak_at,
+      last_delta: form.length ? form[form.length - 1] : 0,
+      win_history: form,
+      placed: !!row.placed,
+    };
+  }
+
   // Fuzzy marker inside the displayed tier's track. `row` needs vtsr;
   // `band` defaults to bandFor(row). No digits are rendered. The pin
   // is positionPinPct; the soft width is the shared noise band.
@@ -317,6 +343,7 @@
     bandChipHtml,
     positionPinPct,
     ladderCompare,
+    seasonVtsrRow,
     positionBarHtml,
     deltaVerdict,
     verdictChipHtml,

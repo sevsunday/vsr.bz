@@ -669,6 +669,19 @@
     </div>`;
   }
 
+  // "Seasons": the season ladders on the ELO page (scripts/seasons.py,
+  // critique/decisions/elo-seasons.md). Words only for the seed, so no
+  // VSR-T figure appears. placeGames / placeDuels come from
+  // elo_seasons.json when the caller has it.
+  function seasonsSectionHtml(opts) {
+    const o = opts || {};
+    const games = Number.isFinite(o.placeGames) ? o.placeGames : 10;
+    const duels = Number.isFinite(o.placeDuels) ? o.placeDuels : 5;
+    return `<p class="mb-2">Both ladders also keep a season rating for each half of the year: January to June and July to December, in UTC. The <strong>Season</strong> view shows it. <strong>Career</strong> shows the rating that never resets.</p>
+      <p class="mb-2">When a half begins, everyone starts it halfway between their career rating and the starting rating, and a new player starts at the starting rating. Season games then move the season rating by the same rules as the career one. A player places on the season VSR-T ladder after <strong>${games} rated games</strong> in the half. A commander is numbered on the season VSR-C ladder after <strong>${duels} duels</strong>, F9bomber&rsquo;s games included.</p>
+      <p class="mb-0">A season never changes the career rating, and the career rating is the one the rest of the site uses. The Balonce Meter, Team Balonce and the main band on a profile all read it. A profile adds one line for the current season. Past seasons keep their final standings in the season picker.</p>`;
+  }
+
   // ------------------------------------------------------------------
   // Dashboard methodology modal body (quick reference). Preserves the
   // v3 5-section structure but the "How it works" section is now the
@@ -733,6 +746,7 @@
     oneVOneLadderHtml,
     twoVTwoLaddersHtml,
     formatLinesHtml,
+    seasonsSectionHtml,
     workedExampleHtml,
     methodologyModal,
   };

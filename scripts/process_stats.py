@@ -3294,6 +3294,7 @@ def load_cache_index():
             "elo_1v1_current.json", "elo_1v1_history.json",
             "elo_2v2_current.json", "elo_2v2_history.json",
             "elo_joint_current.json", "elo_joint_history.json",
+            "elo_seasons.json", "elo_seasons_history.json",
             "elo_current_unlocked.json", "elo_history_unlocked.json",
             "elo_current_max.json", "elo_history_max.json",
             "elo_current_softmax.json", "elo_history_softmax.json",
@@ -12983,6 +12984,38 @@ def main():
             json.dump(joint_history, f, indent=2, ensure_ascii=False)
     except Exception as e:
         print(f"WARN: failed to compute the joint model ({e}); skipping.")
+
+    # ----- Seasons (VSR-T and VSR-C per calendar half-year) -----
+    # A second walk over the two lifetime histories written above: each
+    # half re-seeds every player halfway to 1500 and replays the half
+    # with the lifetime rules. Reads the histories only and writes its
+    # own two files, so no lifetime output can move
+    # (critique/decisions/elo-seasons.md). seasons.build raises when the
+    # histories no longer rebuild from their stored fields; then no
+    # season file is written. Soft-fails.
+    try:
+        if elo_history is None or cmdr_history is None:
+            raise RuntimeError("VSR-T / VSR-C history unavailable")
+        import seasons as seasons_module
+        seasons_current, seasons_history = seasons_module.build(
+            elo_history, cmdr_history)
+        seasons_path = OUTPUT_DIR / "elo_seasons.json"
+        with open(seasons_path, "w", encoding="utf-8") as f:
+            json.dump(seasons_current, f, indent=2, ensure_ascii=False)
+        with open(OUTPUT_DIR / "elo_seasons_history.json", "w", encoding="utf-8") as f:
+            json.dump(seasons_history, f, indent=2, ensure_ascii=False)
+        _open = next((s for s in seasons_current["seasons"] if s["open"]), None)
+        if _open:
+            print(f"Seasons: {seasons_path.name} ({len(seasons_current['seasons'])} halves · "
+                  f"open {_open['id']}: "
+                  f"{sum(r['placed'] for r in _open['vsr_t']['rows'])}/"
+                  f"{_open['vsr_t']['players']} VSR-T placed · "
+                  f"{sum(r['placed'] for r in _open['vsr_c']['rows'])}/"
+                  f"{len(_open['vsr_c']['rows'])} VSR-C placed)")
+        else:
+            print(f"Seasons: {seasons_path.name} (no games yet)")
+    except Exception as e:
+        print(f"WARN: failed to compute seasons ({e}); skipping.")
 
     # ----- VTSR-T (unlocked-priors alt mode, Phase 2B) -----
     # Re-runs the rating loop with `exclude_locked_priors=True`. The

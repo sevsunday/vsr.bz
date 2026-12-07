@@ -4022,7 +4022,7 @@ Chronological (by day, then start time, then match id).
 
 Corpus-wide and picker-unaware, not in the pipeline cache key (both filenames are in the `load_cache_index()` skip set). `js/balonce-meter.js` reads both, 404-safe, for the `New model (in testing)` preview line, whose "What is this?" link opens the ELO page's Upcoming tab (`js/elo-upcoming.js`). That tab reads only `validation_summary.json` (`latest_detail.joint_model`, §11), never these two files, and shows no per-player skill. Forbidden consumers (gate `_investigation/check_joint_separation.py`): `scripts/elo.py`, `scripts/elo_commander.py`, `scripts/elo_1v1.py`, `scripts/elo_2v2.py`, `js/all-matches-aggregator.js`.
 
-Each player has a commanding skill `C` and a fighting skill `F` per calendar quarter, in logit units rather than rating points. `P(team 1 wins) = logistic(C1 − C2 + mean F of team 1's fighters − mean F of team 2's fighters)`, where a side's fighters are its thugs plus its commander.
+Each player has a commanding skill `C` and a fighting skill `F` per calendar quarter, in logit units rather than rating points. The quarters are the fit's time step, not seasons. The season ratings in §21 use calendar halves, and each half is exactly two quarters (`block_months` 3, `origin_year` 2025). `P(team 1 wins) = logistic(C1 − C2 + mean F of team 1's fighters − mean F of team 2's fighters)`, where a side's fighters are its thugs plus its commander.
 
 ### 20.1 `elo_joint_current.json`
 
@@ -4077,3 +4077,56 @@ Committed and append-only. Written by `scripts/joint_test.py::append_ledger` fro
 | `entries[]` | `{match_id, date, outcome, p_joint, p_baseline, p_live, logged_at}`. Team 1's win chance as first computed by the joint model, by the frozen baseline (today's VSR-C formula on the VSR-T rules live at signing, `BASELINE_RULES`, replayed in memory) and by the live formula. Never rewritten. |
 
 `scripts/joint_test.py::score_ledger` applies the memo's rule at 200, 300 and 400 entries. `scripts/validate_elo.py` §24 reports the result as `report.json` `joint_model`, mirrored at `validation_summary.json` `latest_detail.joint_model`: `status`, `duels`, `next_look`, `looks_at`, `pass_se`, `guard_se`, `withdraw_se`, `running`, `looks[]`, plus `memo`, `model` (the fit's size) and `agreement`. `running` is `{n, gain, gain_se, z, gain_over_live, log_loss_joint, log_loss_baseline, log_loss_live, accuracy_joint, accuracy_baseline, accuracy_live, calibration_slope, calibration_slope_se}`; `accuracy_live` is display only, the rule reads log-loss. Each `looks[]` entry has the same figures on the first 200 / 300 / 400 entries, plus `look`, `over_confident`, `ahead_of_live`, `passed` and `withdraw`. `agreement` (`{available, n, gap_points, gap_share, flip_share}`) covers recorded duels present in both `elo_joint_history.json` and `elo_commander_history.json`: the share where the joint model's win chance and today's VSR-C win chance differ by `gap_points` (10) points or more, and the share where they name different favorites. Descriptive; the test never reads it.
+
+## 21. Season Outputs
+
+[scripts/seasons.py](../scripts/seasons.py) `build()` writes `elo_seasons.json` and `elo_seasons_history.json` in its own soft-fail block after the joint model. Each ladder, VSR-T and VSR-C, keeps a season rating for every calendar half-year in UTC (H1 is January to June, H2 July to December). Each half starts every player halfway between 1500 and their stored lifetime rating, then replays the half's games with the lifetime rules. The walk reads only `elo_history.json` and `elo_commander_history.json` and changes neither. Memo: [critique/decisions/elo-seasons.md](../critique/decisions/elo-seasons.md). Full derivation: [DEVELOPER_GUIDE.md §13.18](../DEVELOPER_GUIDE.md).
+
+Corpus-wide and picker-unaware, not in the pipeline cache key (both filenames are in the `load_cache_index()` skip set). Both files carry no wall-clock stamp, so the same histories give the same bytes. When the step fails (for example, its self-check finds a stored lifetime update it cannot rebuild), the pipeline prints a warning and writes neither file. The ELO page (`js/elo.js`) and the profile (`js/player.js`) read `elo_seasons.json`, 404-safe. No page reads `elo_seasons_history.json`, which is for gates.
+
+The VSR-T season rating is stored as a number but never shown as one: pages show its band, the position pin and season best as a raw band.
+
+### 21.1 `elo_seasons.json`
+
+| Field | Description |
+|---|---|
+| `season_schema_version` | `SEASON_SCHEMA_VERSION`, `1`. Bumped when the calendar, compression, seed rule, place lines or either update rule changes. Season values compare only within one version. |
+| `season_compression` | `0.5`. `seed = 1500 + season_compression * (R - 1500)`, with R the stored lifetime `before` on the player's first rated row of the half. |
+| `season_place_games` / `season_place_duels` | `10` and `5`: season games to place on VSR-T, season duels (any source) to place on VSR-C. |
+| `open_season` | Id of the half holding the newest entry in either lifetime history, excluded recordings and F9bomber duels included. |
+| `external_provider` | `{name, url}`, copied from `elo_commander_history.json`, for the F9bomber credit. |
+| `seasons[]` | One block per half, oldest first, from the first half with a game in either history up to the open season. |
+| `seasons[].id` / `label` | `2026-H2` and `Jul–Dec 2026` (en dash). |
+| `seasons[].start` / `end` | ISO 8601 UTC bounds, end exclusive: `2026-07-01T00:00:00Z` and `2027-01-01T00:00:00Z`. |
+| `seasons[].open` | `true` on the open season only. Closed seasons are final. |
+| `seasons[].vsr_t.matches` / `players` | Rated recorded matches in the half and players who played in it. A half with only F9bomber duels has `0` and no rows. |
+| `seasons[].vsr_t.rows[]` | One row per player who played that half, sorted by rating (descending), then name, then `steam64`. |
+| `rows[].name` / `steam64` | Identity. The name is the player's newest name in the lifetime history. |
+| `rows[].placed` | `true` from the player's 10th season game. |
+| `rows[].games` / `record` | Season games and `{w, l, d}`, read from each row's `wins.s` block. `w + l + d = games`. |
+| `rows[].rating` / `peak` / `peak_at` | Season rating and season best (1 dp), and the match id of the best. The seed does not count toward the best. |
+| `rows[].seed` | The player's seed for the half (2 dp). |
+| `rows[].band_index` / `band_tier` / `band_half` / `band_label` | The season band from `vtsr_bands.walk_bands` over the seed and every season `after`, with the lifetime hysteresis. `null` until placed. |
+| `rows[].win_history` | Last 10 season deltas, oldest first, 2 dp. |
+| `seasons[].vsr_c.duels` / `duels_external` | Duels in the half, and how many came from the F9bomber ledger. |
+| `seasons[].vsr_c.rows[]` | One row per commander who played that half, sorted by rating (descending), then name, then key. |
+| `rows[].key` / `name` / `steam64` | `key` is the `steam64`, else `name:` plus the name. `steam64` is `null` for an F9bomber ledger player with no resolved Steam64. |
+| `rows[].placed` | `true` from the commander's 5th season duel. |
+| `rows[].duels` / `duels_external` / `record` | Season duels, the F9bomber share of them, and `{w, l}` from `outcome`. `w + l = duels`. |
+| `rows[].rating` / `peak` | Season rating and season best (2 dp). |
+| `rows[].peak_at` / `peak_date` | Match id of the best, or `f9:<row>` for an F9bomber duel, and its `YYYY-MM-DD` date. |
+| `rows[].seed` / `win_history` | As for VSR-T. |
+
+### 21.2 `elo_seasons_history.json`
+
+The season walk, one entry per rated match and per duel, in the lifetime histories' order. About 0.9 MB.
+
+| Field | Description |
+|---|---|
+| `season_schema_version` / `season_compression` | As above. |
+| `vsr_t[]` | One entry per rated (not `match_excluded`) entry of `elo_history.json`: `{match_id, season_id, rows[]}`. |
+| `vsr_t[].rows[]` | One per lifetime delta row, same order: `{steam64, before, after, delta, expected}`, plus `seed` on the player's first game of the half. `before`, `after`, `delta` and `seed` are 2 dp, `expected` 4 dp. |
+| `vsr_c[]` | One entry per duel of `elo_commander_history.json`: `{source, match_id, external_row, season_id, sides}`. `source` is `telemetry` or `f9`. F9bomber duels have an empty `match_id` and their sheet row in `external_row`. |
+| `vsr_c[].sides{"1","2"}` | `{key, before, after, delta, expected}`, plus `seed` on the commander's first duel of the half. `expected` is that side's expected score. |
+
+In each ladder's first half every seed is 1500, so the season walk equals the lifetime walk there within rounding (gate `_investigation/check_seasons.py`).

@@ -259,7 +259,12 @@
             <h5 class="mb-0">
               <i class="bi bi-person-badge me-2"></i>Commander Ratings &mdash; VSR-C
             </h5>
-            <span id="vtsr-c-f9-credit" class="text-muted small" hidden></span>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              <span id="vtsr-c-f9-credit" class="text-muted small" hidden></span>
+              <!-- Season | Career control + season picker (js/elo.js,
+                   elo_seasons.json). Hidden when the file is absent. -->
+              <div class="vt-elo-season-ctl d-none" data-season-ctl></div>
+            </div>
           </div>
           <div class="card-body" id="vtsr-c-body"></div>
         </div>
@@ -280,6 +285,7 @@
           <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
             <h5 class="mb-0" id="vtsr-card-title"><i class="bi bi-stars me-2"></i>VSR-T Ladder</h5>
             <div class="d-flex align-items-center flex-wrap gap-2">
+              <div class="vt-elo-season-ctl d-none" data-season-ctl></div>
               <button type="button" class="btn btn-sm vt-vtsr-info-btn" id="vtsr-how-link">
                 <i class="bi bi-info-circle me-1"></i>How It's Calculated
               </button>

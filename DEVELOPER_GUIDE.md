@@ -2070,7 +2070,7 @@ The decisions behind the axis and the v22 rules are in `critique/decisions/vtsr-
 
 `scripts/process_stats.py` re-rates the whole corpus on every run: `compute_elo()` walks the matches in `(match.date, match.id)` order and writes `data/processed/elo_current.json` and `elo_history.json` ([field reference](docs/DATA_DICTIONARY.md#11-vsr-t-and-vsr-c-outputs)). Ratings are corpus-wide. The match picker and the Players hub filters change which players are shown, never a rating. The UI never shows VSR-T as a number: it draws a band, a position bar and verdicts (§13.8). The numbers below are raw pipeline values.
 
-`ELO_SCHEMA_VERSION` is 22, and pre-v22 `peak_vtsr` is not comparable. §13.7 lists every version change with its comparability break. The joint model in §13.17 is under test against this rating and changes no rating.
+`ELO_SCHEMA_VERSION` is 22, and pre-v22 `peak_vtsr` is not comparable. §13.7 lists every version change with its comparability break. The joint model in §13.17 is under test against this rating and changes no rating. The season ratings in §13.18 are a second walk over the same history and change no rating either.
 
 ### 13.1 Final equation
 
@@ -2644,7 +2644,7 @@ History: v2.3 (`match.schema_version` 4) added both blocks with display names fr
 
 VSR-C rates commanders on wins and losses alone. Every rated match with a recorded winner is a duel between its two commanders, and the expected score accounts for which side had the stronger thugs. Duels from [F9bomber](https://f9bomber.com)'s match log add games we never recorded. Duels with economy telemetry also carry an economy composite. It is recorded, not scored.
 
-`scripts/elo_commander.py` holds the model (`CMDR_ELO_SCHEMA_VERSION` 15). `compute_commander_elo(all_match_data, elo_history, external_duels=None, external_overlap_ids=None, combat_ship_stems=None)` returns `(current, history)`, and `scripts/process_stats.py` calls it after the canonical VSR-T emit to write `data/processed/elo_commander_current.json` and `elo_commander_history.json`. Both files sit in the `load_cache_index()` skip set and recompute every run, so VSR-C has no `PIPELINE_VERSION`, `ELO_SCHEMA_VERSION` or `match.schema_version` interaction. The ladder is corpus-wide and picker-unaware. The module does no I/O when the pipeline passes the combat-ship stems. A standalone call reads `data/combat_ship_odfs.json` once. Field reference: [DATA_DICTIONARY.md §11](docs/DATA_DICTIONARY.md#dataprocessedelo_commander_currentjson-elo_commander_historyjson-vsr-c).
+`scripts/elo_commander.py` holds the model (`CMDR_ELO_SCHEMA_VERSION` 15). `compute_commander_elo(all_match_data, elo_history, external_duels=None, external_overlap_ids=None, combat_ship_stems=None)` returns `(current, history)`, and `scripts/process_stats.py` calls it after the canonical VSR-T emit to write `data/processed/elo_commander_current.json` and `elo_commander_history.json`. Both files sit in the `load_cache_index()` skip set and recompute every run, so VSR-C has no `PIPELINE_VERSION`, `ELO_SCHEMA_VERSION` or `match.schema_version` interaction. The ladder is corpus-wide and picker-unaware. The module does no I/O when the pipeline passes the combat-ship stems. A standalone call reads `data/combat_ship_odfs.json` once. Field reference: [DATA_DICTIONARY.md §11](docs/DATA_DICTIONARY.md#dataprocessedelo_commander_currentjson-elo_commander_historyjson-vsr-c). A season rating per calendar half, seeded from this one, is in §13.18.
 
 #### Rated set and update rule
 
@@ -3066,6 +3066,60 @@ commander offset       offset ~ Normal(0, 0.22)
 **Forbidden consumers:** `scripts/elo.py`, `scripts/elo_commander.py`, `scripts/elo_1v1.py`, `scripts/elo_2v2.py`, `js/all-matches-aggregator.js`.
 
 **Gates** (`_investigation/`): `check_joint_separation.py`, `golden_joint_inert.py` (VSR-T and VSR-C byte-identical with the joint model run, its inputs unmutated), `check_joint_parity.mjs` (JS win chance equals the stored `expected`), `check_joint_config.py` (settings hash, freeze date and fingerprint match the memo), `check_balonce_parity.mjs` (today's meter against `elo_commander_history.json`), `check_upcoming_tab.mjs` (every cite resolves, every local source exists, memo-quoted numbers still match the memos, and the summary keys exist).
+
+### 13.18 Seasons: VSR-T and VSR-C per calendar half
+
+Both ladders keep a season rating for each calendar half-year, beside the lifetime rating. The season walk replays the two lifetime histories with the lifetime rules and its own starting point. It changes no lifetime rating, band, file or schema version.
+
+Memo: `critique/decisions/elo-seasons.md` (adopted 2026-12-07). Field reference: [Data Dictionary §21](docs/DATA_DICTIONARY.md#21-season-outputs).
+
+**Calendar.** H1 runs from 1 January 00:00 UTC up to 1 July, H2 from 1 July up to the next 1 January, ends exclusive. The id is `2026-H2` and the label `Jul–Dec 2026`. A recorded match belongs to the half of its `match_date`, an F9bomber duel to the half of its day-precision `date`. The open season is the half of the newest entry in either lifetime history, excluded recordings and F9bomber duels included. A half opens on the first build that sees a game in it, and past halves re-derive from history on every run.
+
+**What resets.** Each half starts a fresh season rating, game count, record, season best, form, VSR-T band walk and placement. The lifetime rating, K, provisional status, career stats, career ladders and the activity clock carry on.
+
+```
+seed = 1500 + 0.5 * (R - 1500)        R = stored lifetime `before` on the player's first rated row of the half
+
+VSR-T  (rated entries of elo_history.json, match_excluded skipped, file order)
+  S_ref = elo.opponent_reference_rating(season ratings of the reference rows)
+          reference rows from elo._reference_indices, teams from wins.s
+  E     = elo.expected_performance(S, S_ref)
+  K     = elo.k_factor(lifetime rated games before this match, days since the previous one)
+  dR    = K * 2.5 * (P - E)                                  P = stored lifetime performance
+  dR   *= 0.85 * floor_taper(S)  when dR < 0;  S never falls below 1000
+
+VSR-C  (duels of elo_commander_history.json, F9bomber duels included, file order)
+  E1    = elo_commander.expected_score(S1, S2, t1_thug_mean, t2_thug_mean, lambda)
+  dR    = k * (s_blended - E)                                k and s_blended as stored; no floor
+```
+
+- Seeding is lazy (a player gets a season rating on their first rated game of the half), and every seed in a match is set before any season rating moves. A debut player seeds at 1500. There is no clamp: a VSR-T seed never falls below 1250 because lifetime VSR-T never falls below 1000.
+- The VSR-C handicap reads the stored lifetime thug means, so a VSR-T season moves no VSR-C number.
+- **Placed**: 10 season games for VSR-T (`ELO_PROVISIONAL_THRESHOLD`), 5 season duels from any source for VSR-C (`CMDR_PROVISIONAL_THRESHOLD`). No activity clock. A placed VSR-T player is never provisional, so no season view shows the "?" band.
+- **Season best** is the highest season rating after a game this half (the seed does not count). **Form** is the last 10 season deltas at 2 dp. **Record** is W-L-D from `wins.s` for VSR-T and W-L from `outcome` for VSR-C. The **VSR-T band** is `vtsr_bands.walk_bands` over the seed and every season `after`, null until placed.
+- Rounding: `before`, `after`, `delta` and `seed` to 2 dp, `expected` to 4 dp. The running season rating stays unrounded.
+
+**Module.** `scripts/seasons.py` (stdlib, pure, no I/O). `build(elo_history, cmdr_history) -> (elo_seasons, elo_seasons_history)` runs `self_check`, `walk_vsr_t`, `walk_vsr_c` and `standings`. It imports `k_factor`, `expected_performance`, `opponent_reference_rating`, `floor_taper`, `_reference_indices` and the VSR-T constants from `elo.py`, `expected_score` and the VSR-C constants from `elo_commander.py`, and `walk_bands` from `vtsr_bands.py`. Neither rating module imports it, and it never mutates its inputs. Keys: VSR-T players by `steam64`, else name. Commanders by `steam64`, else `name:` plus the name, the rule in `compute_commander_elo`.
+
+**Self-check.** Before walking, `self_check()` rebuilds every stored lifetime `after` and `expected`, and the before-to-after chain, from the stored fields with the same imported functions. It raises if any `after` misses by more than 0.02 or any `expected` by more than 0.0001 (`SELF_CHECK_AFTER_TOL`, `SELF_CHECK_EXPECTED_TOL`). The stored inputs are rounded, so a correct rebuild misses by about 0.013 at most. A lifetime rule change that the season walk does not follow therefore stops the step instead of publishing wrong seasons.
+
+**Pipeline.** A soft-fail block in `scripts/process_stats.py` after the joint-model block runs when both lifetime histories are set, writes `data/processed/elo_seasons.json` and `elo_seasons_history.json` (both in the `load_cache_index()` skip set), and prints one summary line. On any error it prints `WARN: failed to compute seasons (...)` and writes nothing. Both files carry no wall-clock stamp, so the same histories give the same bytes. No `PIPELINE_VERSION`, `ELO_SCHEMA_VERSION`, `CMDR_ELO_SCHEMA_VERSION` or `match.schema_version` interaction.
+
+**Versioning.** `SEASON_SCHEMA_VERSION` (1) is in both files. Bump it when the calendar, compression, seed rule, place lines or either update rule changes. It is orthogonal to `PIPELINE_VERSION`, `match.schema_version` and `ELO_SCHEMA_VERSION`.
+
+**Display.**
+- ELO page (`js/elo.js`): one Season | Career state for both ladders, Season by default, with a season picker (closed seasons read "Final standings"). URL params `view=career` and `season=<id>` sit next to `?tab=` on the VSR-C and VSR-T tabs only. The season VSR-T ladder keeps the career grouping (`renderVtsrGroupedRows` takes `rowRenderer` and `colSpan`) and shows Band, Player, Position, Season W-L, Season best (as a raw band) and Season games. Unplaced players sit under "Placing" with "n of 10 games". The season VSR-C ladder is numbered, shows the number, and carries the F9bomber credit from the season's `duels_external`. `VTSRDisplay.seasonVtsrRow()` maps a season row onto the career row fields so `bandFor`, `positionPinPct`, `vtsrSort` and the tier grouping work unchanged. Without `elo_seasons.json` the controls stay hidden and the page renders the career view.
+- Profile (`js/player.js`): one line under Peak on the Overview hero for the open season, with the VSR-T band or "Placing: n of 10 games" and the season W-L, plus VSR-C when the player commanded this half. No line when the player has no game this half.
+- Copy: a Seasons section on the How tab (`VTSRExplain.seasonsSectionHtml()`, shown only when the file loaded) and one note on the Upcoming tab that the joint model's quarters are its time step, not seasons.
+- The VSR-T season rating is never shown as a number: no text, tooltip, `title` or `aria-label` carries its digits.
+
+**Stays lifetime.** The Balonce Meter, Suggest, Tools, the match Elo tab, the name pill, the who picker, the profile title strip, main band and Peak, the directory and hub cards, the home climbers, the OG card and the map pages. VSR-1v1 and VSR-2v2 have no season walk.
+
+**Joint model.** Each half is exactly two of the joint model's quarters (`block_months` 3, `origin_year` 2025). The season step runs after the joint block and its ledger append and writes nothing into the lifetime histories, so the joint fit, the test ledger and the frozen settings cannot move.
+
+**Forbidden names.** `seasons.py` names no joint symbol (`elo_joint`, `joint_test`, `__vtJoint`, `jointWinProb`, `jointLobbyProb`) and no F9 ledger token. It sees F9bomber duels only as rows of the commander history.
+
+**Gates** (`_investigation/`): `check_seasons.py` (lifetime modules unchanged since the pre-season commit, inputs unmutated, an independent replay that rebuilds every season row and both standings, the first-half equality with lifetime, the self-check margin, and the record and F9bomber sums), `check_joint_separation.py` (no joint symbol in `seasons.py`, no season name in the joint modules) and `check_f9_ledger.py` (`seasons.py` is ledger-free, and its per-half F9bomber duel counts match the commander history).
 
 ---
 

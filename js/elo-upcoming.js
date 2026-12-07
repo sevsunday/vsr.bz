@@ -400,7 +400,7 @@
           <li><strong>Before a game.</strong> Each side&rsquo;s strength is its commander&rsquo;s commanding skill plus the average fighting skill of everyone on the side, commander included. The stronger side is the favorite. TrueSkill builds team strength from its players the same way.${cite('trueskill')}</li>
           <li><strong>Who won</strong> counts for the whole team at once, as basketball&rsquo;s adjusted plus-minus rates players from team results.${cite('rosenbaum', 'sill')}</li>
           <li><strong>Damage splits the credit.</strong> After a recorded game each thug&rsquo;s damage to the enemy is compared with their teammates&rsquo;. A commander is compared the same way, with an allowance for time at base. TrueSkill 2 added in-game stats to TrueSkill in the same spirit.${cite('trueskill2')}</li>
-          <li><strong>Over time.</strong> Skill can drift from one quarter of the year to the next, fighting faster than commanding. A 2025 game is judged with 2025 skills and keeps its full weight. This is Whole-History Rating.${cite('whr')}</li>
+          <li><strong>Over time.</strong> Skill can drift from one quarter of the year to the next, fighting faster than commanding. A 2025 game is judged with 2025 skills and keeps its full weight. This is Whole-History Rating.${cite('whr')} These quarters are the model&rsquo;s time step, not seasons. A season on the VSR-T and VSR-C ladders is a calendar half-year, so each one spans two quarters.</li>
           <li><strong>F9bomber&rsquo;s games</strong> count for who won. They carry no damage.${cite('f9')}</li>
         </ul>
         ${details('The math: who is favored', `
