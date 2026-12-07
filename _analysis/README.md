@@ -27,7 +27,7 @@ python _investigation/check_analysis.py          # gate (local, gitignored folde
 - **Output rules:**
   - The build is deterministic; the gate builds twice and compares bytes.
   - It refuses to write past a 10 MB budget.
-- **Coverage:** every player with a recorded match (no match minimum). Each board's own sample gate decides who is ranked, so a player with only a few matches can still top a board whose gate is a single match or streak.
+- **Coverage:** every player with recorded match (no match minimum). Each board's own sample gate decides who is ranked, so a player with only a few matches can still top a board whose gate is a single match or streak.
 
 ## Forbidden consumers
 
