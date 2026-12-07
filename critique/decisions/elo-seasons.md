@@ -57,6 +57,10 @@ Elo tab keep reading lifetime.
 move 16 of 48 players to a different tier. The name pill, the who picker,
 the profile title strip, main band and Peak, the directory and hub cards,
 the home climbers, the OG card and the map pages keep the career band.
+The home page's personal block (a followed player) keeps the career
+rating on its top line, but once the player has placed this half its
+form bars, net and ladder neighbors follow the season, so they agree
+with the season line under the name. Before placing it stays career.
 
 **The VSR-C handicap stays lifetime.** Season VSR-T as the handicap
 scores 0.6194 against 0.6191 for lifetime. A VSR-T season therefore moves

@@ -1040,7 +1040,8 @@
 
   // Last-10 bars for the personal cards. Rising lists keep the flat pills.
   // Thug bars use the verdict words. Commander bars use the signed VSR-C change.
-  function formChart(hist, kind) {
+  function formChart(hist, kind, source) {
+    const src = source === 'season' ? 'season' : 'career';
     const vals = [];
     for (let i = 0; i < hist.length; i++) {
       const v = Number(hist[i]);
@@ -1079,24 +1080,24 @@
     let netTitle;
     if (kind === 'thug') {
       net = up - down;
-      netTitle = 'Games above expectation minus games below. On par counts as zero.';
+      netTitle = 'Games above expectation minus games below, ' + src + ' rating. On par counts as zero.';
     } else {
       let sum = 0;
       for (let i = 0; i < vals.length; i++) sum += vals[i];
       net = Math.round(sum);
-      netTitle = 'Net VSR-C change over these games.';
+      netTitle = 'Net ' + src + ' VSR-C change over these games.';
     }
     const sign = net > 0 ? 'up' : net < 0 ? 'down' : 'flat';
     const netText = (net > 0 ? '+' : '') + net;
     const label = kind === 'thug'
-      ? 'Last ' + vals.length + ' games: ' + up + ' beat expectation, ' + flat + ' on par, ' + down + ' below. Net ' + netText
-      : 'Last ' + vals.length + ' commanded games. Net VSR-C ' + netText;
+      ? 'Last ' + vals.length + ' ' + src + ' games: ' + up + ' beat expectation, ' + flat + ' on par, ' + down + ' below. Net ' + netText
+      : 'Last ' + vals.length + ' ' + src + ' commanded games. Net VSR-C ' + netText;
     return {
       chart: '<div class="vt-home-form" role="img" aria-label="' + esc(label) + '">'
         + bars + '<i class="vt-home-form-zero" aria-hidden="true"></i></div>',
       net: '<span class="vt-home-form-net" data-sign="' + sign + '" title="' + esc(netTitle) + '">'
         + '<span class="vt-mono">' + esc(netText) + '</span>'
-        + '<span class="vt-home-form-net-k">net</span></span>',
+        + '<span class="vt-home-form-net-k">' + src + ' net</span></span>',
     };
   }
 
@@ -1236,6 +1237,24 @@
     return nearRow(r, side, signPills(hist), title, slugFile);
   }
 
+  // Personal view source: once the followed player has placed in the open
+  // season on this ladder, the bars, net and neighbors read the season
+  // (placed rows only, in the ELO page's season order). Otherwise null and
+  // the block stays career. The top line is always career.
+  function seasonSource(ladder, sid) {
+    const s = namedSeason();
+    const block = s && (ladder === 't' ? s.vsr_t : s.vsr_c);
+    const rows = (block && block.rows) || [];
+    const mine = rows.find((r) => String(r.steam64 || '') === sid);
+    if (!mine || !mine.placed) return null;
+    const map = ladder === 't'
+      ? (r) => Object.assign(VTSRDisplay.seasonVtsrRow(r), { leaderboard_eligible: true })
+      : (r) => ({ name: r.name, steam64: r.steam64, vtsr_c: r.rating,
+        win_history: r.win_history, leaderboard_eligible: true });
+    const placed = rows.filter((r) => r.placed).map(map);
+    return { me: map(mine), rows: placed };
+  }
+
   function paintYouThug(elo, slugFile) {
     const list = document.getElementById('vt-home-thugs');
     if (!list || !window.VTWho) return;
@@ -1254,9 +1273,10 @@
     if (display && display.setConfig) display.setConfig(elo);
     const band = display && display.bandFor ? display.bandFor(row) : null;
     const prov = row.matches_provisional ? '<span class="vt-who-chip">Provisional</span>' : '';
-    const hist = histOf(row);
-    const form = formChart(hist, 'thug');
-    const near = ladderNeighbors(elo && elo.ratings, sid, display && display.ladderCompare);
+    const season = seasonSource('t', sid);
+    const hist = histOf(season ? season.me : row);
+    const form = formChart(hist, 'thug', season ? 'season' : 'career');
+    const near = ladderNeighbors(season ? season.rows : (elo && elo.ratings), sid, display && display.ladderCompare);
     placeHeadNet('vt-home-thugs', form && form.net);
     list.innerHTML = thugNear(near.above, 'above', slugFile)
       + open
@@ -1308,9 +1328,10 @@
     }
     const prov = row.provisional ? '<span class="vt-who-chip">Provisional</span>' : '';
     const record = (row.wins || 0) + '–' + (row.losses || 0) + '–' + (row.draws || 0);
-    const hist = histOf(row);
-    const form = formChart(hist, 'commander');
-    const near = ladderNeighbors(data && data.ratings, sid, commanderCompare);
+    const season = seasonSource('c', sid);
+    const hist = histOf(season ? season.me : row);
+    const form = formChart(hist, 'commander', season ? 'season' : 'career');
+    const near = ladderNeighbors(season ? season.rows : (data && data.ratings), sid, commanderCompare);
     placeHeadNet('vt-home-commanders', form && form.net);
     const href = playerHref(slugFile, sid);
     list.innerHTML = commanderNear(near.above, 'above', slugFile)
