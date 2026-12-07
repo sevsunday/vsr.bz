@@ -13007,7 +13007,7 @@ def main():
         _open = next((s for s in seasons_current["seasons"] if s["open"]), None)
         if _open:
             print(f"Seasons: {seasons_path.name} ({len(seasons_current['seasons'])} halves · "
-                  f"open {_open['id']}: "
+                  f"open {_open['name']} ({_open['id']}): "
                   f"{sum(r['placed'] for r in _open['vsr_t']['rows'])}/"
                   f"{_open['vsr_t']['players']} VSR-T placed · "
                   f"{sum(r['placed'] for r in _open['vsr_c']['rows'])}/"

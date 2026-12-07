@@ -4479,10 +4479,12 @@
         : `Placing: <span class="num">${formatNumber(c.duels)}</span> of ${formatNumber(S.season_place_duels || 5)} duels`;
       parts.push(`VSR-C ${what} (<span class="num">${wl(c.record)}</span>)`);
     }
+    const lead = season.name ? season.name : `${season.label} season`;
+    const runs = season.name ? `${season.name} runs ${season.label}. ` : '';
     return `<div class="vt-player-single-peak vt-player-single-season mt-1"
-        title="This half&#39;s season standings. Seasons restart every January and July; the career band above does not.">
+        title="${escapeHtml(runs)}A new season starts every January and July. The career band above never resets.">
       <i class="bi bi-calendar3"></i>
-      ${escapeHtml(season.label)} season: ${parts.join(' &middot; ')}
+      ${escapeHtml(lead)}: ${parts.join(' &middot; ')}
     </div>`;
   }
 

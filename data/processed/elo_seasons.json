@@ -4,6 +4,7 @@
   "season_place_games": 10,
   "season_place_duels": 5,
   "open_season": "2026-H2",
+  "season_one": "2026-H2",
   "external_provider": {
     "name": "F9bomber",
     "url": "https://f9bomber.com"
@@ -12,6 +13,8 @@
     {
       "id": "2025-H1",
       "label": "Jan–Jun 2025",
+      "number": null,
+      "name": "Preseason",
       "start": "2025-01-01T00:00:00Z",
       "end": "2025-07-01T00:00:00Z",
       "open": false,
@@ -571,6 +574,8 @@
     {
       "id": "2025-H2",
       "label": "Jul–Dec 2025",
+      "number": null,
+      "name": "Preseason",
       "start": "2025-07-01T00:00:00Z",
       "end": "2026-01-01T00:00:00Z",
       "open": false,
@@ -1294,6 +1299,8 @@
     {
       "id": "2026-H1",
       "label": "Jan–Jun 2026",
+      "number": null,
+      "name": "Preseason",
       "start": "2026-01-01T00:00:00Z",
       "end": "2026-07-01T00:00:00Z",
       "open": false,
@@ -3250,6 +3257,8 @@
     {
       "id": "2026-H2",
       "label": "Jul–Dec 2026",
+      "number": 1,
+      "name": "Season 1",
       "start": "2026-07-01T00:00:00Z",
       "end": "2027-01-01T00:00:00Z",
       "open": true,

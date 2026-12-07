@@ -25,7 +25,8 @@ Line references are to commit `f442e63a8`.
 ### 1.1 Calendar
 
 - H1 runs from 1 January 00:00 UTC up to 1 July. H2 runs from 1 July up to the next 1 January. Ends are exclusive.
-- The id is `2026-H2`. The label is "Jul–Dec 2026". Seasons have no ordinal.
+- The id is `2026-H2`. The label is "Jul–Dec 2026".
+- Jul–Dec 2026 is **Season 1** (`SEASON_ONE`), and each later half counts up by one: Jan–Jun 2027 is Season 2. Earlier halves are **Preseason**, unnumbered. The number is display only and needs no `SEASON_SCHEMA_VERSION` bump.
 - A recorded match belongs to the half of its `match_date`. An F9bomber duel belongs to the half of its day-precision `date`.
 - The open season is the half that holds the newest entry in either lifetime history, F9bomber duels included. If that half has no rated recorded match yet, the VSR-T season view says so and lists no one.
 - A new half opens on the first build that sees a game in it. The walk is a replay, so past halves always re-derive from history.
@@ -84,9 +85,9 @@ Both files are written with `json.dump(..., indent=2, ensure_ascii=False)` and c
 
 ### 2.1 `elo_seasons.json`
 
-Top level: `season_schema_version`, `season_compression` (0.5), `season_place_games` (10), `season_place_duels` (5), `open_season`, `external_provider` (copied from the commander history) and `seasons`, oldest first.
+Top level: `season_schema_version`, `season_compression` (0.5), `season_place_games` (10), `season_place_duels` (5), `open_season`, `season_one` (`2026-H2`), `external_provider` (copied from the commander history) and `seasons`, oldest first.
 
-Each season: `id`, `label`, `start`, `end`, `open`, `vsr_t` and `vsr_c`.
+Each season: `id`, `label`, `number` (1 from Season 1, else null), `name` ("Season 1" or "Preseason"), `start`, `end`, `open`, `vsr_t` and `vsr_c`.
 
 - `vsr_t`: `matches`, `players`, `rows`. One row per player who played that half, sorted by rating then name: `name`, `steam64`, `placed`, `games`, `record` `{w, l, d}`, `rating` (1 dp), `peak` (1 dp), `peak_at`, `seed`, `band_index`, `band_tier`, `band_half`, `band_label`, `win_history`.
 - `vsr_c`: `duels`, `duels_external`, `rows`. One row per commander who played that half, sorted by rating then name: `key`, `name`, `steam64`, `placed`, `duels`, `duels_external`, `record` `{w, l}`, `rating` (2 dp), `peak`, `peak_at`, `peak_date`, `seed`, `win_history`.

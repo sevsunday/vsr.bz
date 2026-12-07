@@ -21,6 +21,13 @@ The open season is the half holding the newest entry in either history.
 A quarter is too thin to rate (see the figures), and a year is too long
 to feel like a season.
 
+**Numbering.** Jul–Dec 2026 (`SEASON_ONE`, `2026-H2`) is Season 1, and
+each later half counts up by one: Jan–Jun 2027 is Season 2. The three
+earlier halves keep their final standings as Preseason, unnumbered. The
+number is display only and changes no season value, so it is not a
+`SEASON_SCHEMA_VERSION` change. `SEASON_ONE` is frozen, because moving it
+would rename every season.
+
 **Seed.** seed = 1500 + 0.5 × (R − 1500), where R is the player's stored
 lifetime `before` on their first rated game of the half. A debut seeds at
 1500. Seeds are set lazily, on that first game, and every seed in a match

@@ -321,7 +321,7 @@
         class="nav-link${view === v ? ' active' : ''}" role="radio"
         aria-checked="${view === v ? 'true' : 'false'}" data-season-view="${v}">${label}</button></li>`;
     const options = seasonsList().slice().reverse().map(s => `<option value="${esc(s.id)}"${
-      s.id === seasonState.id ? ' selected' : ''}>${esc(s.label)}${s.open ? '' : ' · Final standings'}</option>`).join('');
+      s.id === seasonState.id ? ' selected' : ''}>${esc(seasonTitle(s))}${s.open ? '' : ' · Final standings'}</option>`).join('');
     return `<ul class="nav nav-pills vt-econ-log-pills" role="radiogroup" aria-label="Season or career standings">
         ${pill('season', 'Season')}${pill('career', 'Career')}
       </ul>
@@ -352,9 +352,19 @@
     });
   }
 
+  // "Season 1 · Jul–Dec 2026" or "Preseason · Jan–Jun 2026". The name
+  // comes from the pipeline (scripts/seasons.py SEASON_ONE). A file
+  // without it shows the dates alone.
+  function seasonTitle(s) {
+    return s.name ? `${s.name} · ${s.label}` : s.label;
+  }
+
   // One-sentence banner shared by both season ladders.
   function seasonBannerHtml(s, rest) {
-    const lead = s.open ? `${esc(s.label)} season:` : `Final standings for ${esc(s.label)}:`;
+    const what = s.name ? `${esc(s.name)} (${esc(s.label)})` : esc(s.label);
+    const lead = s.open
+      ? `${s.name ? what : `${what} season`}:`
+      : `Final standings for ${what}:`;
     return `<div class="alert alert-secondary py-2 px-3 mb-3 small">${lead} ${rest}</div>`;
   }
 

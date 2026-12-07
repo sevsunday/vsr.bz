@@ -4094,9 +4094,11 @@ The VSR-T season rating is stored as a number but never shown as one: pages show
 | `season_compression` | `0.5`. `seed = 1500 + season_compression * (R - 1500)`, with R the stored lifetime `before` on the player's first rated row of the half. |
 | `season_place_games` / `season_place_duels` | `10` and `5`: season games to place on VSR-T, season duels (any source) to place on VSR-C. |
 | `open_season` | Id of the half holding the newest entry in either lifetime history, excluded recordings and F9bomber duels included. |
+| `season_one` | `SEASON_ONE`, `2026-H2`: the half named Season 1. Frozen. |
 | `external_provider` | `{name, url}`, copied from `elo_commander_history.json`, for the F9bomber credit. |
 | `seasons[]` | One block per half, oldest first, from the first half with a game in either history up to the open season. |
 | `seasons[].id` / `label` | `2026-H2` and `Jul–Dec 2026` (en dash). |
+| `seasons[].number` / `name` | Display only. `1` and `Season 1` for `season_one`, counting up one per half after it. `null` and `Preseason` for every earlier half. |
 | `seasons[].start` / `end` | ISO 8601 UTC bounds, end exclusive: `2026-07-01T00:00:00Z` and `2027-01-01T00:00:00Z`. |
 | `seasons[].open` | `true` on the open season only. Closed seasons are final. |
 | `seasons[].vsr_t.matches` / `players` | Rated recorded matches in the half and players who played in it. A half with only F9bomber duels has `0` and no rows. |

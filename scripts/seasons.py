@@ -53,6 +53,13 @@ SELF_CHECK_EXPECTED_TOL = 0.0001
 
 _HALF_LABELS = {1: "Jan–Jun", 2: "Jul–Dec"}
 
+# Season numbering, display only: SEASON_ONE is Season 1 and every later
+# half counts up by one. Earlier halves are the Preseason. Frozen:
+# changing SEASON_ONE renames every season. It changes no season value,
+# so it is not a SEASON_SCHEMA_VERSION change.
+SEASON_ONE = "2026-H2"
+PRESEASON_NAME = "Preseason"
+
 
 # ---------------------------------------------------------------------------
 # Calendar
@@ -102,8 +109,20 @@ def season_end(sid: str) -> str:
 
 
 def season_label(sid: str) -> str:
-    """`Jul–Dec 2026`. Seasons have no ordinal."""
+    """`Jul–Dec 2026`: the half's dates."""
     return f"{_HALF_LABELS[int(sid[-1])]} {sid[:4]}"
+
+
+def season_number(sid: str) -> int | None:
+    """1 for SEASON_ONE, counting up one per half. None before it."""
+    n = _season_index(sid) - _season_index(SEASON_ONE) + 1
+    return n if n >= 1 else None
+
+
+def season_name(sid: str) -> str:
+    """`Season 1`, or `Preseason` for a half before SEASON_ONE."""
+    n = season_number(sid)
+    return f"Season {n}" if n is not None else PRESEASON_NAME
 
 
 def open_season(elo_history: dict, cmdr_history: dict) -> str | None:
@@ -506,6 +525,8 @@ def standings(elo_history: dict, cmdr_history: dict,
         seasons.append({
             "id": sid,
             "label": season_label(sid),
+            "number": season_number(sid),
+            "name": season_name(sid),
             "start": season_start(sid),
             "end": season_end(sid),
             "open": sid == open_sid,
@@ -535,6 +556,7 @@ def build(elo_history: dict, cmdr_history: dict) -> tuple[dict, dict]:
         "season_place_games": SEASON_PLACE_GAMES,
         "season_place_duels": SEASON_PLACE_DUELS,
         "open_season": open_season(elo_history, cmdr_history),
+        "season_one": SEASON_ONE,
         "external_provider": cmdr_history.get("external_provider"),
         "seasons": standings(elo_history, cmdr_history,
                              t_walk, t_states, c_walk, c_states),
