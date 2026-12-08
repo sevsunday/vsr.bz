@@ -630,8 +630,14 @@
     openModal(locked);
   }
 
+  // A page whose visitors arrive for one task (join/) sets
+  // data-vt-who-prompt="off" on <html> to skip the first-visit picker.
+  function promptOff() {
+    return document.documentElement.getAttribute('data-vt-who-prompt') === 'off';
+  }
+
   function maybeAuto() {
-    if (autoTried || framed()) return;
+    if (autoTried || framed() || promptOff()) return;
     if (read() || sessionDismissed()) {
       autoTried = true;
       return;
