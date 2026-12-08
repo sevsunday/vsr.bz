@@ -301,6 +301,25 @@
                         <details class="py-3">
                             <summary class="faq-q flex items-start gap-2 text-sm md:text-base font-medium text-white">
                                 <svg class="faq-chev w-4 h-4 mt-0.5 shrink-0 text-warning" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                                Why damage dealt and not net damage (dealt minus taken)?
+                            </summary>
+                            <div class="pl-6 mt-2 text-sm text-slate-300 leading-relaxed">
+                                <p class="mb-2">Because net damage is no better on any test of thug skill, and worse on several. Replayed under today&rsquo;s rules on 292 rated matches (252 decided after the warm-up, 1,921 thug rows), on 2026-12-07:</p>
+                                <ul class="list-disc pl-5 space-y-1 mb-2">
+                                    <li><strong class="text-white">Picking winners: a tie.</strong> Pre-match ratings call the winner with AUC 0.550 on damage dealt and 0.560 on net. The difference, +0.009, has a 95% interval of &minus;0.014 to +0.033.</li>
+                                    <li><strong class="text-white">Consistency: damage dealt.</strong> The same player&rsquo;s odd and even games agree at 0.983 against 0.961, and a rating moves 17.8 points a game against 19.9.</li>
+                                    <li><strong class="text-white">Your play, not your team&rsquo;s: damage dealt.</strong> Win or loss explains 13.7% of a thug&rsquo;s score on damage dealt and 18.0% on net, because losing thugs get shot more.</li>
+                                    <li><strong class="text-white">Tiers: a tie.</strong> In the same game the higher-tier thug outscores the lower-tier one 73.4% of the time on damage dealt and 71.9% on net.</li>
+                                </ul>
+                                <p class="mb-2">Net would move 9 of 24 regulars by one tier. The busiest fighters drop and the most cautious players rise, and the ladder squeezes toward the middle (spread 155 points against 215). Net pays for avoiding contact.</p>
+                                <p>The damage you take is a real, stable trait, and VSR-T ignores it. But most of it is being where the fighting is: in the same game the higher-tier thug took more raw damage 66% of the time, and took less per point dealt only 56% of the time. Net subtracts both. If defense earns a place, it will be as a trade-quality term (damage taken per point dealt) with its rule written before it is tested, under the same rule that chose damage dealt in v18. <a class="cite" href="#src-79">[79]</a></p>
+                            </div>
+                            <div class="pl-6 mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">Details: <a class="faq-link" href="#sec-complaint-4">&sect;5.4 One axis remains</a> <a class="faq-link" href="#sec-steelman">&sect;6 The steelman</a></div>
+                        </details>
+
+                        <details class="py-3">
+                            <summary class="faq-q flex items-start gap-2 text-sm md:text-base font-medium text-white">
+                                <svg class="faq-chev w-4 h-4 mt-0.5 shrink-0 text-warning" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
                                 Does commanding punish my rating?
                             </summary>
                             <div class="pl-6 mt-2 text-sm text-slate-300 leading-relaxed">On average a little, and more than in v4. Commander rows now beat expectation 38.4% of the time against 44.7% for thug rows, and gain less per game (+0.3 points against +2.7). In v4 the two were level. The commander adjustment is one fixed amount, set to the average commander&rsquo;s shortfall, so strong fighters still harvest it while others bleed: Domakus beats expectation in 75% of commander games against 48% as a thug, Lithium in 12% against 45%. Measuring each commander against their own baseline is roadmap item 3, and the joint model builds it in. There your fighting skill is the same number in both roles, and what commanding costs shows up in a separate commanding skill. Your win/loss record as commander lives in VSR-C, which leaves your thug rating alone.</div>
