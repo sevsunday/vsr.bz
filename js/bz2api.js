@@ -1163,6 +1163,7 @@ const BZ2API = (function() {
     buildGogProfileUrl,
     buildWorkshopUrl,
     buildSteamJoinUrl,
+    STEAM_JOIN_BASE,
     STEAM_HOST_URL,
     
     // Constants
