@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "accessed": "2026-10-04",
- "note": "Input table for scripts/archive_sources.py. One entry per citation in elo/analysis/index.html §15. Each item lists the original URL as cited and an ordered list of fetch candidates; the first candidate that yields a valid file becomes the local copy (critique/publications/NN[key]-slug.pdf). Entries with a DOI also get Unpaywall open-access candidates appended at run time. 'print' candidates are rendered to PDF with headless Microsoft Edge; 'download' candidates are fetched as-is. 'print_static' candidates are fetched as HTML, stripped of scripts, and printed from disk (for archived copies whose replay scripts defeat a live print).",
+ "note": "Input table for scripts/archive_sources.py. One entry per citation in elo/analysis/index.html §16. Each item lists the original URL as cited and an ordered list of fetch candidates; the first candidate that yields a valid file becomes the local copy (critique/publications/NN[key]-slug.pdf). Entries with a DOI also get Unpaywall open-access candidates appended at run time. 'print' candidates are rendered to PDF with headless Microsoft Edge; 'download' candidates are fetched as-is. 'print_static' candidates are fetched as HTML, stripped of scripts, and printed from disk (for archived copies whose replay scripts defeat a live print).",
  "entries": [
   {
    "n": 1,
@@ -1444,19 +1444,22 @@
   {
    "n": 76,
    "slug": "vt-stats-processed-data",
-   "title": "VT Stats processed data (elo_current, elo_history, commander ladder, matches, validation summary, F9 ledger)",
+   "title": "VSR processed data (elo_current, elo_history, commander ladder, joint model, seasons, matches, validation summary, joint test ledger, F9 ledger)",
    "kind": "repo",
    "items": [
     {
      "key": "",
-     "original": "https://github.com/sevsunday/vt-stats/tree/main/data/processed",
+     "original": "https://github.com/sevsunday/vsr.bz/tree/main/data/processed",
      "local": [
       "data/processed/elo_current.json",
       "data/processed/elo_history.json",
       "data/processed/elo_commander_current.json",
       "data/processed/elo_commander_history.json",
+      "data/processed/elo_joint_current.json",
+      "data/processed/elo_seasons.json",
       "data/processed/matches.json",
       "data/processed/validation_summary.json",
+      "data/joint_test_ledger.json",
       "data/external/f9_ledger.json",
       "data/external/f9_community.json"
      ],
@@ -1467,16 +1470,20 @@
   {
    "n": 77,
    "slug": "vt-stats-code",
-   "title": "VT Stats rating code and validator",
+   "title": "VSR rating code, joint model, seasons and validator",
    "kind": "repo",
    "items": [
     {
      "key": "",
-     "original": "https://github.com/sevsunday/vt-stats/tree/main/scripts",
+     "original": "https://github.com/sevsunday/vsr.bz/tree/main/scripts",
      "local": [
       "scripts/elo.py",
       "scripts/elo_commander.py",
-      "scripts/validate_elo.py"
+      "scripts/elo_joint.py",
+      "scripts/joint_test.py",
+      "scripts/seasons.py",
+      "scripts/validate_elo.py",
+      "scripts/study_joint_skill.py"
      ],
      "fetch": []
     }
@@ -1490,9 +1497,9 @@
    "items": [
     {
      "key": "",
-     "original": "https://github.com/sevsunday/vt-stats/tree/e37ffa4bd317b882be3edc7e1fa3ed711e9c106c/critique/analysis-archive",
+     "original": "https://github.com/sevsunday/vsr.bz/tree/e37ffa4bd317b882be3edc7e1fa3ed711e9c106c/critique/analysis-archive",
      "local": [
-      "https://github.com/sevsunday/vt-stats/tree/9c17d270b2e4b7fe008cb685c0d2f966b1a9c1b4/fable",
+      "https://github.com/sevsunday/vsr.bz/tree/9c17d270b2e4b7fe008cb685c0d2f966b1a9c1b4/fable",
       "critique/Analysis of the VTSR-T Algorithmic Matchmaking and Rating System in Competitive Environments.docx"
      ],
      "fetch": []
@@ -1507,13 +1514,21 @@
    "items": [
     {
      "key": "",
-     "original": "https://github.com/sevsunday/vt-stats/tree/main/critique/decisions",
+     "original": "https://github.com/sevsunday/vsr.bz/tree/main/critique/decisions",
      "local": [
+      "critique/decisions/joint-skill-model.md",
+      "critique/decisions/vtsr-t-interim-revision.md",
+      "critique/decisions/vtsr-t-enemy-damage.md",
+      "critique/decisions/elo-seasons.md",
       "critique/decisions/phase-6-faction-advantage-term.md",
       "critique/decisions/phase-5-wins-blend.md",
       "critique/decisions/balonce-meter-t-term.md",
+      "critique/decisions/vtsr-1v1-ladder.md",
+      "critique/decisions/vtsr-2v2-ladders.md",
       "critique/decisions/f9-external-duels.md",
-      "critique/decisions/vtsr-c-v2-composite.md"
+      "critique/decisions/vtsr-c-v2-composite.md",
+      "critique/decisions/thug-efficiency-retirement.md",
+      "critique/decisions/accuracy-recon-axis.md"
      ],
      "fetch": []
     }
@@ -1540,7 +1555,7 @@
    "items": [
     {
      "key": "",
-     "original": "https://github.com/sevsunday/vt-stats/blob/main/ideas.txt",
+     "original": "https://github.com/sevsunday/vsr.bz/blob/main/ideas.txt",
      "local": [
       "ideas.txt"
      ],
@@ -1556,7 +1571,7 @@
    "items": [
     {
      "key": "",
-     "original": "https://github.com/sevsunday/vt-stats/blob/main/DEVELOPER_GUIDE.md",
+     "original": "https://github.com/sevsunday/vsr.bz/blob/main/DEVELOPER_GUIDE.md",
      "local": [
       "DEVELOPER_GUIDE.md",
       "docs/DATA_DICTIONARY.md"
@@ -1663,6 +1678,22 @@
        "method": "print"
       }
      ]
+    }
+   ]
+  },
+  {
+   "n": 87,
+   "slug": "vsr-next-gen-analysis",
+   "title": "Next-generation rating analysis, working notes (2026-11-20 to 2026-11-25)",
+   "kind": "repo",
+   "items": [
+    {
+     "key": "",
+     "original": "https://github.com/sevsunday/vsr.bz/blob/main/.cursor/plans/vtsr_next-gen_analysis_4d5207d7.plan.md",
+     "local": [
+      ".cursor/plans/vtsr_next-gen_analysis_4d5207d7.plan.md"
+     ],
+     "fetch": []
     }
    ]
   }

@@ -15,9 +15,12 @@ Rules registered: 2026-09-04. Sweep results appended below after the
 first full-pipeline emit of the alpha pairs (same session, but the rules
 section was committed first and is append-only from here).
 
-Status (2026-10-25): **HOLD three times** -- 2026-09-04 (39 wins-rated
+Status (2026-12-07): **HOLD four times** -- 2026-09-04 (39 wins-rated
 matches), 2026-10-13 (199-row prediction set), 2026-10-25 (single-axis
-VTSR-T, 236-row prediction set). See "Rescore (2026-10-25)" below.
+VTSR-T, 236-row prediction set), 2026-12-07 (schema 22, 291-row
+prediction set). See "Rescore (2026-12-07)" below: since v22 the
+validator's alpha pass cannot see the blend, and scoring the blend
+directly also holds.
 
 ## The machinery (shipped inert)
 
@@ -389,6 +392,99 @@ The promote rule above is unchanged. Any future sweep runs on a corpus
 where VTSR-T and the wins ladder see exactly the same matches, so its
 numbers are not comparable with the sweeps recorded above.
 
+## Fingerprint (2026-12-07) — written before the schema-22 sweep was read
+
+The "next re-rate" trigger fired three times since the 2026-10-25
+rescore: schema 19 (mines, 2026-10-27), 21 (recorded winners only,
+2026-11-08) and 22 (the interim revision, 2026-11-26:
+`critique/decisions/vtsr-t-interim-revision.md`). No sweep ran in
+between. This one runs on schema 22 under the rule above with condition
+5 as amended on 2026-10-25. Nothing in the rule changes. No alpha
+report was opened before this section was written.
+
+Snapshot fingerprint (all four files from one pipeline run):
+
+- `elo_current.json` `computed_at` 2026-11-30T02:03:55Z; alpha files
+  2026-11-30T02:03:58Z
+- `match_count` 292, `wins_matches_rated` 292,
+  `wins_matches_skipped_undetermined` 0 (the 2026-11-08 amendment)
+- `weights` = `{enemy_damage_share: 1.0}` in every file; `ELO_SCHEMA_VERSION` 22
+- Baseline (`_validation/report.json`, validator v14, generated
+  2026-12-07T18:12:54Z on the same snapshot): 170/291 = 58.4%, log-loss
+  0.66584; ρ 0.4964, self-consistency 0.896, MAE 0.03222; mean VTSR-T
+  1611.9 over 48 rated players (condition 5's bar)
+- Newest rated match 2026-11-18; no session has landed since.
+
+Run: `python scripts/validate_elo.py --elo-mode alpha{10,25,50}
+--output-dir _validation/wins-blend-2026-12-07/<mode>` (validator v14,
+seed 12345); table and flips from `_investigation/sweep_table_2026_12_07.py`.
+
+## Rescore (2026-12-07) — schema 22
+
+**Verdict: HOLD (fourth time).** Under the rule as written, every alpha
+scores exactly what ALPHA = 0 scores, so condition 1 (+0.0pp) and
+condition 2 (log-loss equal, not strictly lower) fail at every alpha. No
+alpha triggers the discard rule.
+
+| Mode | Spearman ρ | Self-cons. | Winner acc. | Log-loss | Calib. MAE | Bootstrap σ | Mean VTSR-T |
+|------|-----------|-----------|-------------|----------|-----------|-------------|-------------|
+| ALPHA = 0 (canonical) | 0.4964 | 0.896 | 58.4% (170/291) | 0.665837 | 0.03222 | 69.3 | 1611.9 |
+| alpha10 | 0.4964 | 0.896 | 58.4% (170/291) | 0.665837 | 0.03222 | 69.3 | 1600.8 |
+| alpha25 | 0.4964 | 0.896 | 58.4% (170/291) | 0.665837 | 0.03222 | 69.3 | 1584.2 |
+| alpha50 | 0.4964 | 0.896 | 58.4% (170/291) | 0.665837 | 0.03222 | 69.3 | 1556.6 |
+
+| Condition | alpha10 | alpha25 | alpha50 |
+|-----------|---------|---------|---------|
+| 1. Accuracy ≥ +5pp | **fail** (+0.0pp) | **fail** (+0.0pp) | **fail** (+0.0pp) |
+| 2. Log-loss strictly lower | **fail** (equal) | **fail** (equal) | **fail** (equal) |
+| 3. ρ within −0.01 | pass (0) | pass (0) | pass (0) |
+| 4. MAE within +0.005 | pass (0) | pass (0) | pass (0) |
+| 5. Mean ≤ ALPHA = 0 mean (amended) | pass (1600.8) | pass (1584.2) | pass (1556.6) |
+| Discard (ρ drop > 0.03) | no | no | no |
+
+**Winner calls.** Same 291 matches: 0 flips at every alpha.
+
+**Why the alpha pass is now blind, stated plainly.** The validator
+scores each row's pre-match `before`, which is the performance rating,
+not the published blend. The blend reached `before` through one channel:
+the v2.8 low-tier lift, whose eligibility read the published (blended)
+rating. On the 2026-10-25 snapshot (commit `4176480b`), 144 / 156 / 188
+of 2,233 rated rows differ in `before` at alpha 0.10 / 0.25 / 0.50, and
+134 of them belong to one low-tier player. The v22 interim revision
+retired the lift, and on schema 22 the alpha histories are identical to
+the canonical one row for row. So the three earlier sweeps measured the
+blend's side effect on the lift, and this one measures nothing. The
+verdict above stands because the rule says so; the next paragraph is
+what the rule was meant to ask.
+
+**Scoring the blend directly, reported anyway (not a rule evaluation).**
+Each row's pre-match rating replaced by `alpha * wins.before + (1 -
+alpha) * before`, every row has a `wins.before` since the 2026-11-08
+amendment, then the validator's own `metric_clean_win_accuracy`,
+`metric_rank_correlation` and `metric_calibration` on the canonical
+corpus (`_investigation/blend_direct_2026_12_07.py`). The ALPHA = 0 row
+reproduces the baseline exactly.
+
+| Alpha | Winner acc. | Log-loss | Spearman ρ | Calib. MAE |
+|-------|-------------|----------|-----------|-----------|
+| 0 | 58.4% (170/291) | 0.665837 | 0.4964 | 0.03222 |
+| 0.10 | 58.8% (171/291) | 0.667462 | 0.4959 | 0.02646 |
+| 0.25 | 58.1% (169/291) | 0.670109 | 0.4932 | 0.03577 |
+| 0.50 | 57.4% (167/291) | 0.675085 | 0.4780 | 0.07284 |
+
+Read against the five conditions, it would also hold: the best accuracy
+gain is one match at 0.10, and log-loss gets worse at every alpha. This
+is the first look at the blend itself, and it points the same way as
+the three sweeps before it.
+
+**Next trigger.** Unchanged: the next VTSR-T re-rate. Before then the
+operator should decide whether to amend the instrument so the sweep
+scores the published blend (the methodology argument is above and does
+not depend on these numbers). Until that amendment is written, a rerun
+of this sweep will report identical rows again. Results reach a fighting
+rating through the joint model under test
+(`critique/decisions/joint-skill-model.md`), not through ALPHA.
+
 ## Source files
 
 - `scripts/elo.py` (wins ladder + alpha_override)
@@ -398,5 +494,7 @@ numbers are not comparable with the sweeps recorded above.
 - `_investigation/smoke_alpha_override.py` (blend smoke, regenerable)
 - `_investigation/sweep_table2.py` (corrected-sweep table, regenerable)
 - `_investigation/sweep_table_2026_10_25.py` (single-axis rescore table + flips, regenerable)
+- `_investigation/sweep_table_2026_12_07.py` (schema-22 rescore table + flips, regenerable)
+- `_investigation/blend_direct_2026_12_07.py` (the blend scored directly, supplement, regenerable)
 - `scripts/study_wins_signal.py` (why win/loss carries little individual signal; `_validation/wins_signal.{md,json}`)
 - This memo
