@@ -28,6 +28,7 @@ vsr.bz/
 ├── beta/   ports/ record/      # How-tos: beta branches, port forwarding, recording stats
 ├── time/   discord/ youtube/   # Discord Time, Discord invite, YouTube gallery
 ├── f9/                         # F9bomber data audit (unlinked)
+├── join/                       # Steam join page for WatchBot links (unlinked)
 ├── css/
 │   ├── theme-system.css        # --kb-* variable foundation
 │   ├── themes.css              # Theme definitions (light + dark)
@@ -644,7 +645,7 @@ Deep link: `?match=<id>&tab=elo`.
 
 ### Who this browser follows
 
-A visitor can point this browser at one corpus player. The choice lives in `localStorage` key `vt.who.v1` (`status` `set` or `skipped`, `steam64` as a string, cached `name` / `slug` / `names`). It is not a sign-in. [`js/cursor-settings.js`](js/cursor-settings.js) assigns a `window.VTWho` stub (get, status, steam64, names, played, commanded) before `DOMContentLoaded`, then loads [`js/who.js`](js/who.js), which replaces the stub with the same methods and adds the picker, the gear row and the highlight stylesheet. Pages that personalize register a `vt-who-change` listener while they parse.
+A visitor can point this browser at one corpus player. The choice lives in `localStorage` key `vt.who.v1` (`status` `set` or `skipped`, `steam64` as a string, cached `name` / `slug` / `names`). It is not a sign-in. [`js/cursor-settings.js`](js/cursor-settings.js) assigns a `window.VTWho` stub (get, status, steam64, names, played, commanded) before `DOMContentLoaded`, then loads [`js/who.js`](js/who.js), which replaces the stub with the same methods and adds the picker, the gear row and the highlight stylesheet. Pages that personalize register a `vt-who-change` listener while they parse. `who.js` opens the picker by itself on a first visit, except in a frame or on a page whose `<html>` carries `data-vt-who-prompt="off"` (the join page, where visitors come from Discord to launch a game).
 
 VSR-T on these surfaces is a band and a verdict. VSR-C keeps its number. `played(entry)` matches `matches.json` `players` (display names) against the cached name list, so a rename whose old nick is in neither the slug map nor an alias source stays unmarked. `commanded(entry)` compares `team_leaders['1'|'2'].s64` to the stored Steam64. The choice never enters the query string. `?who=` is unrelated: it only rides along on the legacy `?match=all&tab=players` redirect.
 
@@ -3689,6 +3690,12 @@ Not in the pipeline cache key, picker-unaware.
 ### 16.13.2 Discord invite (`discord/`)
 
 Static landing page for the BZ2 Vet Strats server ("Chatzone II's Legacy"). It loads with its own title, description and Open Graph image (`data/og/player-card.png`), and nothing redirects. **Join Discord** is a same-tab link to `https://discord.gg/Zmq8N2x8WQ`, which opens `#matchmaking`. Not in the pipeline cache key, picker-unaware.
+
+### 16.13.3 Join page (`join/`)
+
+WatchBot's Join Game button links to `join/?args=<hex>`, because Discord buttons only take http(s) links and steam:// is not one of them. `<hex>` is the connect string that `BZ2API.buildSteamJoinUrl()` hex-encodes (`N,<name length>,<name>,<mods length>,<mods>,<NAT>,0,`), so the page never looks the lobby up. [`js/join.js`](js/join.js) accepts only even-length hex up to 1,000 characters that decodes to that shape, shows the lobby name and mods, and opens `BZ2API.STEAM_JOIN_BASE + <hex>` 300 ms after load. Phones skip that launch and get a note instead. **Open in Steam** repeats the link, because Chrome will not launch Steam a second time without a click, and a copy box holds the command for Win+R. Anything else shows "This join link is incomplete" with a link to `gw/`.
+
+The page is `noindex`, has no nav item and sets `data-vt-who-prompt="off"`. The bz2-watchbot webhook bot and the Discord WatchBot both link here.
 
 ### 16.14 Topnav canon
 
