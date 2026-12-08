@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default" data-mode="dark" data-vt-who-prompt="off" class="h-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join game — VSR</title>
+  <meta name="description" content="Opens a Battlezone: Combat Commander lobby in Steam from a WatchBot or Game Watch join link.">
+  <!-- Every join link carries its own lobby, so none of them belong in search results. -->
+  <meta name="robots" content="noindex">
+
+  <link rel="stylesheet" href="../vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/theme-system.css">
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/vtstats-theme.css">
+</head>
+<body class="d-flex flex-column h-100">
+
+  <nav class="navbar navbar-expand-md sticky-top border-bottom">
+    <div class="container-fluid px-3 px-md-4 gap-2">
+      <a class="navbar-brand fw-bold" href="../index.html" style="color: var(--kb-text-primary); text-decoration: none;">
+        <i class="bi bi-crosshair me-1" style="color: var(--kb-primary);"></i>VSR
+      </a>
+
+      <button class="vt-nav-icon-btn vt-navbar-toggler d-md-none ms-auto" type="button"
+              data-bs-toggle="collapse" data-bs-target="#topnav-collapse"
+              aria-controls="topnav-collapse" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <div class="collapse navbar-collapse flex-md-grow-0 ms-md-auto order-md-1" id="topnav-collapse">
+        <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 vt-nav-menu">
+          <a href="https://upload.vsr.bz/" class="vt-nav-icon-btn vt-nav-icon-btn--primary"
+             title="Upload your recorded sessions" aria-label="Upload">
+            <i class="bi bi-cloud-arrow-up me-1"></i><span class="vt-nav-upload-label">Upload</span>
+          </a>
+          <div class="dropdown vt-nav-dropdown">
+            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
+                    data-bs-auto-close="true" aria-label="Matches">
+              <i class="bi bi-grid-3x3-gap me-1"></i>Matches <i class="bi bi-chevron-down vt-nav-caret"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="../matches/">
+                <i class="bi bi-grid-3x3-gap me-2"></i>Browse matches
+              </a></li>
+              <li><a class="dropdown-item" href="../matches/?match=latest">
+                <i class="bi bi-clock-history me-2"></i>Most recent
+              </a></li>
+            </ul>
+          </div>
+          <div class="dropdown vt-nav-dropdown">
+            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
+                    data-bs-auto-close="true" aria-label="ODF">
+              <i class="bi bi-boxes me-1"></i>ODF <i class="bi bi-chevron-down vt-nav-caret"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="../odf/"><i class="bi bi-boxes me-2"></i>ODF Browser</a></li>
+              <li><a class="dropdown-item" href="../build/"><i class="bi bi-diagram-3 me-2"></i>Build Trees</a></li>
+              <li><a class="dropdown-item" href="../odf/guide/"><i class="bi bi-journal-text me-2"></i>ODF Guide</a></li>
+              <li><a class="dropdown-item" href="../weapons/"><i class="bi bi-crosshair2 me-2"></i>Weapons</a></li>
+            </ul>
+          </div>
+          <div class="dropdown vt-nav-dropdown">
+            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
+                    data-bs-auto-close="true" aria-label="Models">
+              <i class="bi bi-box me-1"></i>Models <i class="bi bi-chevron-down vt-nav-caret"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="../models/"><i class="bi bi-box me-2"></i>Game Models</a></li>
+              <li><a class="dropdown-item" href="../lego/"><i class="bi bi-bricks me-2"></i>LEGO</a></li>
+              <li><a class="dropdown-item" href="../explorer/"><i class="bi bi-joystick me-2"></i>Game Explorer</a></li>
+            </ul>
+          </div>
+          <a href="../map/" class="vt-nav-icon-btn"
+             title="Browse the VSR map catalog" aria-label="Maps">
+            <i class="bi bi-map me-1"></i>Maps
+          </a>
+          <div class="dropdown vt-nav-dropdown">
+            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
+                    data-bs-auto-close="true" aria-label="Players and ratings">
+              <i class="bi bi-people me-1"></i>Players <i class="bi bi-chevron-down vt-nav-caret"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="../player/"><i class="bi bi-people me-2"></i>Players</a></li>
+              <li><a class="dropdown-item" href="../elo/"><i class="bi bi-trophy me-2"></i>ELO</a></li>
+              <li><a class="dropdown-item" href="../meta/"><i class="bi bi-pie-chart me-2"></i>Meta</a></li>
+            </ul>
+          </div>
+          <div class="dropdown vt-nav-dropdown">
+            <button class="vt-nav-icon-btn vt-nav-icon-btn--tools" type="button"
+                    data-bs-toggle="dropdown" data-bs-auto-close="true"
+                    data-vt-tools-link data-vt-tools-live="0"
+                    title="Lobby tools and Discord timestamps"
+                    aria-label="Tools">
+              <i class="bi bi-controller me-1"></i>Tools <i class="bi bi-chevron-down vt-nav-caret"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="../tools/" data-vt-tools-item
+                     title="Lobby tools (player wheel, coinflip, map roll, team balonce, live session)">
+                <i class="bi bi-controller me-2"></i>Live Lobby
+              </a></li>
+              <li><a class="dropdown-item" href="../gw/">
+                <i class="bi bi-broadcast-pin me-2"></i>Game Watch
+              </a></li>
+              <li><a class="dropdown-item" href="../time/">
+                <i class="bi bi-clock me-2"></i>Discord Time
+              </a></li>
+              <li><a class="dropdown-item" href="../youtube/"><i class="bi bi-youtube me-2"></i>YouTube</a></li>
+              <li><a class="dropdown-item" href="../discord/"
+                     title="Join the BZ2 Vet Strats Discord">
+                <i class="bi bi-discord me-2"></i>Discord Invite
+              </a></li>
+              <li><a class="dropdown-item" href="../record/"
+                     title="How to record your own stats">
+                <i class="bi bi-record-circle me-2"></i>Record Stats
+              </a></li>
+              <li><a class="dropdown-item" href="../beta/"
+                     title="Switch to the devtest beta to join VSR games">
+                <i class="bi bi-steam me-2"></i>Beta Versions
+              </a></li>
+              <li><a class="dropdown-item" href="../ports/"
+                     title="Router setup for hosting games (Full Cone NAT)">
+                <i class="bi bi-router me-2"></i>Port Forwarding
+              </a></li>
+            </ul>
+          </div>
+          <div class="dropdown">
+            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside" title="Change theme" aria-label="Change theme">
+              <i class="bi bi-palette"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" data-theme-menu style="min-width: 260px;"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Join page. WatchBot's Join Game button links to ?args=<hex> because
+       Discord buttons cannot hold steam:// links. js/join.js checks the hex,
+       shows the lobby and hands the Steam command to Steam. -->
+  <main class="container flex-grow-1 d-flex align-items-center py-4 py-md-5">
+    <div class="row justify-content-center w-100">
+      <div class="col-12 col-md-8 col-lg-6">
+        <article class="card">
+          <div class="card-body p-4 p-md-5 text-center">
+
+            <div id="join-ready" hidden>
+              <p class="text-muted small text-uppercase mb-1">Joining</p>
+              <h1 class="h3 mb-1 text-break" id="join-name"></h1>
+              <p class="small text-muted mb-3" id="join-mods"></p>
+              <p class="mb-4" id="join-status">Your browser asks to open Steam. Allow it and BZ2 starts and joins the lobby.</p>
+              <a class="btn btn-primary w-100" id="join-open" href="#">
+                <i class="bi bi-steam me-2" aria-hidden="true"></i>Open in Steam
+              </a>
+              <div class="mt-4 text-start">
+                <label for="join-command" class="form-label small text-muted">Still nothing? Press Win+R, paste this and press Enter.</label>
+                <div class="input-group input-group-sm">
+                  <input id="join-command" class="form-control vt-mono" type="text" readonly spellcheck="false">
+                  <button class="btn btn-outline-secondary" id="join-copy" type="button">
+                    <i class="bi bi-clipboard me-1" aria-hidden="true"></i><span>Copy</span>
+                  </button>
+                </div>
+              </div>
+              <p class="small text-muted mt-3 mb-0">
+                Needs Steam and BZ2 on this computer. Wrong game version?
+                <a href="../beta/">Switch versions</a>.
+              </p>
+            </div>
+
+            <div id="join-error" hidden>
+              <h1 class="h3 mb-2">
+                <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>This join link is incomplete
+              </h1>
+              <p class="mb-4">It does not say which lobby to join. Find the game on Game Watch and join from there.</p>
+              <a class="btn btn-primary w-100" href="../gw/">
+                <i class="bi bi-broadcast-pin me-2" aria-hidden="true"></i>Open Game Watch
+              </a>
+            </div>
+
+            <noscript>
+              <p class="mb-0">This page needs JavaScript to open Steam. Find the game on <a href="../gw/">Game Watch</a> instead.</p>
+            </noscript>
+
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/bz2api.js"></script>
+  <script src="../js/join.js"></script>
+  <script src="../js/cursor-settings.js"></script>
+</body>
+</html>
