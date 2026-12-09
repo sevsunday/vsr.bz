@@ -323,6 +323,7 @@ async function boot() {
 
   say('Loading ' + shipOdf + '\u2026');
   let player = await spawnPlayer(lastSpawn);
+  palette.setTeam(team === 1 ? 2 : 1);
   if (!player && shipChoice.source === 'pref' && shipOdf !== SITE_SHIP) {
     writePref(PREF_SHIP, '');
     if (shipFinder) shipFinder.setDefault('');
@@ -768,6 +769,14 @@ async function boot() {
           rearm(current);
         }
         if (rig.consumePress('Ctrl+KeyB')) ejectUnit(current);
+        if (rig.consumePress('KeyT')) {
+          // frontal_target (bzinput_common.cfg): pin what is in front.
+          const o = new THREE.Vector3();
+          const d = new THREE.Vector3();
+          rig.aimRay(o, d);
+          const pinned = combat.pinFront(current, o, d);
+          note(pinned ? 'Target: ' + (pinned.name || pinned.odf) : 'Target cleared');
+        }
       }
       specialFire = updateSpecial(current, !!(driving && current.input && current.input.special));
       // Aim: the camera's centre ray (first unit or terrain hit) is where
@@ -844,9 +853,15 @@ async function boot() {
     }
     const ground = current ? world.probe(current.body.x, current.body.z, current.body.y).height : 0;
     const aimed = current ? combat.aimedUnit(current) : null;
+    const lock = current && current.alive ? combat.lockOf(current) : null;
+    const sim = current ? combat.hudOf(current.id) : null;
+    let lockAt = null;
+    if (lock && lock.unit) lockAt = projectToStage(combat.lockAnchor(lock.unit, new THREE.Vector3()));
     hud.update({
+      lockAt,
+      lockHint: lock ? (lock.hint || (sim && sim.markers && sim.markers.length ? sim.hint : '') || '') : '',
       player: current,
-      sim: current ? combat.hudOf(current.id) : null,
+      sim,
       groups: current ? current.ship.hardpointGroups() : [],
       units: units.living(),
       ground,

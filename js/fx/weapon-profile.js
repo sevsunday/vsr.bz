@@ -786,6 +786,10 @@ function buildProfile(entry, ordDb, db) {
         lockStages: Math.max(0, Math.round(num(prop(launcher, 'targetCount'), 0))),
         stageFrames: stageFramesOf(prop(launcher, 'targetReticle'), num(prop(launcher, 'targetCount'), 0)),
         loseAngle: num(prop(multi, 'loseAngle'), 1.5707),
+        // LauncherClass TeamFilter: which teams the lock may pick (guide
+        // 7594-7595: 0 all teams (default), 1 same team, 2 allies,
+        // 3 enemies, 4 not same team).
+        teamFilter: Math.round(num(prop(launcher, 'TeamFilter'), 0)),
         lockingSound: stemOf(prop(launcher, 'lockingSound')),
         lockedSound: stemOf(prop(launcher, 'lockedSound')),
         lockingReticle: String(prop(launcher, 'lockingReticle') || prop(targeting, 'lockingReticle') || '').trim().toLowerCase(),

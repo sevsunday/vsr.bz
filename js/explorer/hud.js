@@ -15,6 +15,7 @@
  */
 
 import { dataUrl } from './catalog.js';
+import { paintLockRings } from '../fx/lock-rings.js';
 
 const HULL_WARN = 0.5;        // HULLGAUGE state 1 (yellow) below this ratio
 const HULL_BAD = 0.25;        // state 2 (red) below this ratio
@@ -157,18 +158,23 @@ export function createHud(root, reticles, hudArt) {
   dead.hidden = true;
   const toastEl = el('p', 'vt-xp-chip vt-xp-chip-toast', '');
   toastEl.hidden = true;
+  // Lock rings at the locked unit's hp_com (the shared sim's lockMarkers)
+  // and the lock hint under the reticle.
+  const locks = el('div', 'vt-xp-locks');
+  const lockHint = el('p', 'vt-xp-lockhint', '');
+  lockHint.hidden = true;
   // The game's own bindings (bzinput_common.cfg, bzgame_keys.cfg); Q, B, V
   // and [ ] are explorer-only keys the game leaves free.
   const hint = el('p', 'vt-xp-hint',
     'Mouse steers \u00b7 W/S throttle \u00b7 A/D strafe \u00b7 E jump \u00b7 LMB fire \u00b7 RMB / wheel next weapon \u00b7 MMB special \u00b7 '
     + 'C deploy \u00b7 Shift+F1/F2/F3/F12 cockpit/forward/chase/free \u00b7 Shift+F4 cockpit model \u00b7 Shift+F10 satellite \u00b7 '
-    + '-/= zoom \u00b7 arrows orbit \u00b7 Ctrl+B eject \u00b7 Q add \u00b7 B build \u00b7 V enter \u00b7 [ ] volume \u00b7 M mute');
+    + '-/= zoom \u00b7 arrows orbit \u00b7 T target \u00b7 Ctrl+B eject \u00b7 P loadout \u00b7 Q add \u00b7 B build \u00b7 V enter \u00b7 [ ] volume \u00b7 M mute');
   const hintClose = el('button', 'vt-xp-hint-close', '\u00d7');
   hintClose.type = 'button';
   hintClose.setAttribute('aria-label', 'Dismiss');
   hintClose.addEventListener('click', () => { hint.hidden = true; });
   hint.append(hintClose);
-  hud.append(reticle, target, chip, dead, toastEl, hint);
+  hud.append(locks, reticle, lockHint, target, chip, dead, toastEl, hint);
 
   // ---- settings (gear, top right) -------------------------------------------
   const settingsBtn = el('button', 'vt-xp-settings-btn');
@@ -434,6 +440,15 @@ export function createHud(root, reticles, hudArt) {
     } else {
       reticle.style.left = '';
       reticle.style.top = '';
+    }
+    const lockAt = !sat && state.locked && !state.dead ? state.lockAt : null;
+    paintLockRings(locks, state.sim && state.sim.markers, lockAt ? lockAt.x : null, lockAt ? lockAt.y : null, 'vt-xp-lock-ring');
+    const lockText = sat || state.dead || !state.locked ? '' : (state.lockHint || '');
+    lockHint.hidden = !lockText;
+    if (lockText) {
+      lockHint.textContent = lockText;
+      lockHint.style.left = at ? at.x.toFixed(1) + 'px' : '';
+      lockHint.style.top = at ? (at.y + 40).toFixed(1) + 'px' : '';
     }
     satPanel.hidden = !sat;
     if (sat && state.satellite) {

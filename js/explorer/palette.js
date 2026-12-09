@@ -173,6 +173,13 @@ export function createPalette(root, catalog) {
     get isOpen() { return !panel.hidden; },
     close,
     get team() { return teamId; },
+    /** Default placement team: the player's opponent, so a fresh placement
+     * is a valid target for an enemies-only (TeamFilter 3) launcher. */
+    setTeam(id) {
+      teamId = id === 1 ? 1 : 2;
+      t1.classList.toggle('is-on', teamId === 1);
+      t2.classList.toggle('is-on', teamId === 2);
+    },
     get armed() { return armed; },
     clearArmed() {
       clearTimeout(armTimer);

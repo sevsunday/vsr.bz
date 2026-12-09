@@ -18,6 +18,28 @@ const AIM_ASSIST_RAD = 0.07;      // rad: a unit this close to the aim ray becom
 const AIM_ASSIST_MAX_M = 600;
 const AIM_RAY_FAR = 400;          // m down the reticle ray: the ghost a lobbed round is aimed along
 const UNIT_ONLY = new Set(['launcher', 'multilock', 'targeting', 'torpedo', 'missile']);
+// Weapons whose sim builds a LauncherClass lock from getTarget().
+const LOCKING = new Set(['launcher', 'multilock']);
+const TEAM_FILTER_WORDS = ['', 'same team only', 'allies only', 'enemies only', 'other teams only'];
+
+/** LauncherClass TeamFilter (guide 7594-7595). The explorer has no
+ * alliances, so allies are the same team; team 0 is neutral, never an
+ * enemy. */
+export function teamPasses(filter, mine, theirs) {
+  switch (filter | 0) {
+    case 1: return theirs === mine;
+    case 2: return theirs === mine;
+    case 3: return theirs !== mine && theirs !== 0;
+    case 4: return theirs !== mine;
+    default: return true;
+  }
+}
+
+/** The hint when the team filter rejects the unit under the reticle. */
+export function teamFilterHint(profile) {
+  const word = profile ? TEAM_FILTER_WORDS[profile.teamFilter | 0] : '';
+  return word ? (profile.name || 'This weapon') + ' locks ' + word : '';
+}
 const LOBBED = new Set(['mortar', 'popper', 'spray']);
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
@@ -96,9 +118,24 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     return pos;
   }
 
+  /** GameObjectClass image / heat / radar signatures (guide 1590-1597,
+   * default 1.0), read once per unit. */
+  function signaturesOf(u) {
+    if (u._signatures) return u._signatures;
+    const go = (u.data && u.data.GameObjectClass) || {};
+    const read = (key) => {
+      const raw = go[key] != null ? go[key] : go[key.charAt(0).toUpperCase() + key.slice(1)];
+      const n = Number(raw);
+      return raw == null || raw === '' || !Number.isFinite(n) ? 1 : n;
+    };
+    u._signatures = { image: read('imageSignature'), heat: read('heatSignature'), radar: read('radarSignature') };
+    return u._signatures;
+  }
+
   function targetDescr(u) {
     return {
       id: u.id,
+      signatures: signaturesOf(u),
       position: unitCenter(u, new THREE.Vector3()),
       radius: Math.max(1.2, (u.ship.radius || 3) * 0.55),
       kind: u.role === 'building' || u.role === 'turret' ? 'building' : 'vehicle',
@@ -151,10 +188,49 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     };
   }
 
+  /** The engine's per-frame lock pick (vtable +0x168, cited in the sim):
+   * a live unit the weapon's TeamFilter admits, inside lockRange and inside
+   * coneAngle of the muzzle; the smallest angle wins. A pinned target (T,
+   * frontal_target) the filter admits is kept instead. */
+  function lockPick(unit, prof) {
+    const muzzle = muzzlesOf(unit)[0];
+    if (!muzzle) return null;
+    const pinned = unit.pinned;
+    if (pinned && pinned.alive && pinned !== unit && teamPasses(prof.teamFilter, unit.team, pinned.team)) return pinned;
+    let best = null;
+    let bestAng = Infinity;
+    for (const u of roster()) {
+      if (!u.alive || u === unit || !u.ship || !u.ship.rig) continue;
+      if (!teamPasses(prof.teamFilter, unit.team, u.team)) continue;
+      unitCenter(u, _v).sub(muzzle.position);
+      const d = _v.length();
+      if (d < 1 || d > prof.lockRange) continue;
+      const ang = Math.acos(Math.max(-1, Math.min(1, _v.normalize().dot(muzzle.forward))));
+      if (ang <= prof.coneAngle && ang < bestAng) {
+        bestAng = ang;
+        best = u;
+      }
+    }
+    return best;
+  }
+
   function aimTargetFor(unit) {
     const aim = aims.get(unit.id);
     if (!aim) return null;
     const prof = profiles.get(stemOf(currentStem(unit)));
+    if (prof && LOCKING.has(prof.id)) {
+      // The pick, else the unit under the reticle when the filter admits it
+      // (the sim then reports range / cone), else the reticle's ground point.
+      const pick = lockPick(unit, prof);
+      aim.lock = pick;
+      aim.filtered = !pick && aim.unit && aim.unit.alive && !teamPasses(prof.teamFilter, unit.team, aim.unit.team)
+        ? aim.unit : null;
+      if (pick) return targetDescr(pick);
+      if (aim.unit && aim.unit.alive && !aim.filtered) return targetDescr(aim.unit);
+      return aim.point ? ghostAt(aim.point) : null;
+    }
+    aim.lock = null;
+    aim.filtered = null;
     // A player's lobbed round follows the reticle RAY, not the terrain hit,
     // so pointing at the sky lobs far and pointing at the ground drops short.
     if (unit.directLob && prof && LOBBED.has(prof.id) && aim.far) return ghostAt(aim.far);
@@ -176,12 +252,65 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
       const dir = point.clone().sub(origin);
       if (dir.lengthSq() > 1e-6) under = unitUnderAim(unit, origin, dir.normalize());
     }
-    aims.set(unit.id, { point: point ? point.clone() : null, unit: under, far });
+    // The lock pick is made in the sim step (aimTargetFor); keep the last
+    // one so the HUD reads it between steps.
+    const prev = aims.get(unit.id);
+    aims.set(unit.id, {
+      point: point ? point.clone() : null, unit: under, far,
+      lock: prev ? prev.lock : null, filtered: prev ? prev.filtered : null,
+    });
   }
 
   function aimedUnit(unit) {
     const aim = aims.get(unit.id);
+    if (unit.pinned && unit.pinned.alive) return unit.pinned;
+    if (aim && aim.lock && aim.lock.alive) return aim.lock;
     return aim && aim.unit && aim.unit.alive ? aim.unit : null;
+  }
+
+  /** Lock state for the HUD: the unit the active lock weapon is on (or
+   * building toward), and the team-filter hint when the reticle unit is
+   * rejected. */
+  function lockOf(unit) {
+    const aim = aims.get(unit.id);
+    const prof = profiles.get(stemOf(currentStem(unit)));
+    if (!aim || !prof || !LOCKING.has(prof.id)) return null;
+    const on = aim.lock && aim.lock.alive ? aim.lock
+      : (aim.unit && aim.unit.alive && !aim.filtered ? aim.unit : null);
+    return {
+      unit: on,
+      hint: !on && aim.filtered ? teamFilterHint(prof) : '',
+    };
+  }
+
+  /** The point a lock ring centres on: hp_com, else the hull centre. */
+  function lockAnchor(u, out) {
+    const com = u.ship && u.ship.worldPointOf('hp_com', out);
+    return com || unitCenter(u, out);
+  }
+
+  /** frontal_target (T): pin the unit nearest the view ray, any team; T
+   * again (or nothing in front) clears it. */
+  function pinFront(unit, origin, dir) {
+    if (unit.pinned) {
+      unit.pinned = null;
+      return null;
+    }
+    let best = null;
+    let bestAng = 0.35;
+    roster().forEach((u) => {
+      if (!u.alive || u === unit || !u.ship || !u.ship.rig) return;
+      unitCenter(u, _v).sub(origin);
+      const d = _v.length();
+      if (d < 1 || d > AIM_ASSIST_MAX_M) return;
+      const ang = Math.acos(Math.max(-1, Math.min(1, _v.normalize().dot(dir)))) - Math.atan2((u.ship.radius || 3) * 0.6, d);
+      if (ang < bestAng) {
+        bestAng = ang;
+        best = u;
+      }
+    });
+    unit.pinned = best;
+    return best;
   }
 
   function arm(unit) {
@@ -314,6 +443,9 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     arm,
     setSlot,
     stepSlot,
+    lockOf,
+    lockAnchor,
+    pinFront,
     shotsOf,
     setAim,
     fireLine,

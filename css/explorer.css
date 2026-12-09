@@ -724,3 +724,33 @@
   pointer-events: auto;
   cursor: pointer;
 }
+
+/* ---- lock rings and hint ------------------------------------------------- */
+
+.vt-xp-locks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.vt-xp-lock-ring {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.vt-xp-lockhint {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 40px);
+  margin: 0;
+  padding: 0.1rem 0.45rem;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--vt-xp-hud-text, var(--kb-text-primary));
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  white-space: nowrap;
+}

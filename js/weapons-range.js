@@ -16,6 +16,7 @@ import { createFxRuntime, SIM_GRAVITY } from './fx/odf-fx.js';
 import { createAudio } from './fx/odf-audio.js';
 import { createRangeSim } from './fx/weapon-sim.js';
 import { loadCockpitIndex, cockpitInfo, loadCockpitModel } from './fx/cockpit.js';
+import { paintLockRings } from './fx/lock-rings.js';
 import { buildProfile, profileAssets, shieldEffectFor, explosionEntry, stemOf } from './fx/weapon-profile.js';
 import {
     weaveWeapon, planWeave, priorityOrder, allInRangeAt, engagementReach, openingCentre,
@@ -1465,22 +1466,7 @@ function paintLockCircles(state) {
     }
     const x = (p.x + 1) / 2 * rect.width;
     const y = (1 - (p.y + 1) / 2) * rect.height;
-    while (box.children.length < markers.length) {
-        const el = document.createElement('div');
-        el.className = 'vt-wpn-range-lock-ring';
-        box.appendChild(el);
-    }
-    while (box.children.length > markers.length) box.lastChild.remove();
-    markers.forEach((m, i) => {
-        const el = box.children[i];
-        const d = Math.max(2, m.radius * 2);
-        el.style.left = x + 'px';
-        el.style.top = y + 'px';
-        el.style.width = d + 'px';
-        el.style.height = d + 'px';
-        el.style.borderColor = m.color;
-        el.style.opacity = String(m.alpha == null ? 1 : m.alpha);
-    });
+    paintLockRings(box, markers, x, y, 'vt-wpn-range-lock-ring');
 }
 
 function paintHud(state) {
