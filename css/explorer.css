@@ -254,13 +254,27 @@
   pointer-events: none;
 }
 
+/* GamePrefs.ini: cockpit radar 260 x 140 at XDiff 35, YDiff 0 (bottom);
+ * map radar 128 x 128 at XDiff 30, YDiff -10. js/explorer/radar.js. */
 .vt-xp-radar {
   position: absolute;
-  left: calc(8px * var(--vt-xp-scale));
-  bottom: calc(8px * var(--vt-xp-scale));
+  left: calc(35px * var(--vt-xp-scale));
+  bottom: 0;
   width: calc(260px * var(--vt-xp-scale));
   height: calc(140px * var(--vt-xp-scale));
 }
+
+.vt-xp-mapradar {
+  position: absolute;
+  left: calc(30px * var(--vt-xp-scale));
+  bottom: calc(10px * var(--vt-xp-scale));
+  width: calc(128px * var(--vt-xp-scale));
+  height: calc(128px * var(--vt-xp-scale));
+  image-rendering: auto;
+}
+
+.vt-xp-radar[hidden],
+.vt-xp-mapradar[hidden] { display: none; }
 
 /* Right of it: 5 units, the pill column's width (css/game-hud.css), 5 more.
  * The gauge grows leftward and stays clear of the weapon pills. */

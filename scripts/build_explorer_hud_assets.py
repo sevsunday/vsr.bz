@@ -207,6 +207,32 @@ def vendor_sounds(bz2r: Path, workshop: Path) -> tuple[int, int, list[str], dict
     return copied, present, missing, rates
 
 
+def bake_radar_dish(bz2r: Path, dest: Path) -> bool:
+    """The 3D cockpit radar's dish mesh (rdata "ihrad00.xsi", baked at
+    Play_CockpitRadarXSIScale 0.75 as bakedm/ihrad00_0.75.msh) to GLB, with
+    the object-render converter (Z negated for glTF). Its texture is
+    ihrad00.dds, vendored as radar.png."""
+    src = bz2r / "bz2r_res" / "bakedm" / "ihrad00_0.75.msh"
+    if not src.is_file():
+        return False
+    sys.path.insert(0, str(SCRIPTS.parent / "_map-analysis" / "scripts"))
+    import convert_msh as cm  # noqa: E402
+    from msh_parser import parse_msh  # noqa: E402
+    # The converter caches the diffuse into the model corpus' texture
+    # folders; the dish uses radar.png, so drop copies this call created.
+    strays = [cm.PROJECT_ROOT / "data" / "models" / "textures" / sub / f"ihrad00{ext}"
+              for sub, ext in (("hq", ".dds"), ("perf", ".png"))]
+    new = [f for f in strays if not f.exists()]
+    roots = cm.resolve_roots(None)
+    cm._worker_init(cm.build_file_index(roots, "dds"), cm.build_file_index(roots, "material"), {}, {},
+                    {"handedness": True, "force": False, "verbose": False})
+    gb, _prims, *_rest = cm._build_groups(parse_msh(src)[0], src.parent, True)
+    dest.write_bytes(gb.to_bytes(node_name="ihrad00"))
+    for f in new:
+        f.unlink(missing_ok=True)
+    return True
+
+
 def main() -> None:
     bz2r = DEFAULT_BZ2R
     hud = bz2r / "bz2r_res" / "baked" / "HUD"
@@ -219,6 +245,8 @@ def main() -> None:
         files["gauge"] = "gauge.png"
     if save_dds(hud / "ihrad00.dds", OUT / "radar.png"):
         files["radar"] = "radar.png"
+    if bake_radar_dish(bz2r, OUT / "ihrad00.glb"):
+        files["radarDish"] = "ihrad00.glb"
     # Engine flame art (guide defaults flameSpriteName = splash.0, flame
     # streak texture trail.tga which the FX build already vendors).
     fx_tex = bz2r / "bz2r_res" / "baked" / "Effects" / "Textures"

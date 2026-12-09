@@ -21,6 +21,7 @@ import { createEconomy } from './economy.js';
 import { createCommands, deployRule } from './commands.js';
 import { createBuildFx } from './build-fx.js';
 import { createConsole } from './console.js';
+import { createRadar } from './radar.js';
 import { createLooseScrap } from './loose-scrap.js';
 import { createScrapGauge } from './scrap-gauge.js';
 import { profileFrom, bodyVelocity } from './physics.js';
@@ -318,6 +319,8 @@ async function boot() {
     },
   });
   const scrapGauge = createScrapGauge(hud.el);
+  // Cockpit and map radars, R toggles (radar_mode, bzinput_common.cfg).
+  const radar = createRadar(hud.el, world);
   economy.onStartBase(async () => {
     const why = await commands.startBase();
     hud.toast(why || 'Recycler is on the field: ` or 1 selects it, then 2 deploys');
@@ -934,6 +937,7 @@ async function boot() {
   // Debug handle for headless checks (read-only use).
   window.__xp = {
     console: devConsole,
+    radar,
     commands,
     buildFx,
     looseScrap,
@@ -1055,6 +1059,8 @@ async function boot() {
         // center_player / center_recycler (bzinput_common.cfg)
         if (rig.consumePress('KeyC')) focusPlayer();
         if (rig.consumePress('KeyR')) focusBase();
+      } else if (rig.consumePress('KeyR')) {
+        hud.toast(radar.toggle() === 'map' ? 'Map radar' : 'Cockpit radar');
       }
       if (rig.consumePress('BracketLeft')) setVolume(volume - VOLUME_STEP);
       if (rig.consumePress('BracketRight')) setVolume(volume + VOLUME_STEP);
@@ -1239,6 +1245,13 @@ async function boot() {
       placing: !!palette.armed && !drawerOpen,
       radarRange: radarM,
       db,
+    });
+    radar.update({
+      player: current && current.alive ? current : null,
+      units: units.living(),
+      range: radarM,                      // 0 -> rangeScan default 200 in radar.js
+      full: devConsole.is('radar'),
+      hidden: hud.hidden,
     });
     if (current) {
       const info = economy.census(current.team);

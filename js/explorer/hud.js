@@ -1,7 +1,6 @@
 /* Cockpit overlay laid out like the game's bzgame_*.cfg panels.
  *
- * Bottom-left: the 260 x 140 radar dish (Play_CockpitRadarWidth/Height),
- * heading-up, compass letters on the rim, player diamond at centre.
+ * Bottom-left: the radars (js/explorer/radar.js).
  * Bottom-right: StatusPanel (138 px in from the edge; the game's box is
  * 90 x 90, ours is GAUGE_W x GAUGE_H): the left half of a wide oval,
  * segmented, open to the right. Hull on the top half (HULLGAUGE green /
@@ -19,8 +18,6 @@ import { paintLockRings } from '../fx/lock-rings.js';
 
 const HULL_WARN = 0.5;        // HULLGAUGE state 1 (yellow) below this ratio
 const HULL_BAD = 0.25;        // state 2 (red) below this ratio
-const RADAR_W = 260;
-const RADAR_H = 140;
 export const RADAR_DEFAULT_RANGE = 300;   // CraftClass.rangeScan when the ODF has none
 const HP_ICONS = { GUN: 'gun', CANN: 'cannon', MORT: 'mortar', ROCK: 'rocket', SPEC: 'special', SHIE: 'shield', HAND: 'hand', PACK: 'pack' };
 const SLOT_WORDS = { GUN: 'Gun', CANN: 'Cannon', MORT: 'Mortar', ROCK: 'Rocket', SPEC: 'Special', SHIE: 'Shield', HAND: 'Hand', PACK: 'Pack' };
@@ -61,9 +58,9 @@ const HINT_GROUPS = [
   ['Fire', [['LMB', 'fire'], ['RMB Wheel', 'next weapon'], ['MMB', 'special']]],
   ['Command', [['`', 'menu'], ['1-0', 'pick'], ['Tab', 'back', 'menu'], ['Space', 'act', 'menu'], ['Esc', 'close', 'menu']]],
   ['View', [['Shift+F1', 'cockpit'], ['Shift+F2', 'forward'], ['Shift+F3', 'chase'], ['Shift+F12', 'free'],
-    ['Shift+F4', 'cockpit model'], ['Shift+F10', 'satellite'], ['- =', 'zoom'], ['Arrows', 'orbit'], ['T', 'target']]],
+    ['Shift+F4', 'cockpit model'], ['Shift+F10', 'satellite'], ['- =', 'zoom'], ['Arrows', 'orbit'], ['T', 'target'], ['R', 'radar']]],
   ['Tools', [['Ctrl+B', 'eject'], ['V', 'enter'], ['P', 'loadout'], ['Q', 'add'], ['G', 'again'], ['B', 'build'],
-    ['L', 'lights'], ['[ ]', 'volume'], ['M', 'mute']]],
+    ['L', 'lights'], ['[ ]', 'volume'], ['M', 'mute'], ['Ctrl+`', 'console']]],
 ];
 
 function el(tag, className, text) {
@@ -158,14 +155,7 @@ export function createHud(root, reticles, hudArt) {
   root.append(hud);
   applyGamePalette(hud);
 
-  // ---- radar ---------------------------------------------------------------
-  const radar = document.createElement('canvas');
-  radar.className = 'vt-xp-radar';
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  radar.width = RADAR_W * dpr;
-  radar.height = RADAR_H * dpr;
-  hud.append(radar);
-  const rctx = radar.getContext('2d');
+  // ---- radar: js/explorer/radar.js draws both radars into this element.
 
   // ---- status "C" gauge + weapon panel ---------------------------------------
   const gauge = createStatusGauge();
@@ -403,116 +393,6 @@ export function createHud(root, reticles, hudArt) {
     });
   }
 
-  // Radar colours come from the theme / game palette custom properties;
-  // getComputedStyle forces a style pass, so they are re-read at most once
-  // a second (a theme switch shows within that).
-  let radarColours = null;
-  let radarColoursAt = -Infinity;
-  function radarPalette() {
-    const now = performance.now();
-    if (radarColours && now - radarColoursAt < 1000) return radarColours;
-    radarColoursAt = now;
-    const style = getComputedStyle(hud);
-    const pick = (a, b) => style.getPropertyValue(a).trim() || style.getPropertyValue(b).trim();
-    radarColours = {
-      dish: pick('--vt-xp-radar', '--kb-primary'),
-      textCol: pick('--vt-xp-hud-text', '--kb-text-primary'),
-      friend: pick('--vt-xp-hull-ok', '--kb-success'),
-      foe: pick('--vt-xp-hull-bad', '--kb-danger'),
-      warn: pick('--vt-xp-hull-warn', '--kb-warning'),
-    };
-    return radarColours;
-  }
-
-  function paintRadar(state) {
-    const player = state.player;
-    const w = RADAR_W;
-    const h = RADAR_H;
-    const { dish, textCol, friend, foe, warn } = radarPalette();
-    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    rctx.clearRect(0, 0, w, h);
-    const cx = w / 2;
-    const cy = h / 2 + 4;
-    const rx = w / 2 - 6;
-    const ry = h / 2 - 10;
-
-    // Dish: translucent blue ellipse with a perspective grid.
-    rctx.save();
-    rctx.beginPath();
-    rctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-    rctx.fillStyle = dish;
-    rctx.globalAlpha = 0.28;
-    rctx.fill();
-    rctx.globalAlpha = 0.85;
-    rctx.lineWidth = 1;
-    rctx.strokeStyle = dish;
-    rctx.stroke();
-    rctx.globalAlpha = 0.45;
-    for (let i = 1; i <= 3; i++) {
-      rctx.beginPath();
-      rctx.ellipse(cx, cy, (rx * i) / 4, (ry * i) / 4, 0, 0, Math.PI * 2);
-      rctx.stroke();
-    }
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      rctx.beginPath();
-      rctx.moveTo(cx, cy);
-      rctx.lineTo(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
-      rctx.stroke();
-    }
-    rctx.restore();
-    if (!player) return;
-
-    // Heading-up: raw +X (east) is yaw 0; north is +Z. The dish rotates so
-    // the hull's nose is at the top.
-    const yaw = player.body.yaw || 0;
-    const range = state.radarRange || RADAR_DEFAULT_RANGE;
-    const toDish = (dx, dz) => {
-      const fwd = dx * Math.cos(yaw) + dz * Math.sin(yaw);      // along the nose
-      const left = -dx * Math.sin(yaw) + dz * Math.cos(yaw);    // toward raw +Z side (left)
-      return { x: cx - (left / range) * rx, y: cy - (fwd / range) * ry };
-    };
-
-    // Compass letters on the rim. World bearings: E = +X, N = +Z.
-    rctx.save();
-    rctx.font = 'bold 13px var(--vt-font-system, system-ui, sans-serif)';
-    rctx.textAlign = 'center';
-    rctx.textBaseline = 'middle';
-    [['N', 0, 1], ['E', 1, 0], ['S', 0, -1], ['W', -1, 0]].forEach(([letter, dx, dz]) => {
-      const p = toDish(dx * range * 0.86, dz * range * 0.86);
-      rctx.fillStyle = letter === 'N' ? warn : textCol;
-      rctx.fillText(letter, p.x, p.y);
-    });
-    rctx.restore();
-
-    // Units.
-    (state.units || []).forEach((u) => {
-      if (!u.alive || u === player) return;
-      const dx = u.body.x - player.body.x;
-      const dz = u.body.z - player.body.z;
-      if (Math.hypot(dx, dz) > range) return;
-      const p = toDish(dx, dz);
-      rctx.fillStyle = u.team === player.team ? friend : foe;
-      const s = u.role === 'building' || u.role === 'turret' ? 5 : 4;
-      if (u.role === 'building' || u.role === 'turret') rctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
-      else {
-        rctx.beginPath();
-        rctx.arc(p.x, p.y, s / 2, 0, Math.PI * 2);
-        rctx.fill();
-      }
-    });
-
-    // Player diamond.
-    rctx.fillStyle = textCol;
-    rctx.beginPath();
-    rctx.moveTo(cx, cy - 6);
-    rctx.lineTo(cx + 4, cy);
-    rctx.lineTo(cx, cy + 6);
-    rctx.lineTo(cx - 4, cy);
-    rctx.closePath();
-    rctx.fill();
-  }
-
   /** Short-lived centre notice (volume, quick add). */
   function toast(text, ms) {
     toastEl.textContent = text;
@@ -525,7 +405,6 @@ export function createHud(root, reticles, hudArt) {
     const player = state.player;
     paintGauge(player, state.sim);
     paintWeapons(state);
-    paintRadar(state);
 
     const src = reticleSrc(state.sim && state.sim.reticleFrame);
     if (src && src !== lastFrame) {
