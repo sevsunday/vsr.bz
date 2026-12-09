@@ -273,7 +273,7 @@ export function createCommands(opts) {
         const go = found.data.GameObjectClass || {};
         return {
           stem, found, name: unitNameOf(found),
-          cost: numOf(go, 'scrapCost', 0), time: numOf(go, 'buildTime', 10),
+          cost: economy.priceOf(u.team, numOf(go, 'scrapCost', 0)), time: numOf(go, 'buildTime', 10),
           missing: haveRequired(found.data),
         };
       })
@@ -1063,7 +1063,7 @@ export function createCommands(opts) {
       const go = up.data.GameObjectClass || {};
       const missing = haveRequired(up.data);
       if (missing) { note(missing); return true; }
-      const cost = numOf(go, 'scrapCost', 0);
+      const cost = economy.priceOf(u.team, numOf(go, 'scrapCost', 0));
       if (!economy.spend(u.team, cost)) {
         note('Not enough scrap');
         return true;
@@ -1080,14 +1080,15 @@ export function createCommands(opts) {
         note(chk.reason || 'Cannot build there');
         return true;
       }
-      if (!economy.spend(u.team, pending.cost)) {
+      const paid = economy.priceOf(u.team, pending.cost);
+      if (!economy.spend(u.team, paid)) {
         note('Not enough scrap');
         return true;
       }
       stop(u);
       give(u, {
         kind: 'build', label: 'To site', stage: 'travel', stem: pending.stem, name: pending.name,
-        cost: pending.cost, time: Math.max(0.5, pending.time), x: point.x, z: point.z, yaw: siteYaw, radius: pending.radius,
+        cost: paid, time: Math.max(0.5, pending.time), x: point.x, z: point.z, yaw: siteYaw, radius: pending.radius,
       });
       level = 'commands';
       pending = null;

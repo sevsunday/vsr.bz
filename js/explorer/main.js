@@ -20,6 +20,7 @@ import { createShipLights } from './ship-lights.js';
 import { createEconomy } from './economy.js';
 import { createCommands, deployRule } from './commands.js';
 import { createBuildFx } from './build-fx.js';
+import { createConsole } from './console.js';
 import { createLooseScrap } from './loose-scrap.js';
 import { createScrapGauge } from './scrap-gauge.js';
 import { profileFrom, bodyVelocity } from './physics.js';
@@ -277,6 +278,18 @@ async function boot() {
     worldGroup: world.worldGroup, world, catalog, db, fx: combat.fx, audio: combat.audio, teamHex: TEAM_HEX,
   });
   const looseScrap = createLooseScrap({ world, catalog, db });
+  // The game's console (Ctrl+`) and its cheats (cheats.js). They apply to
+  // the player: bzfree to the player's team, bzbody / bztnt to the hull
+  // being driven, bzradar to both radars.
+  const devConsole = createConsole(stage, {
+    onOpen: () => rig.releaseLock(),
+    play: (stem) => combat.audio.play(stem, { loop: false }),
+    onChange: (state) => {
+      const me = units.player();
+      const t = me ? me.team : team;
+      [1, 2].forEach((side) => economy.setFree(side, !!state.free && side === t));
+    },
+  });
   const commands = createCommands({
     buildFx,
     looseScrap,
@@ -920,6 +933,7 @@ async function boot() {
   say(world.mapData.name || mapStem);
   // Debug handle for headless checks (read-only use).
   window.__xp = {
+    console: devConsole,
     commands,
     buildFx,
     looseScrap,
@@ -1109,6 +1123,10 @@ async function boot() {
     // Fire set: the player while locked, turrets with a ready bearing.
     const firing = new Set();
     if (driving && current.input && (current.input.fire || specialFire) && !current.empty && !palette.armed && !commands.waiting) firing.add(current.id);
+    // Console cheats on the hull being driven.
+    const godBody = devConsole.is('body');
+    for (const u of units.living()) u.noDamage = godBody && u === current;
+    if (current && current.alive && devConsole.is('tnt')) combat.giveAmmo(current, 1e6);
     units.update(dt, current);
     commands.update(dt);
     buildFx.update(dt, world.camera);

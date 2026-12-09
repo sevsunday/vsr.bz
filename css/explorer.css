@@ -1020,3 +1020,124 @@
 .vt-xp-cmd-row.is-off { opacity: 0.45; }
 .vt-xp-cmd-meta { margin-left: auto; opacity: 0.75; }
 .vt-xp-cmd-foot { margin-top: 0.3rem; opacity: 0.7; font-size: 0.72rem; }
+
+/* ---- console (Ctrl+`), cheat tags, bzwinner ------------------------------ */
+.vt-xp-console {
+  position: absolute;
+  left: 0.75rem;
+  top: 3rem;
+  z-index: 30;
+  width: min(36rem, 70%);
+  padding: 0.35rem 0.5rem;
+  font-family: var(--vt-font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  color: var(--kb-text-primary);
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-border-subtle);
+  pointer-events: auto;
+}
+
+.vt-xp-console[hidden] { display: none; }
+
+.vt-xp-console-msg {
+  color: var(--kb-text-muted);
+  white-space: pre-wrap;
+}
+
+.vt-xp-console-msg.is-bad { color: var(--kb-danger); }
+
+.vt-xp-console-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.vt-xp-console-prompt { color: var(--kb-primary); }
+
+.vt-xp-console-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.15rem 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.vt-xp-console-input:focus-visible {
+  outline: 1px solid var(--kb-primary);
+  outline-offset: 2px;
+}
+
+/* Cheats on: tiny text tags at the top right, left of the settings button. */
+.vt-xp-cheats {
+  position: absolute;
+  top: 0.95rem;
+  right: 3.4rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+
+.vt-xp-cheats[hidden] { display: none; }
+
+.vt-xp-cheat {
+  padding: 0 0.3rem;
+  font-family: var(--vt-font-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--kb-warning);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: var(--kb-bg-card);
+}
+
+.vt-xp-win {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.55);
+  pointer-events: auto;
+}
+
+.vt-xp-win-card {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  padding: 1.4rem 1.8rem;
+  color: var(--kb-text-primary);
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-border-subtle);
+  border-radius: 6px;
+}
+
+.vt-xp-win-title {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.vt-xp-win-prize {
+  font-weight: 600;
+  color: var(--kb-primary);
+}
+
+.vt-xp-win-close {
+  padding: 0.3rem 0.9rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--kb-border-subtle);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.vt-xp-win-prize:focus-visible,
+.vt-xp-win-close:focus-visible {
+  outline: 2px solid var(--kb-primary);
+  outline-offset: 2px;
+}

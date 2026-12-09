@@ -70,6 +70,9 @@ ICON_STEMS = ("ivtank", "ivscout", "ibrecy", "ibgtow", "ivscav")
 WIRE_BUCKETS = ("Vehicle", "Building", "Pilot", "Powerup")
 # Satellite view on / off (guide CommBunkerClass DoBettyOn / DoBettyOff).
 EVENT_SOUND_KEYS = ("EVENT_SOUND_10", "EVENT_SOUND_15")
+# Console cheat voice clips: on (1) / off (0) per cheat word. The engine's
+# table at .rdata bzfree1.wav .. bzedit0.wav (toggle at 0x497038).
+CHEAT_SOUNDS = tuple(f"bz{w}{n}" for w in ("free", "tnt", "body", "radar") for n in (1, 0))
 EVENT_RE = re.compile(r'^\s*(EVENT_SOUND_\d+)\s*=\s*"([^"]+)"', re.MULTILINE)
 
 
@@ -176,7 +179,7 @@ def vendor_sounds(bz2r: Path, workshop: Path) -> tuple[int, int, list[str], dict
     THRUST_PITCH_BASE 11025 Hz, so an 8000 Hz clip (evtanken) is pitched up;
     the page needs the native rate to reproduce that.
     """
-    stems = sorted(set(ship_sound_stems()) | set(event_sound_stems(bz2r)) | set(DEFAULT_SOUNDS))
+    stems = sorted(set(ship_sound_stems()) | set(event_sound_stems(bz2r)) | set(DEFAULT_SOUNDS) | set(CHEAT_SOUNDS))
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     wanted = [s for s in stems if not (AUDIO_DIR / f"{s}.wav").exists()]
     present = len(stems) - len(wanted)

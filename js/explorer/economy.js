@@ -52,6 +52,9 @@ function bandRate(scrap, pools, upgrades) {
 }
 
 export function createEconomy(root, catalog, units) {
+  // Teams whose builds cost nothing (console cheat bzfree, cheats.js).
+  const freeTeams = new Set();
+  const priceOf = (team, cost) => (freeTeams.has(team) ? 0 : cost);
   const teams = {
     1: { scrap: 0, orders: [] },
     2: { scrap: 0, orders: [] },
@@ -153,7 +156,7 @@ export function createEconomy(root, catalog, units) {
       const found = odfEntry(catalog.db, item.stem);
       if (!found) return;
       const go = found.data.GameObjectClass || {};
-      const cost = numOf(go, 'scrapCost', 0);
+      const cost = priceOf(team, numOf(go, 'scrapCost', 0));
       const time = numOf(go, 'buildTime', 5);
       const missing = requirementMet(team, found.data);
       const btn = el('button', 'vt-xp-card', '');
@@ -250,7 +253,7 @@ export function createEconomy(root, catalog, units) {
           stem: item.stem,
           found,
           name: unitNameOf(found),
-          cost: numOf(go, 'scrapCost', 0),
+          cost: priceOf(unit.team, numOf(go, 'scrapCost', 0)),
           time: numOf(go, 'buildTime', 5),
           missing: requirementMet(unit.team, found.data),
         };
@@ -275,9 +278,18 @@ export function createEconomy(root, catalog, units) {
     },
     /** Take `cost` scrap now (a constructor's site); false if short. */
     spend(team, cost) {
-      if (!teams[team] || teams[team].scrap < cost) return false;
-      teams[team].scrap -= cost;
+      const price = priceOf(team, cost);
+      if (!teams[team] || teams[team].scrap < price) return false;
+      teams[team].scrap -= price;
       return true;
+    },
+    /** Scrap a build of `cost` takes from `team` now (0 under bzfree). */
+    priceOf,
+    /** Console cheat bzfree for `team`. */
+    setFree(team, on) {
+      if (on) freeTeams.add(team);
+      else freeTeams.delete(team);
+      paint();
     },
     refund(team, amount) {
       if (teams[team]) teams[team].scrap += amount;

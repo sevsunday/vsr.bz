@@ -197,6 +197,8 @@ export function createUnits(world, catalog, loadout) {
 
   function damage(unit, amount, info) {
     if (!unit || !unit.alive || amount <= 0) return;
+    // Console cheat bzbody: the driven hull takes no hull damage.
+    if (unit.noDamage) return;
     if (info && info.snipe && unit.canSnipe && !unit.empty && onEject) {
       onEject(unit);
       return;
