@@ -393,14 +393,32 @@ def search_roots(bz2r: Path, workshop: Path) -> list[Path]:
     return roots
 
 
+# The install keeps one copy of every voice clip per language under
+# bz2r_loc/bz2r_<lang>. Only the English folder is read; otherwise the
+# alphabetically first (German) copy would win.
+LOC_DIR = "bz2r_loc"
+LOC_KEEP = "bz2r_en"
+
+
+def _foreign_loc(path: Path) -> bool:
+    parts = [p.lower() for p in path.parts]
+    if LOC_DIR not in parts:
+        return False
+    i = parts.index(LOC_DIR)
+    return i + 1 < len(parts) and parts[i + 1] != LOC_KEEP
+
+
 def index_files(roots: list[Path], exts: set[str]) -> dict[str, Path]:
-    """stem -> the first path across `roots` (first wins)."""
+    """stem -> the first path across `roots` (first wins). Localized
+    folders other than English are skipped."""
     out = {}
     for root in roots:
         if not root.is_dir():
             continue
         for f in root.rglob("*"):
             if not f.is_file():
+                continue
+            if _foreign_loc(f):
                 continue
             if f.suffix.lower() not in exts:
                 continue
