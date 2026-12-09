@@ -11,11 +11,11 @@
  * button opens the page's weapon drawer on that hardpoint group.
  */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ObjectViewer } from './models-viewer.js';
 import { createFxRuntime, SIM_GRAVITY } from './fx/odf-fx.js';
 import { createAudio } from './fx/odf-audio.js';
 import { createRangeSim } from './fx/weapon-sim.js';
+import { loadCockpitIndex, cockpitInfo, loadCockpitModel } from './fx/cockpit.js';
 import { buildProfile, profileAssets, shieldEffectFor, explosionEntry, stemOf } from './fx/weapon-profile.js';
 import {
     weaveWeapon, planWeave, priorityOrder, allInRangeAt, engagementReach, openingCentre,
@@ -27,7 +27,6 @@ const GEOM = '../data/models/geometry/';
 const MODELS_INDEX = '../data/models/index.json';
 const RETICLE = '../data/ui/reticles/';
 const HUD_ICONS = '../data/ui/hud/';
-const COCKPIT = '../data/models/cockpits/';
 const ORBIT_RATE = 0.16;          // rad/s, the hover-around-the-ship view
 const RESPAWN_SEC = 2.5;
 const VOLUME_KEY = 'vt.wpn.range.volume';   // localStorage, 0..100; missing = 100
@@ -40,7 +39,6 @@ const HULL_TURN_FALLBACK = 1.5;   // rad/s when the models index has no drive.om
 const HULL_PITCH_MIN = -25 * Math.PI / 180;   // nose-down limit for hull-fixed guns
 const HULL_PITCH_MAX = 45 * Math.PI / 180;    // nose-up limit
 const NO_PARTS = { turretNodes: [], pitchNodes: [], recoilNodes: [], head: null };
-const _gltf = new GLTFLoader();
 const _v = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 
@@ -1401,39 +1399,16 @@ async function loadCockpit(shooterStem) {
         viewer.camera.remove(cockpit);
         cockpit = null;
     }
-    const info = cockpitIndex && cockpitIndex.models && cockpitIndex.models[shooterStem];
+    const info = cockpitInfo(cockpitIndex, shooterStem);
     if (!info) return;
-    try {
-        const gltf = await _gltf.loadAsync(COCKPIT + info.file);
-        const root = gltf.scene;
-        const mats = [];
-        root.traverse((o) => {
-            if (!o.isMesh || !o.material) return;
-            o.castShadow = false;
-            o.receiveShadow = false;
-            o.frustumCulled = false;
-            mats.push(o.material);
-        });
-        await Promise.all(mats.map(async (mat) => {
-            if (!mat.name) return;
-            const tex = await viewer._loadTexture('perf', mat.name);
-            if (tex) {
-                mat.map = tex;
-                mat.color = new THREE.Color(0xffffff);
-                mat.needsUpdate = true;
-            }
-        }));
-        // The cockpit mesh is authored around the pilot's eye (the ivtank
-        // glass sits ~1.1 m ahead of its origin), so it parents to the camera
-        // at the origin; only cockpitScale applies.
-        root.scale.setScalar(info.scale || 1);
-        root.visible = showCockpit && cameraMode === 'fp';
-        cockpit = root;
-        viewer.camera.add(cockpit);
-        if (!viewer.camera.parent) viewer.scene.add(viewer.camera);
-    } catch (err) {
-        cockpit = null;
-    }
+    // Shared loader (js/fx/cockpit.js): parented to the camera at the
+    // origin, only cockpitScale applies; textures from the viewer's cache.
+    const root = await loadCockpitModel(info, (name) => viewer._loadTexture('perf', name));
+    if (!root) return;
+    root.visible = showCockpit && cameraMode === 'fp';
+    cockpit = root;
+    viewer.camera.add(cockpit);
+    if (!viewer.camera.parent) viewer.scene.add(viewer.camera);
 }
 
 /* ---- HUD --------------------------------------------------------------- */
@@ -1750,7 +1725,7 @@ export async function mount(container, shared) {
         (shared && shared.db) ? Promise.resolve(shared.db) : fetch('../data/odf.min.json').then((r) => r.json()),
         fetch('../data/fx/index.json').then((r) => r.json()).catch(() => null),
         fetch(RETICLE + 'index.json').then((r) => r.json()).catch(() => null),
-        fetch(COCKPIT + 'index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        loadCockpitIndex(),
     ]);
     modelsByStem = modelsByStem || fetch(MODELS_INDEX)
         .then((r) => (r.ok ? r.json() : null))
@@ -2159,7 +2134,7 @@ async function doSync(snap) {
             }
         }
         const cockpitLabel = rootEl.querySelector('[data-range-cockpit-label]');
-        if (cockpitLabel) cockpitLabel.hidden = !(cockpitIndex && cockpitIndex.models && cockpitIndex.models[snap.shooterThumb]);
+        if (cockpitLabel) cockpitLabel.hidden = !(cockpitInfo(cockpitIndex, snap.shooterThumb));
         if (deathXpl) scheduleWarm(profileAssets(null, db, [deathXpl]), epoch, 'death:' + deathXpl);
         if (shieldDef && shieldDef.texture) scheduleWarm({ textures: [shieldDef.texture] }, epoch, 'shield:' + shieldDef.texture);
         applyWeapons(!shooterChanged);

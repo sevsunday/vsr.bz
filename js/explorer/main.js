@@ -99,6 +99,12 @@ const VOLUME_DEFAULT = 50;
 const VOLUME_STEP = 10;
 const QUICK_ADD_GAP_M = 12;             // clear space between the two hulls on a quick add
 const PLACE_RING_M = 4;
+// Satellite view: the player team's CommBunkerClass building, else the
+// faction's own (renderer choice: the game needs the building placed).
+const COMM_FALLBACK = { i: 'ibcbun_vsr', e: 'ebcbun_vsr', f: 'fbantm_vsr' };
+// DoBettyOn plays the race's EVENT_SOUND_10 (bz2r_res/config/[if]event.odf);
+// Hadean has no eevent.odf there, so it plays nothing.
+const BETTY_ON = { i: 'abetty10', f: 'sbetty10' };
 
 const canvas = document.getElementById('xp-canvas');
 const stage = document.getElementById('xp-stage');
@@ -327,7 +333,8 @@ async function boot() {
   await combat.warm();
 
   units.setFx((stem, pos) => combat.playExplosion(stem, pos));
-  units.setOnEject(async (unit) => {
+  /** A snipe, or Ctrl+B for the player: the pilot leaves an empty hull. */
+  async function ejectUnit(unit) {
     const spec = units.eject(unit);
     if (!spec) return;
     const wasPlayer = units.playerId === unit.id;
@@ -338,7 +345,8 @@ async function boot() {
       takeControl(pilot);
       syncUrl(pilot);
     }
-  });
+  }
+  units.setOnEject(ejectUnit);
   units.setOnDeath((unit) => {
     effects.drop(unit);
     combat.drop(unit.id);
@@ -420,12 +428,16 @@ async function boot() {
   }
 
   // A left click while a card is armed places it at the crosshair (no shot).
+  // Fire while dead respawns (R is radar_mode in the game).
   rig.onPrimary(() => {
     combat.audio.unlock();
-    if (!palette.armed) return false;
     const me = units.player();
-    if (!me || !me.alive) return true;
-    placeArmed(rig.aimPoint(me.ship));
+    if (!me || !me.alive) {
+      respawn();
+      return true;
+    }
+    if (!palette.armed) return false;
+    placeArmed(rig.aimPoint(me.ship, units.living()));
     return true;
   });
   palette.onPick((armed) => {
@@ -507,6 +519,97 @@ async function boot() {
     syncUrl(unit);
   }
 
+  // ---- satellite view (Shift+F10) -------------------------------------------
+  function scenePoint(unit) {
+    return unit.ship.rig.getWorldPosition(new THREE.Vector3());
+  }
+
+  function commBuilding(me) {
+    const own = units.living().find((u) => u.team === me.team && u.data && u.data.CommBunkerClass);
+    if (own) return { odf: stemOf(own.odf), section: own.data.CommBunkerClass, placed: true };
+    const letter = stemOf(me.odf).charAt(0);
+    const odf = COMM_FALLBACK[letter] || COMM_FALLBACK.i;
+    const entry = db.Building && db.Building[odf + '.odf'];
+    return entry && entry.CommBunkerClass ? { odf, section: entry.CommBunkerClass, placed: false } : null;
+  }
+
+  let satComm = null;
+  function enterSatellite() {
+    const me = units.player();
+    if (!me || !me.alive) return;
+    const comm = commBuilding(me);
+    if (!comm) {
+      hud.toast('No satellite building for this faction');
+      return;
+    }
+    satComm = comm;
+    rig.enterSatellite(comm.section, scenePoint(me));
+    const sat = rig.satellite;
+    const betty = BETTY_ON[comm.odf.charAt(0)];
+    if (sat && sat.spec.bettyOn && betty) combat.audio.play(betty);
+  }
+  function logoutSatellite() {
+    if (rig.mode !== 'satellite') return;
+    rig.exitSatellite();
+    satComm = null;
+    rig.requestLock();
+  }
+  function focusPlayer() {
+    const me = units.player();
+    if (me) rig.satelliteFocus(scenePoint(me));
+  }
+  function focusBase() {
+    const me = units.player();
+    const team = me ? me.team : lastSpawn.team;
+    const recycler = units.living().find((u) => u.team === team && u.data && u.data.RecyclerClass);
+    if (recycler) {
+      rig.satelliteFocus(scenePoint(recycler));
+      return;
+    }
+    const g = world.probe(lastSpawn.x, lastSpawn.z, 0);
+    rig.satelliteFocus(new THREE.Vector3(lastSpawn.x, g.height, -lastSpawn.z));
+  }
+  hud.onSatellite({ logout: logoutSatellite, player: focusPlayer, base: focusBase });
+  hud.onCockpitToggle((on) => {
+    rig.setCockpit(on);
+    hud.toast(on ? 'Cockpit shown' : 'Cockpit hidden');
+  });
+
+  /** Shift+F-key views (bzgame_keys.cfg). */
+  function applyViewKey(action) {
+    if (action.view) {
+      if (rig.mode === 'satellite') logoutSatellite();
+      rig.setMode(action.view);
+      if (action.view !== 'free') rig.requestLock();
+    } else if (action.cockpit != null) {
+      hud.toast(rig.cockpitAvailable
+        ? (action.cockpit ? 'Cockpit shown' : 'Cockpit hidden')
+        : 'No cockpit model for this ship');
+    } else if (action.hud) {
+      hud.setHidden(!hud.hidden);
+    } else if (action.satellite) {
+      if (rig.mode === 'satellite') logoutSatellite();
+      else enterSatellite();
+    }
+  }
+
+  // weapon_special (middle mouse): fire the Special group while held, then
+  // go back to the selected group.
+  let specialRestore = null;
+  function updateSpecial(unit, want) {
+    if (want && specialRestore == null) {
+      const groups = unit.ship.hardpointGroups();
+      const spec = groups.findIndex((g) => g.category === 'SPEC' && g.weaponOdf);
+      if (spec < 0) return false;
+      specialRestore = unit.slot;
+      if (unit.slot !== spec) combat.setSlot(unit, spec);
+    } else if (!want && specialRestore != null) {
+      if (unit.slot !== specialRestore) combat.setSlot(unit, specialRestore);
+      specialRestore = null;
+    }
+    return want && specialRestore != null;
+  }
+
   function syncUrl(current) {
     const url = new URL(location.href);
     shipOdf = stemOf(current.odf);
@@ -522,8 +625,20 @@ async function boot() {
   window.__xp = { units, world, combat, rig, palette, economy, effects, hud, setVolume, getVolume: () => volume };
   let last = performance.now();
   let accUrl = 0;
-  const idle = { fwd: 0, strafe: 0, turn: 0, jump: false, fire: false };
+  const idle = { fwd: 0, strafe: 0, turn: 0, jump: false, fire: false, special: false };
   const sceneVel = new THREE.Vector3();
+  let specialFire = false;
+  let reticleAt = null;
+  const projected = new THREE.Vector3();
+  /** Scene point -> stage px, or null when behind the camera. */
+  function projectToStage(point) {
+    projected.copy(point).project(world.camera);
+    if (projected.z > 1 || projected.z < -1) return null;
+    return {
+      x: (projected.x + 1) * 0.5 * (stage.clientWidth || window.innerWidth),
+      y: (1 - projected.y) * 0.5 * (stage.clientHeight || window.innerHeight),
+    };
+  }
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -539,6 +654,8 @@ async function boot() {
           economy.close();
         } else if (palette.armed) {
           disarm();
+        } else if (rig.mode === 'satellite') {
+          logoutSatellite();
         }
       }
       if (rig.consumePress('KeyQ')) {
@@ -547,11 +664,17 @@ async function boot() {
         else openPalette();
       }
       if (rig.consumePress('KeyB')) toggleBuild();
-      if (rig.consumePress('KeyC')) rig.cycleMode();
+      const view = rig.consumeViewKeys();
+      if (view) applyViewKey(view);
       if (rig.consumePress('Home')) rig.recentreView();
-      if (rig.consumePress('KeyR')) respawn();
-      if (rig.consumePress('Minus')) setVolume(volume - VOLUME_STEP);
-      if (rig.consumePress('Equal')) setVolume(volume + VOLUME_STEP);
+      if (rig.consumePress('Insert')) rig.resetZoom();
+      if (rig.mode === 'satellite') {
+        // center_player / center_recycler (bzinput_common.cfg)
+        if (rig.consumePress('KeyC')) focusPlayer();
+        if (rig.consumePress('KeyR')) focusBase();
+      }
+      if (rig.consumePress('BracketLeft')) setVolume(volume - VOLUME_STEP);
+      if (rig.consumePress('BracketRight')) setVolume(volume + VOLUME_STEP);
       if (rig.consumePress('KeyM')) toggleMute();
     } else {
       rig.flushPresses();
@@ -566,28 +689,40 @@ async function boot() {
         if (slot >= 0) combat.setSlot(current, slot);
         else if (weaponSteps) combat.stepSlot(current, weaponSteps);
         if (rig.consumePress('KeyV')) enterNearest();
-        if (rig.consumePress('KeyF') && current.data.MorphTankClass) {
+        if (rig.consumePress('KeyC') && current.data.MorphTankClass) {
           current.ship.setDeployed(!current.ship.deployed);
           current.profile = profileFrom(current.model.drive, current.data, { deployed: current.ship.deployed });
         }
+        if (rig.consumePress('Ctrl+KeyB')) ejectUnit(current);
       }
-      // Aim: the reticle ray from the camera. The turret follows it; the
-      // hull aim pitch for turretless hovers is the mouse pitch.
-      const aimPoint = rig.aimPoint(current.ship);
-      const camPos = world.camera.getWorldPosition(new THREE.Vector3());
-      const camDir = aimPoint.clone().sub(camPos).normalize();
-      combat.setAim(current, aimPoint, camPos, camDir);
-      if (current.ship.hardpointGroups().length) current.ship.aimAtWorldPoint(aimPoint);
+      specialFire = updateSpecial(current, !!(driving && current.input && current.input.special));
+      // Aim: the camera's centre ray (first unit or terrain hit) is where
+      // the turret looks; the fire line is where the active group's
+      // muzzles actually point, and the reticle is drawn where it lands.
+      const live = units.living();
+      const viewPoint = rig.aimPoint(current.ship, live);
+      if (current.ship.hardpointGroups().length) current.ship.aimAtWorldPoint(viewPoint);
+      const line = combat.fireLine(current, rig.aimPitch);
+      let firePoint = viewPoint;
+      if (line) {
+        firePoint = rig.castLine(line.origin, line.dir, line.range, live, current).point;
+        combat.setAim(current, firePoint, line.origin, line.dir);
+      } else {
+        const camPos = world.camera.getWorldPosition(new THREE.Vector3());
+        combat.setAim(current, viewPoint, camPos, viewPoint.clone().sub(camPos).normalize());
+      }
+      reticleAt = projectToStage(firePoint);
       placeRing.visible = !!palette.armed && !drawerOpen;
-      if (placeRing.visible) placeRing.position.set(aimPoint.x, aimPoint.y + 0.2, aimPoint.z);
+      if (placeRing.visible) placeRing.position.set(viewPoint.x, viewPoint.y + 0.2, viewPoint.z);
     } else {
       placeRing.visible = false;
+      reticleAt = null;
     }
     rig.flushPresses();
 
     // Fire set: the player while locked, turrets with a ready bearing.
     const firing = new Set();
-    if (driving && current.input.fire && !current.empty && !palette.armed) firing.add(current.id);
+    if (driving && current.input && (current.input.fire || specialFire) && !current.empty && !palette.armed) firing.add(current.id);
     units.update(dt, current);
     units.living().forEach((u) => {
       if (u.role !== 'turret' || !u.aimReady || u === current) return;
@@ -642,8 +777,11 @@ async function boot() {
       units: units.living(),
       ground,
       mode: rig.mode,
+      reticleAt,
+      satellite: rig.mode === 'satellite' ? { odf: satComm ? satComm.odf : '', placed: !!(satComm && satComm.placed) } : null,
+      cockpit: { on: rig.cockpitOn, available: rig.cockpitAvailable },
       locked: rig.locked,
-      lockChip: lockChipWanted && !drawerOpen && rig.fine && !(current && !current.alive),
+      lockChip: lockChipWanted && !drawerOpen && rig.fine && !(current && !current.alive) && rig.mode !== 'satellite',
       dead: !!(current && !current.alive) || !current,
       scrap: current ? economy.scrap(current.team) : null,
       target: aimed,

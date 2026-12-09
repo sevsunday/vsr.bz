@@ -10,8 +10,11 @@ Standalone. Not invoked by process_stats.py. Writes:
 - data/audio/<stem>.wav for every ship sound a VSR vehicle names
   (HoverCraftClass soundThrust / soundTurbo / soundFly / soundJump,
   MorphTankClass soundThrust, TrackedVehicleClass engineSound / treadSound,
-  WalkerClass engineSound / stepSound / jumpSound / landSound), skipping
-  clips already vendored. Search order is the game's (build_fx_assets).
+  WalkerClass engineSound / stepSound / jumpSound / landSound), plus the
+  races' satellite-view event sounds (config/[if]event.odf EVENT_SOUND_10 /
+  EVENT_SOUND_15, played by CommBunkerClass DoBettyOn / DoBettyOff),
+  skipping clips already vendored. Search order is the game's
+  (build_fx_assets).
 
     python scripts/build_explorer_hud_assets.py
 """
@@ -46,6 +49,9 @@ COLOR_RE = re.compile(
     r"(Foreground|Background|Gradient)\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)"
 )
 WIRE_STEMS = ("ivtank", "ivscout", "ibrecy", "ibgtow", "ivscav")
+# Satellite view on / off (guide CommBunkerClass DoBettyOn / DoBettyOff).
+EVENT_SOUND_KEYS = ("EVENT_SOUND_10", "EVENT_SOUND_15")
+EVENT_RE = re.compile(r'^\s*(EVENT_SOUND_\d+)\s*=\s*"([^"]+)"', re.MULTILINE)
 
 
 def palette(cfg: Path) -> dict:
@@ -95,6 +101,21 @@ def ship_sound_stems() -> list[str]:
     return sorted(stems)
 
 
+def event_sound_stems(bz2r: Path) -> list[str]:
+    """Satellite-view event sounds of the races that ship an *event.odf."""
+    stems: set[str] = set()
+    config = bz2r / "bz2r_res" / "config"
+    for path in sorted(config.glob("?event.odf")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for key, raw in EVENT_RE.findall(text):
+            if key not in EVENT_SOUND_KEYS:
+                continue
+            stem = re.sub(r"\.wav$", "", raw.strip().lower())
+            if stem:
+                stems.add(stem)
+    return sorted(stems)
+
+
 def vendor_sounds(bz2r: Path, workshop: Path) -> tuple[int, int, list[str], dict[str, int]]:
     """Copy missing ship wavs into data/audio.
 
@@ -103,7 +124,7 @@ def vendor_sounds(bz2r: Path, workshop: Path) -> tuple[int, int, list[str], dict
     THRUST_PITCH_BASE 11025 Hz, so an 8000 Hz clip (evtanken) is pitched up;
     the page needs the native rate to reproduce that.
     """
-    stems = ship_sound_stems()
+    stems = sorted(set(ship_sound_stems()) | set(event_sound_stems(bz2r)))
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     wanted = [s for s in stems if not (AUDIO_DIR / f"{s}.wav").exists()]
     present = len(stems) - len(wanted)

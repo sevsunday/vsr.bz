@@ -369,6 +369,12 @@ export class ShipController {
     return target.copy(ahead.sub(origin).normalize());
   }
 
+  /** True when the hardpoints ride an articulated turret or head, so they
+   * point where the ship aims; false for hull-fixed guns. */
+  aimsHardpoints() {
+    return !!(this._yawNodes.length || this._pitchNodes.length || this._head);
+  }
+
   aimAtWorldPoint(point) {
     const yawNode = this._yawNodes[0] || this._head;
     if (!yawNode && !this._pitchNodes.length && !this._head) return false;

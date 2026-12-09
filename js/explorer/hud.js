@@ -153,19 +153,68 @@ export function createHud(root, reticles, hudArt) {
   const target = el('div', 'vt-xp-target');
   const chip = el('p', 'vt-xp-chip', 'Click to take control \u00b7 Esc releases the mouse');
   chip.hidden = true;
-  const dead = el('p', 'vt-xp-chip vt-xp-chip-dead', 'Hull destroyed \u2014 R to respawn');
+  const dead = el('p', 'vt-xp-chip vt-xp-chip-dead', 'Hull destroyed \u2014 fire to respawn');
   dead.hidden = true;
   const toastEl = el('p', 'vt-xp-chip vt-xp-chip-toast', '');
   toastEl.hidden = true;
+  // The game's own bindings (bzinput_common.cfg, bzgame_keys.cfg); Q, B, V
+  // and [ ] are explorer-only keys the game leaves free.
   const hint = el('p', 'vt-xp-hint',
-    'Mouse steers \u00b7 W/S throttle \u00b7 A/D strafe \u00b7 LMB fire \u00b7 wheel / RMB weapons \u00b7 arrows orbit \u00b7 '
-    + 'Q add \u00b7 B build \u00b7 V enter \u00b7 C camera \u00b7 Space jump \u00b7 -/= volume \u00b7 M mute');
+    'Mouse steers \u00b7 W/S throttle \u00b7 A/D strafe \u00b7 E jump \u00b7 LMB fire \u00b7 RMB / wheel next weapon \u00b7 MMB special \u00b7 '
+    + 'C deploy \u00b7 Shift+F1/F2/F3/F12 cockpit/forward/chase/free \u00b7 Shift+F4 cockpit model \u00b7 Shift+F10 satellite \u00b7 '
+    + '-/= zoom \u00b7 arrows orbit \u00b7 Ctrl+B eject \u00b7 Q add \u00b7 B build \u00b7 V enter \u00b7 [ ] volume \u00b7 M mute');
   const hintClose = el('button', 'vt-xp-hint-close', '\u00d7');
   hintClose.type = 'button';
   hintClose.setAttribute('aria-label', 'Dismiss');
   hintClose.addEventListener('click', () => { hint.hidden = true; });
   hint.append(hintClose);
   hud.append(reticle, target, chip, dead, toastEl, hint);
+
+  // ---- settings (gear, top right) -------------------------------------------
+  const settingsBtn = el('button', 'vt-xp-settings-btn');
+  settingsBtn.type = 'button';
+  settingsBtn.title = 'Explorer settings';
+  settingsBtn.setAttribute('aria-label', 'Explorer settings');
+  settingsBtn.setAttribute('aria-expanded', 'false');
+  settingsBtn.append(el('i', 'bi bi-gear'));
+  const settings = el('div', 'vt-xp-settings');
+  settings.hidden = true;
+  const cockpitRow = el('label', 'vt-xp-setting');
+  const cockpitBox = document.createElement('input');
+  cockpitBox.type = 'checkbox';
+  cockpitBox.className = 'form-check-input';
+  const cockpitText = el('span', '', 'Cockpit in first person (Shift+F4)');
+  const cockpitNote = el('small', 'vt-xp-setting-note', 'No cockpit model for this ship');
+  cockpitNote.hidden = true;
+  cockpitRow.append(cockpitBox, cockpitText);
+  settings.append(cockpitRow, cockpitNote);
+  settingsBtn.addEventListener('click', () => {
+    settings.hidden = !settings.hidden;
+    settingsBtn.setAttribute('aria-expanded', settings.hidden ? 'false' : 'true');
+  });
+  let onCockpit = null;
+  cockpitBox.addEventListener('change', () => { if (onCockpit) onCockpit(cockpitBox.checked); });
+  hud.append(settingsBtn, settings);
+
+  // ---- satellite panel (bzgame_satellite.cfg: bottom right, -20/-60/-100) ---
+  const satPanel = el('div', 'vt-xp-satpanel');
+  satPanel.hidden = true;
+  const satLabel = el('p', 'vt-xp-satlabel', '');
+  const satBtn = (label, cls) => {
+    const b = el('button', 'vt-xp-satbtn ' + cls, label);
+    b.type = 'button';
+    return b;
+  };
+  const satBase = satBtn('Base', 'is-base');
+  const satPlayer = satBtn('Player', 'is-player');
+  const satLogout = satBtn('Logout', 'is-logout');
+  satPanel.append(satLabel, satBase, satPlayer, satLogout);
+  hud.append(satPanel);
+  let satHandlers = {};
+  satLogout.addEventListener('click', () => { if (satHandlers.logout) satHandlers.logout(); });
+  satPlayer.addEventListener('click', () => { if (satHandlers.player) satHandlers.player(); });
+  satBase.addEventListener('click', () => { if (satHandlers.base) satHandlers.base(); });
+  let hidden = false;
 
   let lastFrame = '';
   let toastTimer = 0;
@@ -353,7 +402,28 @@ export function createHud(root, reticles, hudArt) {
       lastFrame = src;
       reticle.src = src;
     }
-    reticle.hidden = !src || !state.locked || state.dead;
+    const sat = state.mode === 'satellite';
+    hud.classList.toggle('is-satellite', sat);
+    reticle.hidden = !src || !state.locked || state.dead || sat;
+    // The reticle sits where the active group's fire line lands.
+    const at = state.reticleAt;
+    if (at) {
+      reticle.style.left = at.x.toFixed(1) + 'px';
+      reticle.style.top = at.y.toFixed(1) + 'px';
+    } else {
+      reticle.style.left = '';
+      reticle.style.top = '';
+    }
+    satPanel.hidden = !sat;
+    if (sat && state.satellite) {
+      satLabel.textContent = state.satellite.odf
+        ? state.satellite.odf + (state.satellite.placed ? '' : ' (none placed: faction default)')
+        : '';
+    }
+    const cp = state.cockpit || {};
+    if (cockpitBox.checked !== !!cp.on) cockpitBox.checked = !!cp.on;
+    cockpitBox.disabled = !cp.available;
+    cockpitNote.hidden = !!cp.available;
 
     const tgt = state.target;
     target.textContent = tgt ? `${tgt.name}  ${Math.ceil(tgt.hp)} / ${Math.ceil(tgt.maxHp)}` : '';
@@ -371,5 +441,17 @@ export function createHud(root, reticles, hudArt) {
     if (!state.fine) hint.textContent = 'This view needs a mouse and keyboard to drive.';
   }
 
-  return { update, toast, el: hud };
+  return {
+    update,
+    toast,
+    el: hud,
+    get hidden() { return hidden; },
+    /** Shift+F5 (view.interface): hide the cockpit overlay. */
+    setHidden(on) {
+      hidden = !!on;
+      hud.classList.toggle('is-hidden', hidden);
+    },
+    onSatellite(handlers) { satHandlers = handlers || {}; },
+    onCockpitToggle(fn) { onCockpit = fn; },
+  };
 }

@@ -290,12 +290,118 @@
 .vt-xp-target {
   position: absolute;
   top: 0.75rem;
-  right: 1rem;
+  right: 3.4rem;
   min-height: 1.4rem;
   font-family: var(--vt-font-mono, ui-monospace, monospace);
   font-size: 0.8rem;
   color: var(--vt-xp-hull-bad);
   text-shadow: 0 0 2px var(--kb-bg-body);
+}
+
+/* Settings gear, top right (pointer released with Esc to reach it). */
+.vt-xp-settings-btn {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.9rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  pointer-events: auto;
+  color: var(--kb-text-primary);
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-border-subtle);
+}
+
+.vt-xp-settings {
+  position: absolute;
+  top: 2.9rem;
+  right: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 15rem;
+  padding: 0.6rem 0.75rem;
+  pointer-events: auto;
+  font-size: 0.8rem;
+  color: var(--kb-text-primary);
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-border-subtle);
+  z-index: 4;
+}
+
+.vt-xp-setting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.vt-xp-setting .form-check-input {
+  margin: 0;
+  flex: none;
+}
+
+.vt-xp-setting-note {
+  color: var(--kb-text-muted);
+}
+
+/* Satellite terminal (bzgame_satellite.cfg): Base / Player / Logout stacked
+ * at the bottom right, 20 px in, at -100 / -60 / -20 px from the bottom;
+ * the game's buttons are 139 px wide. */
+.vt-xp-satpanel {
+  position: absolute;
+  inset: 0;
+}
+
+.vt-xp-satbtn {
+  position: absolute;
+  right: calc(20px * var(--vt-xp-scale));
+  width: calc(139px * var(--vt-xp-scale));
+  padding: 0.2rem 0.6rem;
+  pointer-events: auto;
+  font-size: 0.85rem;
+  text-align: right;
+  color: var(--kb-text-primary);
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-border-subtle);
+}
+
+.vt-xp-satbtn.is-logout {
+  bottom: calc(20px * var(--vt-xp-scale));
+  border-color: var(--kb-danger);
+}
+
+.vt-xp-satbtn.is-player { bottom: calc(60px * var(--vt-xp-scale)); }
+.vt-xp-satbtn.is-base { bottom: calc(100px * var(--vt-xp-scale)); }
+
+.vt-xp-satlabel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(20px * var(--vt-xp-scale));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--vt-font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  color: var(--kb-text-primary);
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-border-subtle);
+}
+
+.vt-xp-satlabel:empty { display: none; }
+
+.vt-xp-hud.is-satellite .vt-xp-radar,
+.vt-xp-hud.is-satellite .vt-xp-gaugepanel,
+.vt-xp-hud.is-satellite .vt-xp-weapons,
+.vt-xp-hud.is-satellite .vt-xp-target,
+.vt-xp-hud.is-hidden .vt-xp-radar,
+.vt-xp-hud.is-hidden .vt-xp-gaugepanel,
+.vt-xp-hud.is-hidden .vt-xp-weapons,
+.vt-xp-hud.is-hidden .vt-xp-reticle,
+.vt-xp-hud.is-hidden .vt-xp-target,
+.vt-xp-hud.is-hidden .vt-xp-hint {
+  display: none;
 }
 
 .vt-xp-chip {

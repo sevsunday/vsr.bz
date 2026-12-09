@@ -21,6 +21,10 @@ const UNIT_ONLY = new Set(['launcher', 'multilock', 'targeting', 'torpedo', 'mis
 const LOBBED = new Set(['mortar', 'popper', 'spray']);
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
+const FIRE_LINE_DEFAULT = 300;    // m: reticle reach for rounds with no usable speed x life
+const FIRE_LINE_MIN = 40;
+const FIRE_LINE_MAX = 600;
 
 function weaponEntry(db, stem) {
   const key = normOdf(stem);
@@ -246,6 +250,33 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     setSlot(unit, armed[next]);
   }
 
+  /** The active group's fire line in scene space: the muzzles' mean origin
+   * and forward, out to the round's reach (shotSpeed x lifeSpan, clamped).
+   * Hull-fixed hardpoints add the mouse aim pitch about the hull's side
+   * axis; articulated ones (turret, head) already point where they aim. */
+  function fireLine(unit, pitchDeg) {
+    const muzzles = muzzlesOf(unit);
+    if (!muzzles.length) return null;
+    const origin = new THREE.Vector3();
+    const dir = new THREE.Vector3();
+    muzzles.forEach((m) => {
+      origin.add(m.position);
+      dir.add(m.forward);
+    });
+    origin.multiplyScalar(1 / muzzles.length);
+    if (dir.lengthSq() < 1e-8) return null;
+    dir.normalize();
+    if (!unit.ship.aimsHardpoints() && pitchDeg) {
+      const side = new THREE.Vector3().crossVectors(dir, _up);
+      if (side.lengthSq() > 1e-8) dir.applyAxisAngle(side.normalize(), pitchDeg * Math.PI / 180);
+    }
+    const prof = profiles.get(stemOf(currentStem(unit)));
+    const ord = prof && prof.ord;
+    let range = ord && ord.shotSpeed > 0 && ord.lifeSpan > 0 ? ord.shotSpeed * ord.lifeSpan : FIRE_LINE_DEFAULT;
+    range = Math.max(FIRE_LINE_MIN, Math.min(FIRE_LINE_MAX, range));
+    return { origin, dir, range };
+  }
+
   function update(dt, firing) {
     const want = new Set(firing || []);
     for (const [id, sim] of sims) {
@@ -285,6 +316,7 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     stepSlot,
     shotsOf,
     setAim,
+    fireLine,
     aimedUnit,
     update,
     hudOf,
