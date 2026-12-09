@@ -53,6 +53,19 @@ export function statusWireOf(odf, data, deployed) {
   return { name, deployed: deployed && data && data.MorphTankClass ? name + '2' : null };
 }
 
+// The game's own bindings (bzinput_common.cfg, bzgame_keys.cfg); Q, B, V
+// and [ ] are explorer-only keys the game leaves free. Third field: shown
+// only in that context.
+const HINT_GROUPS = [
+  ['Drive', [['Mouse', 'steer / pitch'], ['W S', 'throttle'], ['A D', 'strafe'], ['E', 'jump'], ['C', 'deploy', 'deploy']]],
+  ['Fire', [['LMB', 'fire'], ['RMB Wheel', 'next weapon'], ['MMB', 'special']]],
+  ['Command', [['`', 'menu'], ['1-0', 'pick'], ['Tab', 'back', 'menu'], ['Space', 'act', 'menu'], ['Esc', 'close', 'menu']]],
+  ['View', [['Shift+F1', 'cockpit'], ['Shift+F2', 'forward'], ['Shift+F3', 'chase'], ['Shift+F12', 'free'],
+    ['Shift+F4', 'cockpit model'], ['Shift+F10', 'satellite'], ['- =', 'zoom'], ['Arrows', 'orbit'], ['T', 'target']]],
+  ['Tools', [['Ctrl+B', 'eject'], ['V', 'enter'], ['P', 'loadout'], ['Q', 'add'], ['G', 'again'], ['B', 'build'],
+    ['L', 'lights'], ['[ ]', 'volume'], ['M', 'mute']]],
+];
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -192,12 +205,29 @@ export function createHud(root, reticles, hudArt) {
   // into the same rect of the canvas.
   const targetView = el('div', 'vt-xp-targetview');
   targetView.hidden = true;
-  // The game's own bindings (bzinput_common.cfg, bzgame_keys.cfg); Q, B, V
-  // and [ ] are explorer-only keys the game leaves free.
-  const hint = el('p', 'vt-xp-hint',
-    'Mouse steers and pitches \u00b7 W/S throttle \u00b7 A/D strafe \u00b7 E jump \u00b7 LMB fire \u00b7 RMB / wheel next weapon \u00b7 MMB special \u00b7 '
-    + '` / 1-0 command menu \u00b7 Tab back \u00b7 Space act \u00b7 C deploy \u00b7 Shift+F1/F2/F3/F12 cockpit/forward/chase/free \u00b7 Shift+F4 cockpit model \u00b7 Shift+F10 satellite \u00b7 '
-    + '-/= zoom \u00b7 arrows orbit \u00b7 T target \u00b7 Ctrl+B eject \u00b7 P loadout \u00b7 Q add \u00b7 G again \u00b7 L lights \u00b7 B build \u00b7 V enter \u00b7 [ ] volume \u00b7 M mute');
+  // One small badge per binding, grouped (HINT_GROUPS).
+  const hint = el('div', 'vt-xp-hint');
+  hint.setAttribute('aria-label', 'Controls');
+  const ctxKeys = new Map();      // context -> badge elements shown only then
+  let deployLabel = null;
+  for (const [group, binds] of HINT_GROUPS) {
+    const row = el('div', 'vt-xp-hint-group');
+    row.append(el('span', 'vt-xp-hint-title', group));
+    for (const [keys, label, when] of binds) {
+      const badge = el('span', 'vt-xp-key');
+      keys.split(' ').forEach((k) => badge.append(el('kbd', '', k)));
+      const text = el('span', 'vt-xp-key-label', label);
+      badge.append(text);
+      if (when) {
+        badge.hidden = true;
+        if (!ctxKeys.has(when)) ctxKeys.set(when, []);
+        ctxKeys.get(when).push(badge);
+        if (when === 'deploy') deployLabel = text;
+      }
+      row.append(badge);
+    }
+    hint.append(row);
+  }
   const hintClose = el('button', 'vt-xp-hint-close', '\u00d7');
   hintClose.type = 'button';
   hintClose.setAttribute('aria-label', 'Dismiss');
@@ -572,8 +602,17 @@ export function createHud(root, reticles, hudArt) {
     if (!state.fine) hint.textContent = 'This view needs a mouse and keyboard to drive.';
   }
 
+  /** Context badges: `deploy` ('deploy' | 'morph' | '') for the flown
+   * craft, `menu` while the command menu is open. */
+  function context(ctx) {
+    const show = { deploy: !!(ctx && ctx.deploy), menu: !!(ctx && ctx.menu) };
+    for (const [when, list] of ctxKeys) list.forEach((b) => { b.hidden = !show[when]; });
+    if (deployLabel && ctx && ctx.deploy) deployLabel.textContent = ctx.deploy;
+  }
+
   return {
     update,
+    context,
     toast,
     el: hud,
     get hidden() { return hidden; },

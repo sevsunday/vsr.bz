@@ -18,7 +18,7 @@ import { createHud, RADAR_DEFAULT_RANGE } from './hud.js';
 import { createHpBars } from './hpbars.js';
 import { createShipLights } from './ship-lights.js';
 import { createEconomy } from './economy.js';
-import { createCommands } from './commands.js';
+import { createCommands, deployRule } from './commands.js';
 import { createBuildFx } from './build-fx.js';
 import { createScrapGauge } from './scrap-gauge.js';
 import { profileFrom, bodyVelocity } from './physics.js';
@@ -924,6 +924,7 @@ async function boot() {
   };
   let last = performance.now();
   let deployHintAt = 0;
+  const hintCtx = { deploy: null, menu: null };
   let accUrl = 0;
   const idle = { fwd: 0, strafe: 0, turn: 0, jump: false, fire: false, special: false };
   const sceneVel = new THREE.Vector3();
@@ -1130,6 +1131,15 @@ async function boot() {
       }
     }
     combat.update(dt, firing);
+    {
+      const rule = current && deployRule(current.data);
+      const canDeploy = rule ? (rule.morph ? (commands.isDown(current) ? 'unmorph' : 'morph') : (commands.isDown(current) ? 'undeploy' : 'deploy')) : '';
+      if (canDeploy !== hintCtx.deploy || commands.open !== hintCtx.menu) {
+        hintCtx.deploy = canDeploy;
+        hintCtx.menu = commands.open;
+        hud.context(hintCtx);
+      }
+    }
     economy.update(dt);
 
     // Engine effects and sounds for every living hull.
