@@ -316,6 +316,9 @@
         numbered(odf.FactoryClass, 'buildItem').forEach(add);
         numbered(odf.ConstructionRigClass, 'buildItem').forEach(add);
         armoryItems(odf).forEach(add);
+        // A scavenger deploys into its extractor (ScavengerClass deployClass),
+        // which a constructor can upgrade (GameObjectClass upgradeName).
+        if (odf.ScavengerClass && odf.ScavengerClass.deployClass) add(odf.ScavengerClass.deployClass);
         const go = odf.GameObjectClass || {};
         if (go.upgradeName) add(go.upgradeName);
         return out;

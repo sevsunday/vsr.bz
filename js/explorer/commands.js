@@ -217,6 +217,8 @@ export function createCommands(opts) {
       else out.push({ label: down ? 'Undeploy' : 'Deploy', kind: 'toggleDeploy' });
     }
     if (u.data.ConstructionRigClass) out.push({ label: 'Build', kind: 'build' });
+    // CMD_UPGRADE (guide 830, 983): a ConstructionRig upgrades the target.
+    if (u.data.ConstructionRigClass) out.push({ label: 'Upgrade', kind: 'upgrade' });
     if (u.data.ScavengerClass) out.push({ label: 'Scavenge', kind: 'scavenge' });
     if (!u.data.DeployBuildingClass) out.push({ label: 'Follow', kind: 'follow' });
     if (!u.data.DeployBuildingClass && !u.data.ConstructionRigClass && !u.data.ScavengerClass) {
@@ -224,6 +226,12 @@ export function createCommands(opts) {
     }
     out.push({ label: 'Stop', kind: 'stop' });
     return out;
+  }
+
+  /** The ODF entry a unit upgrades to, if it has one. */
+  function upgradeOf(v) {
+    const name = (v.data.GameObjectClass || {}).upgradeName;
+    return name ? odfEntry(db, stemOf(name)) : null;
   }
 
   function haveRequired(data) {
@@ -308,7 +316,8 @@ export function createCommands(opts) {
     } else if (level === 'point') {
       head.textContent = pending && pending.kind === 'site' ? 'Place ' + pending.name
         : pending && pending.kind === 'follow' ? 'Follow whom?'
-          : pending && pending.kind === 'attack' ? 'Attack what?' : 'Go where?';
+          : pending && pending.kind === 'attack' ? 'Attack what?'
+            : pending && pending.kind === 'upgrade' ? 'Upgrade what?' : 'Go where?';
       foot.textContent = pending && pending.kind === 'site'
         ? 'Click or Space on a green site · wheel turns · Tab cancel'
         : 'Click or Space at the reticle · Tab cancel';
@@ -351,7 +360,7 @@ export function createCommands(opts) {
 
   function stop(u) {
     const o = orders.get(u.id);
-    if (o && o.kind === 'build' && o.stage === 'travel') economy.refund(u.team, o.cost);
+    if (o && (o.kind === 'build' || o.kind === 'upgrade') && o.stage === 'travel') economy.refund(u.team, o.cost);
     if (o && o.pool) usedPools.delete(o.pool.uid);
     if (o && o.job) o.job.cancel();
     if (o && (o.kind === 'deploy' || (o.kind === 'scavenge' && o.stage === 'deploy'))) u.ship.setDeployed(false);
@@ -429,7 +438,7 @@ export function createCommands(opts) {
   }
 
   function command(u, kind) {
-    if (kind === 'go' || kind === 'follow' || kind === 'attack') {
+    if (kind === 'go' || kind === 'follow' || kind === 'attack' || kind === 'upgrade') {
       pending = { kind };
       level = 'point';
     } else if (kind === 'stop') {
@@ -710,7 +719,7 @@ export function createCommands(opts) {
       const u = units.get(id);
       if (!u || !u.alive) {
         if (o.pool) usedPools.delete(o.pool.uid);
-        if (o.kind === 'build' && o.stage === 'travel' && u) economy.refund(u.team, o.cost);
+        if ((o.kind === 'build' || o.kind === 'upgrade') && o.stage === 'travel' && u) economy.refund(u.team, o.cost);
         if (o.job) o.job.cancel();
         orders.delete(id);
         continue;
@@ -804,6 +813,38 @@ export function createCommands(opts) {
               if (o.job) o.job.finish();
               if (b) note(name + ' deployed on a pool');
               if (wasSel) { selected = null; level = level === 'closed' ? 'closed' : 'units'; paint(); }
+            });
+          }
+        }
+      } else if (o.kind === 'upgrade') {
+        const t = o.target;
+        if (!t || !t.alive) {
+          if (o.stage === 'travel') economy.refund(u.team, o.cost);
+          if (o.job) o.job.cancel();
+          orders.delete(id);
+          u.input = idle();
+          continue;
+        }
+        if (o.stage === 'travel') {
+          if (drive(u, t.body.x, t.body.z, (t.ship.radius || 8) * FOOT_FRAC + WORK_M)) {
+            o.stage = 'build';
+            o.label = 'Upgrading ' + t.name;
+            o.left = o.time;
+            const rig = u.data.ConstructionRigClass || {};
+            o.job = fxAt(u, o.stem, t.body.x, t.body.z, t.body.yaw, o.time, { sound: soundStem(rig.soundBuild) });
+          }
+        } else {
+          u.input = idle();
+          o.left -= dt;
+          if (o.left <= 0) {
+            orders.delete(id);
+            const at = { x: t.body.x, z: t.body.z, yaw: t.body.yaw };
+            const team = t.team;
+            retire(t);
+            spawn({ odf: o.stem, x: at.x, z: at.z, yaw: at.yaw, team }).then((b) => {
+              if (o.job) o.job.finish();
+              if (buildFx) buildFx.sound(soundStem((u.data.ConstructionRigClass || {}).soundFinish), at.x, u.body.y, at.z);
+              if (b) note(o.name + ' ready');
             });
           }
         }
@@ -934,6 +975,34 @@ export function createCommands(opts) {
       }
       stop(u);
       give(u, { kind: pending.kind, label: (attack ? 'Attacking ' : 'Following ') + best.name, target: best });
+      level = 'commands';
+    } else if (pending.kind === 'upgrade') {
+      // The nearest own object with a GameObjectClass upgradeName (guide 1736).
+      let best = null;
+      let bestD = PICK_M;
+      for (const v of units.living()) {
+        if (v.team !== u.team || !upgradeOf(v)) continue;
+        const d = Math.hypot(v.body.x - point.x, v.body.z - point.z);
+        if (d < bestD) { best = v; bestD = d; }
+      }
+      if (!best) {
+        note('Nothing to upgrade there');
+        return true;
+      }
+      const up = upgradeOf(best);
+      const go = up.data.GameObjectClass || {};
+      const missing = haveRequired(up.data);
+      if (missing) { note(missing); return true; }
+      const cost = numOf(go, 'scrapCost', 0);
+      if (!economy.spend(u.team, cost)) {
+        note('Not enough scrap');
+        return true;
+      }
+      stop(u);
+      give(u, {
+        kind: 'upgrade', label: 'To ' + best.name, stage: 'travel', target: best, stem: stemOf(up.filename),
+        name: unitNameOf(up), cost, time: Math.max(0.5, numOf(go, 'buildTime', 5)),
+      });
       level = 'commands';
     } else if (pending.kind === 'site') {
       const chk = siteCheck(pending.stem, point.x, point.z, pending.radius);

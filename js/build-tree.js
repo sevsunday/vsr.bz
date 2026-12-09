@@ -66,11 +66,14 @@
         numbered(odf.FactoryClass, 'buildItem').forEach(add);
         numbered(odf.ConstructionRigClass, 'buildItem').forEach(add);
         armoryItems(odf).forEach(add);
+        // A scavenger deploys into its extractor (ScavengerClass deployClass),
+        // which a constructor can upgrade (GameObjectClass upgradeName).
+        if (odf.ScavengerClass && odf.ScavengerClass.deployClass) add(odf.ScavengerClass.deployClass);
         const go = odf.GameObjectClass || {};
         const base = String(go.baseName || '').toLowerCase();
         const file = String(filename || '').toLowerCase();
-        // Seed special cases: Xenomator and Kiln upgrades only.
-        if (base === 'ebfact' || base === 'fbkiln' || file.includes('fbkiln_vsr')) {
+        // Upgrades: Xenomator, Kiln and extractors.
+        if (base === 'ebfact' || base === 'fbkiln' || file.includes('fbkiln_vsr') || odf.ExtractorClass) {
             if (go.upgradeName) add(go.upgradeName);
         }
         return out;
