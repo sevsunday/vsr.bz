@@ -149,6 +149,7 @@ export function createCommands(opts) {
   const buildFx = opts.buildFx || null;
   const onMorph = opts.onMorph || (() => {});
   const looseScrap = opts.looseScrap || null;
+  const onOrder = opts.onOrder || (() => {});
   const db = catalog.db;
 
   const panel = el('aside', 'vt-xp-cmd');
@@ -1025,48 +1026,71 @@ export function createCommands(opts) {
     return rawPoint ? siteCheck(pending.stem, rawPoint.x, rawPoint.z, pending.radius) : null;
   }
 
-  /** Left click / Space with a command waiting: act at raw `point`. */
-  function act(point) {
-    if (level !== 'point' || !pending || !selected || !point) return false;
+  /**
+   * What a click at raw `point` would order, for the order markers and for
+   * act() itself, so the two never disagree: { kind, unit, x, z, target,
+   * pool }, kind go | pool | attack | follow | upgrade | none; null when no
+   * point command waits (or a build site, which has its own preview).
+   */
+  function resolve(point) {
+    if (level !== 'point' || !pending || !selected || !point) return null;
     const u = selected;
-    if (pending.kind === 'go') {
+    const kind = pending.kind;
+    if (kind === 'go') {
       if (u.data.ScavengerClass) {
         const p = freePool(point.x, point.z);
-        if (p && Math.hypot(p.x - point.x, p.z - point.z) < 30) {
-          scavenge(u, point);
-          level = 'commands';
-          paint();
-          return true;
-        }
+        if (p && Math.hypot(p.x - point.x, p.z - point.z) < 30) return { kind: 'pool', unit: u, x: p.x, z: p.z, pool: p };
       }
-      give(u, { kind: 'go', label: 'Moving', x: point.x, z: point.z });
-      level = 'commands';
-    } else if (pending.kind === 'follow' || pending.kind === 'attack') {
-      const attack = pending.kind === 'attack';
+      return { kind: 'go', unit: u, x: point.x, z: point.z };
+    }
+    if (kind === 'follow' || kind === 'attack' || kind === 'upgrade') {
+      // Attack: the nearest unit of another team; Follow: any unit; Upgrade:
+      // the nearest own object with a GameObjectClass upgradeName (guide 1736).
       let best = null;
       let bestD = PICK_M;
       for (const v of units.living()) {
         if (v === u || v.role === 'powerup') continue;
-        if (attack && v.team === u.team) continue;
+        if (kind === 'attack' && v.team === u.team) continue;
+        if (kind === 'upgrade' && (v.team !== u.team || !upgradeOf(v))) continue;
         const d = Math.hypot(v.body.x - point.x, v.body.z - point.z);
         if (d < bestD) { best = v; bestD = d; }
       }
+      return best
+        ? { kind, unit: u, x: best.body.x, z: best.body.z, target: best }
+        : { kind: 'none', want: kind, unit: u, x: point.x, z: point.z };
+    }
+    return null;
+  }
+
+  /** Left click / Space with a command waiting: act at raw `point`. */
+  function act(point) {
+    if (level !== 'point' || !pending || !selected || !point) return false;
+    const u = selected;
+    const r = resolve(point);
+    if (pending.kind === 'go') {
+      if (r.kind === 'pool') {
+        scavenge(u, point);
+        onOrder(r);
+        level = 'commands';
+        paint();
+        return true;
+      }
+      give(u, { kind: 'go', label: 'Moving', x: point.x, z: point.z });
+      onOrder(r);
+      level = 'commands';
+    } else if (pending.kind === 'follow' || pending.kind === 'attack') {
+      const attack = pending.kind === 'attack';
+      const best = r.target || null;
       if (!best) {
         note(attack ? 'No enemy there' : 'No unit there');
         return true;
       }
       stop(u);
       give(u, { kind: pending.kind, label: (attack ? 'Attacking ' : 'Following ') + best.name, target: best });
+      onOrder(r);
       level = 'commands';
     } else if (pending.kind === 'upgrade') {
-      // The nearest own object with a GameObjectClass upgradeName (guide 1736).
-      let best = null;
-      let bestD = PICK_M;
-      for (const v of units.living()) {
-        if (v.team !== u.team || !upgradeOf(v)) continue;
-        const d = Math.hypot(v.body.x - point.x, v.body.z - point.z);
-        if (d < bestD) { best = v; bestD = d; }
-      }
+      const best = r.target || null;
       if (!best) {
         note('Nothing to upgrade there');
         return true;
@@ -1085,6 +1109,7 @@ export function createCommands(opts) {
         kind: 'upgrade', label: 'To ' + best.name, stage: 'travel', target: best, stem: stemOf(up.filename),
         name: unitNameOf(up), cost, time: Math.max(0.5, numOf(go, 'buildTime', 5)),
       });
+      onOrder(r);
       level = 'commands';
     } else if (pending.kind === 'site') {
       const chk = siteCheck(pending.stem, point.x, point.z, pending.radius);
@@ -1146,6 +1171,7 @@ export function createCommands(opts) {
     close,
     startBase,
     deliver,
+    resolve,
     setDeploy,
     isDown,
     canAttack,

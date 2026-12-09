@@ -22,6 +22,7 @@ import { createCommands, deployRule } from './commands.js';
 import { createBuildFx } from './build-fx.js';
 import { createConsole } from './console.js';
 import { createRadar } from './radar.js';
+import { createOrderMarks } from './order-marks.js';
 import { createLooseScrap } from './loose-scrap.js';
 import { createScrapGauge } from './scrap-gauge.js';
 import { profileFrom, bodyVelocity } from './physics.js';
@@ -291,7 +292,11 @@ async function boot() {
       [1, 2].forEach((side) => economy.setFree(side, !!state.free && side === t));
     },
   });
+  // Order markers: a line and target mark for what a command click would
+  // order, flashed when it goes out (order-marks.js).
+  const orderMarks = createOrderMarks(world);
   const commands = createCommands({
+    onOrder: (r) => orderMarks.flash(r),
     buildFx,
     looseScrap,
     root: stage,
@@ -938,6 +943,7 @@ async function boot() {
   window.__xp = {
     console: devConsole,
     radar,
+    orderMarks,
     commands,
     buildFx,
     looseScrap,
@@ -1135,6 +1141,14 @@ async function boot() {
     if (current && current.alive && devConsole.is('tnt')) combat.giveAmmo(current, 1e6);
     units.update(dt, current);
     commands.update(dt);
+    // While a command waits for a point, mark what the reticle would order.
+    if (commands.waiting && current) {
+      const p = rig.aimPoint(current.ship, units.living());
+      orderMarks.preview(p ? commands.resolve({ x: p.x, z: -p.z }) : null);
+    } else {
+      orderMarks.preview(null);
+    }
+    orderMarks.update(dt);
     buildFx.update(dt, world.camera);
     for (const p of units.takePickups()) pickUp(p.pod, p.craft);
     units.living().forEach((u) => {
