@@ -34,6 +34,7 @@
 import * as THREE from 'three';
 import { chainTerminal, numOf, odfEntry, stemOf, unitNameOf } from './catalog.js';
 import { buildLook, soundStem } from './build-look.js';
+import { profileFrom } from './physics.js';
 
 const ARRIVE_M = 7;                 // calibrated
 // FactoryClass / ArmoryClass DropoffDZ default 32 m, "based off the
@@ -42,6 +43,8 @@ const DROPOFF_DZ = 32;
 // Drop-out glide speed off the pad. The guide gives the MultVelX/Z/XZ
 // multipliers on the kick-out velocity but not its base: calibrated.
 const DROP_SPEED = 10;
+// Fastest a delivered unit sinks when it rolls off a deck edge (calibrated).
+const DROP_DESCENT = 6;
 // Loose scrap: a scavenger takes a piece within this reach of its hull
 // (calibrated), and an idle one looks this far for scrap (calibrated; the
 // game's CollectTask range was not read).
@@ -634,7 +637,11 @@ export function createCommands(opts) {
     let hx = Math.cos(prod.body.yaw);
     let hz = Math.sin(prod.body.yaw);
     if (hp) {
-      sx = hp.x; sy = hp.y; sz = -hp.z;   // raw +Z is scene -Z
+      sx = hp.x; sz = -hp.z;              // raw +Z is scene -Z
+      // The unit is built on the ground at the build point: the producer's
+      // own deck under hp_vehicle (the node itself floats up to 7.6 m above
+      // it on the ISDF Recycler), else the terrain.
+      sy = deckUnder(prod, sx, sz, hp.y + 0.5);
       const f = prod.ship.worldForwardOf('hp_vehicle');
       const n = Math.hypot(f.x, f.z);
       if (n > 1e-3) { hx = f.x / n; hz = -f.z / n; }
@@ -643,6 +650,30 @@ export function createCommands(opts) {
     const ex = sx + hx * dz + hz * dx;
     const ez = sz + hz * dz - hx * dx;
     return { fac, sx, sy, sz, ex, ez, yaw: Math.atan2(ez - sz, ex - sx) };
+  }
+
+  const deckRay = new THREE.Raycaster();
+  const _down = new THREE.Vector3(0, -1, 0);
+  const _from = new THREE.Vector3();
+  const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  /** Ground under raw (x, z) below fromY: the first visible surface of the
+   * producer's mesh, else the terrain, whichever is higher. */
+  function deckUnder(prod, x, z, fromY) {
+    const terrain = world.probe(x, z, fromY).height;
+    const body = prod && prod.ship && prod.ship.body;
+    if (!body) return terrain;
+    deckRay.set(_from.set(x, fromY, -z), _down);
+    deckRay.far = Math.max(0, fromY - terrain + 0.5);
+    const hit = deckRay.intersectObject(body, true).find((h) => shown(h.object));
+    return hit ? Math.max(terrain, hit.point.y) : terrain;
+  }
+
+  /** Hover height of a unit to be built (0 for ground units). */
+  function altitudeOf(odf) {
+    const found = odfEntry(db, stemOf(odf));
+    const model = catalog.modelFor ? catalog.modelFor(odf) : null;
+    if (!found || found.bucket !== 'Vehicle' || !model) return 0;
+    return profileFrom(model.drive, found.data).setAltitude || 0;
   }
 
   // Factory / recycler orders in progress: order -> Build effect job on the pad.
@@ -655,7 +686,7 @@ export function createCommands(opts) {
       const o = economy.orderOf(u);
       if (!o || factoryJobs.has(o)) continue;
       const pad = padOf(u);
-      const y = pad.sy != null ? pad.sy : world.probe(pad.sx, pad.sz, u.body.y).height;
+      const y = (pad.sy != null ? pad.sy : world.probe(pad.sx, pad.sz, u.body.y).height) + altitudeOf(o.odf);
       const job = buildFx.start({
         odf: o.odf, x: pad.sx, y, z: pad.sz, yaw: pad.yaw, team: u.team,
         time: Math.max(0.2, o.time), clock: () => o.elapsed, look: buildLook(u.data, u.odf), builder: u,
@@ -685,36 +716,20 @@ export function createCommands(opts) {
       if (job) job.finish();
       return u;
     }
-    const u = await spawn({ odf: spec.odf, team: spec.team, x: sx, z: sz, y: sy, yaw });
+    const alt = altitudeOf(spec.odf);
+    const base = sy == null ? world.probe(sx, sz, prod.body.y).height : sy;
+    const u = await spawn({ odf: spec.odf, team: spec.team, x: sx, z: sz, y: base + alt, yaw });
     if (job) job.finish();
     if (!u) return null;
+    u.body.y = base + (u.profile.setAltitude || 0);
     u.scripted = true;
-    // The unit rides the pad height while it is still over the producer's
-    // hull, then eases down to the ground over the rest of the path. The
-    // Explorer has no building collision, so this stands in for the deck
-    // it would drive across (renderer choice). At least the last 40% of the
-    // path is the descent, so the unit never ends in the air.
+    // The unit drives out over the producer's deck (it follows the deck's
+    // surface under it, then the terrain), sinking at most DROP_DESCENT off
+    // an edge. The Explorer has no building collision, so the deck is read
+    // from the producer's mesh (renderer choice).
     const len = Math.hypot(ex - sx, ez - sz);
-    const over = hullReach(prod, sx, sz, ex, ez, len);
-    drops.set(u.id, { sx, sz, sy: u.body.y, ex, ez, len, hold: Math.min(len * 0.6, over), t: 0 });
+    drops.set(u.id, { sx, sz, ex, ez, len, prod, t: 0 });
     return u;
-  }
-
-  /** Path length from (sx, sz) toward (ex, ez) that stays over the
-   * producer's mesh footprint (its xz bounding box, raw metres). */
-  function hullReach(prod, sx, sz, ex, ez, len) {
-    if (!prod || !prod.ship || !prod.ship.body || !(len > 0.1)) return 0;
-    const box = new THREE.Box3().setFromObject(prod.ship.body);
-    if (!Number.isFinite(box.min.x)) return 0;
-    // Scene z is raw -z (the world group mirrors Z).
-    const x0 = box.min.x; const x1 = box.max.x;
-    const z0 = -box.max.z; const z1 = -box.min.z;
-    const ux = (ex - sx) / len;
-    const uz = (ez - sz) / len;
-    let tMax = Infinity;
-    if (Math.abs(ux) > 1e-6) tMax = Math.min(tMax, ((ux > 0 ? x1 : x0) - sx) / ux);
-    if (Math.abs(uz) > 1e-6) tMax = Math.min(tMax, ((uz > 0 ? z1 : z0) - sz) / uz);
-    return Number.isFinite(tMax) ? Math.max(0, tMax) : 0;
   }
 
   function stepDrops(dt) {
@@ -725,14 +740,11 @@ export function createCommands(opts) {
       const k = d.len > 0.1 ? Math.min(1, (d.t * DROP_SPEED) / d.len) : 1;
       const x = d.sx + (d.ex - d.sx) * k;
       const z = d.sz + (d.ez - d.sz) * k;
-      const rest = world.probe(x, z, u.body.y).height + (u.profile.setAltitude || 0);
-      const s = k * d.len;
-      const span = d.len - (d.hold || 0);
-      const k2 = s <= (d.hold || 0) || span < 0.1 ? 0 : Math.min(1, (s - d.hold) / span);
-      const e = k2 * k2 * (3 - 2 * k2);
+      const alt = u.profile.setAltitude || 0;
+      const rest = deckUnder(d.prod && d.prod.alive ? d.prod : null, x, z, u.body.y - alt + 1.5) + alt;
       u.body.x = x;
       u.body.z = z;
-      u.body.y = Math.max(rest, d.sy + (rest - d.sy) * e);
+      u.body.y = rest >= u.body.y ? rest : Math.max(rest, u.body.y - DROP_DESCENT * dt);
       if (k >= 1) {
         const ux = (d.ex - d.sx) / (d.len || 1);
         const uz = (d.ez - d.sz) / (d.len || 1);
