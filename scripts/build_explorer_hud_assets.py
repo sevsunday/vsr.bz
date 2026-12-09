@@ -10,7 +10,8 @@ Standalone. Not invoked by process_stats.py. Writes:
 - data/audio/<stem>.wav for every ship sound a VSR vehicle names
   (HoverCraftClass soundThrust / soundTurbo / soundFly / soundJump,
   MorphTankClass soundThrust, TrackedVehicleClass engineSound / treadSound,
-  WalkerClass engineSound / stepSound / jumpSound / landSound), plus the
+  WalkerClass engineSound / stepSound / jumpSound / landSound, CraftClass
+  collideTerrainSound with its guide default collide03), plus the
   races' satellite-view event sounds (config/[if]event.odf EVENT_SOUND_10 /
   EVENT_SOUND_15, played by CommBunkerClass DoBettyOn / DoBettyOff),
   skipping clips already vendored. Search order is the game's
@@ -44,7 +45,10 @@ SOUND_KEYS = {
     "MorphTankClass": ("soundThrust",),
     "TrackedVehicleClass": ("engineSound", "treadSound"),
     "WalkerClass": ("engineSound", "stepSound", "jumpSound", "landSound"),
+    "CraftClass": ("collideTerrainSound", "CollideTerrainSound"),
 }
+# Guide defaults for sounds a craft plays when its ODF leaves the key out.
+DEFAULT_SOUNDS = ("collide03",)  # CraftClass CollideTerrainSound
 COLOR_RE = re.compile(
     r"(Foreground|Background|Gradient)\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)"
 )
@@ -124,7 +128,7 @@ def vendor_sounds(bz2r: Path, workshop: Path) -> tuple[int, int, list[str], dict
     THRUST_PITCH_BASE 11025 Hz, so an 8000 Hz clip (evtanken) is pitched up;
     the page needs the native rate to reproduce that.
     """
-    stems = sorted(set(ship_sound_stems()) | set(event_sound_stems(bz2r)))
+    stems = sorted(set(ship_sound_stems()) | set(event_sound_stems(bz2r)) | set(DEFAULT_SOUNDS))
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     wanted = [s for s in stems if not (AUDIO_DIR / f"{s}.wav").exists()]
     present = len(stems) - len(wanted)

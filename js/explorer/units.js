@@ -23,6 +23,11 @@ const COLLISION_MAX_FRAC = 0.3;
 const CONTACT_FRAC_VEHICLE = 0.45;   // of the mesh bounding radius; hulls are rounder than their box
 const CONTACT_FRAC_BUILDING = 0.3;
 const WRECK_SEC = 6;
+// CraftClass collideTerrainSound (guide default collide03.wav) on a wall
+// contact. The impact threshold and repeat gap are calibrated.
+const COLLIDE_SOUND_DEFAULT = 'collide03';
+const COLLIDE_MIN_MS = 3;
+const COLLIDE_GAP_SEC = 0.4;
 const NO_SNIPE_TERMINALS = new Set(['assaulttank', 'assaulthover', 'sav', 'turret', 'walker', 'iv_walker', 'fv_walker']);
 
 function factionOf(odf) {
@@ -41,6 +46,7 @@ export function createUnits(world, catalog) {
   let onEject = null;
   let playFx = null;
   let onDeath = null;
+  let onTerrainHit = null;
 
   function get(id) {
     return list.find((u) => u.id === id) || null;
@@ -236,7 +242,18 @@ export function createUnits(world, catalog) {
         continue;
       }
       const input = unit.input || { fwd: 0, strafe: 0, turn: 0, jump: false };
-      for (let i = 0; i < steps; i++) stepBody(unit.body, unit.profile, input, world.probe, h);
+      let impact = 0;
+      for (let i = 0; i < steps; i++) {
+        stepBody(unit.body, unit.profile, input, world.probe, h);
+        impact = Math.max(impact, unit.body.impact || 0);
+      }
+      unit.collideCooldown = Math.max(0, (unit.collideCooldown || 0) - dt);
+      if (impact >= COLLIDE_MIN_MS && unit.collideCooldown <= 0 && onTerrainHit) {
+        unit.collideCooldown = COLLIDE_GAP_SEC;
+        const craft = unit.data.CraftClass || {};
+        const raw = craft.collideTerrainSound || craft.CollideTerrainSound || COLLIDE_SOUND_DEFAULT;
+        onTerrainHit(unit, String(raw).replace(/"/g, '').replace(/\.wav$/i, '').toLowerCase(), impact);
+      }
       unit.ship.applyBody(unit.body);
       const cap = unit.profile.velocForward || 1;
       const lat = (unit.profile.velocStrafe ? unit.body.vStrafe / unit.profile.velocStrafe : 0)
@@ -265,6 +282,7 @@ export function createUnits(world, catalog) {
     set playerId(id) { playerId = id; },
     player() { return get(playerId); },
     setOnEject(fn) { onEject = fn; },
+    setOnTerrainHit(fn) { onTerrainHit = fn; },
     setOnDeath(fn) { onDeath = fn; },
     setFx(fn) { playFx = fn; },
     living() { return list.filter((u) => u.alive); },

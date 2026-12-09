@@ -347,6 +347,10 @@ async function boot() {
     }
   }
   units.setOnEject(ejectUnit);
+  units.setOnTerrainHit((unit, stem) => {
+    if (stem === 'silence') return;
+    combat.audio.play(stem, { at: unit.ship.rig.getWorldPosition(new THREE.Vector3()) });
+  });
   units.setOnDeath((unit) => {
     effects.drop(unit);
     combat.drop(unit.id);
