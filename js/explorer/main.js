@@ -719,10 +719,7 @@ async function boot() {
   });
   palette.onQuickAdd((odf) => { quickAdd(odf); });
 
-  economy.onSpawn(async (spec) => {
-    const unit = await units.spawn(spec);
-    if (unit) combat.arm(unit);
-  });
+  economy.onSpawn((spec) => commands.deliver(spec.producer, spec));
 
   async function enterNearest() {
     const me = units.player();

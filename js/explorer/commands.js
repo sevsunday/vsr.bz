@@ -35,6 +35,12 @@ import * as THREE from 'three';
 import { chainTerminal, numOf, odfEntry, stemOf, unitNameOf } from './catalog.js';
 
 const ARRIVE_M = 7;                 // calibrated
+// FactoryClass / ArmoryClass DropoffDZ default 32 m, "based off the
+// location of the hp_vehicle in the model" (guide 4170-4178).
+const DROPOFF_DZ = 32;
+// Drop-out glide speed off the pad. The guide gives the MultVelX/Z/XZ
+// multipliers on the kick-out velocity but not its base: calibrated.
+const DROP_SPEED = 10;
 const WORK_M = 14;                  // constructor distance to a site edge, calibrated
 const BASE_RADIUS = 250;            // calibrated
 const ADJACENT_M = 60;              // calibrated
@@ -437,6 +443,74 @@ export function createCommands(opts) {
     });
   }
 
+  // ---- build delivery ------------------------------------------------------------
+  const drops = new Map();          // unit id -> drop-out glide
+
+  /** Place a finished unit at the producer's hp_vehicle and glide it out to
+   * the dropoff point: DropoffDX/DZ along the hardpoint's own frame
+   * (guide 4170-4178). Hardpoints face their local -Z in the converted
+   * models, the convention the weapons already fire along. */
+  async function deliver(prod, spec) {
+    if (!prod || !prod.alive) return null;
+    const d = prod.data;
+    const fac = d.ArmoryClass || d.FactoryClass || {};
+    const dx = numOf(fac, 'DropoffDX', 0);
+    const dz = numOf(fac, 'DropoffDZ', DROPOFF_DZ);
+    const kick = !/^(0|false)$/i.test(String(fac.KickAllCraft == null ? '1' : fac.KickAllCraft));
+    const hp = prod.ship.worldPointOf('hp_vehicle');
+    let sx = prod.body.x;
+    let sz = prod.body.z;
+    let sy = null;
+    let hx = Math.cos(prod.body.yaw);
+    let hz = Math.sin(prod.body.yaw);
+    if (hp) {
+      sx = hp.x; sy = hp.y; sz = -hp.z;   // raw +Z is scene -Z
+      const f = prod.ship.worldForwardOf('hp_vehicle');
+      const n = Math.hypot(f.x, f.z);
+      if (n > 1e-3) { hx = f.x / n; hz = -f.z / n; }
+    }
+    // Engine X is right of Z-forward; right of raw heading (hx, hz) is (hz, -hx).
+    const ex = sx + hx * dz + hz * dx;
+    const ez = sz + hz * dz - hx * dx;
+    const yaw = Math.atan2(ez - sz, ex - sx);
+    const vehicle = (odfEntry(db, stemOf(spec.odf)) || {}).bucket === 'Vehicle';
+    if (!vehicle || !kick) {
+      // Armory pods and non-kicked builds appear at the dropoff point.
+      return spawn({ odf: spec.odf, team: spec.team, x: ex, z: ez, yaw });
+    }
+    const u = await spawn({ odf: spec.odf, team: spec.team, x: sx, z: sz, y: sy, yaw });
+    if (!u) return null;
+    u.scripted = true;
+    drops.set(u.id, { sx, sz, sy: u.body.y, ex, ez, len: Math.hypot(ex - sx, ez - sz), t: 0 });
+    return u;
+  }
+
+  function stepDrops(dt) {
+    for (const [id, d] of drops) {
+      const u = units.get(id);
+      if (!u || !u.alive) { drops.delete(id); continue; }
+      d.t += dt;
+      const k = d.len > 0.1 ? Math.min(1, (d.t * DROP_SPEED) / d.len) : 1;
+      const x = d.sx + (d.ex - d.sx) * k;
+      const z = d.sz + (d.ez - d.sz) * k;
+      const rest = world.probe(x, z, u.body.y).height + (u.profile.setAltitude || 0);
+      const e = k * k * (3 - 2 * k);
+      u.body.x = x;
+      u.body.z = z;
+      u.body.y = Math.max(rest, d.sy + (rest - d.sy) * e);
+      if (k >= 1) {
+        const ux = (d.ex - d.sx) / (d.len || 1);
+        const uz = (d.ez - d.sz) / (d.len || 1);
+        u.body.vx = ux * DROP_SPEED;
+        u.body.vz = uz * DROP_SPEED;
+        u.body.vy = 0;
+        u.body.vFwd = DROP_SPEED;
+        u.scripted = false;
+        drops.delete(id);
+      }
+    }
+  }
+
   // ---- AI driving ------------------------------------------------------------------
   /** Steer toward raw (tx, tz); true once inside `arrive`. */
   function drive(u, tx, tz, arrive) {
@@ -462,6 +536,7 @@ export function createCommands(opts) {
   }
 
   function update(dt) {
+    stepDrops(dt);
     // Pools held by an extractor stay used.
     for (const u of units.living()) {
       if (terminalOf(u) !== 'extractor') continue;
@@ -709,6 +784,7 @@ export function createCommands(opts) {
     update,
     close,
     startBase,
+    deliver,
     siteCheck,
     orders,
     deploy,

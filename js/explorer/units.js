@@ -83,6 +83,8 @@ export function createUnits(world, catalog, loadout) {
     const floatHeight = role === 'powerup' ? numOf(data.PowerUpClass || {}, 'FLOAT_HEIGHT', 1.0) : 0;
     const body = createBody(opts.x, opts.z, opts.yaw || 0);
     body.y = g.height + (profile.setAltitude || 0) + floatHeight;
+    // A unit built on a pad (hp_vehicle above the terrain) starts there.
+    if (opts.y != null) body.y = Math.max(body.y, opts.y);
     ship.applyBody(body);
     const turret = data.TurretCraftClass || {};
     const canSnipe = go.canSnipe == null
@@ -309,6 +311,12 @@ export function createUnits(world, catalog, loadout) {
         continue;
       }
       if (unit.role === 'turret') stepTurret(unit, player, dt);
+      // Commands drive a scripted body (build drop-out) directly.
+      if (unit.scripted) {
+        unit.ship.applyBody(unit.body);
+        unit.ship.update(dt, { throttle: 0.4, lat: 0 });
+        continue;
+      }
       if (unit.profile.archetype === 'static') {
         const g = world.probe(unit.body.x, unit.body.z, unit.body.y);
         unit.body.y = g.height + (unit.floatHeight || 0);
@@ -335,7 +343,7 @@ export function createUnits(world, catalog, loadout) {
         + (unit.body.omegaFrac || 0) * 0.6 * (unit.body.vFwd > 0.05 ? 1 : -1);
       unit.ship.update(dt, { throttle: unit.body.vFwd / cap, lat });
     }
-    const live = list.filter((u) => u.alive);
+    const live = list.filter((u) => u.alive && !u.scripted);
     const touching = new Set();
     for (let i = 0; i < live.length; i++) {
       for (let j = i + 1; j < live.length; j++) separate(live[i], live[j], touching);

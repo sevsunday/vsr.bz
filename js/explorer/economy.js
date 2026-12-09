@@ -215,15 +215,9 @@ export function createEconomy(root, catalog, units) {
       bank.orders = bank.orders.filter((o) => o.producer.alive);
       const done = bank.orders.filter((o) => o.elapsed >= o.time);
       bank.orders = bank.orders.filter((o) => o.elapsed < o.time);
+      // The producer places the unit at its hp_vehicle (commands.deliver).
       done.forEach((order) => {
-        const ang = Math.random() * Math.PI * 2;
-        onSpawn({
-          odf: order.odf,
-          x: order.producer.body.x + Math.cos(ang) * 14,
-          z: order.producer.body.z + Math.sin(ang) * 14,
-          team: order.team,
-          yaw: order.producer.body.yaw,
-        });
+        onSpawn({ odf: order.odf, team: order.team, producer: order.producer });
       });
     }
     if (!panel.hidden) paint();
