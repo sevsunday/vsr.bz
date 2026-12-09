@@ -1107,6 +1107,10 @@ async function boot() {
       combat.setAim(u, u.aimPoint || null);
       firing.add(u.id);
     });
+    for (const u of commands.attackers()) {
+      combat.setAim(u, u.attackPoint);
+      firing.add(u.id);
+    }
     combat.update(dt, firing);
     economy.update(dt);
 

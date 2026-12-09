@@ -9,7 +9,10 @@
  * every vehicle, Deploy for a recycler vehicle (DeployBuildingClass), Build
  * for a constructor (ConstructionRigClass buildItemN) or a factory-type
  * building (FactoryClass / ArmoryClass, through the economy), Scavenge for a
- * scavenger (ScavengerClass deployClass onto a scrap_pool).
+ * scavenger (ScavengerClass deployClass onto a scrap_pool), Follow and
+ * Attack (the AI command ids FOLLOW / ATTACK, guide 949-1003) for the rest:
+ * an attacker closes to ATTACK_RANGE, faces its target and fires through
+ * its own weapon sims.
  *
  * Timings are the ODF's: TrackedDeployableClass / DeployableClass
  * timeDeploy (Recycler 10 s, Scavenger 5 s), GameObjectClass buildTime and
@@ -37,6 +40,10 @@ const BASE_RADIUS = 250;            // calibrated
 const ADJACENT_M = 60;              // calibrated
 const FOOT_FRAC = 0.6;              // calibrated
 const POOL_CLEAR_M = 10;            // a pool keeps this ring for its extractor
+const FOLLOW_M = 18;                // calibrated
+const ATTACK_RANGE = 120;           // m, calibrated engage distance
+const ATTACK_FIRE_ERR = 0.2;        // rad of heading error to open fire, calibrated
+const PICK_M = 30;                  // a Follow / Attack click picks a unit this close
 const BAD_CELL = 1 | 2 | 4 | 8 | 16;
 const SLOT_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
 const BASE_CLASSES = new Set(['powerplant', 'poweredbuilding', 'silo', 'commtower']);
@@ -160,6 +167,10 @@ export function createCommands(opts) {
     if (u.data.DeployBuildingClass) out.push({ label: 'Deploy', kind: 'deploy' });
     if (u.data.ConstructionRigClass) out.push({ label: 'Build', kind: 'build' });
     if (u.data.ScavengerClass) out.push({ label: 'Scavenge', kind: 'scavenge' });
+    if (!u.data.DeployBuildingClass) out.push({ label: 'Follow', kind: 'follow' });
+    if (!u.data.DeployBuildingClass && !u.data.ConstructionRigClass && !u.data.ScavengerClass) {
+      out.push({ label: 'Attack', kind: 'attack' });
+    }
     out.push({ label: 'Stop', kind: 'stop' });
     return out;
   }
@@ -244,7 +255,9 @@ export function createCommands(opts) {
       });
       foot.textContent = `Scrap ${Math.floor(bank)} · Tab back`;
     } else if (level === 'point') {
-      head.textContent = pending && pending.kind === 'site' ? 'Place ' + pending.name : 'Go where?';
+      head.textContent = pending && pending.kind === 'site' ? 'Place ' + pending.name
+        : pending && pending.kind === 'follow' ? 'Follow whom?'
+          : pending && pending.kind === 'attack' ? 'Attack what?' : 'Go where?';
       foot.textContent = pending && pending.kind === 'site'
         ? 'Click or Space on a green site · wheel turns · Tab cancel'
         : 'Click or Space at the reticle · Tab cancel';
@@ -294,8 +307,8 @@ export function createCommands(opts) {
   }
 
   function command(u, kind) {
-    if (kind === 'go') {
-      pending = { kind: 'go' };
+    if (kind === 'go' || kind === 'follow' || kind === 'attack') {
+      pending = { kind };
       level = 'point';
     } else if (kind === 'stop') {
       stop(u);
@@ -462,8 +475,32 @@ export function createCommands(opts) {
         orders.delete(id);
         continue;
       }
+      u.attackReady = false;
       if (o.kind === 'go') {
         if (drive(u, o.x, o.z, ARRIVE_M)) orders.delete(id);
+      } else if (o.kind === 'follow' || o.kind === 'attack') {
+        const t = o.target;
+        if (!t || !t.alive) {
+          orders.delete(id);
+          u.input = idle();
+          continue;
+        }
+        if (o.kind === 'follow') {
+          drive(u, t.body.x, t.body.z, FOLLOW_M);
+        } else {
+          const dist = Math.hypot(t.body.x - u.body.x, t.body.z - u.body.z);
+          if (dist > ATTACK_RANGE * 0.8) drive(u, t.body.x, t.body.z, ATTACK_RANGE * 0.8);
+          else {
+            // In range: hold and face the target.
+            const err = wrap(Math.atan2(t.body.z - u.body.z, t.body.x - u.body.x) - u.body.yaw);
+            u.input = { fwd: 0, strafe: 0, turn: clamp(err * 2.5, -1, 1), pitch: 0, jump: false };
+            const point = t.ship.rig.getWorldPosition(new THREE.Vector3());
+            point.y += 1;
+            u.attackPoint = point;
+            if (u.ship.hardpointGroups().length) u.ship.aimAtWorldPoint(point);
+            u.attackReady = dist <= ATTACK_RANGE && Math.abs(err) < ATTACK_FIRE_ERR;
+          }
+        }
       } else if (o.kind === 'deploy') {
         u.input = idle();
         o.t -= dt;
@@ -597,6 +634,23 @@ export function createCommands(opts) {
       }
       give(u, { kind: 'go', label: 'Moving', x: point.x, z: point.z });
       level = 'commands';
+    } else if (pending.kind === 'follow' || pending.kind === 'attack') {
+      const attack = pending.kind === 'attack';
+      let best = null;
+      let bestD = PICK_M;
+      for (const v of units.living()) {
+        if (v === u || v.role === 'powerup') continue;
+        if (attack && v.team === u.team) continue;
+        const d = Math.hypot(v.body.x - point.x, v.body.z - point.z);
+        if (d < bestD) { best = v; bestD = d; }
+      }
+      if (!best) {
+        note(attack ? 'No enemy there' : 'No unit there');
+        return true;
+      }
+      stop(u);
+      give(u, { kind: pending.kind, label: (attack ? 'Attacking ' : 'Following ') + best.name, target: best });
+      level = 'commands';
     } else if (pending.kind === 'site') {
       const chk = siteCheck(pending.stem, point.x, point.z, pending.radius);
       if (!chk.ok) {
@@ -658,5 +712,14 @@ export function createCommands(opts) {
     siteCheck,
     orders,
     deploy,
+    /** Units holding an Attack order with a clear shot this frame. */
+    attackers() {
+      const out = [];
+      for (const id of orders.keys()) {
+        const u = units.get(id);
+        if (u && u.alive && u.attackReady) out.push(u);
+      }
+      return out;
+    },
   };
 }
