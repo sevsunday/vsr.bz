@@ -372,6 +372,10 @@ async function boot() {
     combat.audio.play(stem, { at: unit.ship.rig.getWorldPosition(new THREE.Vector3()) });
   });
   const shipLights = createShipLights();
+  const TARGET_VIEW_KEY = 'vt.xp.targetview';
+  let targetViewOn = true;
+  try { targetViewOn = localStorage.getItem(TARGET_VIEW_KEY) !== '0'; }
+  catch { /* default on */ }
   units.setOnDeath((unit) => {
     effects.wreck(unit, unit.wreckFor || 6);
     effects.drop(unit);
@@ -803,6 +807,12 @@ async function boot() {
     hpbars.setEnabled(on);
     hud.toast(on ? 'Health bars shown' : 'Health bars hidden');
   });
+  hud.onTargetViewToggle((on) => {
+    targetViewOn = !!on;
+    try { localStorage.setItem(TARGET_VIEW_KEY, targetViewOn ? '1' : '0'); }
+    catch { /* applies this session */ }
+    hud.toast(targetViewOn ? 'Target view shown' : 'Target view hidden');
+  });
   hud.onCockpitToggle((on) => {
     rig.setCockpit(on);
     hud.toast(on ? 'Cockpit shown' : 'Cockpit hidden');
@@ -867,6 +877,56 @@ async function boot() {
   let specialFire = false;
   let reticleAt = null;
   const projected = new THREE.Vector3();
+  // Target View (bz2r_res/config/GamePrefs.ini TargetView*): the current
+  // target drawn into a 0.25 W x 0.25 H viewport at x = 0.75 W - 10,
+  // y = 60, in screen px. The game's framing was not read: the camera sits
+  // on the player's side of the target, TARGET_VIEW_RADII hull radii out and
+  // a little above, looking at its hp_com (calibrated). Shown while a target
+  // exists, outside the satellite view and with the HUD on (renderer choice).
+  const TARGET_VIEW = { wMult: 0.25, hMult: 0.25, xMult: 0.75, xDiff: -10, yMult: 0, yDiff: 60 };
+  const TARGET_VIEW_FOV = 40;
+  const TARGET_VIEW_RADII = 3.2;
+  const TARGET_VIEW_MIN_M = 8;
+  const targetCam = new THREE.PerspectiveCamera(TARGET_VIEW_FOV, 1, 0.3, 2000);
+  const tvSize = new THREE.Vector2();
+  const tvAt = new THREE.Vector3();
+  const tvOff = new THREE.Vector3();
+  function renderTargetView(tgt, me) {
+    renderer.getSize(tvSize);
+    const W = tvSize.x;
+    const H = tvSize.y;
+    const w = Math.round(W * TARGET_VIEW.wMult);
+    const h = Math.round(H * TARGET_VIEW.hMult);
+    const x = Math.round(W * TARGET_VIEW.xMult + TARGET_VIEW.xDiff);
+    const top = Math.round(H * TARGET_VIEW.yMult + TARGET_VIEW.yDiff);
+    if (w < 16 || h < 16 || top + h > H) return;
+    combat.lockAnchor(tgt, tvAt);
+    const r = Math.max(1, tgt.ship.radius || 3);
+    me.ship.rig.getWorldPosition(tvOff).sub(tvAt);
+    tvOff.y = 0;
+    if (tvOff.lengthSq() < 1e-6) tvOff.set(1, 0, 0);
+    tvOff.normalize().multiplyScalar(Math.max(TARGET_VIEW_MIN_M, r * TARGET_VIEW_RADII));
+    targetCam.position.copy(tvAt).add(tvOff);
+    targetCam.position.y += r * 0.9;
+    // Keep the eye above the ground (the world group is Z-mirrored).
+    const g = world.probe(targetCam.position.x, -targetCam.position.z, targetCam.position.y);
+    if (g && targetCam.position.y < g.height + 1.5) targetCam.position.y = g.height + 1.5;
+    targetCam.aspect = w / h;
+    targetCam.far = world.camera.far;
+    targetCam.updateProjectionMatrix();
+    targetCam.lookAt(tvAt);
+    const y = H - top - h;
+    const shadowAuto = renderer.shadowMap.autoUpdate;
+    renderer.shadowMap.autoUpdate = false;   // reuse this frame's shadow maps
+    renderer.setScissorTest(true);
+    renderer.setScissor(x, y, w, h);
+    renderer.setViewport(x, y, w, h);
+    renderer.render(world.scene, targetCam);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, W, H);
+    renderer.shadowMap.autoUpdate = shadowAuto;
+  }
+
   /** Point just above a hull, for its health label. */
   function hpAnchor(u) {
     const p = u.ship.rig.getWorldPosition(hpAnchorV);
@@ -1038,6 +1098,8 @@ async function boot() {
     }
     const ground = current ? world.probe(current.body.x, current.body.z, current.body.y).height : 0;
     const aimed = current ? combat.aimedUnit(current) : null;
+    const showTargetView = targetViewOn && !!aimed && !!current && current.alive && !hud.hidden
+      && rig.mode !== 'satellite' && !!aimed.ship;
     const lock = current && current.alive ? combat.lockOf(current) : null;
     const sim = current ? combat.hudOf(current.id) : null;
     let lockAt = null;
@@ -1066,12 +1128,15 @@ async function boot() {
       dead: !!(current && !current.alive) || !current,
       scrap: current ? economy.scrap(current.team) : null,
       target: aimed,
+      targetView: showTargetView,
+      targetViewOn,
       fine: rig.fine,
       placing: !!palette.armed && !drawerOpen,
       radarRange: radarM,
       db,
     });
     renderer.render(world.scene, world.camera);
+    if (showTargetView) renderTargetView(aimed, current);
 
     accUrl += dt;
     if (accUrl > 1 && current) {

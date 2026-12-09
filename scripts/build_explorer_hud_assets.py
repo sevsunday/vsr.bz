@@ -4,7 +4,11 @@ install and the VSR workshop packs.
 Standalone. Not invoked by process_stats.py. Writes:
 
 - data/ui/explorer/gauge.png, radar.png
-- data/ui/explorer/wire_<stem>.png and icon_<stem>.png for a small set
+- data/ui/explorer/wire_<name>.png for every VSR unit's status image
+  (GameObjectClass unitStatus, else wire_<baseName>, baseName defaulting to
+  the ODF name; a MorphTank's deployed image appends 2; guide 1159-1168,
+  5034), as found in the game's search order, plus wire_blank; and
+  icon_<stem>.png for a small set
 - data/ui/explorer/palette.json from bzgame_init_color.cfg
 - data/ui/explorer/index.json
 - data/audio/<stem>.wav for every ship sound a VSR vehicle names
@@ -52,7 +56,8 @@ DEFAULT_SOUNDS = ("collide03",)  # CraftClass CollideTerrainSound
 COLOR_RE = re.compile(
     r"(Foreground|Background|Gradient)\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)"
 )
-WIRE_STEMS = ("ivtank", "ivscout", "ibrecy", "ibgtow", "ivscav")
+ICON_STEMS = ("ivtank", "ivscout", "ibrecy", "ibgtow", "ivscav")
+WIRE_BUCKETS = ("Vehicle", "Building", "Pilot", "Powerup")
 # Satellite view on / off (guide CommBunkerClass DoBettyOn / DoBettyOff).
 EVENT_SOUND_KEYS = ("EVENT_SOUND_10", "EVENT_SOUND_15")
 EVENT_RE = re.compile(r'^\s*(EVENT_SOUND_\d+)\s*=\s*"([^"]+)"', re.MULTILINE)
@@ -83,6 +88,37 @@ def save_dds(src: Path, dest: Path) -> bool:
     dest.parent.mkdir(parents=True, exist_ok=True)
     decode_dds(src, max_dim=256).save(dest)
     return True
+
+
+def save_image(src: Path, dest: Path) -> bool:
+    """A .dds through the decoder, a .tga / .png through PIL, at most 256 px."""
+    if src.suffix.lower() == ".dds":
+        return save_dds(src, dest)
+    from PIL import Image
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    im = Image.open(src).convert("RGBA")
+    im.thumbnail((256, 256))
+    im.save(dest)
+    return True
+
+
+def wire_names() -> list[str]:
+    """The status image name every VSR unit asks for (unitStatus, else
+    wire_<baseName>), plus the deployed `2` variant of a MorphTank's."""
+    db = json.loads(ODF_PATH.read_text(encoding="utf-8"))
+    names: set[str] = set()
+    for bucket in WIRE_BUCKETS:
+        for odf, entry in (db.get(bucket) or {}).items():
+            if "vsr" not in odf.lower():
+                continue
+            go = entry.get("GameObjectClass") or {}
+            status = str(go.get("unitStatus") or "").strip().strip('"').lower()
+            base = str(go.get("baseName") or odf[:-4]).strip().strip('"').lower()
+            name = Path(status).stem if status else f"wire_{base}"
+            names.add(name)
+            if "MorphTankClass" in entry:
+                names.add(name + "2")
+    return sorted(names)
 
 
 def ship_sound_stems() -> list[str]:
@@ -177,9 +213,12 @@ def main() -> None:
         files["flame"] = "flame.png"
     wires = []
     icons = []
-    for stem in WIRE_STEMS:
-        if save_dds(hud / "wire" / f"wire_{stem}.dds", OUT / f"wire_{stem}.png"):
-            wires.append({"stem": stem, "file": f"wire_{stem}.png"})
+    art = index_files(search_roots(bz2r, DEFAULT_WS), {".dds", ".tga", ".png"})
+    for name in wire_names():
+        src = art.get(name)
+        if src and save_image(src, OUT / f"{name}.png"):
+            wires.append({"stem": name, "file": f"{name}.png"})
+    for stem in ICON_STEMS:
         if save_dds(hud / "icons" / f"icon_{stem}.dds", OUT / f"icon_{stem}.png"):
             icons.append({"stem": stem, "file": f"icon_{stem}.png"})
     colors = palette(bz2r / "bz2r_res" / "config" / "game" / "bzgame_init_color.cfg")

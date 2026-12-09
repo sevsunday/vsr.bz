@@ -9,20 +9,272 @@
   },
   "wires": [
     {
-      "stem": "ivtank",
-      "file": "wire_ivtank.png"
+      "stem": "wire_camerapod_vsr",
+      "file": "wire_camerapod_vsr.png"
     },
     {
-      "stem": "ivscout",
-      "file": "wire_ivscout.png"
+      "stem": "wire_cvatank",
+      "file": "wire_cvatank.png"
     },
     {
-      "stem": "ibgtow",
+      "stem": "wire_cvcons",
+      "file": "wire_cvcons.png"
+    },
+    {
+      "stem": "wire_cvdcar",
+      "file": "wire_cvdcar.png"
+    },
+    {
+      "stem": "wire_cvgorg",
+      "file": "wire_cvgorg.png"
+    },
+    {
+      "stem": "wire_cvhatank",
+      "file": "wire_cvhatank.png"
+    },
+    {
+      "stem": "wire_cvrbomb",
+      "file": "wire_cvrbomb.png"
+    },
+    {
+      "stem": "wire_cvrecy",
+      "file": "wire_cvrecy.png"
+    },
+    {
+      "stem": "wire_cvscav",
+      "file": "wire_cvscav.png"
+    },
+    {
+      "stem": "wire_cvscout",
+      "file": "wire_cvscout.png"
+    },
+    {
+      "stem": "wire_cvserv",
+      "file": "wire_cvserv.png"
+    },
+    {
+      "stem": "wire_cvtalon",
+      "file": "wire_cvtalon.png"
+    },
+    {
+      "stem": "wire_cvtank",
+      "file": "wire_cvtank.png"
+    },
+    {
+      "stem": "wire_cvturr",
+      "file": "wire_cvturr.png"
+    },
+    {
+      "stem": "wire_cvwalk",
+      "file": "wire_cvwalk.png"
+    },
+    {
+      "stem": "wire_cvwraith",
+      "file": "wire_cvwraith.png"
+    },
+    {
+      "stem": "wire_evartl",
+      "file": "wire_evartl.png"
+    },
+    {
+      "stem": "wire_evatank",
+      "file": "wire_evatank.png"
+    },
+    {
+      "stem": "wire_evatanku",
+      "file": "wire_evatanku.png"
+    },
+    {
+      "stem": "wire_evcons",
+      "file": "wire_evcons.png"
+    },
+    {
+      "stem": "wire_evkami",
+      "file": "wire_evkami.png"
+    },
+    {
+      "stem": "wire_evmisl",
+      "file": "wire_evmisl.png"
+    },
+    {
+      "stem": "wire_evmislu",
+      "file": "wire_evmislu.png"
+    },
+    {
+      "stem": "wire_evmort",
+      "file": "wire_evmort.png"
+    },
+    {
+      "stem": "wire_evscout",
+      "file": "wire_evscout.png"
+    },
+    {
+      "stem": "wire_evscoutu",
+      "file": "wire_evscoutu.png"
+    },
+    {
+      "stem": "wire_evserv",
+      "file": "wire_evserv.png"
+    },
+    {
+      "stem": "wire_evtank",
+      "file": "wire_evtank.png"
+    },
+    {
+      "stem": "wire_evtanku",
+      "file": "wire_evtanku.png"
+    },
+    {
+      "stem": "wire_evturr",
+      "file": "wire_evturr.png"
+    },
+    {
+      "stem": "wire_evwalk",
+      "file": "wire_evwalk.png"
+    },
+    {
+      "stem": "wire_fbspir",
+      "file": "wire_fbspir.png"
+    },
+    {
+      "stem": "wire_fspilo",
+      "file": "wire_fspilo.png"
+    },
+    {
+      "stem": "wire_fvarch",
+      "file": "wire_fvarch.png"
+    },
+    {
+      "stem": "wire_fvarch2",
+      "file": "wire_fvarch2.png"
+    },
+    {
+      "stem": "wire_fvartl",
+      "file": "wire_fvartl.png"
+    },
+    {
+      "stem": "wire_fvatank",
+      "file": "wire_fvatank.png"
+    },
+    {
+      "stem": "wire_fvcons",
+      "file": "wire_fvcons.png"
+    },
+    {
+      "stem": "wire_fvrecy",
+      "file": "wire_fvrecy.png"
+    },
+    {
+      "stem": "wire_fvscav",
+      "file": "wire_fvscav.png"
+    },
+    {
+      "stem": "wire_fvscout",
+      "file": "wire_fvscout.png"
+    },
+    {
+      "stem": "wire_fvscout2",
+      "file": "wire_fvscout2.png"
+    },
+    {
+      "stem": "wire_fvsent",
+      "file": "wire_fvsent.png"
+    },
+    {
+      "stem": "wire_fvsent2",
+      "file": "wire_fvsent2.png"
+    },
+    {
+      "stem": "wire_fvserv",
+      "file": "wire_fvserv.png"
+    },
+    {
+      "stem": "wire_fvtank",
+      "file": "wire_fvtank.png"
+    },
+    {
+      "stem": "wire_fvtank2",
+      "file": "wire_fvtank2.png"
+    },
+    {
+      "stem": "wire_fvtug",
+      "file": "wire_fvtug.png"
+    },
+    {
+      "stem": "wire_fvturr",
+      "file": "wire_fvturr.png"
+    },
+    {
+      "stem": "wire_fvwalk",
+      "file": "wire_fvwalk.png"
+    },
+    {
+      "stem": "wire_ibgtow",
       "file": "wire_ibgtow.png"
     },
     {
-      "stem": "ivscav",
+      "stem": "wire_ispilo",
+      "file": "wire_ispilo.png"
+    },
+    {
+      "stem": "wire_ivapc",
+      "file": "wire_ivapc.png"
+    },
+    {
+      "stem": "wire_ivatank",
+      "file": "wire_ivatank.png"
+    },
+    {
+      "stem": "wire_ivbomb",
+      "file": "wire_ivbomb.png"
+    },
+    {
+      "stem": "wire_ivcons",
+      "file": "wire_ivcons.png"
+    },
+    {
+      "stem": "wire_ivmbike",
+      "file": "wire_ivmbike.png"
+    },
+    {
+      "stem": "wire_ivmisl",
+      "file": "wire_ivmisl.png"
+    },
+    {
+      "stem": "wire_ivrckt",
+      "file": "wire_ivrckt.png"
+    },
+    {
+      "stem": "wire_ivrecy",
+      "file": "wire_ivrecy.png"
+    },
+    {
+      "stem": "wire_ivscav",
       "file": "wire_ivscav.png"
+    },
+    {
+      "stem": "wire_ivscout",
+      "file": "wire_ivscout.png"
+    },
+    {
+      "stem": "wire_ivserv",
+      "file": "wire_ivserv.png"
+    },
+    {
+      "stem": "wire_ivtank",
+      "file": "wire_ivtank.png"
+    },
+    {
+      "stem": "wire_ivtug",
+      "file": "wire_ivtug.png"
+    },
+    {
+      "stem": "wire_ivturr",
+      "file": "wire_ivturr.png"
+    },
+    {
+      "stem": "wire_ivwalk",
+      "file": "wire_ivwalk.png"
     }
   ],
   "icons": [
@@ -45,7 +297,9 @@
   ],
   "palette": "palette.json",
   "sound_rates": {
+    "abetty10": 11025,
     "ap_rotor1": 11025,
+    "atstab01": 11025,
     "avartle1": 11025,
     "avcnste0": 11025,
     "avhraze0": 11025,
@@ -61,6 +315,7 @@
     "bacrys2b": 11025,
     "carrier": 11025,
     "cceng": 11025,
+    "collide03": 11025,
     "cvbomb": 11025,
     "cvbomb1": 11025,
     "cvscout": 11025,
@@ -107,6 +362,7 @@
     "mdronth": 11025,
     "mdronthvsr": 11025,
     "mdronvsr": 11025,
+    "sbetty10": 11025,
     "scons01": 11025,
     "ship10": 11025,
     "ship12": 11025,

@@ -40,6 +40,19 @@ const GAUGE_OPEN = 90;        // ends at 12 and 6 o'clock: a half oval, open to 
 const TOAST_MS = 1200;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/** The driven hull's status image (bzgame_weapon.cfg StatusIcon): the ODF's
+ * unitStatus, else wire_<baseName>, baseName defaulting to the ODF name
+ * (guide 1159-1168). A deployed MorphTank asks for the same name with 2
+ * appended (guide 5034). Names match the index's `wires[].stem`. */
+export function statusWireOf(odf, data, deployed) {
+  const go = (data && data.GameObjectClass) || {};
+  const clean = (v) => String(v || '').trim().replace(/"/g, '').toLowerCase();
+  const status = clean(go.unitStatus).replace(/\.(tga|dds|png)$/, '');
+  const base = clean(go.baseName) || clean(odf).replace(/\.odf$/, '');
+  const name = status || 'wire_' + base;
+  return { name, deployed: deployed && data && data.MorphTankClass ? name + '2' : null };
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -144,7 +157,16 @@ export function createHud(root, reticles, hudArt) {
   // ---- status "C" gauge + weapon panel ---------------------------------------
   const gauge = createStatusGauge();
   const weapons = el('div', 'vt-xp-weapons');
-  hud.append(gauge.el, weapons);
+  // StatusIcon (bzgame_weapon.cfg: 128 x 128, RIGHT / BOTTOM at -5, -80,
+  // ColorGroup WHITE): the driven hull's status image over the weapon panel.
+  const statusIcon = document.createElement('img');
+  statusIcon.className = 'vt-xp-statusicon';
+  statusIcon.alt = '';
+  statusIcon.hidden = true;
+  const wireFiles = new Map(((hudArt && hudArt.wires) || []).map((w) => [String(w.stem).toLowerCase(), w.file]));
+  let wireKey = null;
+  let wireSrc = '';
+  hud.append(gauge.el, weapons, statusIcon);
 
   // ---- centre reticle, target line, chips -----------------------------------
   const reticle = document.createElement('img');
@@ -166,6 +188,10 @@ export function createHud(root, reticles, hudArt) {
   tagMark.hidden = true;
   const lockHint = el('p', 'vt-xp-lockhint', '');
   lockHint.hidden = true;
+  // Target View frame (GamePrefs TargetView*); main.js renders the target
+  // into the same rect of the canvas.
+  const targetView = el('div', 'vt-xp-targetview');
+  targetView.hidden = true;
   // The game's own bindings (bzinput_common.cfg, bzgame_keys.cfg); Q, B, V
   // and [ ] are explorer-only keys the game leaves free.
   const hint = el('p', 'vt-xp-hint',
@@ -177,7 +203,7 @@ export function createHud(root, reticles, hudArt) {
   hintClose.setAttribute('aria-label', 'Dismiss');
   hintClose.addEventListener('click', () => { hint.hidden = true; });
   hint.append(hintClose);
-  hud.append(locks, tagMark, reticle, lockHint, target, chip, dead, toastEl, hint);
+  hud.append(locks, tagMark, reticle, lockHint, targetView, target, chip, dead, toastEl, hint);
 
   // ---- settings (gear, top right) -------------------------------------------
   const settingsBtn = el('button', 'vt-xp-settings-btn');
@@ -202,9 +228,17 @@ export function createHud(root, reticles, hudArt) {
   hpBox.type = 'checkbox';
   hpBox.className = 'form-check-input';
   hpRow.append(hpBox, el('span', '', 'Health bars over units'));
-  settings.append(cockpitRow, cockpitNote, hpRow);
+  // Target View (GamePrefs TargetView*; vt.xp.targetview).
+  const tvRow = el('label', 'vt-xp-setting');
+  const tvBox = document.createElement('input');
+  tvBox.type = 'checkbox';
+  tvBox.className = 'form-check-input';
+  tvRow.append(tvBox, el('span', '', 'Target view'));
+  settings.append(cockpitRow, cockpitNote, hpRow, tvRow);
   let onHpBars = null;
   hpBox.addEventListener('change', () => { if (onHpBars) onHpBars(hpBox.checked); });
+  let onTargetView = null;
+  tvBox.addEventListener('change', () => { if (onTargetView) onTargetView(tvBox.checked); });
   settingsBtn.addEventListener('click', () => {
     settings.hidden = !settings.hidden;
     settingsBtn.setAttribute('aria-expanded', settings.hidden ? 'false' : 'true');
@@ -279,7 +313,7 @@ export function createHud(root, reticles, hudArt) {
     );
   }
 
-  // Rows are rebuilt every frame, so a click is taken on pointerdown,
+  // Rows are rebuilt whenever they change, so a click is taken on pointerdown,
 
   // delegated from the container.
 
@@ -298,13 +332,25 @@ export function createHud(root, reticles, hudArt) {
   });
 
 
+  // The rows rebuild only when what they show changes (group, weapon,
+  // active slot, shots left); the key is cheap next to a DOM rebuild.
+  let weaponsKey = '';
   function paintWeapons(state) {
     const player = state.player;
-    const groups = state.groups || [];
-    weapons.replaceChildren();
-    weapons.style.setProperty('--vt-xp-wpn-rows', String(Math.max(1, Math.min(5, groups.length))));
+    const groups = (state.groups || []).slice(0, 5);
     const ammo = state.sim ? state.sim.ammo : 0;
-    groups.slice(0, 5).forEach((g, i) => {
+    let key = String(groups.length);
+    for (let i = 0; i < groups.length; i++) {
+      const g = groups[i];
+      const cost = g.weaponOdf ? weaponCost(state.db, g.weaponOdf) : 0;
+      key += '|' + (g.key || '') + ':' + (g.weaponOdf || '') + ':' + (player && i === player.slot ? 1 : 0)
+        + ':' + (cost > 0 ? Math.floor(ammo / cost) : '-');
+    }
+    if (key === weaponsKey) return;
+    weaponsKey = key;
+    weapons.replaceChildren();
+    weapons.style.setProperty('--vt-xp-wpn-rows', String(Math.max(1, groups.length)));
+    groups.forEach((g, i) => {
       const empty = !g.weaponOdf;
       const row = el('div', 'vt-xp-wpn' + (player && i === player.slot ? ' is-on' : '') + (empty ? ' is-empty' : ''));
       row.dataset.key = g.key || '';
@@ -327,16 +373,32 @@ export function createHud(root, reticles, hudArt) {
     });
   }
 
+  // Radar colours come from the theme / game palette custom properties;
+  // getComputedStyle forces a style pass, so they are re-read at most once
+  // a second (a theme switch shows within that).
+  let radarColours = null;
+  let radarColoursAt = -Infinity;
+  function radarPalette() {
+    const now = performance.now();
+    if (radarColours && now - radarColoursAt < 1000) return radarColours;
+    radarColoursAt = now;
+    const style = getComputedStyle(hud);
+    const pick = (a, b) => style.getPropertyValue(a).trim() || style.getPropertyValue(b).trim();
+    radarColours = {
+      dish: pick('--vt-xp-radar', '--kb-primary'),
+      textCol: pick('--vt-xp-hud-text', '--kb-text-primary'),
+      friend: pick('--vt-xp-hull-ok', '--kb-success'),
+      foe: pick('--vt-xp-hull-bad', '--kb-danger'),
+      warn: pick('--vt-xp-hull-warn', '--kb-warning'),
+    };
+    return radarColours;
+  }
+
   function paintRadar(state) {
     const player = state.player;
     const w = RADAR_W;
     const h = RADAR_H;
-    const style = getComputedStyle(hud);
-    const dish = style.getPropertyValue('--vt-xp-radar').trim() || style.getPropertyValue('--kb-primary').trim();
-    const textCol = style.getPropertyValue('--vt-xp-hud-text').trim() || style.getPropertyValue('--kb-text-primary').trim();
-    const friend = style.getPropertyValue('--vt-xp-hull-ok').trim() || style.getPropertyValue('--kb-success').trim();
-    const foe = style.getPropertyValue('--vt-xp-hull-bad').trim() || style.getPropertyValue('--kb-danger').trim();
-    const warn = style.getPropertyValue('--vt-xp-hull-warn').trim() || style.getPropertyValue('--kb-warning').trim();
+    const { dish, textCol, friend, foe, warn } = radarPalette();
     rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     rctx.clearRect(0, 0, w, h);
     const cx = w / 2;
@@ -480,6 +542,22 @@ export function createHud(root, reticles, hudArt) {
 
     const tgt = state.target;
     target.textContent = tgt ? `${tgt.name}  ${Math.ceil(tgt.hp)} / ${Math.ceil(tgt.maxHp)}` : '';
+    targetView.hidden = !state.targetView;
+    if (tvBox.checked !== !!state.targetViewOn) tvBox.checked = !!state.targetViewOn;
+
+    const me = player && player.alive && !sat ? player : null;
+    const key = me ? me.odf + (me.ship && me.ship.deployed ? '#2' : '') : '';
+    if (key !== wireKey) {
+      wireKey = key;
+      let file = null;
+      if (me) {
+        const w = statusWireOf(me.odf, me.data, me.ship && me.ship.deployed);
+        file = (w.deployed && wireFiles.get(w.deployed)) || wireFiles.get(w.name) || null;
+      }
+      wireSrc = file ? dataUrl('ui/explorer/' + file) : '';
+      if (wireSrc) statusIcon.src = wireSrc;
+    }
+    statusIcon.hidden = !wireSrc;
 
     if (state.placing) {
       chip.hidden = state.dead;
@@ -507,6 +585,7 @@ export function createHud(root, reticles, hudArt) {
     onSatellite(handlers) { satHandlers = handlers || {}; },
     onCockpitToggle(fn) { onCockpit = fn; },
     onHpBarsToggle(fn) { onHpBars = fn; },
+    onTargetViewToggle(fn) { onTargetView = fn; },
     setHpBars(on) { hpBox.checked = !!on; },
     onWeaponRow(fn) { onWeaponRow = fn; },
   };

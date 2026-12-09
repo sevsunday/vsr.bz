@@ -43,6 +43,10 @@ function wrap(a) {
 
 export function createUnits(world, catalog, loadout) {
   const list = [];
+  // living() is read several times a frame: one array, rebuilt only when
+  // the list changes or a member has died since.
+  let livingCache = [];
+  let livingDirty = true;
   let seq = 1;
   let playerId = null;
   let onEject = null;
@@ -130,6 +134,7 @@ export function createUnits(world, catalog, loadout) {
     // Hardpoint groups come from the driven ODF through the shared mount rule.
     if (loadout && loadout.available) ship.setGroupSource(() => loadout.groupsFor(unit));
     list.push(unit);
+    livingDirty = true;
     return unit;
   }
 
@@ -191,6 +196,7 @@ export function createUnits(world, catalog, loadout) {
   function remove(unit) {
     const i = list.indexOf(unit);
     if (i >= 0) list.splice(i, 1);
+    livingDirty = true;
     if (unit.ship) {
       world.worldGroup.remove(unit.ship.rig);
       unit.ship.disposeBody();
@@ -354,6 +360,18 @@ export function createUnits(world, catalog, loadout) {
     kick,
     /** Powerup contacts since the last call: [{ pod, craft }]. */
     takePickups() { const out = pickups; pickups = []; return out; },
-    living() { return list.filter((u) => u.alive); },
+    /** The live units. Shared between callers: never mutate it. */
+    living() {
+      if (!livingDirty) {
+        for (let i = 0; i < livingCache.length; i++) {
+          if (!livingCache[i].alive) { livingDirty = true; break; }
+        }
+      }
+      if (livingDirty) {
+        livingCache = list.filter((u) => u.alive);
+        livingDirty = false;
+      }
+      return livingCache;
+    },
   };
 }

@@ -287,6 +287,32 @@
   object-fit: contain;
 }
 
+/* StatusIcon (bzgame_weapon.cfg: 128 x 128 at RIGHT -5, BOTTOM -80, 5 px
+ * over the game's 70 px weapon panel): the driven hull's status image, 5 px
+ * over our taller panel (.vt-xp-weapons is 93 units from 2.5 up). */
+.vt-xp-statusicon {
+  position: absolute;
+  right: calc(5px * var(--vt-xp-scale));
+  bottom: calc((4 - 1.5 + 93 + 5) * 1px * var(--vt-xp-scale));
+  width: calc(128px * var(--vt-xp-scale));
+  height: calc(128px * var(--vt-xp-scale));
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Target View (GamePrefs TargetView*: 0.25 W x 0.25 H at x = 0.75 W - 10,
+ * y = 60, screen px): main.js renders the target into this rect; the frame
+ * line is a renderer choice. */
+.vt-xp-targetview {
+  position: absolute;
+  left: calc(75% - 10px);
+  top: 60px;
+  width: 25%;
+  height: 25%;
+  border: 1px solid var(--vt-xp-panel);
+  pointer-events: none;
+}
+
 .vt-xp-target {
   position: absolute;
   top: 0.75rem;
@@ -402,6 +428,9 @@
 .vt-xp-hud.is-hidden .vt-xp-target,
 .vt-xp-hud.is-hidden .vt-xp-hint,
 .vt-xp-hud.is-hidden .vt-xp-hpbars,
+.vt-xp-hud.is-hidden .vt-xp-statusicon,
+.vt-xp-hud.is-satellite .vt-xp-statusicon,
+.vt-xp-hud.is-satellite .vt-xp-targetview,
 .vt-xp-hud.is-satellite .vt-xp-hpbars {
   display: none;
 }
