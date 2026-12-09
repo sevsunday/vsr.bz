@@ -21,6 +21,11 @@ function rgba(raw, fallback) {
   return { color: new THREE.Color(r / 255, g / 255, b / 255), a: (a == null ? 255 : a) / 255 };
 }
 
+function num(raw, fallback) {
+  const v = parseFloat(String(raw == null ? '' : raw).replace(/f$/i, ''));
+  return Number.isFinite(v) ? v : fallback;
+}
+
 function key(obj, name) {
   if (!obj) return undefined;
   const k = Object.keys(obj).find((x) => x.toLowerCase() === name.toLowerCase());
@@ -49,6 +54,10 @@ export function buildLook(data, odf) {
     lineFinish: rgba(key(sec, 'LineFinishColor'), LOOK_DEFAULTS.lineFinish),
     beam: rgba(key(sec, 'BeamColor'), LOOK_DEFAULTS.beam),
     lineSolid: rgba(key(sec, 'lineSolidColor'), LOOK_DEFAULTS.lineSolid),
+    // Extrude LOD (guide 3688-3692): lineSolidColor past SolidColorDistance,
+    // no lines past MaxLineDistance.
+    solidDistance: num(key(sec, 'SolidColorDistance'), 150),
+    maxLineDistance: num(key(sec, 'MaxLineDistance'), 250),
   };
 }
 

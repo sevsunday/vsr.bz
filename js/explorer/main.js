@@ -274,7 +274,7 @@ async function boot() {
   const palette = createPalette(stage, catalog);
   const economy = createEconomy(stage, catalog, units);
   const buildFx = createBuildFx({
-    worldGroup: world.worldGroup, catalog, db, fx: combat.fx, audio: combat.audio, teamHex: TEAM_HEX,
+    worldGroup: world.worldGroup, world, catalog, db, fx: combat.fx, audio: combat.audio, teamHex: TEAM_HEX,
   });
   const looseScrap = createLooseScrap({ world, catalog, db });
   const commands = createCommands({
@@ -1111,7 +1111,7 @@ async function boot() {
     if (driving && current.input && (current.input.fire || specialFire) && !current.empty && !palette.armed && !commands.waiting) firing.add(current.id);
     units.update(dt, current);
     commands.update(dt);
-    buildFx.update(dt);
+    buildFx.update(dt, world.camera);
     for (const p of units.takePickups()) pickUp(p.pod, p.craft);
     units.living().forEach((u) => {
       if (u.role !== 'turret' || !u.aimReady || u === current) return;

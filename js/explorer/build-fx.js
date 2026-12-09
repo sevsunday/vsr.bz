@@ -10,14 +10,27 @@
  *   BeamColor         beams from the builder's hp_special to the lines
  *   lineSolidColor    LOD line colour
  * Those values, the node names and the render ODFs come from the game data.
- * How the object is revealed (a cut plane rising from the base, vertical
- * Extrude strokes at the cut, a faint wireframe above it, beams sweeping
- * the band) is a renderer choice: the engine's Extrude geometry was not
- * read.
+ *
+ * Read from the engine (draw at 0x596630):
+ *   - The reveal is a clip plane with normal (0, -1, 0) at
+ *     objY + minY + k * (maxY - minY + 5), k the build progress and
+ *     minY / maxY the model's local Y bounds: the cut sweeps the hull
+ *     bottom to 5 m over its top (0x596669-0x5966E8, 5.0 at 0x745A80).
+ *   - Lines draw only while the camera is within MaxLineDistance and use
+ *     lineSolidColor past SolidColorDistance; the graphics detail setting
+ *     scales both by 1 / 0.75 / 0.5 (0x59671F-0x59682C). The Explorer
+ *     uses full detail.
+ * The model is seated like the finished building (units.js seatPad), so
+ * the effect stands exactly where the building will.
+ * Still renderer choice: the stroke layout around the footprint, the
+ * faint wireframe above the cut and the beam sweep (the per-vertex
+ * Extrude loop after 0x59685B was not decoded).
  */
 import * as THREE from 'three';
 import { ShipController } from './ship-controller.js';
 import { resolveEffect } from './effects.js';
+import { odfEntry } from './catalog.js';
+import { seatPad, SEAT_LIFT } from './units.js';
 
 export { buildLook, soundStem } from './build-look.js';
 
@@ -27,8 +40,9 @@ const BEAMS = 3;             // beams from hp_special (renderer choice)
 const BEAM_SWEEP = 0.35;     // band laps per second (renderer choice)
 const WIRE_ALPHA = 0.14;     // unbuilt part's outline (renderer choice)
 const SPARK_GAP = 0.15;      // seconds between spark re-emits along the band
+const CUT_OVER = 5;          // m the engine's cut runs past the hull top (0x745A80)
 
-export function createBuildFx({ worldGroup, catalog, db, fx, audio, teamHex }) {
+export function createBuildFx({ worldGroup, world, catalog, db, fx, audio, teamHex }) {
   const jobs = new Set();
   const _v = new THREE.Vector3();
   const _w = new THREE.Vector3();
@@ -54,10 +68,22 @@ export function createBuildFx({ worldGroup, catalog, db, fx, audio, teamHex }) {
     const ship = new ShipController();
     job.ship = ship;
     const tint = (teamHex && teamHex[opts.team]) || '#5dadff';
-    ship.load(model, tint).then(() => {
+    const found = odfEntry(db, opts.odf);
+    const building = !!found && found.bucket === 'Building';
+    ship.load(model, tint, { seat: building }).then(() => {
       if (job.over) { ship.disposeBody(); return; }
-      ship.applyBody({ x: opts.x, y: opts.y, z: opts.z, yaw: opts.yaw || 0 });
+      const body = { x: opts.x, y: opts.y, z: opts.z, yaw: opts.yaw || 0 };
+      ship.applyBody(body);
       worldGroup.add(ship.rig);
+      // A building flattens its pad when its construction starts, and the
+      // effect stands where the finished building will.
+      if (building && world) {
+        const padY = seatPad(world, ship, model, found.data, opts.y);
+        if (padY != null) {
+          body.y = padY + SEAT_LIFT;
+          ship.applyBody(body);
+        }
+      }
       ship.rig.updateWorldMatrix(true, true);
       dress(job, ship, opts.look);
       job.ready = true;
@@ -186,7 +212,21 @@ export function createBuildFx({ worldGroup, catalog, db, fx, audio, teamHex }) {
     }
   }
 
-  function update(dt) {
+  /** Rewrite the stroke colours for the LOD band (0 near, 1 solid). */
+  function strokeColours(job, solid) {
+    const look = job.opts.look;
+    const a = job.strokes.geometry.attributes.color;
+    const s = solid ? look.lineSolid : look.lineStart;
+    const f = solid ? look.lineSolid : look.lineFinish;
+    for (let i = 0; i < STROKES; i++) {
+      a.setXYZW(i * 2, s.color.r, s.color.g, s.color.b, s.a);
+      a.setXYZW(i * 2 + 1, f.color.r, f.color.g, f.color.b, f.a);
+    }
+    a.needsUpdate = true;
+    job.solid = solid;
+  }
+
+  function update(dt, camera) {
     for (const job of jobs) {
       // A clock (a factory order's elapsed time) drives it when given, so a
       // paused order pauses the build.
@@ -194,16 +234,26 @@ export function createBuildFx({ worldGroup, catalog, db, fx, audio, teamHex }) {
       if (!job.ready) continue;
       const k = job.progress;
       const box = job.box;
-      const cutLocal = box.min.y + (box.max.y - box.min.y) * k;
+      const cutLocal = box.min.y + (box.max.y - box.min.y + CUT_OVER) * k;
       // Cut height in scene space (buildings stand level).
       const cut = job.ship.rig.localToWorld(_v.set(0, cutLocal, 0)).y;
       job.below.constant = cut;
       job.above.constant = -cut;
+      // Past the hull top there is nothing left to extrude.
+      const onHull = k < 1 && cutLocal <= box.max.y;
+      // Extrude LOD by camera distance (guide 3688-3692, engine 0x5967FB).
+      let near = true;
+      if (camera) {
+        const d = camera.position.distanceTo(job.ship.rig.getWorldPosition(_w));
+        near = d < job.opts.look.maxLineDistance;
+        const solid = d > job.opts.look.solidDistance;
+        if (solid !== !!job.solid) strokeColours(job, solid);
+      }
       job.strokes.position.y = cutLocal;
-      job.strokes.visible = k < 1 && !job.opts.look.chrome;
+      job.strokes.visible = onHull && near && !job.opts.look.chrome;
       // Beams sweep the band from the builder's hp_special.
       const from = builderPoint(job.opts.builder, _w);
-      job.beams.visible = !!from && k < 1;
+      job.beams.visible = !!from && onHull;
       if (from) {
         const a = job.beams.geometry.attributes.position;
         const local = worldGroup.worldToLocal(from.clone());
@@ -217,7 +267,7 @@ export function createBuildFx({ worldGroup, catalog, db, fx, audio, teamHex }) {
         a.needsUpdate = true;
       }
       // Sparks: re-emit the spark render at a band point.
-      if (job.spark && fx && k < 1) {
+      if (job.spark && fx && onHull) {
         job.sparkT -= dt;
         if (job.sparkT <= 0) {
           job.sparkT = SPARK_GAP;

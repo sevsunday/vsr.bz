@@ -15,7 +15,21 @@ import { slewSpecFrom, slewStep } from './turret.js';
 
 export const TEAM_HEX = { 1: '#3d7ec9', 2: '#c4473a' };
 // _map-analysis/render/js/replay-structures.js STRUCTURE_GROUND_LIFT.
-const SEAT_LIFT = 0.35;
+export const SEAT_LIFT = 0.35;
+
+/**
+ * Flatten a seated building's terrain patch into the ground under it (the
+ * rig must already stand at its x, z and yaw). Returns the pad height, or
+ * null when the model is not seated on a patch.
+ */
+export function seatPad(world, ship, model, data, groundY) {
+  if (!model || !model.terrainPatch || !ship || !ship.body || !ship.body.userData.seatBase || !world.stampPad) return null;
+  world.worldGroup.updateMatrixWorld(true);
+  const toRaw = world.worldGroup.matrixWorld.clone().invert().multiply(ship.body.matrixWorld);
+  const go = (data && data.GameObjectClass) || {};
+  world.stampPad(model.terrainPatch, toRaw, groundY, numOf(go, 'TerrainBlendRadius', 3));
+  return groundY;
+}
 const PILOT = { i: 'isuser_m', e: 'esuser_m', f: 'fsuser_m' };
 const TURRET_FIRE_ERR = 0.06;     // rad: fire once the barrel is this close to the target bearing
 const COLLISION_MIN_REL = 2.0;    // m/s: softer contacts just separate
@@ -96,13 +110,8 @@ export function createUnits(world, catalog, loadout) {
     // height under its centre, and stands STRUCTURE_GROUND_LIFT above it
     // (the replay's rule: the floor is coplanar with the pad and would
     // z-fight; renderer choice).
-    let padY = null;
-    if (isBuilding && model.terrainPatch && ship.body && ship.body.userData.seatBase && world.stampPad) {
-      padY = g.height;
-      world.worldGroup.updateMatrixWorld(true);
-      const toRaw = world.worldGroup.matrixWorld.clone().invert().multiply(ship.body.matrixWorld);
-      const blend = numOf(go, 'TerrainBlendRadius', 3);
-      world.stampPad(model.terrainPatch, toRaw, padY, blend);
+    const padY = isBuilding ? seatPad(world, ship, model, data, g.height) : null;
+    if (padY != null) {
       body.y = padY + SEAT_LIFT;
       ship.applyBody(body);
     }
