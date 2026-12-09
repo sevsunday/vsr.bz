@@ -210,7 +210,14 @@ export function createEconomy(root, catalog, units) {
         const rate = bandRate(bank.scrap, info.pools, info.upgrades);
         bank.scrap = Math.min(info.max, bank.scrap + rate * dt);
       }
-      bank.orders.forEach((order) => { order.elapsed += dt; });
+      // A producer that draws power (GameObjectClass powerCost, guide 1646)
+      // stops building while its team is short ("Unable to build something,
+      // such as No Power", FactoryClass selectUser2Msg).
+      bank.orders.forEach((order) => {
+        const draws = numOf(order.producer.data.GameObjectClass || {}, 'powerCost', 0) > 0;
+        order.paused = draws && !info.powered;
+        if (!order.paused) order.elapsed += dt;
+      });
       // A producer that died or deployed away drops its order.
       bank.orders = bank.orders.filter((o) => o.producer.alive);
       const done = bank.orders.filter((o) => o.elapsed >= o.time);

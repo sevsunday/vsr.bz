@@ -20,6 +20,7 @@ import { createShipLights } from './ship-lights.js';
 import { createEconomy } from './economy.js';
 import { createCommands, deployRule } from './commands.js';
 import { createBuildFx } from './build-fx.js';
+import { createLooseScrap } from './loose-scrap.js';
 import { createScrapGauge } from './scrap-gauge.js';
 import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
@@ -275,8 +276,10 @@ async function boot() {
   const buildFx = createBuildFx({
     worldGroup: world.worldGroup, catalog, db, fx: combat.fx, audio: combat.audio, teamHex: TEAM_HEX,
   });
+  const looseScrap = createLooseScrap({ world, catalog, db });
   const commands = createCommands({
     buildFx,
+    looseScrap,
     root: stage,
     units,
     world,
@@ -919,6 +922,7 @@ async function boot() {
   window.__xp = {
     commands,
     buildFx,
+    looseScrap,
     units, world, combat, rig, palette, economy, effects, hud, hpbars, shipLights, setVolume, getVolume: () => volume,
     placement: () => ({ ghost, ghostYaw, lastCard }),
   };

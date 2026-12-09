@@ -42,6 +42,11 @@ const DROPOFF_DZ = 32;
 // Drop-out glide speed off the pad. The guide gives the MultVelX/Z/XZ
 // multipliers on the kick-out velocity but not its base: calibrated.
 const DROP_SPEED = 10;
+// Loose scrap: a scavenger takes a piece within this reach of its hull
+// (calibrated), and an idle one looks this far for scrap (calibrated; the
+// game's CollectTask range was not read).
+const PICKUP_M = 6;
+const COLLECT_RANGE = 150;
 const WORK_M = 14;                  // constructor distance to a site edge, calibrated
 const BASE_RADIUS = 250;            // calibrated
 const ADJACENT_M = 60;              // calibrated
@@ -140,6 +145,7 @@ export function createCommands(opts) {
   const { root, units, world, economy, catalog, spawn, retire, note } = opts;
   const buildFx = opts.buildFx || null;
   const onMorph = opts.onMorph || (() => {});
+  const looseScrap = opts.looseScrap || null;
   const db = catalog.db;
 
   const panel = el('aside', 'vt-xp-cmd');
@@ -418,6 +424,37 @@ export function createCommands(opts) {
     }
   }
 
+  /** ScavengerClass (guide 5727-5745): a scavenger holds up to scrapHold
+   * and moves what fits into the scrap bar at once (doDrop false), keeps
+   * collecting until the hold is full, and plays soundPickup. An idle AI
+   * scavenger goes for the nearest loose scrap. */
+  function stepScavengers() {
+    if (!looseScrap) return;
+    const me = units.player ? units.player() : null;
+    for (const u of units.living()) {
+      const sc = u.data.ScavengerClass;
+      if (!sc || u.role !== 'vehicle' || u.scripted) continue;
+      const cap = numOf(sc, 'scrapHold', 20);
+      u.hold = u.hold || 0;
+      if (u.hold > 0) {
+        const info = economy.census(u.team);
+        const free = Math.max(0, (info.max || 0) - economy.scrap(u.team));
+        const t = Math.min(free, u.hold);
+        if (t > 0) { economy.grant(u.team, t); u.hold -= t; }
+      }
+      if (u.hold >= cap) continue;
+      const p = looseScrap.near(u.body.x, u.body.z, PICKUP_M + (u.ship.radius || 3) * 0.5);
+      if (p) {
+        u.hold += looseScrap.take(p);
+        if (buildFx) buildFx.sound(soundStem(sc.soundPickup || 'suck.wav'), u.body.x, u.body.y, u.body.z);
+      }
+      if (u !== me && !orders.has(u.id) && u.hold < cap) {
+        const q = looseScrap.near(u.body.x, u.body.z, COLLECT_RANGE);
+        if (q) give(u, { kind: 'collect', label: 'Collecting scrap', piece: q });
+      }
+    }
+  }
+
   /** May `u` fire now (canAttackWhenDeployed / canAttackWhenUndeployed)? */
   function canAttack(u) {
     const rule = deployRule(u.data);
@@ -621,7 +658,7 @@ export function createCommands(opts) {
       const y = pad.sy != null ? pad.sy : world.probe(pad.sx, pad.sz, u.body.y).height;
       const job = buildFx.start({
         odf: o.odf, x: pad.sx, y, z: pad.sz, yaw: pad.yaw, team: u.team,
-        time: Math.max(0.2, o.time - o.elapsed), look: buildLook(u.data, u.odf), builder: u,
+        time: Math.max(0.2, o.time), clock: () => o.elapsed, look: buildLook(u.data, u.odf), builder: u,
         sound: soundStem(pad.fac.soundBuild),
       });
       factoryJobs.set(o, job);
@@ -710,6 +747,7 @@ export function createCommands(opts) {
     stepDrops(dt);
     stepFactories();
     stepDeploys(dt);
+    stepScavengers();
     // Pools held by an extractor stay used.
     for (const u of units.living()) {
       if (terminalOf(u) !== 'extractor') continue;
@@ -816,6 +854,11 @@ export function createCommands(opts) {
             });
           }
         }
+      } else if (o.kind === 'collect') {
+        if (o.piece.taken || (u.hold || 0) >= numOf(u.data.ScavengerClass || {}, 'scrapHold', 20)) {
+          orders.delete(id);
+          u.input = idle();
+        } else drive(u, o.piece.x, o.piece.z, 1);
       } else if (o.kind === 'upgrade') {
         const t = o.target;
         if (!t || !t.alive) {

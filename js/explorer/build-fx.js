@@ -188,7 +188,9 @@ export function createBuildFx({ worldGroup, catalog, db, fx, audio, teamHex }) {
 
   function update(dt) {
     for (const job of jobs) {
-      job.t += dt;
+      // A clock (a factory order's elapsed time) drives it when given, so a
+      // paused order pauses the build.
+      job.t = job.opts.clock ? job.opts.clock() : job.t + dt;
       if (!job.ready) continue;
       const k = job.progress;
       const box = job.box;

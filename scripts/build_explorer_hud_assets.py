@@ -59,6 +59,7 @@ SOUND_KEYS = {
     "FactoryClass": ("soundBuild", "soundFinish"),
     "ArmoryClass": ("soundBuild", "soundFinish"),
     "ConstructionRigClass": ("soundBuild", "soundFinish"),
+    "ScavengerClass": ("soundPickup",),
 }
 # Guide defaults for sounds a craft plays when its ODF leaves the key out.
 DEFAULT_SOUNDS = ("collide03",)  # CraftClass CollideTerrainSound
