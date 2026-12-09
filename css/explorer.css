@@ -400,7 +400,9 @@
 .vt-xp-hud.is-hidden .vt-xp-weapons,
 .vt-xp-hud.is-hidden .vt-xp-reticle,
 .vt-xp-hud.is-hidden .vt-xp-target,
-.vt-xp-hud.is-hidden .vt-xp-hint {
+.vt-xp-hud.is-hidden .vt-xp-hint,
+.vt-xp-hud.is-hidden .vt-xp-hpbars,
+.vt-xp-hud.is-satellite .vt-xp-hpbars {
   display: none;
 }
 
@@ -767,4 +769,76 @@
 
 .vt-xp-tagmark[hidden] {
   display: none;
+}
+
+/* Health bars over units (js/explorer/hpbars.js; a renderer choice). The
+   label mirrors the 3D replay's .vt-actor-label; the hull bar bands use the
+   cockpit palette. */
+.vt-xp-hpbars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vt-xp-hplabel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--vt-xp-hud-text, #e8eef5);
+  background: color-mix(in oklab, var(--kb-bg-body, #0f131a) 65%, transparent);
+  border-bottom: 1px solid var(--vt-xp-team, currentColor);
+  border-radius: 4px;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  will-change: transform;
+}
+
+.vt-xp-hplabel[hidden] {
+  display: none;
+}
+
+.vt-xp-hpbar {
+  position: relative;
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.vt-xp-hpbar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 2px;
+}
+
+.vt-xp-hpbar > i.is-hp-high { background: var(--vt-xp-hull-ok, #6cc56c); }
+.vt-xp-hpbar > i.is-hp-mid { background: var(--vt-xp-hull-warn, #e0c24a); }
+.vt-xp-hpbar > i.is-hp-low { background: var(--vt-xp-hull-bad, #d9534f); }
+
+.vt-xp-hpfloat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--kb-warning, #f0ad4e);
+  font-weight: 700;
+  font-size: 1.05rem;
+  pointer-events: none;
+  text-shadow: 0 0 6px color-mix(in oklab, var(--kb-bg-body, #0f131a) 80%, transparent);
+  /* Same float as the Weapons Lab range (.vt-wpn-range-float). */
+  animation: vt-xp-hpfloat calc(var(--vt-anim-duration, 0.4s) * 2.25) var(--vt-anim-ease, ease-out) forwards;
+}
+
+@keyframes vt-xp-hpfloat {
+  from { opacity: 1; margin-top: 0; }
+  to { opacity: 0; margin-top: -42px; }
 }

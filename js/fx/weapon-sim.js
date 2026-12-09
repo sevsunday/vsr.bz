@@ -308,6 +308,16 @@ export function createRangeSim(opts) {
     // gunner aims each round at the target with lead (the range, AI).
     const fireAlongOpt = opts.fireAlong;
     const fireAlongHardpoint = () => (typeof fireAlongOpt === 'function' ? fireAlongOpt() : fireAlongOpt) === 'hardpoint';
+    // The shooter's own target descriptor (the Game Explorer). An impact's
+    // explosion reaches it like any unit inside the radius (corpus E5:
+    // Shell Gun, Splinter, MDM Mortar self-hits); direct contact never
+    // tests it, so a round cannot strike its own hull.
+    const getSelfOpt = opts.getSelf || null;
+    function splashList() {
+        const list = targetsNow();
+        const me = getSelfOpt ? getSelfOpt() : null;
+        return me && me.position && me.alive !== false ? list.concat([me]) : list;
+    }
     function targetsNow() {
         if (!getTargetsOpt) {
             const t = getTargetOpt();
@@ -751,7 +761,7 @@ export function createRangeSim(opts) {
         // there and the single-target path below is unchanged.
         if (kind === 'ground' && getTargetsOpt) {
             let total = 0;
-            const list = targetsNow();
+            const list = splashList();
             for (let i = 0; i < list.length; i++) total += applyDamage(ordv, head, 'splash', pos, list[i]);
             return total;
         }
@@ -769,6 +779,17 @@ export function createRangeSim(opts) {
             }
         }
         if (dmg > 0) onHit({ damage: dmg, kind, position: pos.clone(), letter, id: target.id || null });
+        // With a target list (the Game Explorer) a direct hit's explosion
+        // still reaches every other unit inside its radius, the shooter
+        // included; the struck unit keeps the calculator's rule above.
+        if (getTargetsOpt && kind !== 'ground' && head && num(head.damageradius, 0) > 0) {
+            const list = splashList();
+            for (let i = 0; i < list.length; i++) {
+                const t = list[i];
+                if (t === target || (t.id != null && t.id === target.id)) continue;
+                applyDamage(ordv, head, 'splash', pos, t);
+            }
+        }
         return dmg;
     }
 

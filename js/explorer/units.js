@@ -7,12 +7,13 @@
 
 import { ShipController } from './ship-controller.js';
 import {
-  profileFrom, createBody, stepBody, bodyVelocity, collisionDamage, STEP_SEC,
+  profileFrom, createBody, stepBody, bodyVelocity, collisionDamage, kickBody, STEP_SEC,
 } from './physics.js';
+import { deathExplosionStem } from '../fx/weapon-profile.js';
 import { normOdf, stemOf, unitNameOf, chainTerminal, numOf, odfEntry } from './catalog.js';
 import { slewSpecFrom, slewStep } from './turret.js';
 
-const TEAM_HEX = { 1: '#3d7ec9', 2: '#c4473a' };
+export const TEAM_HEX = { 1: '#3d7ec9', 2: '#c4473a' };
 const PILOT = { i: 'isuser_m', e: 'esuser_m', f: 'fsuser_m' };
 const TURRET_FIRE_ERR = 0.06;     // rad: fire once the barrel is this close to the target bearing
 const COLLISION_MIN_REL = 2.0;    // m/s: softer contacts just separate
@@ -105,7 +106,8 @@ export function createUnits(world, catalog, loadout) {
       maxAmmo: numOf(go, 'maxAmmo', 400),
       ammoRegen: numOf(go, 'addAmmo', 0),
       canSnipe,
-      explosion: stemOf(go.explosionName || ''),
+      // explosionName, else the race's explosion.odf class (P4 resolver).
+      explosion: deathExplosionStem(catalog.db, odf, data),
       detectRange: numOf(turret, 'detectRange', 200),
       omegaTurret: numOf(turret, 'omegaTurret', 2),
       alphaTurret: numOf(turret, 'alphaTurret', 5),
@@ -132,7 +134,7 @@ export function createUnits(world, catalog, loadout) {
     unit.hp = 0;
     unit.occupied = false;
     const pos = unit.ship.rig.getWorldPosition(unit.ship.rig.position.clone());
-    if (playFx) playFx(unit.explosion, pos);
+    if (playFx) playFx(unit, unit.explosion, pos);
     unit.wreckFor = WRECK_SEC;
     if (onDeath) onDeath(unit, info || {});
   }
@@ -154,6 +156,31 @@ export function createUnits(world, catalog, loadout) {
     }
     unit.hp = Math.max(0, unit.hp - amount);
     if (unit.hp <= 0) kill(unit, info);
+  }
+
+  /**
+   * ExplosionClass kick (guide; ExplosionClass engine-read list): kickVeloc
+   * m/s away from the blast at `from` (scene space) and kickOmega rad/s of
+   * yaw. The added speed is capped at GameObjectClass
+   * MaxPostExplosionVelocity (guide 1433: default 250% of velocForward for
+   * tracked hulls, 50 m/s otherwise; no VSR ODF sets it). The full value
+   * inside kickRadius and the spin's sense are calibrated.
+   */
+  function kick(unit, from, veloc, spin) {
+    if (!unit || !unit.alive || unit.profile.archetype === 'static' || !(veloc > 0 || spin > 0)) return;
+    const go = (unit.data && unit.data.GameObjectClass) || {};
+    const authored = numOf(go, 'MaxPostExplosionVelocity', -1);
+    const cap = authored >= 0 ? authored
+      : unit.profile.archetype === 'tracked' ? 2.5 * (unit.profile.velocForward || 20) : 50;
+    const v = Math.min(veloc || 0, cap);
+    // Raw space: scene z = -raw z.
+    let dx = unit.body.x - from.x;
+    let dz = unit.body.z + from.z;
+    let dy = Math.max(0.5, unit.body.y - from.y);
+    const len = Math.hypot(dx, dy, dz) || 1;
+    dx /= len; dy /= len; dz /= len;
+    const side = Math.sign(Math.sin(Math.atan2(dz, dx) - unit.body.yaw)) || 1;
+    kickBody(unit.body, dx * v, dy * v, dz * v, -side * (spin || 0));
   }
 
   function remove(unit) {
@@ -195,8 +222,9 @@ export function createUnits(world, catalog, loadout) {
     if (aMoves) { a.body.vFwd *= 0.4; a.body.vStrafe *= 0.4; }
     if (bMoves) { b.body.vFwd *= 0.4; b.body.vStrafe *= 0.4; }
     if (rel < COLLISION_MIN_REL || contacts.has(key)) return;   // one hit per contact
-    const dmgA = Math.min(a.maxHp * COLLISION_MAX_FRAC, collisionDamage(b.profile.mass, a.profile.mass, rel, a.armor, a.shield));
-    const dmgB = Math.min(b.maxHp * COLLISION_MAX_FRAC, collisionDamage(a.profile.mass, b.profile.mass, rel, b.armor, b.shield));
+    // Each victim's own DAMAGE_SCALE (CraftClass / GameObjectClass).
+    const dmgA = Math.min(a.maxHp * COLLISION_MAX_FRAC, collisionDamage(b.profile.mass, a.profile.mass, rel, a.armor, a.shield, a.profile.damageScale));
+    const dmgB = Math.min(b.maxHp * COLLISION_MAX_FRAC, collisionDamage(a.profile.mass, b.profile.mass, rel, b.armor, b.shield, b.profile.damageScale));
     damage(a, dmgA, { collision: true });
     damage(b, dmgB, { collision: true });
   }
@@ -299,6 +327,7 @@ export function createUnits(world, catalog, loadout) {
     setOnTerrainHit(fn) { onTerrainHit = fn; },
     setOnDeath(fn) { onDeath = fn; },
     setFx(fn) { playFx = fn; },
+    kick,
     living() { return list.filter((u) => u.alive); },
   };
 }

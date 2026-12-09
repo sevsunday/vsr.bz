@@ -46,6 +46,13 @@ const FLAME_NOZZLE_MAX_FRAC = 0.12; // of the model's bounding radius: a flame n
                                     // to the whole hull must not read the hull as its nozzle
 // Thruster tints by faction letter (game VFX colouring, not UI theme).
 const FLAME_TINT = { i: '#a8d8ff', f: '#8ff0e8', e: '#ffb35c', _: '#ffd9a0' };
+// Damage smoke (guide 1625-1631): GameObjectClass names damageEffect1..4
+// (default dmgvhcl1..4) but "only Craft can use it" and reads the
+// [CraftClass] values. Stages start below 50%, 25% and 12.5% hull; the
+// fourth rides the wreck. The deepest stage plays alone and sits at the
+// hull centre (renderer choices: the engine's attach point and stacking
+// were not read).
+const DAMAGE_STAGES = [0.5, 0.25, 0.125];
 const _p = new THREE.Vector3();
 const _v = new THREE.Vector3();
 const _box = new THREE.Box3();
@@ -286,8 +293,15 @@ export function createEffects(fx, audio, db, soundRates, art) {
     const morph = unit.data.MorphTankClass || {};
     const tracked = unit.data.TrackedVehicleClass || {};
     const walker = unit.data.WalkerClass || {};
+    const craft = unit.data.CraftClass || null;
+    const smokeNames = craft ? [1, 2, 3, 4].map((n) => {
+      const k = Object.keys(craft).find((key) => key.toLowerCase() === 'damageeffect' + n);
+      const v = k ? String(craft[k]).trim().replace(/"/g, '') : '';
+      return v && v.toLowerCase() !== 'null' ? v : (k ? '' : 'dmgvhcl' + n);
+    }) : null;
     rec = {
       defs,
+      smoke: smokeNames ? { names: smokeNames, stage: 0, handle: null } : null,
       flames: buildFlames(unit),
       thrustSound: String(hover.soundThrust || ''),
       deployedThrustSound: String(morph.soundThrust || hover.soundThrust || ''),
@@ -332,6 +346,54 @@ export function createEffects(fx, audio, db, soundRates, art) {
     }
   }
 
+  function damageStage(unit) {
+    if (!unit.alive || !(unit.maxHp > 0)) return 0;
+    const f = unit.hp / unit.maxHp;
+    let s = 0;
+    for (let i = 0; i < DAMAGE_STAGES.length; i++) if (f < DAMAGE_STAGES[i]) s = i + 1;
+    return s;
+  }
+
+  function updateSmoke(rec, unit, velocity) {
+    const sm = rec.smoke;
+    if (!sm) return;
+    const want = damageStage(unit);
+    if (want !== sm.stage) {
+      if (sm.handle) { sm.handle.release(); sm.handle = null; }
+      sm.stage = want;
+      const resolved = want ? resolveEffect(db, sm.names[want - 1]) : null;
+      if (resolved) sm.handle = fx.attach(resolved.map, resolved.ref);
+    }
+    if (sm.handle) {
+      unit.ship.rig.getWorldPosition(_p);
+      _p.y += Math.min(2.5, (unit.ship.radius || 2) * 0.35);
+      sm.handle.setOrigin(_p.clone(), velocity ? velocity.clone() : new THREE.Vector3());
+    }
+  }
+
+  // damageEffect4 on wrecks: id -> { handle, left }.
+  const wrecks = new Map();
+
+  /** A craft died: its damageEffect4 burns on the wreck for `sec`. */
+  function wreck(unit, sec) {
+    const rec = bound.get(unit.id) || record(unit);
+    const name = rec.smoke && rec.smoke.names[3];
+    const resolved = name ? resolveEffect(db, name) : null;
+    if (!resolved) return;
+    const handle = fx.attach(resolved.map, resolved.ref);
+    unit.ship.rig.getWorldPosition(_p);
+    handle.setOrigin(_p.clone(), new THREE.Vector3());
+    wrecks.set(unit.id, { handle, left: sec });
+  }
+
+  /** Once per frame: age wreck fires. */
+  function tick(dt) {
+    for (const [id, w] of wrecks) {
+      w.left -= dt;
+      if (w.left <= 0) { w.handle.release(); wrecks.delete(id); }
+    }
+  }
+
   function stopLoop(rec, key) {
     const h = rec.loops[key];
     if (h) h.stop();
@@ -347,6 +409,7 @@ export function createEffects(fx, audio, db, soundRates, art) {
     const rec = record(unit);
     const alive = unit.alive && unit.ship && unit.ship.rig.visible !== false;
     updateFlames(rec, dt, state, alive);
+    updateSmoke(rec, unit, state.velocity);
     const flagsState = {
       empty: !state.occupied,
       player: !!state.player,
@@ -409,6 +472,7 @@ export function createEffects(fx, audio, db, soundRates, art) {
     const rec = bound.get(unit.id);
     if (!rec) return;
     rec.defs.forEach((eff) => { if (eff.handle) eff.handle.dispose(); });
+    if (rec.smoke && rec.smoke.handle) rec.smoke.handle.release();
     rec.flames.forEach((f) => {
       if (f.group.parent) f.group.parent.remove(f.group);
       f.group.traverse((o) => {
@@ -420,5 +484,5 @@ export function createEffects(fx, audio, db, soundRates, art) {
     bound.delete(unit.id);
   }
 
-  return { update, drop };
+  return { update, drop, wreck, tick };
 }

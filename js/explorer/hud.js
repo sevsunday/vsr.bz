@@ -21,7 +21,7 @@ const HULL_WARN = 0.5;        // HULLGAUGE state 1 (yellow) below this ratio
 const HULL_BAD = 0.25;        // state 2 (red) below this ratio
 const RADAR_W = 260;
 const RADAR_H = 140;
-const RADAR_DEFAULT_RANGE = 300;   // CraftClass.rangeScan when the ODF has none
+export const RADAR_DEFAULT_RANGE = 300;   // CraftClass.rangeScan when the ODF has none
 const HP_ICONS = { GUN: 'gun', CANN: 'cannon', MORT: 'mortar', ROCK: 'rocket', SPEC: 'special', SHIE: 'shield', HAND: 'hand', PACK: 'pack' };
 const SLOT_WORDS = { GUN: 'Gun', CANN: 'Cannon', MORT: 'Mortar', ROCK: 'Rocket', SPEC: 'Special', SHIE: 'Shield', HAND: 'Hand', PACK: 'Pack' };
 // Gauge geometry in the StatusPanel box. The viewBox is GAUGE_W x GAUGE_H
@@ -196,7 +196,15 @@ export function createHud(root, reticles, hudArt) {
   const cockpitNote = el('small', 'vt-xp-setting-note', 'No cockpit model for this ship');
   cockpitNote.hidden = true;
   cockpitRow.append(cockpitBox, cockpitText);
-  settings.append(cockpitRow, cockpitNote);
+  // Health bars over units (js/explorer/hpbars.js; vt.xp.hpbars).
+  const hpRow = el('label', 'vt-xp-setting');
+  const hpBox = document.createElement('input');
+  hpBox.type = 'checkbox';
+  hpBox.className = 'form-check-input';
+  hpRow.append(hpBox, el('span', '', 'Health bars over units'));
+  settings.append(cockpitRow, cockpitNote, hpRow);
+  let onHpBars = null;
+  hpBox.addEventListener('change', () => { if (onHpBars) onHpBars(hpBox.checked); });
   settingsBtn.addEventListener('click', () => {
     settings.hidden = !settings.hidden;
     settingsBtn.setAttribute('aria-expanded', settings.hidden ? 'false' : 'true');
@@ -498,6 +506,8 @@ export function createHud(root, reticles, hudArt) {
     },
     onSatellite(handlers) { satHandlers = handlers || {}; },
     onCockpitToggle(fn) { onCockpit = fn; },
+    onHpBarsToggle(fn) { onHpBars = fn; },
+    setHpBars(on) { hpBox.checked = !!on; },
     onWeaponRow(fn) { onWeaponRow = fn; },
   };
 }

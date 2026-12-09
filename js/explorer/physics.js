@@ -45,6 +45,8 @@ export const ALPHA_STEER_MIN = 0.8; // walker's authored 0.1 stays keyboard-play
 // (Scout, n 241k) and only 0.24% / 0.27% of samples exceed 2.0.
 export const WALL_GRADE = 2.0;
 const GRADIENT_M = 1.0;            // half-span of the wall-normal sample
+// Guide default (1306); a hull's own CraftClass / GameObjectClass
+// DAMAGE_SCALE replaces it (the Scout's 0.01, camera pods' 0).
 const DAMAGE_SCALE = 0.05;
 
 const ARMOR = { N: 1, L: 0.75, H: 0.5 };
@@ -110,6 +112,8 @@ export function profileFrom(drive, odf, opts) {
   return {
     archetype,
     mass: num(go, 'mass', 8000),
+    damageScale: numAny(section(odf, 'CraftClass'), ['DAMAGE_SCALE', 'damage_scale', 'damageScale'],
+      numAny(go, ['DAMAGE_SCALE', 'damage_scale', 'damageScale'], DAMAGE_SCALE)),
     armor: String(go.armorClass || 'N').toUpperCase(),
     setAltitude: morph
       ? num(morph, 'setAltitude', d.setAltitude != null ? d.setAltitude : 1)
@@ -442,12 +446,30 @@ export function stepBody(state, profile, input, probe, dt) {
 }
 
 /**
+ * ExplosionClass kick: add (kx, kz) raw m/s across the ground, ky up, and
+ * `spin` rad/s of yaw. Drag, the hover spring and the yaw ramp bleed it
+ * off; a tracked hull keeps only the forward part (its step zeroes strafe).
+ */
+export function kickBody(state, kx, ky, kz, spin) {
+  const fx = Math.cos(state.yaw);
+  const fz = Math.sin(state.yaw);
+  const rx = Math.sin(state.yaw);
+  const rz = -Math.cos(state.yaw);
+  state.vFwd += kx * fx + kz * fz;
+  state.vStrafe += kx * rx + kz * rz;
+  state.vy = (state.vy || 0) + (ky || 0);
+  state.omega += spin || 0;
+  return state;
+}
+
+/**
  * Guide collision damage, applied to the victim:
  * ((DAMAGE_SCALE * |massA - massB| * relativeVelocity) - 10) * armor * shield.
  * Below the 10-point threshold the hit deals nothing.
  */
-export function collisionDamage(massA, massB, relVel, armor, shield) {
-  const raw = (DAMAGE_SCALE * Math.abs((massA || 0) - (massB || 0)) * Math.max(0, relVel)) - 10;
+export function collisionDamage(massA, massB, relVel, armor, shield, scale) {
+  const k = Number.isFinite(scale) ? scale : DAMAGE_SCALE;
+  const raw = (k * Math.abs((massA || 0) - (massB || 0)) * Math.max(0, relVel)) - 10;
   if (raw <= 0) return 0;
   const a = ARMOR[String(armor || 'N').toUpperCase()] ?? 1;
   const s = SHIELD[String(shield || 'N').toUpperCase()] ?? 1;

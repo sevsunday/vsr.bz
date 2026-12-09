@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { buildProfile, profileAssets, explosionEntry } from '../fx/weapon-profile.js';
+import { buildProfile, profileAssets, explosionEntry, damageValues, num, stemOf as soundStem } from '../fx/weapon-profile.js';
 import { createRangeSim } from '../fx/weapon-sim.js';
 import { createFxRuntime } from '../fx/odf-fx.js';
 import { createAudio } from '../fx/odf-audio.js';
@@ -87,6 +87,16 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
   const aims = new Map();        // unit id -> { point: Vector3 | null, unit: unit | null }
   let roster = () => [];
   let onHitUnit = () => {};
+  let onKick = null;
+  const warmedBlasts = new Set();
+
+  /** Load a death explosion's renders and sounds once, ahead of the death. */
+  function warmBlast(stem) {
+    if (!stem || warmedBlasts.has(stem)) return;
+    warmedBlasts.add(stem);
+    try { fx.preload(profileAssets(null, db, [stem])); }
+    catch { /* the blast still deals damage without art */ }
+  }
 
   function profileFor(stem) {
     const key = stemOf(stem);
@@ -355,12 +365,15 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
   }
 
   function arm(unit) {
+    warmBlast(unit.explosion);
     if (sims.has(unit.id)) return sims.get(unit.id);
     const sim = createRangeSim({
       fx,
       audio,
       getMuzzles: () => muzzlesOf(unit),
       getTargets: () => targetsFor(unit),
+      // Splash reaches the shooter too (E5); contact never tests it.
+      getSelf: () => (unit.alive && unit.ship && unit.ship.rig ? targetDescr(unit) : null),
       getAimTarget: () => aimTargetFor(unit),
       getShipPosition: () => unit.ship.rig.getWorldPosition(new THREE.Vector3()),
       groundY: (x, z) => groundY(x, z),
@@ -508,10 +521,44 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
       sims.delete(id);
       aims.delete(id);
     },
-    playExplosion(stem, position) {
-      const ex = explosionEntry(db, stem);
-      if (!ex) return;
-      fx.explosionAt(ex.map, ex.headKey, position, null);
-    },
+    setOnKick(fn) { onKick = fn; },
+    warmBlast,
+    deathBlast,
   };
+
+  /**
+   * A unit's death explosion (P4; resolved by deathExplosionStem). The
+   * effect and explSound play, then the ExplosionClass damageRadius /
+   * damageValue(N..A) reaches every other live unit inside it, by its armor
+   * or shield letter (the calculator's max-within-radius rule), and
+   * kickRadius / kickVeloc / kickOmega push the units inside that.
+   */
+  function deathBlast(dead, stem, pos) {
+    const ex = stem ? explosionEntry(db, stem) : null;
+    if (!ex) return null;
+    const head = ex.map.get(ex.headKey) || {};
+    fx.explosionAt(ex.map, ex.headKey, pos, null);
+    const sound = soundStem(head.explsound);
+    if (sound) audio.play(sound, { loop: false, at: pos });
+    const radius = num(head.damageradius, 0);
+    const values = damageValues(head);
+    const kickR = num(head.kickradius, 0);
+    const kickV = num(head.kickveloc, 0);
+    const kickW = num(head.kickomega, 0);
+    const hits = [];
+    for (const u of roster()) {
+      if (u === dead || !u.alive || !u.ship || !u.ship.rig) continue;
+      const d = targetDescr(u);
+      const dist = d.position.distanceTo(pos);
+      if (kickR > 0 && dist <= kickR + d.radius && onKick) onKick(u, pos, kickV, kickW);
+      if (radius > 0 && dist <= radius + d.radius) {
+        const dmg = values[d.letter] || 0;
+        if (dmg > 0) {
+          hits.push({ id: u.id, damage: dmg });
+          onHitUnit(u, dmg, { snipe: false, shooter: null, blast: stem });
+        }
+      }
+    }
+    return { stem, radius, hits };
+  }
 }

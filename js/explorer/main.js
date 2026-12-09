@@ -9,11 +9,12 @@ import {
 } from './catalog.js';
 import { createFinder, readPref, writePref, PREF_MAP, PREF_SHIP } from './nav-search.js';
 import { createCameraRig } from './camera.js';
-import { createUnits } from './units.js';
+import { createUnits, TEAM_HEX } from './units.js';
 import { createCombat } from './combat.js';
 import { createEffects } from './effects.js';
 import { createPalette } from './palette.js';
-import { createHud } from './hud.js';
+import { createHud, RADAR_DEFAULT_RANGE } from './hud.js';
+import { createHpBars } from './hpbars.js';
 import { createEconomy } from './economy.js';
 import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
@@ -340,7 +341,9 @@ async function boot() {
   }
   await combat.warm();
 
-  units.setFx((stem, pos) => combat.playExplosion(stem, pos));
+  // Death explosion: effect, explSound, splash damage and kick (P4).
+  units.setFx((unit, stem, pos) => combat.deathBlast(unit, stem, pos));
+  combat.setOnKick((unit, from, veloc, spin) => units.kick(unit, from, veloc, spin));
   /** A snipe, or Ctrl+B for the player: the pilot leaves an empty hull. */
   async function ejectUnit(unit) {
     const spec = units.eject(unit);
@@ -360,11 +363,16 @@ async function boot() {
     combat.audio.play(stem, { at: unit.ship.rig.getWorldPosition(new THREE.Vector3()) });
   });
   units.setOnDeath((unit) => {
+    effects.wreck(unit, unit.wreckFor || 6);
     effects.drop(unit);
     combat.drop(unit.id);
   });
   combat.setOnHit((victim, amount, info) => {
+    const before = victim.hp;
     units.damage(victim, amount, { snipe: !!(info && info.snipe) });
+    if (victim !== units.player() && hpbars && victim.ship) {
+      hpbars.floatDamage(victim.id, Math.min(amount, before), projectToStage(combat.lockAnchor(victim, new THREE.Vector3())));
+    }
   });
 
   // ---- drawers and pointer lock -------------------------------------------
@@ -640,6 +648,12 @@ async function boot() {
     rig.satelliteFocus(new THREE.Vector3(lastSpawn.x, g.height, -lastSpawn.z));
   }
   hud.onSatellite({ logout: logoutSatellite, player: focusPlayer, base: focusBase });
+  const hpbars = createHpBars(hud.el, TEAM_HEX);
+  hud.setHpBars(hpbars.enabled);
+  hud.onHpBarsToggle((on) => {
+    hpbars.setEnabled(on);
+    hud.toast(on ? 'Health bars shown' : 'Health bars hidden');
+  });
   hud.onCockpitToggle((on) => {
     rig.setCockpit(on);
     hud.toast(on ? 'Cockpit shown' : 'Cockpit hidden');
@@ -702,6 +716,14 @@ async function boot() {
   let reticleAt = null;
   const projected = new THREE.Vector3();
   /** Scene point -> stage px, or null when behind the camera. */
+  /** Point just above a hull, for its health label. */
+  function hpAnchor(u) {
+    const p = u.ship.rig.getWorldPosition(hpAnchorV);
+    p.y += Math.max(2, (u.ship.radius || 3) * 0.9);
+    return p;
+  }
+  const hpAnchorV = new THREE.Vector3();
+
   function projectToStage(point) {
     projected.copy(point).project(world.camera);
     if (projected.z > 1 || projected.z < -1) return null;
@@ -837,6 +859,7 @@ async function boot() {
         velocity: sceneVel,
       });
     });
+    effects.tick(dt);
 
     if (current) {
       rig.update(dt, current.ship);
@@ -861,6 +884,8 @@ async function boot() {
     if (lock && lock.unit) lockAt = projectToStage(combat.lockAnchor(lock.unit, new THREE.Vector3()));
     const tagged = current && current.alive ? combat.tagOf(current) : null;
     const tagAt = tagged ? projectToStage(combat.lockAnchor(tagged, new THREE.Vector3())) : null;
+    const radarM = current ? parseFloat(String((current.data.CraftClass || {}).rangeScan || '')) || 0 : 0;
+    hpbars.update(units.living(), current, hpAnchor, projectToStage, radarM || RADAR_DEFAULT_RANGE);
     hud.update({
       lockAt,
       tagAt,
@@ -883,7 +908,7 @@ async function boot() {
       target: aimed,
       fine: rig.fine,
       placing: !!palette.armed && !drawerOpen,
-      radarRange: current ? parseFloat(String((current.data.CraftClass || {}).rangeScan || '')) || 0 : 0,
+      radarRange: radarM,
       db,
     });
     renderer.render(world.scene, world.camera);

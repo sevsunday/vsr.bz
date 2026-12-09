@@ -17,7 +17,7 @@ import { createAudio } from './fx/odf-audio.js';
 import { createRangeSim } from './fx/weapon-sim.js';
 import { loadCockpitIndex, cockpitInfo, loadCockpitModel } from './fx/cockpit.js';
 import { paintLockRings } from './fx/lock-rings.js';
-import { buildProfile, profileAssets, shieldEffectFor, explosionEntry, stemOf } from './fx/weapon-profile.js';
+import { buildProfile, profileAssets, shieldEffectFor, explosionEntry, deathExplosionStem, stemOf } from './fx/weapon-profile.js';
 import {
     weaveWeapon, planWeave, priorityOrder, allInRangeAt, engagementReach, openingCentre,
     TURN_SEC, CLOSE_STOP_M, PLAN_MAX_SEC, SURFACE_MARGIN_M, OPENING_MAX_M,
@@ -1607,7 +1607,9 @@ async function loadTarget(snap) {
     hpRegen = snap.targetRegen || 0;
     hp = maxHp;
     deadFor = 0;
-    deathXpl = snap.targetDeathXpl || '';
+    // The shared resolver: explosionName, else the race's explosion.odf
+    // class (no VSR hull names one, so a Tank dies in xcarxpl).
+    deathXpl = snap.targetStem ? deathExplosionStem(db, snap.targetStem) : (snap.targetDeathXpl || '');
     if (deathXpl) fx.preload(profileAssets(null, db, [deathXpl]));
     floorSize = 0;
 }

@@ -537,6 +537,57 @@ function explosionEntry(db, stem) {
     return { map: mergeCrossRefs(sectionsOf(entry), db), headKey: 'explosionclass' };
 }
 
+/* Death explosion of a game object (guide 1621-1623, 1011-1058).
+ * GameObjectClass explosionName wins (the ODF entries are merged, so an
+ * inherited name counts; "NULL" means none). Otherwise the engine takes the
+ * race's <r>explosion.odf, else explosion.odf, and reads [Explosion]
+ * class<Type> for the object's class. The race is the ODF name's first
+ * letter (i, f, e, c). The type comes from the entry's class sections, most
+ * specific first; a hull with none of them is a craft. Returns the
+ * explosion stem, '' for none. */
+const DEATH_CLASS_KEYS = [
+    ['personclass', 'classperson'],
+    ['powerupclass', 'classpowerup'],
+    ['torpedoclass', 'classtorpedo'],
+    ['mineclass', 'classsign'],
+    ['plantclass', 'classplant'],
+    ['animalclass', 'classanimal'],
+    ['poweredbuildingclass', 'classbuilding'],
+    ['buildingclass', 'classstruct'],
+    ['trackedvehicleclass', 'classvehicle'],
+    ['walkerclass', 'classvehicle'],
+];
+const DEATH_BUCKETS = ['Vehicle', 'Building', 'Pilot', 'Powerup', 'Mine'];
+
+function deathExplosionStem(db, odf, entry) {
+    const stem = stemOf(odf);
+    if (!db || !stem) return '';
+    let e = entry || null;
+    for (let i = 0; !e && i < DEATH_BUCKETS.length; i++) {
+        const bucket = db[DEATH_BUCKETS[i]];
+        if (bucket && bucket[stem + '.odf']) e = bucket[stem + '.odf'];
+    }
+    if (!e) return '';
+    const go = e.GameObjectClass || {};
+    const nameKey = Object.keys(go).find((k) => k.toLowerCase() === 'explosionname');
+    if (nameKey && String(go[nameKey]).trim() !== '') return stemOf(go[nameKey]);
+    const keys = new Set(Object.keys(e).map((k) => k.toLowerCase()));
+    let cls = 'classcraft';
+    for (let i = 0; i < DEATH_CLASS_KEYS.length; i++) {
+        if (keys.has(DEATH_CLASS_KEYS[i][0])) { cls = DEATH_CLASS_KEYS[i][1]; break; }
+    }
+    const bucket = db.Explosion || {};
+    const files = [stem.charAt(0) + 'explosion.odf', 'explosion.odf'];
+    for (let i = 0; i < files.length; i++) {
+        const cfg = bucket[files[i]];
+        const secKey = cfg && Object.keys(cfg).find((k) => k.toLowerCase() === 'explosion');
+        const sec = secKey ? cfg[secKey] : null;
+        const key = sec && Object.keys(sec).find((k) => k.toLowerCase() === cls);
+        if (key) return stemOf(sec[key]);
+    }
+    return '';
+}
+
 /* ChargeGunClass.shotDelayN is the cumulative hold that ARMS stage N
  * (guide default 0.0f), not a cooldown and not a per-stage duration.
  * A stage with no ordnance stays in the list (assault MAG / Laser Stream
@@ -991,7 +1042,7 @@ function profileAssets(entry, db, seedExplosions, onEntry) {
 
 export {
     ARCHETYPES, HONESTY, LABELS, LETTERS, sectionsOf, sectionByRef, prefixOf, stemOf, num,
-    classifyId, buildProfile, collectRefs, profileAssets, ordnanceOf, ordnanceEntry, explosionEntry,
+    classifyId, buildProfile, collectRefs, profileAssets, ordnanceOf, ordnanceEntry, explosionEntry, deathExplosionStem,
     damageValues, shieldEffectFor, ordTerminalOf, mergeCrossRefs,
     WEAPON_DEFAULTS, WEAPON_PARENT, ORD_DEFAULTS, ORD_PARENT, ARC_HITS_PER_SEC,
     LOCK_TURN_SEC, lockSpec, lockTurnStep, lockTurns,
