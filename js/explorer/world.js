@@ -21,6 +21,7 @@ import {
   updateSun, sunDirectionAt,
 } from '../../_map-analysis/render/js/atmosphere.js?v=atmo1';
 import { createSunShadows, sceneMapBounds } from '../../_map-analysis/render/js/shadows.js?v=shadows1';
+import { patchHeight, patchGap } from './pads.js';
 
 const RENDER_PAGE = new URL('../../_map-analysis/render/', import.meta.url);
 
@@ -212,8 +213,78 @@ export async function loadWorld(stem, renderer, opts) {
     return u >= 0 && v >= 0 && u < hm.cellsX - 1 && v < hm.cellsZ - 1;
   }
 
+  // Stamped building pads, newest last: { patch, inv (raw -> GLB local),
+  // y, blend (m) }. probe reads them so physics stands on the same ground
+  // the picture shows.
+  const pads = [];
+  const _v = new THREE.Vector3();
+
+  /** Height of the pads at raw (x, z) blended over `ground`, or null. */
+  function padHeight(x, z, ground) {
+    for (let i = pads.length - 1; i >= 0; i--) {
+      const pad = pads[i];
+      _v.set(x, 0, z).applyMatrix4(pad.inv);
+      const lx = _v.x;
+      const lz = -_v.z;
+      const h = patchHeight(pad.patch, lx, lz);
+      if (h != null) return pad.y + h;
+      if (pad.blend > 0) {
+        const d = patchGap(pad.patch, lx, lz);
+        if (d > 0 && d < pad.blend) {
+          const w = 1 - d / pad.blend;
+          return ground + (pad.y - ground) * w;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Flatten the terrain under a building, as the engine does when it
+   * stands: every surface vertex over a non-null patch cell goes to
+   * y + patch height. `toRaw` maps the model's GLB-local frame into raw
+   * world metres. `blendRings` is GameObjectClass TerrainBlendRadius
+   * ("vertices around the border blended to its height", guide 1430;
+   * Building default 3, VSR 0); the ramp across them is linear (renderer
+   * choice). The stamp is not undone.
+   */
+  function stampPad(patch, toRaw, y, blendRings) {
+    if (!patch || !patch.heights || !(patch.step > 0)) return 0;
+    const inv = toRaw.clone().invert();
+    const cell = Math.max(hm.cellMetersX || 8, hm.cellMetersZ || 8);
+    const blend = Math.max(0, Number(blendRings) || 0) > 0 ? (Number(blendRings) + 1) * cell : 0;
+    const pos = positions;
+    const n = Math.min(base.length, (pos.length / 3) | 0);
+    let moved = 0;
+    for (let i = 0; i < n; i++) {
+      _v.set(pos[i * 3], 0, pos[i * 3 + 2]).applyMatrix4(inv);
+      const lx = _v.x;
+      const lz = -_v.z;
+      let want = null;
+      const h = patchHeight(patch, lx, lz);
+      if (h != null) want = y + h;
+      else if (blend > 0) {
+        const d = patchGap(patch, lx, lz);
+        if (d > 0 && d < blend) want = base[i] + (y - base[i]) * (1 - d / blend);
+      }
+      if (want == null || Math.abs(want - base[i]) < 1e-4) continue;
+      base[i] = want;
+      pos[i * 3 + 1] = want;
+      moved++;
+    }
+    pads.push({ patch, inv, y, blend });
+    if (moved) {
+      geom.attributes.position.needsUpdate = true;
+      geom.computeVertexNormals();
+      geom.computeBoundingSphere();
+    }
+    return moved;
+  }
+
   function probe(x, z, refY) {
-    const height0 = sampleTerrainHeight(hm, x, z);
+    const terrain0 = sampleTerrainHeight(hm, x, z);
+    const pad = pads.length ? padHeight(x, z, terrain0) : null;
+    const height0 = pad == null ? terrain0 : pad;
     const sheet = sampleSheetHeight(hm, x, z);
     const baseM = hm.baseOffsetM || 0;
     const refAbs = (Number.isFinite(refY) ? refY : height0) + baseM;
@@ -225,7 +296,7 @@ export async function loadWorld(stem, renderer, opts) {
       inBounds: inBounds(x, z),
       cliff: !!(bits & 1),
       water: !!(bits & 2),
-      normal: tube ? { x: 0, y: 1, z: 0 } : normalAt(hm, x, z),
+      normal: tube || pad != null ? { x: 0, y: 1, z: 0 } : normalAt(hm, x, z),
     };
   }
 
@@ -244,6 +315,7 @@ export async function loadWorld(stem, renderer, opts) {
     lights,
     spawns,
     probe,
+    stampPad,
     groundAt(x, z) { return probe(x, z).height; },
     /** Raw cell_types_map byte at raw (x, z): cliff 1, water 2, building 4,
      * lava 8, sloped 16. */

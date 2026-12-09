@@ -929,6 +929,8 @@ function parallelTraverse(a, b, callback) {
  * `opts.deployed` poses a `deploy` clip on its last frame (buildings only).
  * A deployed building whose model declares a terrain patch keeps model y = 0
  * on the ground (`userData.seatBase`) instead of lifting by the lowest vertex.
+ * `opts.seat` does the same without posing the deploy clip (the Explorer
+ * animates deploys itself).
  */
 export function cloneModelBody(odf, teamColor, opts) {
   if (legoMode()) {
@@ -955,7 +957,7 @@ export function cloneModelBody(odf, teamColor, opts) {
     obj.material = Array.isArray(obj.material) ? cloned : cloned[0];
     obj.userData.sharedGeom = true;
   });
-  const seatBase = !!(opts && opts.deployed && spec.terrainPatch);
+  const seatBase = !!(opts && (opts.deployed || opts.seat) && spec.terrainPatch);
   root.userData.seatBase = seatBase;
   if (opts && opts.deployed) poseDeployed(root, tpl.clips, seatBase);
   if (seatBase) root.position.y = 0;

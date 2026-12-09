@@ -689,8 +689,32 @@ export function createCommands(opts) {
     if (job) job.finish();
     if (!u) return null;
     u.scripted = true;
-    drops.set(u.id, { sx, sz, sy: u.body.y, ex, ez, len: Math.hypot(ex - sx, ez - sz), t: 0 });
+    // The unit rides the pad height while it is still over the producer's
+    // hull, then eases down to the ground over the rest of the path. The
+    // Explorer has no building collision, so this stands in for the deck
+    // it would drive across (renderer choice). At least the last 40% of the
+    // path is the descent, so the unit never ends in the air.
+    const len = Math.hypot(ex - sx, ez - sz);
+    const over = hullReach(prod, sx, sz, ex, ez, len);
+    drops.set(u.id, { sx, sz, sy: u.body.y, ex, ez, len, hold: Math.min(len * 0.6, over), t: 0 });
     return u;
+  }
+
+  /** Path length from (sx, sz) toward (ex, ez) that stays over the
+   * producer's mesh footprint (its xz bounding box, raw metres). */
+  function hullReach(prod, sx, sz, ex, ez, len) {
+    if (!prod || !prod.ship || !prod.ship.body || !(len > 0.1)) return 0;
+    const box = new THREE.Box3().setFromObject(prod.ship.body);
+    if (!Number.isFinite(box.min.x)) return 0;
+    // Scene z is raw -z (the world group mirrors Z).
+    const x0 = box.min.x; const x1 = box.max.x;
+    const z0 = -box.max.z; const z1 = -box.min.z;
+    const ux = (ex - sx) / len;
+    const uz = (ez - sz) / len;
+    let tMax = Infinity;
+    if (Math.abs(ux) > 1e-6) tMax = Math.min(tMax, ((ux > 0 ? x1 : x0) - sx) / ux);
+    if (Math.abs(uz) > 1e-6) tMax = Math.min(tMax, ((uz > 0 ? z1 : z0) - sz) / uz);
+    return Number.isFinite(tMax) ? Math.max(0, tMax) : 0;
   }
 
   function stepDrops(dt) {
@@ -702,7 +726,10 @@ export function createCommands(opts) {
       const x = d.sx + (d.ex - d.sx) * k;
       const z = d.sz + (d.ez - d.sz) * k;
       const rest = world.probe(x, z, u.body.y).height + (u.profile.setAltitude || 0);
-      const e = k * k * (3 - 2 * k);
+      const s = k * d.len;
+      const span = d.len - (d.hold || 0);
+      const k2 = s <= (d.hold || 0) || span < 0.1 ? 0 : Math.min(1, (s - d.hold) / span);
+      const e = k2 * k2 * (3 - 2 * k2);
       u.body.x = x;
       u.body.z = z;
       u.body.y = Math.max(rest, d.sy + (rest - d.sy) * e);

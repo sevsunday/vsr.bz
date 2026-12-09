@@ -95,13 +95,15 @@ export class ShipController {
     this._deployTimer = 0;
   }
 
-  async load(entry, teamColor) {
+  /** `opts.seat`: a building with a terrain patch keeps model y = 0 on the
+   * ground, as the game seats it, instead of lifting by its lowest vertex. */
+  async load(entry, teamColor, opts) {
     this.disposeBody();
     this.entry = entry;
     if (!entry) return this;
     const odf = entry.defaultLoadoutOdf || entry.primaryOdf;
     await ensureOdfs([odf]);
-    const body = cloneModelBody(odf, teamColor == null ? '#5dadff' : teamColor);
+    const body = cloneModelBody(odf, teamColor == null ? '#5dadff' : teamColor, opts && opts.seat ? { seat: true } : null);
     if (!body) throw new Error(`no mesh for ${odf}`);
     this.body = body;
     this.rig.add(body);
