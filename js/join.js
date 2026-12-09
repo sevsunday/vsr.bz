@@ -9,7 +9,7 @@
  *
  * Steam opens once on load (desktop only). The Open in Steam button repeats
  * it, since Chrome will not launch Steam a second time without a click, and
- * the copy box is the Win+R fallback.
+ * the copy box holds the command to paste into a browser.
  */
 (function () {
   'use strict';
@@ -126,6 +126,8 @@
     if (PHONE_PATTERN.test(navigator.userAgent)) {
       document.getElementById('join-status').textContent =
         'Steam can only open BZ2 on a computer. Open this link on the PC where BZ2 is installed.';
+      // Phones never try to open Steam, so there is nothing to retry.
+      document.getElementById('join-retry-hint').hidden = true;
       return;
     }
     // Let the page paint first, so the fallback is on screen behind the browser's prompt.

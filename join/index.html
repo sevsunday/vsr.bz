@@ -151,12 +151,18 @@
               <p class="text-muted small text-uppercase mb-1">Joining</p>
               <h1 class="h3 mb-1 text-break" id="join-name"></h1>
               <p class="small text-muted mb-3" id="join-mods"></p>
-              <p class="mb-4" id="join-status">Your browser asks to open Steam. Allow it and BZ2 starts and joins the lobby.</p>
+              <p class="mb-2" id="join-status">Your browser should prompt Steam to open. Click the continue button to join the game.</p>
+              <p class="small mb-4">
+                <a href="img/steam-launch-prompt.png" data-bs-toggle="modal" data-bs-target="#join-prompt-lightbox">
+                  <i class="bi bi-image me-1" aria-hidden="true"></i>See what Steam's prompt looks like
+                </a>
+              </p>
+              <p class="small text-muted mb-2" id="join-retry-hint">If Steam does not automatically open, use the button below to try again.</p>
               <a class="btn btn-primary w-100" id="join-open" href="#">
                 <i class="bi bi-steam me-2" aria-hidden="true"></i>Open in Steam
               </a>
               <div class="mt-4 text-start">
-                <label for="join-command" class="form-label small text-muted">Still nothing? Press Win+R, paste this and press Enter.</label>
+                <label for="join-command" class="form-label small text-muted">Still nothing? Copy and paste this into your browser.</label>
                 <div class="input-group input-group-sm">
                   <input id="join-command" class="form-control vt-mono" type="text" readonly spellcheck="false">
                   <button class="btn btn-outline-secondary" id="join-copy" type="button">
@@ -165,8 +171,7 @@
                 </div>
               </div>
               <p class="small text-muted mt-3 mb-0">
-                Needs Steam and BZ2 on this computer. Wrong game version?
-                <a href="../beta/">Switch versions</a>.
+                Wrong game version? <a href="../beta/">Switch versions</a>.
               </p>
             </div>
 
@@ -186,9 +191,44 @@
 
           </div>
         </article>
+        <nav class="d-flex flex-wrap justify-content-center gap-2 mt-3" aria-label="More from VSR">
+          <a class="btn btn-outline-secondary btn-sm" href="../tools/">
+            <i class="bi bi-controller me-1" aria-hidden="true"></i>Live Balonce Meter
+          </a>
+          <a class="btn btn-outline-secondary btn-sm" href="../gw/">
+            <i class="bi bi-broadcast-pin me-1" aria-hidden="true"></i>Game Watch
+          </a>
+          <a class="btn btn-outline-secondary btn-sm" href="../index.html">
+            <i class="bi bi-house me-1" aria-hidden="true"></i>VSR Home
+          </a>
+        </nav>
       </div>
     </div>
   </main>
+
+  <!-- Screenshot of Steam's launch prompt, opened by the "See what Steam's
+       prompt looks like" link through Bootstrap's data API. -->
+  <div class="modal fade" id="join-prompt-lightbox" tabindex="-1" aria-labelledby="join-prompt-lightbox-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h6" id="join-prompt-lightbox-title">Steam's launch prompt</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <figure class="mb-0">
+            <img src="img/steam-launch-prompt.png" width="690" height="378" loading="lazy"
+                 class="img-fluid rounded d-block mx-auto"
+                 alt="Steam dialog titled Launch Game with custom arguments, showing -connect-mp and a long code, with Continue and Cancel buttons">
+            <figcaption class="small mt-3 mb-0">
+              The long code after -connect-mp is the unique join string for this game.
+              It tells BZ2 which lobby to join. Click Continue to start the game.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="../js/theme.js"></script>
