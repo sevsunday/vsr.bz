@@ -2,6 +2,8 @@
  * starts, constructor / factory / armory / recycler menus from the ODF build
  * items. Regen follows the measured bands (red 2/s, yellow 1/s, green 1/3 s).
  * max scrap = 40 while a recycler stands, plus 20 per extractor.
+ * Regen starts with the team's first planted pool (regenStep): until then
+ * the recycler's 40 seed and loose scrap are all there is.
  */
 
 import { stemOf, unitNameOf, chainTerminal, numOf, odfEntry, normOdf } from './catalog.js';
@@ -49,6 +51,21 @@ function bandRate(scrap, pools, upgrades) {
   if (scrap < red) return 2;
   if (scrap < red + yellow) return 1;
   return 1 / 3;
+}
+
+/**
+ * One regen step for a team bank. Regen waits for the team's first
+ * extractor (bank.generating latches then and stays on, even if every pool
+ * is later lost): per the user's description of the game, where the opening
+ * 40 scrap does not regrow until a scavenger plants a pool. Not an engine
+ * read.
+ */
+export function regenStep(bank, info, dt) {
+  if (info.pools > 0) bank.generating = true;
+  if (!bank.generating || !(info.max > 0)) return bank.scrap;
+  const rate = bandRate(bank.scrap, info.pools, info.upgrades);
+  bank.scrap = Math.min(info.max, bank.scrap + rate * dt);
+  return bank.scrap;
 }
 
 export function createEconomy(root, catalog, units) {
@@ -134,10 +151,21 @@ export function createEconomy(root, catalog, units) {
     return '';
   }
 
-  function paint() {
+  // The drawer repaints only when what it shows changes: rebuilding the
+  // list every frame detached buttons between press and release, so no
+  // click ever landed (Start base and every build card were dead).
+  let painted = '';
+  function paint(force) {
     const team = (units.player() && units.player().team) || 1;
     const info = census(team);
     const bank = teams[team];
+    const prodNow = producer(team);
+    const mine = units.living().filter((u) => u.team === team);
+    const key = [team, Math.floor(bank.scrap), info.max, info.pools, info.powered ? 1 : 0, mine.length,
+      mine.map((u) => u.id).join(','), prodNow ? prodNow.u.id : '', bank.orders.map((o) => o.producer.id + o.odf).join(','),
+      freeTeams.has(team) ? 1 : 0].join('|');
+    if (!force && key === painted) return;
+    painted = key;
     scrapLine.textContent = info.recycler || info.pools
       ? `Scrap ${Math.floor(bank.scrap)} / ${info.max} · pools ${info.pools} · power ${info.supply - info.demand}`
       : 'No recycler yet. Start a base, or place one from Add object.';
@@ -145,7 +173,7 @@ export function createEconomy(root, catalog, units) {
     const hasRecycler = units.living().some((u) => u.team === team
       && ['recycler', 'recyclervehicle'].includes(chainTerminal({ data: u.data })));
     if (!hasRecycler) list.append(startBtn);
-    const prod = producer(team);
+    const prod = prodNow;
     if (!prod) {
       status.textContent = 'Place a recycler, factory, armory or constructor.';
       return;
@@ -191,14 +219,14 @@ export function createEconomy(root, catalog, units) {
       elapsed: 0,
       refund: prod.lane === 'armory' ? 0 : 0.5,
     });
-    paint();
+    paint(true);
   }
 
   function cancelOrder(order) {
     const bank = teams[order.team];
     bank.scrap += order.cost * order.refund;
     bank.orders = bank.orders.filter((o) => o !== order);
-    paint();
+    paint(true);
   }
 
   function update(dt) {
@@ -209,10 +237,7 @@ export function createEconomy(root, catalog, units) {
         bank.scrap = Math.max(bank.scrap, Math.min(40, info.max));
         bank.seeded = true;
       }
-      if (info.max > 0) {
-        const rate = bandRate(bank.scrap, info.pools, info.upgrades);
-        bank.scrap = Math.min(info.max, bank.scrap + rate * dt);
-      }
+      regenStep(bank, info, dt);
       // A producer that draws power (GameObjectClass powerCost, guide 1646)
       // stops building while its team is short ("Unable to build something,
       // such as No Power", FactoryClass selectUser2Msg).
@@ -235,7 +260,7 @@ export function createEconomy(root, catalog, units) {
 
   return {
     el: panel,
-    toggle() { panel.hidden = !panel.hidden; if (!panel.hidden) paint(); },
+    toggle() { panel.hidden = !panel.hidden; if (!panel.hidden) paint(true); },
     close() { panel.hidden = true; },
     get isOpen() { return !panel.hidden; },
     update,
@@ -289,7 +314,7 @@ export function createEconomy(root, catalog, units) {
     setFree(team, on) {
       if (on) freeTeams.add(team);
       else freeTeams.delete(team);
-      paint();
+      paint(true);
     },
     refund(team, amount) {
       if (teams[team]) teams[team].scrap += amount;
