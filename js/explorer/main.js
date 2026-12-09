@@ -1252,6 +1252,8 @@ async function boot() {
       range: radarM,                      // 0 -> rangeScan default 200 in radar.js
       full: devConsole.is('radar'),
       hidden: hud.hidden,
+      // Horizontal FOV of the view camera for the radar's view cone.
+      hfov: 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(world.camera.fov) / 2) * world.camera.aspect),
     });
     if (current) {
       const info = economy.census(current.team);

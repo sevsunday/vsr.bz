@@ -47,7 +47,8 @@ const GRID_M = 16;                     // GridStep 8 grids x 2 m
 const GRID_COLOUR = new THREE.Color(0 / 255, 120 / 255, 255 / 255);
 const DISH_RANGE_R = 0.74;             // dish radius (m) that rangeScan maps to (calibrated)
 const DISH_OPACITY = 0.8;              // renderer choice
-const BLIP_PX = 7;                     // in the 640 x 480 target (renderer choice)
+const BLIP_PX = 14;                    // in the 640 x 480 target, ~6 px on screen (renderer choice)
+const CARET_R = 0.075;                 // player caret length in dish metres (renderer choice)
 const REBUILD_M = 4;                   // re-sample the wireframe after this much travel
 const REBUILD_SEC = 0.5;
 const MAP_PX = 128;
@@ -83,10 +84,14 @@ export function scanOf(u) {
 
 /**
  * The shared contact model. `step(units, team, now, full)` returns
- * [{ unit, x, y, z, side }] for everything either radar may draw.
+ * [{ unit, x, y, z, side, alpha }] for everything either radar may draw.
+ * An enemy flashes at full strength where a ping saw it and fades out over
+ * that scanner's periodScan (alpha = 1 - age / period); the freshest ping
+ * of any scanner wins, and a continuous scanner (period 0) keeps it solid
+ * and live. The fade shape is a renderer choice.
  */
 export function createContacts() {
-  const pings = new Map();   // scanner id -> { next, seen: Map(enemy id -> {unit, x, y, z}) }
+  const pings = new Map();   // scanner id -> { next, at, period, seen: Map(enemy id -> {unit, x, y, z}) }
 
   function step(units, team, now, full) {
     const out = [];
@@ -95,11 +100,11 @@ export function createContacts() {
       if (!u.alive || u.role === 'powerup') continue;
       const k = radarKeys(u);
       if (!k.detect || k.limit === 3) continue;
-      if (u.team === team) out.push({ unit: u, x: u.body.x, y: u.body.y, z: u.body.z, side: 'own' });
+      if (u.team === team) out.push({ unit: u, x: u.body.x, y: u.body.y, z: u.body.z, side: 'own', alpha: 1 });
       else if (!k.stealth && k.limit === 0) enemies.push(u);
     }
     if (full) {
-      for (const e of enemies) out.push({ unit: e, x: e.body.x, y: e.body.y, z: e.body.z, side: 'enemy' });
+      for (const e of enemies) out.push({ unit: e, x: e.body.x, y: e.body.y, z: e.body.z, side: 'enemy', alpha: 1 });
       return out;
     }
     const live = new Set();
@@ -110,10 +115,12 @@ export function createContacts() {
       if (!scan) continue;
       live.add(s.id);
       let p = pings.get(s.id);
-      if (!p) { p = { next: 0, seen: new Map() }; pings.set(s.id, p); }
+      if (!p) { p = { next: 0, at: now, period: 0, seen: new Map() }; pings.set(s.id, p); }
       const continuous = !(scan.period > 0);
       if (continuous || now >= p.next) {
         p.next = now + (continuous ? 0 : scan.period);
+        p.at = now;
+        p.period = continuous ? 0 : scan.period;
         p.seen.clear();
         for (const e of enemies) {
           if (Math.hypot(e.body.x - s.body.x, e.body.z - s.body.z) <= scan.range) {
@@ -121,8 +128,11 @@ export function createContacts() {
           }
         }
       }
+      const alpha = p.period > 0 ? Math.max(0, 1 - (now - p.at) / p.period) : 1;
       for (const [id, c] of p.seen) {
-        if (c.unit.alive && !shown.has(id)) shown.set(id, c);
+        if (!c.unit.alive || alpha <= 0) continue;
+        const had = shown.get(id);
+        if (!had || alpha > had.alpha) shown.set(id, { ...c, alpha });
       }
     }
     for (const id of [...pings.keys()]) if (!live.has(id)) pings.delete(id);
@@ -185,10 +195,59 @@ export function createRadar(root, world) {
   const stems = new THREE.LineSegments(new THREE.BufferGeometry(), stemMat);
   stems.renderOrder = 2;
   dish.add(stems);
-  const blipMat = new THREE.PointsMaterial({ size: BLIP_PX, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false });
+  // Craft are round blips, buildings and turrets square ones.
+  const dot = document.createElement('canvas');
+  dot.width = 32;
+  dot.height = 32;
+  const dctx = dot.getContext('2d');
+  dctx.fillStyle = '#fff';
+  dctx.beginPath();
+  dctx.arc(16, 16, 14, 0, Math.PI * 2);
+  dctx.fill();
+  const dotTex = new THREE.CanvasTexture(dot);
+  const blipMat = new THREE.PointsMaterial({
+    size: BLIP_PX, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, map: dotTex,
+  });
   const blips = new THREE.Points(new THREE.BufferGeometry(), blipMat);
   blips.renderOrder = 3;
   dish.add(blips);
+  const boxMat = new THREE.PointsMaterial({ size: BLIP_PX * 0.85, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false });
+  const boxes = new THREE.Points(new THREE.BufferGeometry(), boxMat);
+  boxes.renderOrder = 3;
+  dish.add(boxes);
+  // The player: a caret at the centre pointing at the heading, and the view
+  // cone (two lines at +-half the view camera's horizontal FOV). Heading-up,
+  // so they never turn.
+  const fixed = new THREE.Group();
+  scene.add(fixed);
+  const caretGeo = new THREE.BufferGeometry();
+  caretGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 0.004, -CARET_R, -CARET_R * 0.6, 0.004, CARET_R * 0.55, 0, 0.004, CARET_R * 0.2,
+    0, 0.004, -CARET_R, 0, 0.004, CARET_R * 0.2, CARET_R * 0.6, 0.004, CARET_R * 0.55,
+  ], 3));
+  const playerCaret = new THREE.Mesh(caretGeo, new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, depthTest: false, side: THREE.DoubleSide,
+  }));
+  playerCaret.renderOrder = 5;
+  fixed.add(playerCaret);
+  const cone = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.75, depthTest: false,
+  }));
+  cone.renderOrder = 4;
+  fixed.add(cone);
+  let coneFov = -1;
+  function setCone(hfov) {
+    if (Math.abs(hfov - coneFov) < 1e-4) return;
+    coneFov = hfov;
+    const a = Math.min(hfov, Math.PI * 0.98) / 2;
+    const r = DISH_RANGE_R;
+    cone.geometry.dispose();
+    cone.geometry = new THREE.BufferGeometry();
+    cone.geometry.setAttribute('position', new THREE.Float32BufferAttribute([
+      0, 0.003, 0, -Math.sin(a) * r, 0.003, -Math.cos(a) * r,
+      0, 0.003, 0, Math.sin(a) * r, 0.003, -Math.cos(a) * r,
+    ], 3));
+  }
   let gridAt = null;
   let gridTime = -Infinity;
   const _c = new THREE.Color();
@@ -229,8 +288,16 @@ export function createRadar(root, world) {
     gridTime = now;
   }
 
-  function paintCockpit(player, list, range, now) {
+  function setPoints(obj, pos, col) {
+    obj.geometry.dispose();
+    obj.geometry = new THREE.BufferGeometry();
+    obj.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    obj.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  }
+
+  function paintCockpit(player, list, range, now, hfov) {
     if (!renderer) return;
+    setCone(hfov > 0 ? hfov : Math.PI / 3);
     const px = player.body.x;
     const pz = player.body.z;
     const refY = world.groundAt(px, pz);
@@ -242,6 +309,8 @@ export function createRadar(root, world) {
     dish.rotation.y = Math.PI / 2 - (player.body.yaw || 0);
     const pos = [];
     const col = [];
+    const boxPos = [];
+    const boxCol = [];
     const stemPos = [];
     const stemCol = [];
     for (const c of list) {
@@ -253,22 +322,19 @@ export function createRadar(root, world) {
       const z = -dz * s;
       const y = (c.y - refY) * s;
       _c.set(COLOURS[c.side]);
-      pos.push(x, y, z);
-      col.push(_c.r, _c.g, _c.b);
+      const a = c.alpha == null ? 1 : c.alpha;
+      const fixedUnit = c.unit.role === 'building' || c.unit.role === 'turret';
+      (fixedUnit ? boxPos : pos).push(x, y, z);
+      (fixedUnit ? boxCol : col).push(_c.r, _c.g, _c.b, a);
       const ground = (world.groundAt(c.x, c.z) - refY) * s;
       if (Math.abs(y - ground) > 2 * s) {
         stemPos.push(x, ground, z, x, y, z);
-        stemCol.push(_c.r, _c.g, _c.b, _c.r, _c.g, _c.b);
+        stemCol.push(_c.r, _c.g, _c.b, a, _c.r, _c.g, _c.b, a);
       }
     }
-    blips.geometry.dispose();
-    blips.geometry = new THREE.BufferGeometry();
-    blips.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    blips.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    stems.geometry.dispose();
-    stems.geometry = new THREE.BufferGeometry();
-    stems.geometry.setAttribute('position', new THREE.Float32BufferAttribute(stemPos, 3));
-    stems.geometry.setAttribute('color', new THREE.Float32BufferAttribute(stemCol, 3));
+    setPoints(blips, pos, col);
+    setPoints(boxes, boxPos, boxCol);
+    setPoints(stems, stemPos, stemCol);
     renderer.render(scene, camera);
   }
 
@@ -331,6 +397,7 @@ export function createRadar(root, world) {
       if (c.unit === player) continue;
       const p = mapPoint(c.x, c.z, size);
       const fill = COLOURS[c.side];
+      mctx.globalAlpha = c.alpha == null ? 1 : c.alpha;
       const fixed = c.unit.role === 'building' || c.unit.role === 'turret';
       if (fixed) {
         const s = 3.5 * k;
@@ -340,6 +407,7 @@ export function createRadar(root, world) {
         caret(mctx, p, c.unit.body.yaw, 3 * k, fill);
       }
     }
+    mctx.globalAlpha = 1;
     if (player) {
       const p = mapPoint(player.body.x, player.body.z, size);
       caret(mctx, p, player.body.yaw, 4.5 * k, COLOURS.player);
@@ -366,7 +434,7 @@ export function createRadar(root, world) {
       show();
       return mode;
     },
-    /** state: { player, units, range, full (bzradar), hidden } */
+    /** state: { player, units, range, full (bzradar), hidden, hfov (view camera, rad) } */
     update(state) {
       if (state.hidden || !state.player) {
         dishCanvas.hidden = true;
@@ -377,7 +445,7 @@ export function createRadar(root, world) {
       const now = performance.now() / 1000;
       const list = contacts.step(state.units || [], state.player.team, now, !!state.full);
       lastList = list;
-      if (mode === 'cockpit') paintCockpit(state.player, list, state.range || DEFAULT_RANGE, now);
+      if (mode === 'cockpit') paintCockpit(state.player, list, state.range || DEFAULT_RANGE, now, state.hfov || 0);
       else paintMap(state.player, list);
     },
   };

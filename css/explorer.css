@@ -255,21 +255,22 @@
 }
 
 /* GamePrefs.ini: cockpit radar 260 x 140 at XDiff 35, YDiff 0 (bottom);
- * map radar 128 x 128 at XDiff 30, YDiff -10. js/explorer/radar.js. */
+ * map radar 128 x 128 at XDiff 30, YDiff -10. Both drawn 1.25x larger
+ * (renderer choice). js/explorer/radar.js. */
 .vt-xp-radar {
   position: absolute;
   left: calc(35px * var(--vt-xp-scale));
   bottom: 0;
-  width: calc(260px * var(--vt-xp-scale));
-  height: calc(140px * var(--vt-xp-scale));
+  width: calc(325px * var(--vt-xp-scale));
+  height: calc(175px * var(--vt-xp-scale));
 }
 
 .vt-xp-mapradar {
   position: absolute;
   left: calc(30px * var(--vt-xp-scale));
   bottom: calc(10px * var(--vt-xp-scale));
-  width: calc(128px * var(--vt-xp-scale));
-  height: calc(128px * var(--vt-xp-scale));
+  width: calc(160px * var(--vt-xp-scale));
+  height: calc(160px * var(--vt-xp-scale));
   image-rendering: auto;
 }
 
@@ -931,7 +932,7 @@
 .vt-xp-scrap-gauge {
   position: absolute;
   left: calc(8px * var(--vt-xp-scale));
-  bottom: calc((8 + 140 + 10) * 1px * var(--vt-xp-scale));
+  bottom: calc((175 + 10) * 1px * var(--vt-xp-scale));
   display: flex;
   align-items: flex-end;
   gap: 0.35rem;
