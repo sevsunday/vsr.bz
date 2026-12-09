@@ -871,3 +871,113 @@
   from { opacity: 1; margin-top: 0; }
   to { opacity: 0; margin-top: -42px; }
 }
+
+/* ---- scrap gauge (bzgame_scrap.cfg: LEFT / BOTTOM, width 22) -------------
+ * Sits above the radar on the left edge. Band colours and painter follow
+ * the replay viewer's scrap meter (_map-analysis/render/css/replay-style.css). */
+.vt-xp-scrap-gauge {
+  position: absolute;
+  left: calc(8px * var(--vt-xp-scale));
+  bottom: calc((8 + 140 + 10) * 1px * var(--vt-xp-scale));
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  pointer-events: none;
+  z-index: 2;
+}
+.vt-xp-scrap-gauge[hidden] { display: none; }
+.vt-xp-scrap-track {
+  position: relative;
+  width: calc(22px * var(--vt-xp-scale));
+  height: calc(150px * var(--vt-xp-scale));
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--vt-xp-team, rgba(255, 255, 255, 0.25)), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.vt-xp-scrap-bands {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+    #c23b3b 0,
+    #c23b3b var(--scrap-red, 0%),
+    #d6b23a var(--scrap-red, 0%),
+    #d6b23a calc(var(--scrap-red, 0%) + var(--scrap-yellow, 0%)),
+    #3d9a4a calc(var(--scrap-red, 0%) + var(--scrap-yellow, 0%)),
+    #3d9a4a 100%);
+  opacity: 0.85;
+}
+.vt-xp-scrap-ticks {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to top, transparent calc(100% - 1px), rgba(0, 0, 0, 0.4) 0);
+  background-repeat: repeat-y;
+  background-size: 100% var(--scrap-tick, 20%);
+  background-position: bottom;
+}
+.vt-xp-scrap-fill {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 45%;
+  height: var(--scrap-fill, 0%);
+  max-height: calc(100% - 2px);
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.vt-xp-scrap-num {
+  font-family: var(--vt-font-mono, ui-monospace, monospace);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* ---- command menu (` / 1-0) -------------------------------------------- */
+.vt-xp-cmd {
+  position: absolute;
+  top: 3rem;
+  left: 1rem;
+  min-width: 13rem;
+  max-width: min(22rem, 80vw);
+  padding: 0.45rem 0.6rem;
+  background: rgba(10, 14, 12, 0.72);
+  border: 1px solid rgba(127, 224, 138, 0.45);
+  color: #dfeee2;
+  font-family: var(--vt-font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  pointer-events: none;
+  z-index: 2;
+}
+.vt-xp-cmd[hidden] { display: none; }
+.vt-xp-cmd-head {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+  color: #7fe08a;
+}
+.vt-xp-cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vt-xp-cmd-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.05rem 0;
+}
+.vt-xp-cmd-row kbd {
+  min-width: 1.1rem;
+  text-align: center;
+  padding: 0 0.2rem;
+  background: rgba(127, 224, 138, 0.18);
+  border-radius: 2px;
+  color: #fff;
+  font-size: 0.75rem;
+}
+.vt-xp-cmd-row.is-off { opacity: 0.45; }
+.vt-xp-cmd-meta { margin-left: auto; opacity: 0.75; }
+.vt-xp-cmd-foot { margin-top: 0.3rem; opacity: 0.7; font-size: 0.72rem; }

@@ -195,8 +195,8 @@ export function createHud(root, reticles, hudArt) {
   // The game's own bindings (bzinput_common.cfg, bzgame_keys.cfg); Q, B, V
   // and [ ] are explorer-only keys the game leaves free.
   const hint = el('p', 'vt-xp-hint',
-    'Mouse steers \u00b7 W/S throttle \u00b7 A/D strafe \u00b7 E jump \u00b7 LMB fire \u00b7 RMB / wheel next weapon \u00b7 MMB special \u00b7 '
-    + 'C deploy \u00b7 Shift+F1/F2/F3/F12 cockpit/forward/chase/free \u00b7 Shift+F4 cockpit model \u00b7 Shift+F10 satellite \u00b7 '
+    'Mouse steers and pitches \u00b7 W/S throttle \u00b7 A/D strafe \u00b7 E jump \u00b7 LMB fire \u00b7 RMB / wheel next weapon \u00b7 MMB special \u00b7 '
+    + '` / 1-0 command menu \u00b7 Tab back \u00b7 Space act \u00b7 C deploy \u00b7 Shift+F1/F2/F3/F12 cockpit/forward/chase/free \u00b7 Shift+F4 cockpit model \u00b7 Shift+F10 satellite \u00b7 '
     + '-/= zoom \u00b7 arrows orbit \u00b7 T target \u00b7 Ctrl+B eject \u00b7 P loadout \u00b7 Q add \u00b7 G again \u00b7 L lights \u00b7 B build \u00b7 V enter \u00b7 [ ] volume \u00b7 M mute');
   const hintClose = el('button', 'vt-xp-hint-close', '\u00d7');
   hintClose.type = 'button';

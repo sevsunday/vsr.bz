@@ -245,6 +245,14 @@ export async function loadWorld(stem, renderer, opts) {
     spawns,
     probe,
     groundAt(x, z) { return probe(x, z).height; },
+    /** Raw cell_types_map byte at raw (x, z): cliff 1, water 2, building 4,
+     * lava 8, sloped 16. */
+    cellBits(x, z) { return cellByte(mapData, x, z); },
+    /** Cell size (m) and origin of the cell grid, raw metres. */
+    cellGrid() {
+      const hm = mapData.heightmap;
+      return hm ? { size: hm.cellMetersX || 8, x0: hm.worldOriginX, z0: hm.worldOriginZ } : { size: 8, x0: 0, z0: 0 };
+    },
     shadows,
     // Per frame: the sun advances along its arc in real time (`sun.period`
     // is in real-time hours), the sprite follows it, and the dome rig is

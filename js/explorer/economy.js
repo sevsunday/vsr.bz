@@ -73,6 +73,11 @@ export function createEconomy(root, catalog, units) {
   closeBtn.addEventListener('click', () => { panel.hidden = true; });
 
   let onSpawn = async () => {};
+  let onStartBase = null;
+  const startBtn = el('button', 'vt-xp-chip', 'Start base');
+  startBtn.type = 'button';
+  startBtn.title = 'Drive your faction’s Recycler onto the field at your spawn point';
+  startBtn.addEventListener('click', () => { if (onStartBase) onStartBase(); });
 
   function census(team) {
     const live = units.living().filter((u) => u.team === team);
@@ -132,15 +137,18 @@ export function createEconomy(root, catalog, units) {
     const bank = teams[team];
     scrapLine.textContent = info.recycler || info.pools
       ? `Scrap ${Math.floor(bank.scrap)} / ${info.max} · pools ${info.pools} · power ${info.supply - info.demand}`
-      : 'No recycler yet. Place one from Add object.';
+      : 'No recycler yet. Start a base, or place one from Add object.';
     list.replaceChildren();
+    const hasRecycler = units.living().some((u) => u.team === team
+      && ['recycler', 'recyclervehicle'].includes(chainTerminal({ data: u.data })));
+    if (!hasRecycler) list.append(startBtn);
     const prod = producer(team);
     if (!prod) {
       status.textContent = 'Place a recycler, factory, armory or constructor.';
       return;
     }
     status.textContent = `${prod.u.name} · ${prod.lane}`;
-    const busy = bank.orders.find((o) => o.lane === prod.lane && o.team === team);
+    const busy = bank.orders.find((o) => o.producer === prod.u);
     itemsOf(prod.u.data).forEach((item) => {
       const found = odfEntry(catalog.db, item.stem);
       if (!found) return;
@@ -166,7 +174,7 @@ export function createEconomy(root, catalog, units) {
 
   function queue(team, prod, found, cost, time) {
     const bank = teams[team];
-    if (bank.orders.some((o) => o.lane === prod.lane)) return;
+    if (bank.orders.some((o) => o.producer === prod.u)) return;
     if (bank.scrap < cost) return;
     bank.scrap -= cost;
     bank.orders.push({
@@ -203,6 +211,8 @@ export function createEconomy(root, catalog, units) {
         bank.scrap = Math.min(info.max, bank.scrap + rate * dt);
       }
       bank.orders.forEach((order) => { order.elapsed += dt; });
+      // A producer that died or deployed away drops its order.
+      bank.orders = bank.orders.filter((o) => o.producer.alive);
       const done = bank.orders.filter((o) => o.elapsed >= o.time);
       bank.orders = bank.orders.filter((o) => o.elapsed < o.time);
       done.forEach((order) => {
@@ -228,6 +238,49 @@ export function createEconomy(root, catalog, units) {
     scrap(team) { return teams[team] ? teams[team].scrap : 0; },
     powered(team) { return census(team).powered; },
     onSpawn(fn) { onSpawn = fn; },
+    onStartBase(fn) { onStartBase = fn; },
+    census,
+    itemsOf(unit) {
+      return itemsOf(unit.data).map((item) => {
+        const found = odfEntry(catalog.db, item.stem);
+        if (!found) return null;
+        const go = found.data.GameObjectClass || {};
+        return {
+          stem: item.stem,
+          found,
+          name: unitNameOf(found),
+          cost: numOf(go, 'scrapCost', 0),
+          time: numOf(go, 'buildTime', 5),
+          missing: requirementMet(unit.team, found.data),
+        };
+      }).filter(Boolean);
+    },
+    /** Queue `stem` at a factory-type producer (recycler, factory, armory);
+     * returns '' or the reason it was refused. */
+    queueAt(unit, stem) {
+      const lane = LANES[chainTerminal({ data: unit.data })];
+      const item = this.itemsOf(unit).find((i) => i.stem === stem);
+      if (!lane || !item) return 'Cannot build that here';
+      if (item.missing) return item.missing;
+      const bank = teams[unit.team];
+      if (bank.orders.some((o) => o.producer === unit)) return 'Already building';
+      if (bank.scrap < item.cost) return 'Not enough scrap';
+      queue(unit.team, { u: unit, lane }, item.found, item.cost, item.time);
+      return '';
+    },
+    orderOf(unit) {
+      const bank = teams[unit.team];
+      return bank ? bank.orders.find((o) => o.producer === unit) || null : null;
+    },
+    /** Take `cost` scrap now (a constructor's site); false if short. */
+    spend(team, cost) {
+      if (!teams[team] || teams[team].scrap < cost) return false;
+      teams[team].scrap -= cost;
+      return true;
+    },
+    refund(team, amount) {
+      if (teams[team]) teams[team].scrap += amount;
+    },
     grant(team, amount) {
       const info = census(team);
       teams[team].scrap = Math.min(info.max || 40, teams[team].scrap + amount);

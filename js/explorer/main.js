@@ -1,7 +1,7 @@
 /* Game Explorer boot: real terrain, a driven ship, weapons, placed units. */
 
 import * as THREE from 'three';
-import { loadWorld } from './world.js?v=liquids2';
+import { loadWorld } from './world.js?v=cells1';
 import { loadManifest } from '../../_map-analysis/render/js/loader.js?v=terrain1';
 import {
   loadModelIndex, loadOdfDb, loadReticles, loadExplorerHud, loadMapRegistry,
@@ -18,6 +18,8 @@ import { createHud, RADAR_DEFAULT_RANGE } from './hud.js';
 import { createHpBars } from './hpbars.js';
 import { createShipLights } from './ship-lights.js';
 import { createEconomy } from './economy.js';
+import { createCommands } from './commands.js';
+import { createScrapGauge } from './scrap-gauge.js';
 import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
 
@@ -268,6 +270,34 @@ async function boot() {
   if (mapFallbackNote) hud.toast(mapFallbackNote);
   const palette = createPalette(stage, catalog);
   const economy = createEconomy(stage, catalog, units);
+  const commands = createCommands({
+    root: stage,
+    units,
+    world,
+    economy,
+    catalog,
+    spawn: async (spec) => {
+      const u = await units.spawn(spec);
+      if (u) combat.arm(u);
+      return u;
+    },
+    // A unit that deploys into a building leaves the field at once.
+    retire: (u) => {
+      effects.drop(u);
+      combat.drop(u.id);
+      units.remove(u);
+    },
+    note: (text) => hud.toast(text),
+  });
+  const scrapGauge = createScrapGauge(hud.el);
+  economy.onStartBase(async () => {
+    const why = await commands.startBase();
+    hud.toast(why || 'Recycler is on the field: ` or 1 selects it, then 2 deploys');
+    if (!why) {
+      economy.close();
+      rig.requestLock();
+    }
+  });
 
   // ---- volume ----------------------------------------------------------------
   let volume = readVolume();
@@ -539,15 +569,21 @@ async function boot() {
   }
 
   function showGhost(point) {
-    const g = palette.armed && point ? ghostFor(palette.armed) : null;
+    const armedOdf = palette.armed || commands.placing;
+    const g = armedOdf && point ? ghostFor(armedOdf) : null;
     if (!g || !g.ready) {
       if (ghost && ghost.ready) ghost.ship.rig.visible = false;
       return;
     }
     const rawX = point.x;
     const rawZ = -point.z;
-    g.ship.applyBody({ x: rawX, y: point.y + g.lift, z: rawZ, yaw: facingPlayer(rawX, rawZ), pitch: 0, roll: 0 });
+    const yaw = facingPlayer(rawX, rawZ);
+    g.ship.applyBody({ x: rawX, y: point.y + g.lift, z: rawZ, yaw, pitch: 0, roll: 0 });
     g.ship.rig.visible = true;
+    if (commands.placing) {
+      commands.siteYaw = yaw;
+      commands.preview({ x: rawX, z: rawZ }, g.ship.radius);
+    }
   }
 
   /** Place the armed card where the reticle points, facing the player. */
@@ -664,6 +700,11 @@ async function boot() {
     const me = units.player();
     if (!me || !me.alive) {
       respawn();
+      return true;
+    }
+    if (commands.waiting) {
+      const p = rig.aimPoint(me.ship, units.living());
+      if (p) commands.act({ x: p.x, z: -p.z });
       return true;
     }
     if (!palette.armed) return false;
@@ -867,6 +908,7 @@ async function boot() {
   say(world.mapData.name || mapStem);
   // Debug handle for headless checks (read-only use).
   window.__xp = {
+    commands,
     units, world, combat, rig, palette, economy, effects, hud, hpbars, shipLights, setVolume, getVolume: () => volume,
     placement: () => ({ ghost, ghostYaw, lastCard }),
   };
@@ -958,6 +1000,8 @@ async function boot() {
           palette.close();
           economy.close();
           bay.hide();
+        } else if (commands.open) {
+          commands.close();
         } else if (palette.armed) {
           disarm();
         } else if (rig.mode === 'satellite') {
@@ -994,10 +1038,16 @@ async function boot() {
     if (current && current.alive) {
       current.input = driving ? rig.readInput(current.profile.archetype, current.body) : { ...idle };
       if (driving) {
-        const slot = rig.consumeSlot();
-        if (slot >= 0) combat.setSlot(current, slot);
-        // While a card is armed the wheel turns its ghost instead.
-        else if (weaponSteps && palette.armed) ghostYaw += weaponSteps * GHOST_TURN;
+        // The command menu owns ` and 1-0, Tab, Space and (with a unit
+        // selected) C, as in the game; weapon groups cycle on the wheel and
+        // right click only.
+        commands.keys((code) => rig.consumePress(code));
+        if (commands.waiting && rig.consumePress('Space')) {
+          const p = rig.aimPoint(current.ship, units.living());
+          if (p) commands.act({ x: p.x, z: -p.z });
+        }
+        // While a card or a build site is armed the wheel turns its ghost instead.
+        if (weaponSteps && (palette.armed || commands.placing)) ghostYaw += weaponSteps * GHOST_TURN;
         else if (weaponSteps) combat.stepSlot(current, weaponSteps);
         if (rig.consumePress('KeyV')) enterNearest();
         if (rig.consumePress('KeyC') && current.data.MorphTankClass) {
@@ -1035,7 +1085,7 @@ async function boot() {
         combat.setAim(current, viewPoint, camPos, viewPoint.clone().sub(camPos).normalize());
       }
       reticleAt = projectToStage(firePoint);
-      placeRing.visible = !!palette.armed && !drawerOpen;
+      placeRing.visible = !!(palette.armed || commands.placing) && !drawerOpen;
       if (placeRing.visible) placeRing.position.set(viewPoint.x, viewPoint.y + 0.2, viewPoint.z);
       showGhost(placeRing.visible ? viewPoint : null);
     } else {
@@ -1047,8 +1097,9 @@ async function boot() {
 
     // Fire set: the player while locked, turrets with a ready bearing.
     const firing = new Set();
-    if (driving && current.input && (current.input.fire || specialFire) && !current.empty && !palette.armed) firing.add(current.id);
+    if (driving && current.input && (current.input.fire || specialFire) && !current.empty && !palette.armed && !commands.waiting) firing.add(current.id);
     units.update(dt, current);
+    commands.update(dt);
     for (const p of units.takePickups()) pickUp(p.pod, p.craft);
     units.living().forEach((u) => {
       if (u.role !== 'turret' || !u.aimReady || u === current) return;
@@ -1135,6 +1186,13 @@ async function boot() {
       radarRange: radarM,
       db,
     });
+    if (current) {
+      const info = economy.census(current.team);
+      scrapGauge.update(info.max > 0 ? {
+        scrap: economy.scrap(current.team), maxScrap: info.max,
+        pools: info.pools, upgrades: info.upgrades, recAlive: !!info.recycler,
+      } : null);
+    } else scrapGauge.update(null);
     renderer.render(world.scene, world.camera);
     if (showTargetView) renderTargetView(aimed, current);
 

@@ -1,0 +1,662 @@
+/* Unit orders for the Game Explorer: the game's command menu, a simple AI
+ * driver, and the base-building loop (recycler deploy, constructor sites,
+ * scavengers on pools).
+ *
+ * Keys follow bzinput_common.cfg: mode_select_0..10 = ` and 1-9, 0
+ * (open the menu / pick a unit, then pick its command), menu_action Space,
+ * menu_cancel Tab, cmd_lclick (left click) answers a command that needs a
+ * point, deploy C. A selected unit's commands come from its class: Go for
+ * every vehicle, Deploy for a recycler vehicle (DeployBuildingClass), Build
+ * for a constructor (ConstructionRigClass buildItemN) or a factory-type
+ * building (FactoryClass / ArmoryClass, through the economy), Scavenge for a
+ * scavenger (ScavengerClass deployClass onto a scrap_pool).
+ *
+ * Timings are the ODF's: TrackedDeployableClass / DeployableClass
+ * timeDeploy (Recycler 10 s, Scavenger 5 s), GameObjectClass buildTime and
+ * scrapCost. Calibrated (renderer choice, not read from the engine): the
+ * arrival radius, the AI steering gains, the constructor's work distance,
+ * the build-site footprint (every cell overlapped by a circle of 0.6 of
+ * the building's radius), the base radius for B and the adjacency distance for A.
+ *
+ * Build legality (guide 1665-1690, 1966-2002, buildRequire N / F / A / B):
+ * every cell of the footprint must be clear in the map's own
+ * cell_types_map (no cliff 1, water 2, building 4, lava 8 or sloped 16 bit),
+ * not under a standing building and not on a scrap pool. B also needs the
+ * site within BASE_RADIUS of the team's deployed recycler, A within
+ * ADJACENT_M of one of its buildings. Class defaults when the ODF sets no
+ * buildRequire: power plants, powered buildings, silos and comm towers
+ * need the base, turrets need adjacency, the rest only flat ground.
+ */
+
+import * as THREE from 'three';
+import { chainTerminal, numOf, odfEntry, stemOf, unitNameOf } from './catalog.js';
+
+const ARRIVE_M = 7;                 // calibrated
+const WORK_M = 14;                  // constructor distance to a site edge, calibrated
+const BASE_RADIUS = 250;            // calibrated
+const ADJACENT_M = 60;              // calibrated
+const FOOT_FRAC = 0.6;              // calibrated
+const POOL_CLEAR_M = 10;            // a pool keeps this ring for its extractor
+const BAD_CELL = 1 | 2 | 4 | 8 | 16;
+const SLOT_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
+const BASE_CLASSES = new Set(['powerplant', 'poweredbuilding', 'silo', 'commtower']);
+const ADJ_CLASSES = new Set(['turret']);
+const PRODUCERS = new Set(['recycler', 'factory', 'armory']);
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+function wrap(a) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+
+function idle() {
+  return { fwd: 0, strafe: 0, turn: 0, pitch: 0, jump: false };
+}
+
+function terminalOf(u) {
+  return chainTerminal({ data: u.data });
+}
+
+function deployTime(u, fallback) {
+  const d = u.data.TrackedDeployableClass || u.data.DeployableClass || {};
+  return numOf(d, 'timeDeploy', fallback);
+}
+
+/** Which buildRequire rules a building's site must pass. */
+export function buildRules(data) {
+  const go = data.GameObjectClass || {};
+  const raw = String(go.buildRequire || '').toUpperCase();
+  const term = chainTerminal({ data });
+  const rules = new Set(raw.replace(/[^NFAB]/g, '').split(''));
+  if (!raw) {
+    rules.add('F');
+    if (BASE_CLASSES.has(term)) rules.add('B');
+    if (ADJ_CLASSES.has(term)) rules.add('A');
+  }
+  if (rules.has('N')) rules.clear();
+  return rules;
+}
+
+export function createCommands(opts) {
+  const { root, units, world, economy, catalog, spawn, retire, note } = opts;
+  const db = catalog.db;
+
+  const panel = el('aside', 'vt-xp-cmd');
+  panel.hidden = true;
+  const head = el('div', 'vt-xp-cmd-head', 'Command');
+  const rows = el('ol', 'vt-xp-cmd-list');
+  const foot = el('div', 'vt-xp-cmd-foot', '');
+  panel.append(head, rows, foot);
+  root.append(panel);
+
+  // Selection ring and build grid live in the raw-space world group.
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.9, 1, 40).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0x7fe08a, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  ring.visible = false;
+  ring.renderOrder = 5;
+  world.worldGroup.add(ring);
+  const grid = new THREE.Group();
+  world.worldGroup.add(grid);
+  const cellGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const okMat = new THREE.MeshBasicMaterial({ color: 0x3d9a4a, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
+  const badMat = new THREE.MeshBasicMaterial({ color: 0xc23b3b, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+  const cellPool = [];
+
+  let level = 'closed';             // closed | units | commands | build | point
+  let selected = null;              // unit
+  let pending = null;               // { kind: 'go' | 'site', stem? }
+  let siteYaw = 0;
+  const orders = new Map();         // unit id -> order
+  const usedPools = new Set();      // pool uid with an extractor or a scavenger bound to it
+
+  const pools = (world.mapData.objects || [])
+    .filter((o) => o && o.kind === 'scrap_pool')
+    .map((o) => ({ uid: o.uid, x: o.x, z: o.z }));
+
+  // ---- lists -----------------------------------------------------------------------
+  function team() {
+    const me = units.player();
+    return me ? me.team : 1;
+  }
+
+  /** Commandable units in slot order: recycler, factory, armory, constructor, then the rest. */
+  function roster() {
+    const me = units.player();
+    const rank = (u) => {
+      const t = terminalOf(u);
+      if (t === 'recycler' || t === 'recyclervehicle') return 0;
+      if (t === 'factory') return 1;
+      if (t === 'armory') return 2;
+      if (t === 'constructionrig') return 3;
+      if (t === 'scavenger') return 4;
+      return 5;
+    };
+    return units.living()
+      .filter((u) => u.team === team() && u !== me && !u.occupied
+        && ((u.role === 'vehicle' && !u.empty) || PRODUCERS.has(terminalOf(u))))
+      .sort((a, b) => rank(a) - rank(b) || a.id - b.id)
+      .slice(0, SLOT_KEYS.length);
+  }
+
+  function commandsFor(u) {
+    const t = terminalOf(u);
+    const out = [];
+    if (PRODUCERS.has(t)) {
+      out.push({ label: 'Build', kind: 'build' });
+      return out;
+    }
+    out.push({ label: 'Go', kind: 'go' });
+    if (u.data.DeployBuildingClass) out.push({ label: 'Deploy', kind: 'deploy' });
+    if (u.data.ConstructionRigClass) out.push({ label: 'Build', kind: 'build' });
+    if (u.data.ScavengerClass) out.push({ label: 'Scavenge', kind: 'scavenge' });
+    out.push({ label: 'Stop', kind: 'stop' });
+    return out;
+  }
+
+  function haveRequired(data) {
+    const go = data.GameObjectClass || {};
+    const mine = units.living().filter((u) => u.team === team());
+    for (let i = 1; i <= 6; i++) {
+      const need = go['requireName' + i];
+      if (!need) continue;
+      const key = String(need).toLowerCase();
+      const ok = mine.some((u) => {
+        const g = u.data.GameObjectClass || {};
+        return [g.classLabel, g.baseName, stemOf(u.odf)].some((v) => v && String(v).toLowerCase().startsWith(key));
+      });
+      if (!ok) {
+        const found = odfEntry(db, key + '_vsr') || odfEntry(db, key);
+        return 'Needs ' + (found ? unitNameOf(found) : key);
+      }
+    }
+    return '';
+  }
+
+  /** Constructor build items: ConstructionRigClass buildItemN. */
+  function siteItems(u) {
+    const rig = u.data.ConstructionRigClass || {};
+    return Object.keys(rig)
+      .map((k) => ({ k, m: /^buildItem(\d+)$/i.exec(k) }))
+      .filter((r) => r.m && rig[r.k])
+      .sort((a, b) => Number(a.m[1]) - Number(b.m[1]))
+      .map((r) => {
+        const stem = stemOf(rig[r.k]);
+        const found = odfEntry(db, stem);
+        if (!found) return null;
+        const go = found.data.GameObjectClass || {};
+        return {
+          stem, found, name: unitNameOf(found),
+          cost: numOf(go, 'scrapCost', 0), time: numOf(go, 'buildTime', 10),
+          missing: haveRequired(found.data),
+        };
+      })
+      .filter(Boolean);
+  }
+
+  // ---- menu ------------------------------------------------------------------------
+  function row(key, text, meta, disabled) {
+    const li = el('li', 'vt-xp-cmd-row' + (disabled ? ' is-off' : ''));
+    li.append(el('kbd', '', key), el('span', 'vt-xp-cmd-name', text));
+    if (meta) li.append(el('span', 'vt-xp-cmd-meta', meta));
+    return li;
+  }
+
+  function keyLabel(i) {
+    return i === 9 ? '0' : String(i + 1);
+  }
+
+  function paint() {
+    panel.hidden = level === 'closed';
+    if (panel.hidden) return;
+    rows.replaceChildren();
+    if (level === 'units') {
+      head.textContent = 'Units';
+      const list = roster();
+      list.forEach((u, i) => {
+        const o = orders.get(u.id);
+        rows.append(row(keyLabel(i), u.name, o ? o.label : ''));
+      });
+      if (!list.length) rows.append(row('', 'No units', 'Start a base from the Build panel (B)', true));
+      foot.textContent = '1-0 select · Tab cancel';
+    } else if (level === 'commands' && selected) {
+      head.textContent = selected.name;
+      commandsFor(selected).forEach((c, i) => rows.append(row(keyLabel(i), c.label)));
+      const o = orders.get(selected.id) || economy.orderOf(selected);
+      foot.textContent = (o ? (o.label || ('Building ' + o.name)) + ' · ' : '') + 'Tab back';
+    } else if (level === 'build' && selected) {
+      head.textContent = selected.name + ' · Build';
+      const bank = economy.scrap(selected.team);
+      const items = selected.data.ConstructionRigClass ? siteItems(selected) : economy.itemsOf(selected);
+      items.slice(0, SLOT_KEYS.length).forEach((it, i) => {
+        const off = !!it.missing || bank < it.cost;
+        rows.append(row(keyLabel(i), it.name, it.missing || `${it.cost} scrap · ${it.time}s`, off));
+      });
+      foot.textContent = `Scrap ${Math.floor(bank)} · Tab back`;
+    } else if (level === 'point') {
+      head.textContent = pending && pending.kind === 'site' ? 'Place ' + pending.name : 'Go where?';
+      foot.textContent = pending && pending.kind === 'site'
+        ? 'Click or Space on a green site · wheel turns · Tab cancel'
+        : 'Click or Space at the reticle · Tab cancel';
+    }
+  }
+
+  function open() {
+    level = 'units';
+    paint();
+  }
+
+  function close() {
+    level = 'closed';
+    pending = null;
+    clearGrid();
+    paint();
+  }
+
+  function select(u) {
+    selected = u;
+    level = 'commands';
+    paint();
+  }
+
+  function back() {
+    if (level === 'point' || level === 'build') level = 'commands';
+    else if (level === 'commands') level = 'units';
+    else level = 'closed';
+    pending = null;
+    clearGrid();
+    paint();
+  }
+
+  // ---- orders ----------------------------------------------------------------------
+  function give(u, order) {
+    if (!u) return;
+    orders.set(u.id, order);
+    u.input = idle();
+  }
+
+  function stop(u) {
+    const o = orders.get(u.id);
+    if (o && o.kind === 'build' && o.stage === 'travel') economy.refund(u.team, o.cost);
+    if (o && o.pool) usedPools.delete(o.pool.uid);
+    orders.delete(u.id);
+    u.input = idle();
+  }
+
+  function command(u, kind) {
+    if (kind === 'go') {
+      pending = { kind: 'go' };
+      level = 'point';
+    } else if (kind === 'stop') {
+      stop(u);
+      level = 'commands';
+    } else if (kind === 'deploy') {
+      deploy(u);
+    } else if (kind === 'scavenge') {
+      scavenge(u);
+    } else if (kind === 'build') {
+      level = 'build';
+    }
+    paint();
+  }
+
+  function deploy(u) {
+    if (!u || !u.data.DeployBuildingClass) return false;
+    const name = stemOf(u.data.DeployBuildingClass.deployName || '');
+    if (!odfEntry(db, name)) {
+      note('No deploy building for ' + u.name);
+      return false;
+    }
+    stop(u);
+    give(u, { kind: 'deploy', label: 'Deploying', t: deployTime(u, 10), into: name });
+    note(u.name + ' deploying');
+    return true;
+  }
+
+  function freePool(x, z) {
+    let best = null;
+    let bestD = Infinity;
+    for (const p of pools) {
+      if (usedPools.has(p.uid)) continue;
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (d < bestD) { best = p; bestD = d; }
+    }
+    return best;
+  }
+
+  function scavenge(u, at) {
+    const p = at ? freePool(at.x, at.z) : freePool(u.body.x, u.body.z);
+    if (!p) {
+      note('No free scrap pool');
+      return;
+    }
+    stop(u);
+    usedPools.add(p.uid);
+    give(u, { kind: 'scavenge', label: 'To pool', pool: p, stage: 'travel', t: deployTime(u, 5) });
+  }
+
+  // ---- build sites -----------------------------------------------------------------
+  /** Legality of a site for `stem` at raw (x, z): { ok, reason, cells }. */
+  function siteCheck(stem, x, z, radius) {
+    const found = odfEntry(db, stem);
+    const cells = [];
+    if (!found) return { ok: false, reason: 'Unknown building', cells };
+    const rules = buildRules(found.data);
+    const g = world.cellGrid();
+    const r = Math.max(g.size * 0.5, (radius || 10) * FOOT_FRAC);
+    const c0x = Math.floor((x - g.x0) / g.size);
+    const c0z = Math.floor((z - g.z0) / g.size);
+    const span = Math.ceil(r / g.size) + 1;
+    const standing = units.living().filter((u) => u.role !== 'vehicle' && u.role !== 'pilot' && u.role !== 'powerup');
+    let ok = true;
+    let reason = '';
+    for (let i = -span; i <= span; i++) {
+      for (let j = -span; j <= span; j++) {
+        const cx = g.x0 + (c0x + i + 0.5) * g.size;
+        const cz = g.z0 + (c0z + j + 0.5) * g.size;
+        // Every cell the footprint circle overlaps.
+        const ex = Math.max(0, Math.abs(cx - x) - g.size * 0.5);
+        const ez = Math.max(0, Math.abs(cz - z) - g.size * 0.5);
+        if (Math.hypot(ex, ez) >= r) continue;
+        let good = true;
+        if (rules.has('F') || rules.size) {
+          const bits = world.cellBits(cx, cz);
+          if (bits & BAD_CELL) { good = false; reason = reason || 'Not flat'; }
+          if (!world.probe(cx, cz, 0).inBounds) { good = false; reason = reason || 'Off the map'; }
+        }
+        if (good && standing.some((u) => Math.hypot(u.body.x - cx, u.body.z - cz) < (u.ship.radius || 6) * FOOT_FRAC + g.size * 0.5)) {
+          good = false;
+          reason = reason || 'Occupied';
+        }
+        if (good && pools.some((p) => Math.hypot(p.x - cx, p.z - cz) < POOL_CLEAR_M)) {
+          good = false;
+          reason = reason || 'On a scrap pool';
+        }
+        if (!good) ok = false;
+        cells.push({ x: cx, z: cz, ok: good, size: g.size });
+      }
+    }
+    const mine = units.living().filter((u) => u.team === team());
+    if (rules.has('B')) {
+      const rec = mine.find((u) => terminalOf(u) === 'recycler');
+      if (!rec || Math.hypot(rec.body.x - x, rec.body.z - z) > BASE_RADIUS) { ok = false; reason = reason || 'Outside the base'; }
+    }
+    if (rules.has('A')) {
+      const near = mine.some((u) => u.role !== 'vehicle' && u.role !== 'pilot' && Math.hypot(u.body.x - x, u.body.z - z) < ADJACENT_M);
+      if (!near) { ok = false; reason = reason || 'Must be next to a building'; }
+    }
+    return { ok, reason, cells };
+  }
+
+  function clearGrid() {
+    for (const m of cellPool) m.visible = false;
+  }
+
+  function drawGrid(cells) {
+    while (cellPool.length < cells.length) {
+      const m = new THREE.Mesh(cellGeo, okMat);
+      m.renderOrder = 4;
+      grid.add(m);
+      cellPool.push(m);
+    }
+    cellPool.forEach((m, i) => {
+      const c = cells[i];
+      if (!c) { m.visible = false; return; }
+      const half = c.size * 0.5;
+      let h = -Infinity;
+      for (const [dx, dz] of [[-half, -half], [half, -half], [-half, half], [half, half], [0, 0]]) {
+        h = Math.max(h, world.probe(c.x + dx, c.z + dz, 0).height);
+      }
+      m.material = c.ok ? okMat : badMat;
+      m.position.set(c.x, h + 0.25, c.z);
+      m.scale.set(c.size * 0.92, 1, c.size * 0.92);
+      m.visible = true;
+    });
+  }
+
+  // ---- AI driving ------------------------------------------------------------------
+  /** Steer toward raw (tx, tz); true once inside `arrive`. */
+  function drive(u, tx, tz, arrive) {
+    const dx = tx - u.body.x;
+    const dz = tz - u.body.z;
+    const d = Math.hypot(dx, dz);
+    if (d <= arrive) {
+      u.input = idle();
+      return true;
+    }
+    const err = wrap(Math.atan2(dz, dx) - u.body.yaw);
+    const turn = clamp(err * 2.5, -1, 1);
+    const aligned = Math.max(0, 1 - Math.abs(err) / 1.1);
+    const fwd = clamp(d / 25, 0.3, 1) * aligned;
+    u.input = { fwd, strafe: 0, turn, pitch: 0, jump: false };
+    return false;
+  }
+
+  async function swapInto(u, odf, x, z, yaw) {
+    const t = u.team;
+    retire(u);
+    return spawn({ odf, x, z, yaw, team: t });
+  }
+
+  function update(dt) {
+    // Pools held by an extractor stay used.
+    for (const u of units.living()) {
+      if (terminalOf(u) !== 'extractor') continue;
+      for (const p of pools) if (Math.hypot(p.x - u.body.x, p.z - u.body.z) < POOL_CLEAR_M) usedPools.add(p.uid);
+    }
+    for (const [id, o] of orders) {
+      const u = units.get(id);
+      if (!u || !u.alive) {
+        if (o.pool) usedPools.delete(o.pool.uid);
+        if (o.kind === 'build' && o.stage === 'travel' && u) economy.refund(u.team, o.cost);
+        orders.delete(id);
+        continue;
+      }
+      if (o.kind === 'go') {
+        if (drive(u, o.x, o.z, ARRIVE_M)) orders.delete(id);
+      } else if (o.kind === 'deploy') {
+        u.input = idle();
+        o.t -= dt;
+        if (o.t <= 0) {
+          orders.delete(id);
+          const name = u.name;
+          swapInto(u, o.into, u.body.x, u.body.z, u.body.yaw).then((b) => {
+            if (b) note(name + ' deployed');
+            if (selected === u) { selected = b; level = b ? 'commands' : 'units'; paint(); }
+          });
+        }
+      } else if (o.kind === 'scavenge') {
+        const off = numOf(u.data.ScavengerClass, 'deployOffset', 4.5);
+        if (o.stage === 'travel') {
+          if (drive(u, o.pool.x, o.pool.z, off + 2)) { o.stage = 'deploy'; o.label = 'Deploying'; }
+        } else {
+          u.input = idle();
+          o.t -= dt;
+          if (o.t <= 0) {
+            orders.delete(id);
+            const into = stemOf(u.data.ScavengerClass.deployClass || '');
+            if (!odfEntry(db, into)) { note('No extractor for ' + u.name); continue; }
+            const yaw = Math.atan2(o.pool.z - u.body.z, o.pool.x - u.body.x);
+            const name = u.name;
+            const wasSel = selected === u;
+            swapInto(u, into, o.pool.x, o.pool.z, yaw).then((b) => {
+              if (b) note(name + ' deployed on a pool');
+              if (wasSel) { selected = null; level = level === 'closed' ? 'closed' : 'units'; paint(); }
+            });
+          }
+        }
+      } else if (o.kind === 'build') {
+        if (o.stage === 'travel') {
+          if (drive(u, o.x, o.z, o.radius + WORK_M)) { o.stage = 'build'; o.label = 'Building ' + o.name; o.left = o.time; }
+        } else {
+          u.input = idle();
+          o.left -= dt;
+          if (o.left <= 0) {
+            orders.delete(id);
+            spawn({ odf: o.stem, x: o.x, z: o.z, yaw: o.yaw, team: u.team }).then((b) => {
+              if (b) note(o.name + ' built');
+            });
+          }
+        }
+      }
+    }
+    if (level === 'point' && pending && pending.kind === 'site' && pending.preview) {
+      const c = pending.preview;
+      drawGrid(siteCheck(pending.stem, c.x, c.z, pending.radius).cells);
+    }
+    if (selected && selected.alive && level !== 'closed') {
+      const r = (selected.ship.radius || 4) * 0.9;
+      ring.scale.set(r, 1, r);
+      ring.position.set(selected.body.x, world.probe(selected.body.x, selected.body.z, selected.body.y).height + 0.3, selected.body.z);
+      ring.visible = true;
+    } else ring.visible = false;
+    if (level !== 'closed') paint();
+  }
+
+  // ---- input -----------------------------------------------------------------------
+  /** Keys for this frame; `consume(code)` returns true once per press. */
+  function keys(consume) {
+    if (consume('Backquote')) {
+      if (level === 'closed') open();
+      else close();
+    }
+    if (consume('Tab')) back();
+    const slot = SLOT_KEYS.findIndex((k) => consume(k));
+    if (slot >= 0) {
+      if (level === 'closed' || level === 'units') {
+        const u = roster()[slot];
+        if (u) select(u);
+        else open();
+      } else if (level === 'commands' && selected) {
+        const c = commandsFor(selected)[slot];
+        if (c) command(selected, c.kind);
+      } else if (level === 'build' && selected) {
+        pickBuild(slot);
+      }
+    }
+    if (selected && level !== 'closed' && consume('KeyC')) {
+      if (selected.data.DeployBuildingClass) deploy(selected);
+      else if (selected.data.ScavengerClass) scavenge(selected);
+      paint();
+      return true;
+    }
+    return false;
+  }
+
+  function pickBuild(slot) {
+    const u = selected;
+    if (u.data.ConstructionRigClass) {
+      const it = siteItems(u)[slot];
+      if (!it) return;
+      if (it.missing) { note(it.missing); return; }
+      if (economy.scrap(u.team) < it.cost) { note('Not enough scrap'); return; }
+      pending = { kind: 'site', stem: it.stem, name: it.name, cost: it.cost, time: it.time, radius: 10, preview: null };
+      level = 'point';
+    } else {
+      const it = economy.itemsOf(u)[slot];
+      if (!it) return;
+      const why = economy.queueAt(u, it.stem);
+      note(why || ('Building ' + it.name));
+      if (!why) level = 'commands';
+    }
+    paint();
+  }
+
+  /** The reticle point while a command waits (raw coords), for the ghost
+   * and grid. `radius` is the ghost's bounding radius once loaded. */
+  function preview(rawPoint, radius) {
+    if (!pending || pending.kind !== 'site') return null;
+    pending.preview = rawPoint;
+    if (radius) pending.radius = radius;
+    return rawPoint ? siteCheck(pending.stem, rawPoint.x, rawPoint.z, pending.radius) : null;
+  }
+
+  /** Left click / Space with a command waiting: act at raw `point`. */
+  function act(point) {
+    if (level !== 'point' || !pending || !selected || !point) return false;
+    const u = selected;
+    if (pending.kind === 'go') {
+      if (u.data.ScavengerClass) {
+        const p = freePool(point.x, point.z);
+        if (p && Math.hypot(p.x - point.x, p.z - point.z) < 30) {
+          scavenge(u, point);
+          level = 'commands';
+          paint();
+          return true;
+        }
+      }
+      give(u, { kind: 'go', label: 'Moving', x: point.x, z: point.z });
+      level = 'commands';
+    } else if (pending.kind === 'site') {
+      const chk = siteCheck(pending.stem, point.x, point.z, pending.radius);
+      if (!chk.ok) {
+        note(chk.reason || 'Cannot build there');
+        return true;
+      }
+      if (!economy.spend(u.team, pending.cost)) {
+        note('Not enough scrap');
+        return true;
+      }
+      stop(u);
+      give(u, {
+        kind: 'build', label: 'To site', stage: 'travel', stem: pending.stem, name: pending.name,
+        cost: pending.cost, time: Math.max(0.5, pending.time), x: point.x, z: point.z, yaw: siteYaw, radius: pending.radius,
+      });
+      level = 'commands';
+      pending = null;
+      clearGrid();
+    }
+    paint();
+    return true;
+  }
+
+  // ---- start base ------------------------------------------------------------------
+  /** Spawn the player's faction Recycler vehicle at the team's spawn point. */
+  async function startBase() {
+    const me = units.player();
+    if (!me) return 'No player';
+    const t = me.team;
+    if (units.living().some((u) => u.team === t && ['recycler', 'recyclervehicle'].includes(terminalOf(u)))) {
+      return 'This team already has a recycler';
+    }
+    const race = (stemOf(me.odf)[0] || 'i').toLowerCase();
+    const stem = race + 'vrecy_vsr';
+    if (!odfEntry(db, stem)) return 'No recycler for this faction';
+    const sp = world.spawns.length
+      ? world.spawns.slice().sort((a, b) => Math.hypot(a.x - me.body.x, a.z - me.body.z) - Math.hypot(b.x - me.body.x, b.z - me.body.z))[0]
+      : { x: me.body.x, z: me.body.z };
+    // A little ahead of the spawn, toward the map centre, clear of the pilot.
+    const ang = Math.atan2(-sp.z, -sp.x);
+    const u = await spawn({ odf: stem, x: sp.x + Math.cos(ang) * 30, z: sp.z + Math.sin(ang) * 30, yaw: ang, team: t });
+    if (!u) return 'Recycler failed to load';
+    return '';
+  }
+
+  return {
+    el: panel,
+    get open() { return level !== 'closed'; },
+    get waiting() { return level === 'point'; },
+    get placing() { return level === 'point' && pending && pending.kind === 'site' ? pending.stem : null; },
+    get selected() { return selected; },
+    set siteYaw(v) { siteYaw = v; },
+    keys,
+    act,
+    preview,
+    update,
+    close,
+    startBase,
+    siteCheck,
+    orders,
+    deploy,
+  };
+}
