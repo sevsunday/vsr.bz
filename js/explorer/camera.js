@@ -32,18 +32,18 @@ import { loadCockpitIndex, cockpitInfo, loadCockpitModel } from '../fx/cockpit.j
 
 const FINE_QUERY = '(hover: hover) and (pointer: fine)';
 const DEG = Math.PI / 180;
-const YAW_PER_PX = 0.0032;          // rad of desired heading per mouse pixel
-const HEADING_GAIN = 2.6;           // full turn rate once the heading error passes 1/gain rad
 const PITCH_PER_PX = 0.09;          // deg of aim pitch per mouse pixel
-// Mouse Y also drives the hover pitch control (engine +0x774, scaled by
-// pitchPitch in the hover step). The mouse acts like a self-centring
-// stick: movement builds a pitch command that decays at PITCH_INPUT_DECAY,
-// so the hull tilts while the mouse moves, rotates freely in the air, and
-// settles back on the ground. Gains are calibrated (renderer choice).
-const PITCH_INPUT_PER_PX = 0.004;   // rad of pitch command per pixel
-const PITCH_INPUT_GAIN = 6;
-const PITCH_INPUT_DECAY = 4;        // 1/s
-const PITCH_INPUT_MAX = 0.6;        // rad of stored command
+// The game binds the mouse as open-loop analog axes:
+// BindAnalog("steer", "MouseX") and BindAnalog("pitch", "MouseY")
+// (bz2r_res/config/input/bzinput_mouse.cfg). The axis is the mouse's
+// motion this frame: zero when the mouse is still, and nothing about the
+// hull's own motion is fed back. The engine's per-count scale (axis table
+// 0x6BBDE8, options.play.mouseaccel at 0x3F37B6) was not decoded, so the
+// speed for a full-scale axis is calibrated. The physics' INPUT_FILTER
+// smooths the per-frame steps.
+const STEER_FULL_PX_S = 900;        // mouse speed for full steer (calibrated)
+const PITCH_FULL_PX_S = 900;        // mouse speed for full pitch (calibrated)
+const MIN_READ_DT = 1 / 240;        // floor on the read interval
 const AIM_PITCH_MIN = -25;
 const AIM_PITCH_MAX = 45;
 const ORBIT_KEY_YAW_RATE = 1.6;     // rad/s while an arrow is held (renderer choice)
@@ -165,10 +165,8 @@ export function createCameraRig(camera, canvas, world) {
   let prevMode = 'chase';
   let locked = false;
   let lockWanted = false;
-  let yawDebt = 0;                // rad of body yaw the mouse still asks for
-  let pitchCmd = 0;               // decaying pitch command (rad)
-  let lastTurn = null;            // body.turnAcc at the last read
-  let lastBody = null;
+  let mouseDX = 0;                // px moved since the last input read
+  let mouseDY = 0;
   let lastRead = 0;
   let aimPitch = 0;               // degrees
   let mask = 0;                   // pointer buttons last seen (chorded)
@@ -277,9 +275,8 @@ export function createCameraRig(camera, canvas, world) {
     if (!locked) return;
     const dx = e.movementX || 0;
     const dy = e.movementY || 0;
-    // Mouse right turns right. Positive yaw is a left turn, so subtract.
-    yawDebt -= dx * YAW_PER_PX;
-    pitchCmd = clamp(pitchCmd - dy * PITCH_INPUT_PER_PX, -PITCH_INPUT_MAX, PITCH_INPUT_MAX);
+    mouseDX += dx;
+    mouseDY += dy;
     aimPitch = clamp(aimPitch - dy * PITCH_PER_PX, AIM_PITCH_MIN, AIM_PITCH_MAX);
   });
   // Middle-click autoscroll starts on mousedown; keep it off the canvas.
@@ -323,46 +320,34 @@ export function createCameraRig(camera, canvas, world) {
     pressed.clear();
   }
 
-  /** Drive input for this frame. The mouse's yaw debt is paid down by the
-   * yaw the body actually turned (about its own up axis, so it holds in any
-   * attitude); keys own the turn when held. */
+  /** Drive input for this frame: keys plus the mouse's motion since the
+   * last read (the game's analog steer / pitch axes). Nothing here reads
+   * the hull, so no input arises without the player. */
   function readInput(archetype, body) {
     const idle = { fwd: 0, strafe: 0, turn: 0, pitch: 0, jump: false, fire: false, special: false };
     const now = performance.now();
-    const dt = lastRead ? Math.min(0.1, (now - lastRead) / 1000) : 0;
+    const dt = lastRead ? Math.max(MIN_READ_DT, Math.min(0.1, (now - lastRead) / 1000)) : 0;
     lastRead = now;
-    if (body !== lastBody) {
-      // A new hull: start its yaw count here (unpaid debt carries over;
-      // releasing the mouse clears it).
-      lastBody = body;
-      lastTurn = body ? body.turnAcc || 0 : null;
-    } else if (body) {
-      const acc = body.turnAcc || 0;
-      yawDebt -= acc - lastTurn;
-      lastTurn = acc;
-    }
-    pitchCmd *= Math.exp(-PITCH_INPUT_DECAY * dt);
-    if (!fine || mode === 'satellite') {
-      yawDebt = 0;
-      return idle;
-    }
+    const dx = mouseDX;
+    const dy = mouseDY;
+    mouseDX = 0;
+    mouseDY = 0;
+    if (!fine || mode === 'satellite') return idle;
     const hover = archetype === 'hover' || archetype === 'morph';
     const fwd = (held.has('KeyW') ? 1 : 0) - (held.has('KeyS') ? 1 : 0);
     const ad = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
     let turn = hover ? 0 : -ad;
-    if (turn !== 0 || !locked) {
-      // Keys own the heading: the next mouse move starts from here.
-      yawDebt = 0;
-    } else {
-      // Do not let a wild flick bank up more than a half turn of debt.
-      yawDebt = clamp(yawDebt, -Math.PI * 0.75, Math.PI * 0.75);
-      turn = clamp(yawDebt * HEADING_GAIN, -1, 1);
+    let pitch = 0;
+    if (locked && dt > 0) {
+      // Mouse right turns right; positive yaw is a left turn.
+      if (turn === 0) turn = clamp(-dx / dt / STEER_FULL_PX_S, -1, 1);
+      if (hover) pitch = clamp(-dy / dt / PITCH_FULL_PX_S, -1, 1);
     }
     return {
       fwd,
       strafe: hover ? ad : 0,
       turn,
-      pitch: hover && locked ? clamp(pitchCmd * PITCH_INPUT_GAIN, -1, 1) : 0,
+      pitch,
       jump: held.has('KeyE'),
       fire: fireHeld && locked,
       special: specialHeld && locked,
