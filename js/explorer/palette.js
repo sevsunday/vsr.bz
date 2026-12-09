@@ -18,13 +18,17 @@ function el(tag, className, text) {
 
 export function createPalette(root, catalog) {
   const rows = [];
-  for (const bucket of ['Vehicle', 'Building']) {
+  for (const bucket of ['Vehicle', 'Building', 'Powerup']) {
     const table = catalog.db[bucket] || {};
     Object.keys(table).forEach((filename) => {
       if (SKIP.test(filename)) return;
       const data = table[filename];
       const go = data.GameObjectClass || {};
       if (!go.geometryName && !go.unitName) return;
+      // Powerups the explorer can hand over: service pods (repair and
+      // ammo) and weapon crates (mounted by the E7 rule).
+      if (bucket === 'Powerup' && !(data.ServicePowerupClass || data.HealthPowerupClass
+        || data.AmmoPowerupClass || data.WeaponPowerupClass)) return;
       const model = catalog.modelFor(filename);
       if (!model) return;
       rows.push({
@@ -81,7 +85,7 @@ export function createPalette(root, catalog) {
     return b;
   }
   [['all', 'All'], ['i', 'ISDF'], ['e', 'Hadean'], ['f', 'Scion']].forEach(([id, label]) => chips.append(chip(id, label, 'faction')));
-  [['all', 'Any'], ['Vehicle', 'Ships'], ['Building', 'Buildings']].forEach(([id, label]) => chips.append(chip(id, label, 'bucket')));
+  [['all', 'Any'], ['Vehicle', 'Ships'], ['Building', 'Buildings'], ['Powerup', 'Powerups']].forEach(([id, label]) => chips.append(chip(id, label, 'bucket')));
   const list = el('div', 'vt-xp-palette-list');
   const note = el('p', 'vt-xp-palette-note',
     'Click a unit, then click where the crosshair points. Double-click or + drops it in front of you. V enters a placed ship.');
@@ -181,6 +185,11 @@ export function createPalette(root, catalog) {
       t2.classList.toggle('is-on', teamId === 2);
     },
     get armed() { return armed; },
+    /** Display name of a card's ODF ('' when it is not in the palette). */
+    nameOf(filename) {
+      const r = rows.find((x) => x.filename === filename);
+      return r ? r.name : '';
+    },
     clearArmed() {
       clearTimeout(armTimer);
       armTimer = 0;

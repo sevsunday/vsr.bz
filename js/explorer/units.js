@@ -70,11 +70,15 @@ export function createUnits(world, catalog, loadout) {
     const role = terminal === 'turret' ? 'turret'
       : terminal === 'person' ? 'pilot'
         : found.bucket === 'Building' ? 'building'
-          : 'vehicle';
+          : found.bucket === 'Powerup' ? 'powerup'
+            : 'vehicle';
     const profile = profileFrom(model.drive, data, { deployed: !!opts.deployed });
-    if (role === 'turret' || role === 'building') profile.archetype = 'static';
+    if (role === 'turret' || role === 'building' || role === 'powerup') profile.archetype = 'static';
+    // PowerUpClass FLOAT_HEIGHT (guide 5532, default 1.0): a pod rides that
+    // high over the ground.
+    const floatHeight = role === 'powerup' ? numOf(data.PowerUpClass || {}, 'FLOAT_HEIGHT', 1.0) : 0;
     const body = createBody(opts.x, opts.z, opts.yaw || 0);
-    body.y = g.height + (profile.setAltitude || 0);
+    body.y = g.height + (profile.setAltitude || 0) + floatHeight;
     ship.applyBody(body);
     const turret = data.TurretCraftClass || {};
     const canSnipe = go.canSnipe == null
@@ -118,6 +122,7 @@ export function createUnits(world, catalog, loadout) {
       // Turret / head slew rates from the ODF (js/explorer/turret.js).
       slew: slewSpecFrom(data),
       aimReady: false,
+      floatHeight,
       occupied: false,
       empty: false,
       wreckFor: 0,
@@ -199,7 +204,26 @@ export function createUnits(world, catalog, loadout) {
     return (u.ship.radius || 3) * frac;
   }
 
+  // Powerups touched by the player's craft this frame (new contacts only).
+  let pickups = [];
+
+  /** A powerup is picked up on touch, never pushed (guide 5498-5540): only
+   * the player's craft, a renderer choice (AI pickup is out of scope). */
+  function touchPowerup(pod, craft, touching) {
+    if (craft.id !== playerId || craft.role === 'powerup' || craft.role === 'pilot') return;
+    const key = pod.id + '|' + craft.id;
+    const dist = Math.hypot(craft.body.x - pod.body.x, craft.body.z - pod.body.z);
+    if (dist >= contactRadius(craft) + (pod.ship.radius || 1.5)) return;
+    touching.add(key);
+    if (!contacts.has(key)) pickups.push({ pod, craft });
+  }
+
   function separate(a, b, touching) {
+    if (a.role === 'powerup' || b.role === 'powerup') {
+      if (a.role === 'powerup') touchPowerup(a, b, touching);
+      else touchPowerup(b, a, touching);
+      return;
+    }
     const key = a.id + '|' + b.id;
     const dx = b.body.x - a.body.x;
     const dz = b.body.z - a.body.z;
@@ -279,7 +303,7 @@ export function createUnits(world, catalog, loadout) {
       if (unit.role === 'turret') stepTurret(unit, player, dt);
       if (unit.profile.archetype === 'static') {
         const g = world.probe(unit.body.x, unit.body.z, unit.body.y);
-        unit.body.y = g.height;
+        unit.body.y = g.height + (unit.floatHeight || 0);
         unit.ship.applyBody(unit.body);
         continue;
       }
@@ -328,6 +352,8 @@ export function createUnits(world, catalog, loadout) {
     setOnDeath(fn) { onDeath = fn; },
     setFx(fn) { playFx = fn; },
     kick,
+    /** Powerup contacts since the last call: [{ pod, craft }]. */
+    takePickups() { const out = pickups; pickups = []; return out; },
     living() { return list.filter((u) => u.alive); },
   };
 }

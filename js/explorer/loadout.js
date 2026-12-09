@@ -117,6 +117,30 @@ export function createLoadout(db) {
     return options(odf, key).some((o) => o.stem === stem);
   }
 
+  /**
+   * WeaponPowerupClass pickup (E7, the mount loop at 0x005B57A0): the
+   * candidates are the groups whose category is the weapon's wpnCategory
+   * and whose combat / assault flag has a half (the weapon or its altName
+   * twin). One pickup fills one group, with the half that matches it. The
+   * engine ranks the candidates (0x005B5860..0x005B5956, not read); we take
+   * the first in ODF hardpoint order (calibrated). Returns { key, stem,
+   * same } or null when nothing fits (soundReject).
+   */
+  function pickupFor(unit, stem) {
+    const v = stem && calc ? calc.variant(stem) : null;
+    if (!v) return null;
+    const twin = altOf(stem);
+    const halves = v.isAssault ? { assault: stem, combat: twin } : { combat: stem, assault: twin };
+    const groups = groupsFor(unit) || [];
+    for (const g of groups) {
+      const half = g.assault ? halves.assault : halves.combat;
+      if (!half || !fits(unit.odf, g.key, half)) continue;
+      const held = unit.mounts && unit.mounts.has(g.key) ? unit.mounts.get(g.key) : g.stockOdf;
+      return { key: g.key, stem: half, same: held === half };
+    }
+    return null;
+  }
+
   /** The `lo` params that fit this ship, as a Map key -> stem | null. */
   function readLo(params, odf) {
     const out = new Map();
@@ -146,6 +170,7 @@ export function createLoadout(db) {
   return {
     available: !!calc,
     groupsFor,
+    pickupFor,
     options,
     fits,
     readLo,

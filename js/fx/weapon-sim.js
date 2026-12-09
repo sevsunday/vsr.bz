@@ -604,6 +604,8 @@ export function createRangeSim(opts) {
     }
 
     function refillAmmo() { ammo = maxAmmo; }
+    /** Add `n` to the tank, capped at maxAmmo (a service pickup). */
+    function giveAmmo(n) { if (n > 0) ammo = Math.min(maxAmmo, ammo + n); }
 
     /* Reset button: the weapon-swap clear-down plus a full tank, with the
      * profile and loadout kept. The range restores the target hull itself. */
@@ -2672,7 +2674,7 @@ export function createRangeSim(opts) {
     }
 
     return {
-        setWeapon, setWeave, setReachGate, detonate, refillAmmo, resetEngagement, pointerDown, pointerUp, update, dispose,
+        setWeapon, setWeave, setReachGate, detonate, refillAmmo, giveAmmo, resetEngagement, pointerDown, pointerUp, update, dispose,
         get hud() { return hud; },
         get shots() { return shots; },
         get fields() { return fields; },

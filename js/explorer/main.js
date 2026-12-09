@@ -5,8 +5,9 @@ import { loadWorld } from './world.js?v=liquids2';
 import { loadManifest } from '../../_map-analysis/render/js/loader.js?v=terrain1';
 import {
   loadModelIndex, loadOdfDb, loadReticles, loadExplorerHud, loadMapRegistry,
-  modelForOdf, stemOf, unitNameOf, dataUrl,
+  modelForOdf, stemOf, unitNameOf, dataUrl, odfEntry, numOf,
 } from './catalog.js';
+import { ShipController } from './ship-controller.js';
 import { createFinder, readPref, writePref, PREF_MAP, PREF_SHIP } from './nav-search.js';
 import { createCameraRig } from './camera.js';
 import { createUnits, TEAM_HEX } from './units.js';
@@ -100,6 +101,13 @@ const VOLUME_KEY = 'vt.xp.volume';      // 0..100
 const VOLUME_DEFAULT = 50;
 const VOLUME_STEP = 10;
 const QUICK_ADD_GAP_M = 12;             // clear space between the two hulls on a quick add
+// Placement ghost: the game's building preview in its heavy mode, body at
+// BuildingPreview_HeavyAlpha 160/255 and wireframe at
+// BuildingPreview_WireHeavyAlpha 127/255 (bz2r_res/config/GamePrefs.ini).
+// Heavy over light (31/255) is a renderer choice: it reads over terrain.
+const GHOST_ALPHA = 160 / 255;
+const GHOST_WIRE_ALPHA = 127 / 255;
+const GHOST_TURN = Math.PI / 12;         // one wheel notch while a card is armed (renderer choice)
 const PLACE_RING_M = 4;
 // Satellite view: the player team's CommBunkerClass building, else the
 // faction's own (renderer choice: the game needs the building placed).
@@ -387,6 +395,7 @@ async function boot() {
   function disarm() {
     if (!palette.armed) return;
     palette.clearArmed();
+    ghostYaw = 0;
     say(world.mapData.name || mapStem);
   }
 
@@ -463,6 +472,77 @@ async function boot() {
     }
   }
 
+  // ---- placement ghost ----------------------------------------------------------
+  let ghost = null;      // { odf, ship, ready, lift }
+  let ghostYaw = 0;      // wheel offset from facing the player
+  let lastCard = '';     // G drops this again
+
+  function dropGhost() {
+    if (!ghost) return;
+    if (ghost.ship.rig.parent) ghost.ship.rig.parent.remove(ghost.ship.rig);
+    ghost.ship.disposeBody();
+    ghost = null;
+  }
+
+  /** The armed card's model as a building-preview ghost (built once per card). */
+  function ghostFor(odf) {
+    if (ghost && ghost.odf === odf) return ghost;
+    dropGhost();
+    const model = catalog.modelFor(odf);
+    const found = odfEntry(db, odf);
+    if (!model || !found) return null;
+    const rec = { odf, ship: new ShipController(), ready: false, lift: 0 };
+    const data = found.data;
+    if (found.bucket === 'Powerup') rec.lift = numOf(data.PowerUpClass || {}, 'FLOAT_HEIGHT', 1.0);
+    else if (found.bucket !== 'Building') rec.lift = profileFrom(model.drive, data).setAltitude || 0;
+    ghost = rec;
+    const tint = TEAM_HEX[palette.team] || TEAM_HEX[2];
+    rec.ship.load(model, tint).then(() => {
+      if (ghost !== rec) { rec.ship.disposeBody(); return; }
+      const meshes = [];
+      rec.ship.rig.traverse((o) => { if (o.isMesh) meshes.push(o); });
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: tint, wireframe: true, transparent: true, opacity: GHOST_WIRE_ALPHA, depthWrite: false,
+      });
+      for (const o of meshes) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        const faded = mats.map((m) => {
+          const c = m.clone();
+          c.transparent = true;
+          c.opacity = GHOST_ALPHA;
+          c.depthWrite = false;
+          return c;
+        });
+        o.material = Array.isArray(o.material) ? faded : faded[0];
+        o.castShadow = false;
+        o.receiveShadow = false;
+        o.add(new THREE.Mesh(o.geometry, wireMat));
+      }
+      rec.ship.rig.visible = false;
+      world.worldGroup.add(rec.ship.rig);
+      rec.ready = true;
+    }).catch(() => { if (ghost === rec) ghost = null; });
+    return rec;
+  }
+
+  /** Heading that faces the player from raw (x, z), plus the wheel offset. */
+  function facingPlayer(rawX, rawZ) {
+    const me = units.player();
+    return (me ? Math.atan2(me.body.z - rawZ, me.body.x - rawX) : 0) + ghostYaw;
+  }
+
+  function showGhost(point) {
+    const g = palette.armed && point ? ghostFor(palette.armed) : null;
+    if (!g || !g.ready) {
+      if (ghost && ghost.ready) ghost.ship.rig.visible = false;
+      return;
+    }
+    const rawX = point.x;
+    const rawZ = -point.z;
+    g.ship.applyBody({ x: rawX, y: point.y + g.lift, z: rawZ, yaw: facingPlayer(rawX, rawZ), pitch: 0, roll: 0 });
+    g.ship.rig.visible = true;
+  }
+
   /** Place the armed card where the reticle points, facing the player. */
   async function placeArmed(point) {
     const me = units.player();
@@ -473,9 +553,11 @@ async function boot() {
     if (!g.inBounds) return;
     const odf = palette.armed;
     const placeTeam = palette.team;
+    const yaw = facingPlayer(rawX, rawZ);
     palette.clearArmed();
+    ghostYaw = 0;
+    lastCard = odf;
     say(world.mapData.name || mapStem);
-    const yaw = me ? Math.atan2(me.body.z - rawZ, me.body.x - rawX) : 0;
     const unit = await units.spawn({ odf, x: rawX, z: rawZ, team: placeTeam, yaw });
     if (unit) {
       combat.arm(unit);
@@ -483,7 +565,7 @@ async function boot() {
     }
   }
 
-  /** Drop a unit a hull-length or so ahead of the player, same heading. */
+  /** Drop a unit a hull-length or so ahead of the player, facing it. */
   async function quickAdd(odf) {
     const me = units.player();
     if (!me || !me.alive) return;
@@ -498,10 +580,74 @@ async function boot() {
       hud.toast('No room ahead');
       return;
     }
-    const unit = await units.spawn({ odf, x: rawX, z: rawZ, team: palette.team, yaw });
+    lastCard = odf;
+    const unit = await units.spawn({ odf, x: rawX, z: rawZ, team: palette.team, yaw: yaw + Math.PI });
     if (!unit) return;
     combat.arm(unit);
     hud.toast('Added ' + unit.name);
+  }
+
+  /** G (unbound in the game): drop the last placed card ahead again. */
+  function dropAgain() {
+    if (!lastCard) {
+      hud.toast('Place something first (Q)');
+      return;
+    }
+    quickAdd(lastCard);
+  }
+
+  /**
+   * PowerUpClass pickup (guide 5498-5540, 6008-6030, 7034-7058). A service
+   * pod adds serviceUp to both hull and ammo (healthUp / ammoUp otherwise,
+   * default 1000 by class label). A weapon crate mounts through the E7 rule
+   * (loadout.pickupFor), so it does what the loadout bay does. A pod with
+   * nothing to give (full hull and ammo, a weapon that fits no group) plays
+   * soundReject and stays (calibrated: the reject test was not read).
+   */
+  function pickUp(pod, craft) {
+    if (!pod.alive || !craft.alive) return;
+    const data = pod.data;
+    const pu = data.PowerUpClass || {};
+    const at = pod.ship.rig.getWorldPosition(new THREE.Vector3());
+    const svc = data.ServicePowerupClass || data.HealthPowerupClass || data.AmmoPowerupClass;
+    const wpn = data.WeaponPowerupClass;
+    let took = '';
+    if (svc) {
+      const label = String((data.GameObjectClass || {}).classLabel || '').toLowerCase();
+      let health = numOf(svc, 'healthUp', label === 'repairkit' || label === 'servicepod' ? 1000 : 0);
+      let ammo = numOf(svc, 'ammoUp', label === 'ammopack' || label === 'servicepod' ? 1000 : 0);
+      const both = numOf(svc, 'serviceUp', 0);
+      if (both > 0) { health = both; ammo = both; }
+      const tank = combat.ammoOf(craft);
+      const needHull = health > 0 && craft.hp < craft.maxHp;
+      const needAmmo = ammo > 0 && tank && tank.ammo < tank.max;
+      if (needHull || needAmmo) {
+        if (needHull) craft.hp = Math.min(craft.maxHp, craft.hp + health);
+        if (needAmmo) combat.giveAmmo(craft, ammo);
+        took = pod.name;
+      }
+    } else if (wpn) {
+      const stem = stemOf(String(wpn.weaponName || '').replace(/"/g, ''));
+      const refreshOnly = /^(1|true)$/i.test(String(wpn.RefreshWeaponOnly || wpn.refreshWeaponOnly || ''));
+      const pick = loadout.pickupFor(craft, stem);
+      if (pick && (!refreshOnly || pick.same)) {
+        if (!pick.same) mountWeapon(craft, pick.key, pick.stem);
+        took = loadout.nameOf(pick.stem) || pod.name;
+      }
+    }
+    const soundKey = took ? 'soundPickup' : 'soundReject';
+    const raw = pu[soundKey] != null ? pu[soundKey] : (took ? (svc ? 'repair.wav' : 'weapon.wav') : '');
+    const sound = String(raw || '').replace(/"/g, '').replace(/\.wav$/i, '').toLowerCase();
+    if (sound && sound !== 'null') combat.audio.play(sound, { loop: false, at });
+    if (!took) {
+      hud.toast(svc ? 'Hull and ammo are full' : 'No hardpoint takes ' + pod.name);
+      return;
+    }
+    hud.toast('Picked up ' + took);
+    pod.alive = false;
+    effects.drop(pod);
+    combat.drop(pod.id);
+    units.remove(pod);
   }
 
   // A left click while a card is armed places it at the crosshair (no shot).
@@ -707,7 +853,10 @@ async function boot() {
 
   say(world.mapData.name || mapStem);
   // Debug handle for headless checks (read-only use).
-  window.__xp = { units, world, combat, rig, palette, economy, effects, hud, setVolume, getVolume: () => volume };
+  window.__xp = {
+    units, world, combat, rig, palette, economy, effects, hud, hpbars, setVolume, getVolume: () => volume,
+    placement: () => ({ ghost, ghostYaw, lastCard }),
+  };
   let last = performance.now();
   let accUrl = 0;
   const idle = { fwd: 0, strafe: 0, turn: 0, jump: false, fire: false, special: false };
@@ -715,7 +864,6 @@ async function boot() {
   let specialFire = false;
   let reticleAt = null;
   const projected = new THREE.Vector3();
-  /** Scene point -> stage px, or null when behind the camera. */
   /** Point just above a hull, for its health label. */
   function hpAnchor(u) {
     const p = u.ship.rig.getWorldPosition(hpAnchorV);
@@ -723,6 +871,7 @@ async function boot() {
     return p;
   }
   const hpAnchorV = new THREE.Vector3();
+  /** Scene point -> stage px, or null when behind the camera. */
 
   function projectToStage(point) {
     projected.copy(point).project(world.camera);
@@ -759,6 +908,7 @@ async function boot() {
       }
       if (rig.consumePress('KeyB')) toggleBuild();
       if (rig.consumePress('KeyP')) toggleBay();
+      if (rig.consumePress('KeyG')) dropAgain();
       const view = rig.consumeViewKeys();
       if (view) applyViewKey(view);
       if (rig.consumePress('Home')) rig.recentreView();
@@ -782,6 +932,8 @@ async function boot() {
       if (driving) {
         const slot = rig.consumeSlot();
         if (slot >= 0) combat.setSlot(current, slot);
+        // While a card is armed the wheel turns its ghost instead.
+        else if (weaponSteps && palette.armed) ghostYaw += weaponSteps * GHOST_TURN;
         else if (weaponSteps) combat.stepSlot(current, weaponSteps);
         if (rig.consumePress('KeyV')) enterNearest();
         if (rig.consumePress('KeyC') && current.data.MorphTankClass) {
@@ -821,8 +973,10 @@ async function boot() {
       reticleAt = projectToStage(firePoint);
       placeRing.visible = !!palette.armed && !drawerOpen;
       if (placeRing.visible) placeRing.position.set(viewPoint.x, viewPoint.y + 0.2, viewPoint.z);
+      showGhost(placeRing.visible ? viewPoint : null);
     } else {
       placeRing.visible = false;
+      showGhost(null);
       reticleAt = null;
     }
     rig.flushPresses();
@@ -831,6 +985,7 @@ async function boot() {
     const firing = new Set();
     if (driving && current.input && (current.input.fire || specialFire) && !current.empty && !palette.armed) firing.add(current.id);
     units.update(dt, current);
+    for (const p of units.takePickups()) pickUp(p.pod, p.craft);
     units.living().forEach((u) => {
       if (u.role !== 'turret' || !u.aimReady || u === current) return;
       if (!economy.powered(u.team)) return;

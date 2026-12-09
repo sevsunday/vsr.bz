@@ -522,6 +522,15 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
       aims.delete(id);
     },
     setOnKick(fn) { onKick = fn; },
+    /** Ship-wide ammo of a unit's sim: { ammo, max } (null without one). */
+    ammoOf(unit) {
+      const sim = sims.get(unit.id);
+      return sim && sim.hud ? { ammo: sim.hud.ammo || 0, max: sim.hud.maxAmmo || 0 } : null;
+    },
+    giveAmmo(unit, n) {
+      const sim = sims.get(unit.id);
+      if (sim) sim.giveAmmo(n);
+    },
     warmBlast,
     deathBlast,
   };
