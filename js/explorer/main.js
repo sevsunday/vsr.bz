@@ -16,6 +16,7 @@ import { createEffects } from './effects.js';
 import { createPalette } from './palette.js';
 import { createHud, RADAR_DEFAULT_RANGE } from './hud.js';
 import { createHpBars } from './hpbars.js';
+import { createShipLights } from './ship-lights.js';
 import { createEconomy } from './economy.js';
 import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
@@ -370,9 +371,11 @@ async function boot() {
     if (stem === 'silence') return;
     combat.audio.play(stem, { at: unit.ship.rig.getWorldPosition(new THREE.Vector3()) });
   });
+  const shipLights = createShipLights();
   units.setOnDeath((unit) => {
     effects.wreck(unit, unit.wreckFor || 6);
     effects.drop(unit);
+    shipLights.drop(unit);
     combat.drop(unit.id);
   });
   combat.setOnHit((victim, amount, info) => {
@@ -854,7 +857,7 @@ async function boot() {
   say(world.mapData.name || mapStem);
   // Debug handle for headless checks (read-only use).
   window.__xp = {
-    units, world, combat, rig, palette, economy, effects, hud, hpbars, setVolume, getVolume: () => volume,
+    units, world, combat, rig, palette, economy, effects, hud, hpbars, shipLights, setVolume, getVolume: () => volume,
     placement: () => ({ ghost, ghostYaw, lastCard }),
   };
   let last = performance.now();
@@ -909,6 +912,7 @@ async function boot() {
       if (rig.consumePress('KeyB')) toggleBuild();
       if (rig.consumePress('KeyP')) toggleBay();
       if (rig.consumePress('KeyG')) dropAgain();
+      if (rig.consumePress('KeyL')) hud.toast(shipLights.toggle() ? 'Ship lights on' : 'Ship lights off');
       const view = rig.consumeViewKeys();
       if (view) applyViewKey(view);
       if (rig.consumePress('Home')) rig.recentreView();
@@ -1015,6 +1019,7 @@ async function boot() {
       });
     });
     effects.tick(dt);
+    shipLights.update(units.living(), current);
 
     if (current) {
       rig.update(dt, current.ship);

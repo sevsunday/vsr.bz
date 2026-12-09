@@ -27,8 +27,10 @@ const CLIP_RATE_HZ = 11025;
 const THRUST_SMOOTH = 10;          // 1/s, smoothing on the thrust fraction fed to the loop
 const BUCKETS = ['Effect', 'Misc', 'Explosion', 'Ordnance', 'Weapon', 'Mine'];
 // Engine flames (guide: flameName1..16 = flame_1..flame_16, flameTextureName =
-// trail.tga, flameSpriteName = splash.0). Lengths are viewer tunables; the
-// ODF carries none.
+// trail.tga, flameSpriteName = splash.0). The engine read (E3) found no craft
+// flame law, so lengths, width and brightness are calibrated; the ODF carries
+// none. Colour is the trail texture's own (grey, drawn additive): nothing in
+// the ODFs, the game configs or the read tints it.
 export const FLAME_DEFAULT_TEXTURE = 'trail.tga';
 export const FLAME_DEFAULT_SPRITE = 'splash.0';
 const FLAME_LENGTH_RADII = 7;      // full-throttle streak length in nozzle radii
@@ -44,8 +46,7 @@ const FLAME_NOZZLE_FALLBACK_M = 0.4;
 const FLAME_NOZZLE_MIN_M = 0.25;
 const FLAME_NOZZLE_MAX_FRAC = 0.12; // of the model's bounding radius: a flame node parented
                                     // to the whole hull must not read the hull as its nozzle
-// Thruster tints by faction letter (game VFX colouring, not UI theme).
-const FLAME_TINT = { i: '#a8d8ff', f: '#8ff0e8', e: '#ffb35c', _: '#ffd9a0' };
+const FLAME_COLOUR = '#ffffff';    // untinted: the texture's own colour
 // Damage smoke (guide 1625-1631): GameObjectClass names damageEffect1..4
 // (default dmgvhcl1..4) but "only Craft can use it" and reads the
 // [CraftClass] values. Stages start below 50%, 25% and 12.5% hull; the
@@ -253,13 +254,11 @@ export function createEffects(fx, audio, db, soundRates, art) {
 
   function buildFlames(unit) {
     const flames = [];
-    const faction = String(unit.odf || '').charAt(0);
-    const tint = FLAME_TINT[faction] || FLAME_TINT._;
     for (const def of parseFlameDefs(unit.data)) {
       const node = unit.ship.effectAnchor(def.node);
       if (!node) continue;
       const r = nozzleRadius(node, unit.model && unit.model.radius);
-      const group = buildFlameMesh(tint, null, null);
+      const group = buildFlameMesh(FLAME_COLOUR, null, null);
       group.scale.set(r * FLAME_WIDTH_RADII, r * FLAME_WIDTH_RADII, 0.001);
       group.visible = false;
       node.add(group);
