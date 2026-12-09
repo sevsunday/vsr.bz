@@ -145,6 +145,11 @@ export function createUnits(world, catalog, loadout) {
     unit.occupied = false;
     const pos = unit.ship.rig.getWorldPosition(unit.ship.rig.position.clone());
     if (playFx) playFx(unit, unit.explosion, pos);
+    // The game replaces the hull with its Crash model when it explodes
+    // (guide 1625-1631, 1897-1935); no VSR ODF names a crashName, so the
+    // hull simply goes. damageEffect4 keeps burning at the wreck's world
+    // position (effects.wreck) until remove() after WRECK_SEC.
+    unit.ship.rig.visible = false;
     unit.wreckFor = WRECK_SEC;
     if (onDeath) onDeath(unit, info || {});
   }

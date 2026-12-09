@@ -22,7 +22,7 @@ import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
 
 const SITE_MAP = 'vsreuronig';
-const SITE_SHIP = 'ivtank_vsr';
+const SITE_SHIP = 'ivscout_vsr';
 const DRIVEABLE = new Set(['hover', 'tracked', 'morph', 'walker']);
 const SHIP_SKIP = /virtual_class|cpu|insane/i;
 const SHIP_FACTIONS = [['all', 'All'], ['i', 'ISDF'], ['e', 'Hadean'], ['f', 'Scion'], ['c', 'Cerberi']];
