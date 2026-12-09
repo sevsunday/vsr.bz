@@ -39,7 +39,7 @@ function wrap(a) {
   return Math.atan2(Math.sin(a), Math.cos(a));
 }
 
-export function createUnits(world, catalog) {
+export function createUnits(world, catalog, loadout) {
   const list = [];
   let seq = 1;
   let playerId = null;
@@ -96,6 +96,9 @@ export function createUnits(world, catalog) {
       shield: 'N',
       alive: true,
       slot: 0,
+      // Loadout bay mounts (group key -> stem | null); stock when absent.
+      mounts: opts.mounts && opts.mounts.size ? new Map(opts.mounts) : null,
+      mountsRev: 0,
       input: null,
       weaponStem: stemOf(go.weaponName1 || ''),
       maxAmmo: numOf(go, 'maxAmmo', 400),
@@ -114,6 +117,8 @@ export function createUnits(world, catalog) {
       empty: false,
       wreckFor: 0,
     };
+    // Hardpoint groups come from the driven ODF through the shared mount rule.
+    if (loadout && loadout.available) ship.setGroupSource(() => loadout.groupsFor(unit));
     list.push(unit);
     return unit;
   }

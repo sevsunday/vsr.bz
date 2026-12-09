@@ -434,8 +434,19 @@ export class ShipController {
     if (this._recoil.length) this._recoilT = 1e-4;
   }
 
-  /** Hardpoint groups of the default loadout: [{ key, category, assault, nodes, weaponOdf }]. */
+  /** Hand hardpoint groups to a resolver (the loadout bay's ODF groups,
+   * js/explorer/loadout.js). A null result falls back to the model index. */
+  setGroupSource(fn) {
+    this._groupSource = typeof fn === 'function' ? fn : null;
+  }
+
+  /** Hardpoint groups: [{ key, category, assault, nodes, weaponOdf }]. The
+   * group source when one is set, else the model index's default loadout. */
   hardpointGroups() {
+    if (this._groupSource) {
+      const groups = this._groupSource();
+      if (groups) return groups;
+    }
     const entry = this.entry;
     if (!entry) return [];
     const want = entry.defaultLoadoutOdf;

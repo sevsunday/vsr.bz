@@ -260,7 +260,26 @@ export function createHud(root, reticles, hudArt) {
       sim && sim.maxAmmo ? sim.ammo / sim.maxAmmo : 0,
       sim ? Math.floor(sim.ammo) : null,
     );
-  }
+  }
+
+  // Rows are rebuilt every frame, so a click is taken on pointerdown,
+
+  // delegated from the container.
+
+  let onWeaponRow = null;
+
+  weapons.addEventListener('pointerdown', (e) => {
+
+    const row = e.target.closest('.vt-xp-wpn');
+
+    if (!row || !onWeaponRow) return;
+
+    e.preventDefault();
+
+    onWeaponRow(row.dataset.key || null);
+
+  });
+
 
   function paintWeapons(state) {
     const player = state.player;
@@ -271,6 +290,8 @@ export function createHud(root, reticles, hudArt) {
     groups.slice(0, 5).forEach((g, i) => {
       const empty = !g.weaponOdf;
       const row = el('div', 'vt-xp-wpn' + (player && i === player.slot ? ' is-on' : '') + (empty ? ' is-empty' : ''));
+      row.dataset.key = g.key || '';
+      row.title = 'Open the loadout bay (P)';
       const badge = el('span', 'vt-xp-wpn-badge');
       const icon = document.createElement('img');
       icon.alt = SLOT_WORDS[g.category] || g.category || '';
@@ -453,5 +474,6 @@ export function createHud(root, reticles, hudArt) {
     },
     onSatellite(handlers) { satHandlers = handlers || {}; },
     onCockpitToggle(fn) { onCockpit = fn; },
+    onWeaponRow(fn) { onWeaponRow = fn; },
   };
 }

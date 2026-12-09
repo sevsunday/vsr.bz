@@ -16,6 +16,7 @@ import { createPalette } from './palette.js';
 import { createHud } from './hud.js';
 import { createEconomy } from './economy.js';
 import { profileFrom, bodyVelocity } from './physics.js';
+import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
 
 const SITE_MAP = 'vsreuronig';
 const SITE_SHIP = 'ivtank_vsr';
@@ -238,7 +239,10 @@ async function boot() {
   resize(renderer, rig, world);
   window.addEventListener('resize', () => resize(renderer, rig, world));
 
-  units = createUnits(world, catalog);
+  // The loadout bay's mount rule (js/weapons-calc.js, shared with the
+  // Weapons Lab); `lo` params mount the driven ship on load.
+  const loadout = createLoadout(db);
+  units = createUnits(world, catalog, loadout);
   say('Loading weapons\u2026');
   // Scene-space ground: shots and effects live outside the mirrored group.
   const groundScene = (x, z) => world.probe(x, -z, 0).height;
@@ -297,7 +301,10 @@ async function boot() {
     x: world.mapData.worldRect.centerX,
     z: world.mapData.worldRect.centerZ,
   };
-  let lastSpawn = { odf: shipOdf, x: spawnAt.x, z: spawnAt.z, team, yaw: team === 2 ? Math.PI : 0 };
+  let lastSpawn = {
+    odf: shipOdf, x: spawnAt.x, z: spawnAt.z, team, yaw: team === 2 ? Math.PI : 0,
+    mounts: loadout.readLo(params, shipOdf),
+  };
 
   function takeControl(unit) {
     unit.occupied = true;
@@ -374,7 +381,64 @@ async function boot() {
     say(world.mapData.name || mapStem);
   }
 
+  // ---- loadout bay (P) -------------------------------------------------------
+  /** Re-arm after the groups changed: keep the active group when it still
+   * holds a weapon, else the first armed group, else none. */
+  function rearm(unit) {
+    const groups = unit.ship.hardpointGroups();
+    let slot = unit.slot;
+    if (!groups[slot] || !groups[slot].weaponOdf) {
+      slot = groups.findIndex((g) => g.weaponOdf);
+    }
+    combat.setSlot(unit, slot < 0 ? unit.slot : slot);
+  }
+
+  function mountWeapon(unit, key, stem) {
+    if (!unit.mounts) unit.mounts = new Map();
+    if (stem === undefined) unit.mounts.delete(key);
+    else unit.mounts.set(key, stem);
+    unit.mountsRev = (unit.mountsRev || 0) + 1;
+    rearm(unit);
+    if (unit === units.player()) {
+      lastSpawn.mounts = new Map(unit.mounts);
+      syncUrl(unit);
+    }
+  }
+
+  function labUrl(unit) {
+    const url = new URL('../weapons/', location.href);
+    url.searchParams.set('s', stemOf(unit.odf));
+    loadout.writeLo(url, unit);
+    return url.href;
+  }
+
+  const bay = createLoadoutBay(stage, {
+    loadout,
+    getUnit: () => units.player(),
+    badgeOf: (stem) => lockBadgeOf(combat.profileFor(stem)),
+    onMount: mountWeapon,
+    onClose: () => rig.requestLock(),
+    labUrl,
+  });
+
+  function toggleBay(key) {
+    if (bay.open && key == null) {
+      bay.hide();
+      return;
+    }
+    if (!loadout.available) {
+      note('Loadout bay unavailable (weapons-calc.js missing)');
+      return;
+    }
+    palette.close();
+    economy.close();
+    rig.releaseLock();
+    bay.show(key);
+  }
+  hud.onWeaponRow((key) => toggleBay(key || ''));
+
   function openPalette() {
+    bay.hide();
     economy.close();
     rig.releaseLock();
     palette.open();
@@ -516,6 +580,7 @@ async function boot() {
     units.remove(me);
     takeControl(unit);
     lastSpawn.odf = odf;
+    lastSpawn.mounts = null;
     lastSpawn.x = spec.x;
     lastSpawn.z = spec.z;
     lastSpawn.yaw = spec.yaw;
@@ -620,6 +685,7 @@ async function boot() {
     url.searchParams.set('map', mapStem);
     url.searchParams.set('ship', shipOdf);
     url.searchParams.set('team', String(current.team));
+    loadout.writeLo(url, current);
     if (url.search !== location.search) history.replaceState(null, '', url);
     if (shipFinder) shipFinder.setCurrent(shipOdf);
   }
@@ -648,14 +714,15 @@ async function boot() {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const current = units.player();
-    const drawerOpen = palette.isOpen || economy.isOpen;
+    const drawerOpen = palette.isOpen || economy.isOpen || bay.open;
 
     // Keys that work with or without a drawer up.
     if (!typing()) {
       if (rig.consumePress('Escape')) {
-        if (palette.isOpen || economy.isOpen) {
+        if (palette.isOpen || economy.isOpen || bay.open) {
           palette.close();
           economy.close();
+          bay.hide();
         } else if (palette.armed) {
           disarm();
         } else if (rig.mode === 'satellite') {
@@ -668,6 +735,7 @@ async function boot() {
         else openPalette();
       }
       if (rig.consumePress('KeyB')) toggleBuild();
+      if (rig.consumePress('KeyP')) toggleBay();
       const view = rig.consumeViewKeys();
       if (view) applyViewKey(view);
       if (rig.consumePress('Home')) rig.recentreView();
@@ -696,6 +764,8 @@ async function boot() {
         if (rig.consumePress('KeyC') && current.data.MorphTankClass) {
           current.ship.setDeployed(!current.ship.deployed);
           current.profile = profileFrom(current.model.drive, current.data, { deployed: current.ship.deployed });
+          // Deployed switchMask hardpoints take the altName weapon.
+          rearm(current);
         }
         if (rig.consumePress('Ctrl+KeyB')) ejectUnit(current);
       }

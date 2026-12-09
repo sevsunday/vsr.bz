@@ -457,7 +457,8 @@
 /* ---- drawers ------------------------------------------------------------ */
 
 .vt-xp-palette,
-.vt-xp-build {
+.vt-xp-build,
+.vt-xp-loadout {
   position: absolute;
   top: 2.6rem;
   bottom: 1rem;
@@ -637,4 +638,89 @@
 
 @media (prefers-reduced-motion: reduce) {
   .vt-xp-chip { transition: none; }
+}
+
+/* ---- loadout bay (P) ------------------------------------------------------ */
+
+.vt-xp-loadout[hidden] {
+  display: none;
+}
+
+.vt-xp-loadout-ship {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--kb-text-secondary);
+}
+
+.vt-xp-loadout-rows {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.vt-xp-loadout-row {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  grid-template-areas:
+    "icon label tag"
+    "select select select";
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+  padding: 0.4rem;
+  background: var(--kb-bg-subtle);
+  border: 1px solid var(--kb-border-subtle);
+}
+
+.vt-xp-loadout-row.is-on {
+  border-color: var(--kb-primary);
+}
+
+.vt-xp-loadout-icon {
+  grid-area: icon;
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+.vt-xp-loadout-label {
+  grid-area: label;
+  font-size: 0.85rem;
+}
+
+.vt-xp-loadout-tag {
+  grid-area: tag;
+  font-size: 0.7rem;
+  color: var(--kb-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.vt-xp-loadout-select {
+  grid-area: select;
+  width: 100%;
+  padding: 0.25rem 0.35rem;
+  font-size: 0.8rem;
+  color: var(--kb-text-primary);
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-border-subtle);
+}
+
+.vt-xp-loadout-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.vt-xp-loadout-foot .vt-xp-chip-btn {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+/* HUD weapon rows open the bay at their group (cursor free). */
+.vt-xp-weapons .vt-xp-wpn {
+  pointer-events: auto;
+  cursor: pointer;
 }

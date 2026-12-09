@@ -115,32 +115,14 @@
         el.hidden = !text;
     }
 
-    // Hardpoints sharing a category and an assault flag mount one weapon and
-    // fire together. Same keys as buildSlots() in js/weapons-range.js.
-    function groupKeyOf(hp) {
-        return String(hp.category || 'GUN') + (hp.assault ? ':a' : ':c');
-    }
+    // Group keys and the `lo` codec are shared with the Game Explorer
+    // (js/weapons-calc.js).
+    const groupKeyOf = Calc.groupKeyOf;
+    const encodeLo = Calc.encodeLo;
+    const decodeLo = Calc.decodeLo;
 
     function hasLo(key) {
         return Object.prototype.hasOwnProperty.call(state.lo, key);
-    }
-
-    // One `lo` value: CAT.flag.stem, or CAT.flag.- for an emptied group.
-    // Only characters URLSearchParams leaves unescaped, so the link stays
-    // readable; each group is its own `lo` param.
-    function encodeLo(key, stem) {
-        const [cat, flag] = key.split(':');
-        return cat + '.' + flag + '.' + (stem || '-');
-    }
-
-    function decodeLo(piece) {
-        const bits = String(piece || '').split('.');
-        if (bits.length < 3) return null;
-        const cat = bits[0].toUpperCase();
-        const flag = bits[1].toLowerCase();
-        const stem = bits.slice(2).join('.');
-        if (!Calc.CATEGORIES.includes(cat) || (flag !== 'c' && flag !== 'a')) return null;
-        return { key: cat + ':' + flag, stem: stem === '-' ? null : Calc.stemOf(stem) };
     }
 
     function readUrl() {
@@ -1089,8 +1071,17 @@
         const mounted = slot ? effectiveLoadout(sh).get(slotId(slot)) : null;
         box.innerHTML = '<div class="vt-wpn-control vt-wpn-slots-head"><span class="vt-wpn-control-label">Slots on ' + esc(sh.name) + '</span>'
             + (mounted ? '<button type="button" class="btn btn-link btn-sm p-0" data-empty-slot' + tipAttr('Take the weapon off the pressed slot.') + '>Empty slot</button>' : '')
-            + '<button type="button" class="btn btn-link btn-sm p-0 vt-wpn-drawer-go" data-drawer-go="shooter">Change ship</button></div>'
+            + '<button type="button" class="btn btn-link btn-sm p-0 vt-wpn-drawer-go" data-drawer-go="shooter">Change ship</button>'
+            + '<a class="btn btn-link btn-sm p-0" href="' + esc(explorerHref(sh)) + '"' + tipAttr('Drive this ship with this loadout in the Game Explorer.') + '>Drive in Explorer</a></div>'
             + hardpointChipsHtml(sh, sc, 'Click to list the weapons that fit it.');
+    }
+
+    // The Game Explorer reads the same `lo` params (js/explorer/loadout.js).
+    function explorerHref(sh) {
+        const p = new URLSearchParams();
+        p.set('ship', sh.stem);
+        Object.keys(state.lo).sort().forEach((key) => p.append('lo', encodeLo(key, state.lo[key])));
+        return '../explorer/?' + p.toString();
     }
 
     // The same path as emptying the slot in the range's loadout.
@@ -2168,23 +2159,9 @@
         return null;
     }
 
-    // Every weapon that fits one hardpoint: armory, community, and the
-    // non-armory library. Same category and the same combat/assault flag.
+    // Every weapon that fits one hardpoint (the shared mount rule).
     function slotOptions(sh, hp) {
-        if (!sh) return [];
-        const stems = ctx.weaponStemsFor(sh);
-        const all = Array.from(stems.home).concat(Array.from(stems.other), Array.from(stems.community || []), Array.from(stems.library || []));
-        const seen = new Set();
-        const out = [];
-        all.forEach((stem) => {
-            if (seen.has(stem)) return;
-            seen.add(stem);
-            const v = ctx.variant(stem);
-            if (!v || v.category !== hp.category || !!v.isAssault !== !!hp.assault) return;
-            out.push({ stem, name: v.name });
-        });
-        out.sort((a, b) => a.name.localeCompare(b.name) || a.stem.localeCompare(b.stem));
-        return out;
+        return ctx.mountOptions(sh, hp);
     }
 
     function rangeStats(stem, sh, tg, key) {

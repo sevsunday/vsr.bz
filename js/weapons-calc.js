@@ -152,6 +152,33 @@
         return String(value == null ? '' : value).trim().toUpperCase().slice(0, 4);
     }
 
+    // Hardpoints sharing a category and an assault flag mount one weapon and
+    // fire together (E7: a powerup fills one weapon group). The Weapons Lab
+    // (js/weapons.js), its range (js/weapons-range.js buildSlots) and the
+    // Game Explorer loadout bay (js/explorer/loadout.js) key groups this way.
+    function groupKeyOf(hp) {
+        return String((hp && hp.category) || 'GUN') + (hp && hp.assault ? ':a' : ':c');
+    }
+
+    // One `lo` URL value: CAT.flag.stem, or CAT.flag.- for an emptied group.
+    // Only characters URLSearchParams leaves unescaped, so the link stays
+    // readable; each group is its own `lo` param. Shared by the Weapons Lab
+    // and the Game Explorer, so a loadout link opens the same mount in both.
+    function encodeLo(key, stem) {
+        const [cat, flag] = String(key).split(':');
+        return cat + '.' + flag + '.' + (stem || '-');
+    }
+
+    function decodeLo(piece) {
+        const bits = String(piece || '').split('.');
+        if (bits.length < 3) return null;
+        const cat = bits[0].toUpperCase();
+        const flag = bits[1].toLowerCase();
+        const stem = bits.slice(2).join('.');
+        if (!CATEGORIES.includes(cat) || (flag !== 'c' && flag !== 'a')) return null;
+        return { key: cat + ':' + flag, stem: stem === '-' ? null : stemOf(stem) };
+    }
+
     function hardpointCategory(node) {
         let s = String(node == null ? '' : node).trim().toUpperCase();
         if (s.startsWith('HP_')) s = s.slice(3);
@@ -1051,6 +1078,29 @@
             return { home, other, community, library };
         }
 
+        // Every weapon that fits one hardpoint, by the engine's mount rule:
+        // the weapon's wpnCategory equals the hardpoint's category and its
+        // isAssault equals the hardpoint's weaponAssaultN (guide 7106-7118;
+        // E7 0x005B57FD). `source` says where it comes from: home (the
+        // ship's armory and stock), other (another armory: a crate or a
+        // snipe), community, or library (every other named weapon).
+        function mountOptions(sh, hp) {
+            if (!sh || !hp) return [];
+            const stems = weaponStemsFor(sh);
+            const order = [['home', stems.home], ['other', stems.other], ['community', stems.community || []], ['library', stems.library || []]];
+            const seen = new Set();
+            const out = [];
+            order.forEach(([source, set]) => Array.from(set).forEach((stem) => {
+                if (seen.has(stem)) return;
+                seen.add(stem);
+                const v = variant(stem);
+                if (!v || v.category !== hp.category || !!v.isAssault !== !!hp.assault) return;
+                out.push({ stem, name: v.name, source });
+            }));
+            out.sort((a, b) => a.name.localeCompare(b.name) || a.stem.localeCompare(b.stem));
+            return out;
+        }
+
         function packOf(stem) {
             const pack = packByStem.get(stemOf(stem));
             if (!pack || !weaponRec(stem)) return null;
@@ -1942,7 +1992,7 @@
         }
 
         const ctx = {
-            scope, families, familiesIn, weaponStemsFor, packOf, units, family, variant, shooter, target, unitInfo,
+            scope, families, familiesIn, weaponStemsFor, mountOptions, packOf, units, family, variant, shooter, target, unitInfo,
             resolveVariant, fittingVariants, defaultWeapon, damageLetter, compute, computeGroup, weaveInput,
             lockTime, engagementOf,
             reticleFrame: (name) => (reticleFrames && reticleFrames[name]) || null,
@@ -1956,6 +2006,9 @@
         fmt,
         stemOf,
         hardpointCategory,
+        groupKeyOf,
+        encodeLo,
+        decodeLo,
         categoryLabel,
         LETTERS,
         CATEGORIES,
