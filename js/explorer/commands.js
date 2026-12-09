@@ -89,6 +89,38 @@ function deployTime(u, fallback) {
   return numOf(d, 'timeDeploy', fallback);
 }
 
+function flag(v, fallback) {
+  if (v == null || String(v).trim() === '') return fallback;
+  return !/^(0|false)$/i.test(String(v).trim());
+}
+
+/**
+ * Deploy rule of a craft that deploys in place (TurretTank, Artillery and
+ * other DeployableClass craft; MorphTankClass craft morph). Null for craft
+ * that deploy into a building (recycler, scavenger) or cannot deploy.
+ * DeployableClass (guide 3809-3840): timeDeploy / timeUndeploy default 5 s,
+ * heightDeploy 0, canAttackWhenDeployed true, canAttackWhenUndeployed true
+ * except TurretTank (false).
+ */
+export function deployRule(data) {
+  if (!data || data.DeployBuildingClass || data.ScavengerClass || data.ConstructionRigClass) return null;
+  const sec = data.DeployableClass || data.TrackedDeployableClass;
+  const morph = !!data.MorphTankClass;
+  if (!sec && !morph) return null;
+  const d = sec || {};
+  const turretTank = chainTerminal({ data }) === 'turrettank' || !!data.TurretTankClass;
+  return {
+    morph,
+    time: numOf(d, 'timeDeploy', 5),
+    untime: numOf(d, 'timeUndeploy', 5),
+    height: numOf(d, 'heightDeploy', 0),
+    fireDown: flag(d.canAttackWhenDeployed, true),
+    fireUp: flag(d.canAttackWhenUndeployed, !turretTank),
+    soundDeploy: String(d.soundDeploy || ''),
+    soundUndeploy: String(d.soundUndeploy || ''),
+  };
+}
+
 /** Which buildRequire rules a building's site must pass. */
 export function buildRules(data) {
   const go = data.GameObjectClass || {};
@@ -107,6 +139,7 @@ export function buildRules(data) {
 export function createCommands(opts) {
   const { root, units, world, economy, catalog, spawn, retire, note } = opts;
   const buildFx = opts.buildFx || null;
+  const onMorph = opts.onMorph || (() => {});
   const db = catalog.db;
 
   const panel = el('aside', 'vt-xp-cmd');
@@ -177,6 +210,12 @@ export function createCommands(opts) {
     }
     out.push({ label: 'Go', kind: 'go' });
     if (u.data.DeployBuildingClass) out.push({ label: 'Deploy', kind: 'deploy' });
+    const rule = deployRule(u.data);
+    if (rule) {
+      const down = isDown(u);
+      if (rule.morph) out.push({ label: down ? 'Unmorph' : 'Morph', kind: 'toggleDeploy' });
+      else out.push({ label: down ? 'Undeploy' : 'Deploy', kind: 'toggleDeploy' });
+    }
     if (u.data.ConstructionRigClass) out.push({ label: 'Build', kind: 'build' });
     if (u.data.ScavengerClass) out.push({ label: 'Scavenge', kind: 'scavenge' });
     if (!u.data.DeployBuildingClass) out.push({ label: 'Follow', kind: 'follow' });
@@ -320,6 +359,66 @@ export function createCommands(opts) {
     u.input = idle();
   }
 
+  // ---- in-place deploy / morph ------------------------------------------------------
+  /** Deployed or deploying (the target state). */
+  function isDown(u) {
+    const st = u.deploy && u.deploy.state;
+    return st === 'down' || st === 'deploying';
+  }
+
+  /** Deploy (on) or undeploy a DeployableClass craft, or morph a
+   * MorphTankClass craft. Deployables stand still from the order until
+   * undeployed (guide: "becoming stationary while deployed"). Morph craft
+   * switch at once and play their clip at its own length (calibrated: the
+   * DeployableClass 5 s default was not confirmed for MorphTank). */
+  function setDeploy(u, on) {
+    const rule = deployRule(u.data);
+    if (!rule) return false;
+    if (!u.deploy) u.deploy = { state: 'up', t: 0, k: 0 };
+    if (on === isDown(u)) return true;
+    const at = u.body;
+    if (buildFx) buildFx.sound(soundStem(on ? rule.soundDeploy : rule.soundUndeploy), at.x, at.y, at.z);
+    if (rule.morph) {
+      u.ship.setDeployed(on);
+      u.deploy.state = on ? 'down' : 'up';
+      onMorph(u);
+      return true;
+    }
+    u.ship.setDeployed(on, on ? rule.time : rule.untime);
+    u.deploy.state = on ? 'deploying' : 'undeploying';
+    u.deploy.t = on ? rule.time : rule.untime;
+    u.deployLock = true;
+    return true;
+  }
+
+  function stepDeploys(dt) {
+    for (const u of units.living()) {
+      const d = u.deploy;
+      if (!d || (d.state !== 'deploying' && d.state !== 'undeploying')) continue;
+      const rule = deployRule(u.data);
+      d.t -= dt;
+      const total = d.state === 'deploying' ? rule.time : rule.untime;
+      const k = total > 0 ? Math.max(0, d.t) / total : 0;
+      d.k = d.state === 'deploying' ? 1 - k : k;
+      // heightDeploy: the hull settles to its deployed height.
+      if (u.ship.body && rule.height) u.ship.body.position.y = rule.height * d.k;
+      if (d.t <= 0) {
+        d.state = d.state === 'deploying' ? 'down' : 'up';
+        if (d.state === 'up') u.deployLock = false;
+      }
+    }
+  }
+
+  /** May `u` fire now (canAttackWhenDeployed / canAttackWhenUndeployed)? */
+  function canAttack(u) {
+    const rule = deployRule(u.data);
+    if (!rule) return true;
+    const st = (u.deploy && u.deploy.state) || 'up';
+    if (st === 'down') return rule.fireDown;
+    if (st === 'up') return rule.fireUp;
+    return false;
+  }
+
   /** Start the Build effect for `odf` at raw (x, z) built by `u`. */
   function fxAt(u, odf, x, z, yaw, time, extra) {
     if (!buildFx) return null;
@@ -338,6 +437,9 @@ export function createCommands(opts) {
       level = 'commands';
     } else if (kind === 'deploy') {
       deploy(u);
+    } else if (kind === 'toggleDeploy') {
+      setDeploy(u, !isDown(u));
+      level = 'commands';
     } else if (kind === 'scavenge') {
       scavenge(u);
     } else if (kind === 'build') {
@@ -598,6 +700,7 @@ export function createCommands(opts) {
   function update(dt) {
     stepDrops(dt);
     stepFactories();
+    stepDeploys(dt);
     // Pools held by an extractor stay used.
     for (const u of units.living()) {
       if (terminalOf(u) !== 'extractor') continue;
@@ -626,6 +729,32 @@ export function createCommands(opts) {
           drive(u, t.body.x, t.body.z, FOLLOW_M);
         } else {
           const dist = Math.hypot(t.body.x - u.body.x, t.body.z - u.body.z);
+          const rule = deployRule(u.data);
+          const anchor = rule && !rule.morph && !rule.fireUp;
+          if (anchor) {
+            // A turret tank closes to range undeployed, stops and deploys,
+            // fires once deployed, and undeploys to follow a target that
+            // leaves range.
+            const st = (u.deploy && u.deploy.state) || 'up';
+            if (dist > ATTACK_RANGE) {
+              if (st !== 'up') { if (isDown(u)) setDeploy(u, false); u.input = idle(); }
+              else drive(u, t.body.x, t.body.z, ATTACK_RANGE * 0.8);
+              continue;
+            }
+            if (st === 'up' && dist > ATTACK_RANGE * 0.8 && !o.anchored) {
+              drive(u, t.body.x, t.body.z, ATTACK_RANGE * 0.8);
+              continue;
+            }
+            u.input = idle();
+            o.anchored = true;
+            if (!isDown(u)) setDeploy(u, true);
+            const point = t.ship.rig.getWorldPosition(new THREE.Vector3());
+            point.y += 1;
+            u.attackPoint = point;
+            if (u.ship.hardpointGroups().length) u.ship.aimAtWorldPoint(point);
+            u.attackReady = st === 'down' && canAttack(u);
+            continue;
+          }
           if (dist > ATTACK_RANGE * 0.8) drive(u, t.body.x, t.body.z, ATTACK_RANGE * 0.8);
           else {
             // In range: hold and face the target.
@@ -738,6 +867,7 @@ export function createCommands(opts) {
     if (selected && level !== 'closed' && consume('KeyC')) {
       if (selected.data.DeployBuildingClass) deploy(selected);
       else if (selected.data.ScavengerClass) scavenge(selected);
+      else if (deployRule(selected.data)) setDeploy(selected, !isDown(selected));
       paint();
       return true;
     }
@@ -864,6 +994,9 @@ export function createCommands(opts) {
     close,
     startBase,
     deliver,
+    setDeploy,
+    isDown,
+    canAttack,
     siteCheck,
     orders,
     deploy,

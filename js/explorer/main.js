@@ -294,6 +294,12 @@ async function boot() {
       units.remove(u);
     },
     note: (text) => hud.toast(text),
+    // A morph switches drive profile; deployed switchMask hardpoints take
+    // the altName weapon.
+    onMorph: (u) => {
+      u.profile = profileFrom(u.model.drive, u.data, { deployed: u.ship.deployed });
+      rearm(u);
+    },
   });
   const scrapGauge = createScrapGauge(hud.el);
   economy.onStartBase(async () => {
@@ -917,6 +923,7 @@ async function boot() {
     placement: () => ({ ghost, ghostYaw, lastCard }),
   };
   let last = performance.now();
+  let deployHintAt = 0;
   let accUrl = 0;
   const idle = { fwd: 0, strafe: 0, turn: 0, jump: false, fire: false, special: false };
   const sceneVel = new THREE.Vector3();
@@ -1054,12 +1061,7 @@ async function boot() {
         if (weaponSteps && (palette.armed || commands.placing)) ghostYaw += weaponSteps * GHOST_TURN;
         else if (weaponSteps) combat.stepSlot(current, weaponSteps);
         if (rig.consumePress('KeyV')) enterNearest();
-        if (rig.consumePress('KeyC') && current.data.MorphTankClass) {
-          current.ship.setDeployed(!current.ship.deployed);
-          current.profile = profileFrom(current.model.drive, current.data, { deployed: current.ship.deployed });
-          // Deployed switchMask hardpoints take the altName weapon.
-          rearm(current);
-        }
+        if (rig.consumePress('KeyC')) commands.setDeploy(current, !commands.isDown(current));
         if (rig.consumePress('Ctrl+KeyB')) ejectUnit(current);
         if (rig.consumePress('KeyT')) {
           // frontal_target (bzinput_common.cfg): pin what is in front.
@@ -1115,6 +1117,17 @@ async function boot() {
     for (const u of commands.attackers()) {
       combat.setAim(u, u.attackPoint);
       firing.add(u.id);
+    }
+    // canAttackWhenDeployed / canAttackWhenUndeployed (guide 3835-3840).
+    for (const id of [...firing]) {
+      const u = units.get(id);
+      if (u && !commands.canAttack(u)) {
+        firing.delete(id);
+        if (u === current && performance.now() - deployHintAt > 3000) {
+          deployHintAt = performance.now();
+          hud.toast('Deploy to fire (C)');
+        }
+      }
     }
     combat.update(dt, firing);
     economy.update(dt);

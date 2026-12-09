@@ -22,6 +22,7 @@ const COLLISION_MIN_REL = 2.0;    // m/s: softer contacts just separate
 // do, so one contact is capped at this share of the victim's hull until the
 // engine's own collision path is read. Tunable.
 const COLLISION_MAX_FRAC = 0.3;
+const IDLE_INPUT = Object.freeze({ fwd: 0, strafe: 0, turn: 0, pitch: 0, jump: false });
 const CONTACT_FRAC_VEHICLE = 0.45;   // of the mesh bounding radius; hulls are rounder than their box
 const CONTACT_FRAC_BUILDING = 0.3;
 const WRECK_SEC = 6;
@@ -323,7 +324,8 @@ export function createUnits(world, catalog, loadout) {
         unit.ship.applyBody(unit.body);
         continue;
       }
-      const input = unit.input || { fwd: 0, strafe: 0, turn: 0, jump: false };
+      // A deployable stands still while deployed or deploying (guide 3803).
+      const input = unit.deployLock ? IDLE_INPUT : (unit.input || IDLE_INPUT);
       let impact = 0;
       unit.body.empty = !!unit.empty;
       for (let i = 0; i < steps; i++) {

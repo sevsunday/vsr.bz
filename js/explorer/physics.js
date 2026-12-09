@@ -106,7 +106,13 @@ function numAny(obj, keys, fallback) {
  */
 export function profileFrom(drive, odf, opts) {
   const deployed = !!(opts && opts.deployed);
-  const d = drive || {};
+  // The model index's drive block for a MorphTank holds its MorphTankClass
+  // (deployed) numbers; undeployed it drives on HoverCraftClass (guide
+  // 5032: MorphTankClass values "are only used while Deployed").
+  const d0 = drive || {};
+  const d = !deployed && section(odf, 'MorphTankClass')
+    ? { archetype: d0.archetype, animSteer: d0.animSteer, flightAltitude: d0.flightAltitude }
+    : d0;
   let archetype = d.archetype || 'static';
   if (deployed && section(odf, 'MorphTankClass')) archetype = 'hover';
   const morph = deployed ? section(odf, 'MorphTankClass') : null;
