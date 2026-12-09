@@ -35,6 +35,15 @@ const DEG = Math.PI / 180;
 const YAW_PER_PX = 0.0032;          // rad of desired heading per mouse pixel
 const HEADING_GAIN = 2.6;           // full turn rate once the heading error passes 1/gain rad
 const PITCH_PER_PX = 0.09;          // deg of aim pitch per mouse pixel
+// Mouse Y also drives the hover pitch control (engine +0x774, scaled by
+// pitchPitch in the hover step). The mouse acts like a self-centring
+// stick: movement builds a pitch command that decays at PITCH_INPUT_DECAY,
+// so the hull tilts while the mouse moves, rotates freely in the air, and
+// settles back on the ground. Gains are calibrated (renderer choice).
+const PITCH_INPUT_PER_PX = 0.004;   // rad of pitch command per pixel
+const PITCH_INPUT_GAIN = 6;
+const PITCH_INPUT_DECAY = 4;        // 1/s
+const PITCH_INPUT_MAX = 0.6;        // rad of stored command
 const AIM_PITCH_MIN = -25;
 const AIM_PITCH_MAX = 45;
 const ORBIT_KEY_YAW_RATE = 1.6;     // rad/s while an arrow is held (renderer choice)
@@ -156,7 +165,11 @@ export function createCameraRig(camera, canvas, world) {
   let prevMode = 'chase';
   let locked = false;
   let lockWanted = false;
-  let desiredYaw = null;          // raw-frame heading the mouse asked for
+  let yawDebt = 0;                // rad of body yaw the mouse still asks for
+  let pitchCmd = 0;               // decaying pitch command (rad)
+  let lastTurn = null;            // body.turnAcc at the last read
+  let lastBody = null;
+  let lastRead = 0;
   let aimPitch = 0;               // degrees
   let mask = 0;                   // pointer buttons last seen (chorded)
   let fireHeld = false;
@@ -265,7 +278,8 @@ export function createCameraRig(camera, canvas, world) {
     const dx = e.movementX || 0;
     const dy = e.movementY || 0;
     // Mouse right turns right. Positive yaw is a left turn, so subtract.
-    if (desiredYaw != null) desiredYaw -= dx * YAW_PER_PX;
+    yawDebt -= dx * YAW_PER_PX;
+    pitchCmd = clamp(pitchCmd - dy * PITCH_INPUT_PER_PX, -PITCH_INPUT_MAX, PITCH_INPUT_MAX);
     aimPitch = clamp(aimPitch - dy * PITCH_PER_PX, AIM_PITCH_MIN, AIM_PITCH_MAX);
   });
   // Middle-click autoscroll starts on mousedown; keep it off the canvas.
@@ -309,30 +323,46 @@ export function createCameraRig(camera, canvas, world) {
     pressed.clear();
   }
 
-  /** Drive input for this frame. `body.yaw` is the current raw heading. */
+  /** Drive input for this frame. The mouse's yaw debt is paid down by the
+   * yaw the body actually turned (about its own up axis, so it holds in any
+   * attitude); keys own the turn when held. */
   function readInput(archetype, body) {
-    const idle = { fwd: 0, strafe: 0, turn: 0, jump: false, fire: false, special: false };
-    if (!fine || mode === 'satellite') return idle;
+    const idle = { fwd: 0, strafe: 0, turn: 0, pitch: 0, jump: false, fire: false, special: false };
+    const now = performance.now();
+    const dt = lastRead ? Math.min(0.1, (now - lastRead) / 1000) : 0;
+    lastRead = now;
+    if (body !== lastBody) {
+      // A new hull: start its yaw count here (unpaid debt carries over;
+      // releasing the mouse clears it).
+      lastBody = body;
+      lastTurn = body ? body.turnAcc || 0 : null;
+    } else if (body) {
+      const acc = body.turnAcc || 0;
+      yawDebt -= acc - lastTurn;
+      lastTurn = acc;
+    }
+    pitchCmd *= Math.exp(-PITCH_INPUT_DECAY * dt);
+    if (!fine || mode === 'satellite') {
+      yawDebt = 0;
+      return idle;
+    }
     const hover = archetype === 'hover' || archetype === 'morph';
     const fwd = (held.has('KeyW') ? 1 : 0) - (held.has('KeyS') ? 1 : 0);
     const ad = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
     let turn = hover ? 0 : -ad;
-    const yaw = body ? body.yaw : 0;
     if (turn !== 0 || !locked) {
-      // Keys own the heading: keep the mouse target glued to the hull so the
-      // next mouse move starts from where the ship points.
-      desiredYaw = yaw;
+      // Keys own the heading: the next mouse move starts from here.
+      yawDebt = 0;
     } else {
-      if (desiredYaw == null) desiredYaw = yaw;
-      const err = wrapAngle(desiredYaw - yaw);
-      turn = clamp(err * HEADING_GAIN, -1, 1);
       // Do not let a wild flick bank up more than a half turn of debt.
-      if (Math.abs(err) > Math.PI * 0.75) desiredYaw = yaw + Math.sign(err) * Math.PI * 0.75;
+      yawDebt = clamp(yawDebt, -Math.PI * 0.75, Math.PI * 0.75);
+      turn = clamp(yawDebt * HEADING_GAIN, -1, 1);
     }
     return {
       fwd,
       strafe: hover ? ad : 0,
       turn,
+      pitch: hover && locked ? clamp(pitchCmd * PITCH_INPUT_GAIN, -1, 1) : 0,
       jump: held.has('KeyE'),
       fire: fireHeld && locked,
       special: specialHeld && locked,
@@ -661,7 +691,9 @@ export function createCameraRig(camera, canvas, world) {
     syncCockpit(ship);
     if (cockpitRoot) cockpitRoot.visible = mode === 'cockpit' && cockpitOn;
     const pos = ship.rig.getWorldPosition(new THREE.Vector3());
-    const nose = ship.noseWorld(new THREE.Vector3());
+    // The view follows the hull's heading, not its nose: a hull pitched
+    // or rolled in the air (Like12 hover) leaves the camera level.
+    const nose = ship.headingWorld ? ship.headingWorld(new THREE.Vector3()) : ship.noseWorld(new THREE.Vector3());
     if (mode === 'free') {
       controls.enabled = true;
       controls.target.lerp(pos, 1 - Math.exp(-3 * dt));

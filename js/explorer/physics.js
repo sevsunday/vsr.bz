@@ -1,5 +1,18 @@
 /* Terrain driving for the Game Explorer.
 
+ * Hover craft run a port of the engine's own hover step (R1, round 2 in
+ * _investigation/output/explorer_engine_reads.md): the default routine
+ * 0x45A2C0 and, for HoverCraftClass MoreLike12Physics, 0x45B60B. Both
+ * integrate forces on a full 3D body: world velocity, a quaternion and a
+ * body-frame angular velocity (pitch / yaw / roll). Thrust chases a target
+ * speed along the body's own front and right axes, lift is a spring on the
+ * height error along the terrain normal, the hull rights itself toward the
+ * terrain only as strongly as the ground factor gf allows, and yaw turns
+ * about the body's up axis. The default step cuts thrust as the hull tilts
+ * off level (minThrustReduce, lerp(up_y^2, n_y^2, gf)); Like12 does not,
+ * which is what lets a Like12 craft on its side hover on strafe thrust.
+ * The older notes below still describe walls and the kinematic movers.
+
  * Hover uses the HoverCraftClass values the engine actually reads
  * (fun3d/hovercraft.cpp, from the decrypted battlezone2.exe .rdata and
  * _investigation/output/odf_engine_props.md):
@@ -37,6 +50,13 @@
  */
 
 export const GRAVITY = 12.5;
+// Engine 0x45B60B: steer / throttle / strafe are low-passed at 5 * dt.
+const INPUT_FILTER = 5;
+// Guide 2471-2481 (CraftClass collision defaults).
+export const MIN_BOUNCE_VEL = 0.5;
+export const OBJECT_ELASTICITY = 0.125;
+export const GROUND_ELASTICITY = 0.03125;
+const FLOOR_CLEAR = 0.05;          // rig origin kept this far above the ground (renderer choice)
 export const STEP_SEC = 1 / 60;
 export const ALPHA_STEER_MIN = 0.8; // walker's authored 0.1 stays keyboard-playable
 // Face steepness (tan of the slope) past which rising ground is a wall
@@ -130,8 +150,17 @@ export function profileFrom(drive, odf, opts) {
     alphaSteer: Math.max(d.alphaSteer != null ? d.alphaSteer : num(src, 'alphaSteer', 5), ALPHA_STEER_MIN),
     alphaTrack: num(src, 'alphaTrack', archetype === 'tracked' ? 8 : 10),
     alphaDamp: num(hover, 'alphaDamp', 3),
-    liftSpring: num(hover, 'LIFT_SPRING', 8),
-    liftDamp: num(hover, 'LIFT_DAMP', 3),
+    // Engine class defaults (HoverCraftClass ctor): 25 / 6.25.
+    liftSpring: num(hover, 'LIFT_SPRING', 25),
+    liftDamp: num(hover, 'LIFT_DAMP', 6.25),
+    // Guide 4258 (0.3; AssaultHover 0), 4436-4445, 4290.
+    pitchPitch: num(hover, 'pitchPitch', 0.3),
+    minThrustRatio: numAny(hover, ['minThrustRatio', 'MinThrustRatio'], 0.5),
+    minThrustReduce: numAny(hover, ['minThrustReduce', 'MinThrustReduce'], 0),
+    offsetDownwardThrust: numAny(hover, ['offsetDownwardThrust', 'OffsetDownwardThrust'], 1),
+    accelDragEmpty: num(hover, 'accelDragEmpty', 30),
+    like12: /^(1|true)$/i.test(String(hover.MoreLike12Physics
+      || (section(odf, 'HoverCraftClass') || {}).MoreLike12Physics || '').trim()),
     accelJump: archetype === 'pilot' ? num(person, 'velocJumpRun', 5) : num(hover, 'accelJump', 0),
     omegaTurn: morph && morph.omegaTurn != null ? num(morph, 'omegaTurn', omegaTurn) : omegaTurn,
     omegaSpin: morph && morph.omegaSpin != null ? num(morph, 'omegaSpin', omegaSpin) : omegaSpin,
@@ -155,25 +184,99 @@ export function profileFrom(drive, odf, opts) {
   };
 }
 
+// ---- quaternions (x, y, z, w). Body frame: nose +X, up +Y, right -Z, in
+// raw metres. Heading `yaw` turns the nose from +X toward +Z, which is a
+// rotation of -yaw about +Y.
+export function quatFromYaw(yaw) {
+  const h = -(yaw || 0) / 2;
+  return { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) };
+}
+
+function qMul(a, b, out) {
+  const x = a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y;
+  const y = a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x;
+  const z = a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w;
+  const w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
+  out.x = x; out.y = y; out.z = z; out.w = w;
+  return out;
+}
+
+function qNormalize(q) {
+  const l = Math.hypot(q.x, q.y, q.z, q.w) || 1;
+  q.x /= l; q.y /= l; q.z /= l; q.w /= l;
+  return q;
+}
+
+/** Rotate (vx, vy, vz) by q into `out`. */
+export function quatRotate(q, vx, vy, vz, out) {
+  const tx = 2 * (q.y * vz - q.z * vy);
+  const ty = 2 * (q.z * vx - q.x * vz);
+  const tz = 2 * (q.x * vy - q.y * vx);
+  const o = out || { x: 0, y: 0, z: 0 };
+  o.x = vx + q.w * tx + (q.y * tz - q.z * ty);
+  o.y = vy + q.w * ty + (q.z * tx - q.x * tz);
+  o.z = vz + q.w * tz + (q.x * ty - q.y * tx);
+  return o;
+}
+
+/** three.js Euler order YZX (heading, then pitch, then roll) as a quaternion. */
+function quatFromEulerYZX(rx, ry, rz) {
+  const qx = { x: Math.sin(rx / 2), y: 0, z: 0, w: Math.cos(rx / 2) };
+  const qy = { x: 0, y: Math.sin(ry / 2), z: 0, w: Math.cos(ry / 2) };
+  const qz = { x: 0, y: 0, z: Math.sin(rz / 2), w: Math.cos(rz / 2) };
+  const t = qMul(qy, qz, { x: 0, y: 0, z: 0, w: 1 });
+  return qMul(t, qx, t);
+}
+
+/** Rotate q by a body-frame rotation vector (radians) in place. */
+function qTurnLocal(q, rx, ry, rz) {
+  const ang = Math.hypot(rx, ry, rz);
+  if (ang < 1e-9) return q;
+  const k = Math.sin(ang / 2) / ang;
+  qMul(q, { x: rx * k, y: ry * k, z: rz * k, w: Math.cos(ang / 2) }, q);
+  return qNormalize(q);
+}
+
 export function createBody(x, z, yaw) {
   return {
     x, y: 0, z,
-    vFwd: 0, vStrafe: 0, vy: 0, omega: 0, omegaFrac: 0,
+    vx: 0, vy: 0, vz: 0,
+    vFwd: 0, vStrafe: 0, omega: 0, omegaFrac: 0,
     yaw: yaw || 0,
     pitch: 0, roll: 0,
+    q: quatFromYaw(yaw || 0),
+    // Body-frame angular velocity: wP pitch (+ nose up), wY yaw (+ toward
+    // +Z, a left turn on screen), wR roll (+ left side down).
+    wP: 0, wY: 0, wR: 0,
+    // Filtered controls (engine +0x910..0x918).
+    inSteer: 0, inThrottle: 0, inStrafe: 0,
+    // Running totals of body yaw / pitch turned, for the mouse controller.
+    turnAcc: 0, pitchAcc: 0,
     speed: 0,
+    mode: '',
   };
 }
 
-/** World-space (raw metres) velocity of a body from its forward and strafe speeds. */
+/** World-space (raw metres) velocity of a body. */
 export function bodyVelocity(state, out) {
-  const fx = Math.cos(state.yaw);
-  const fz = Math.sin(state.yaw);
   const v = out || { x: 0, y: 0, z: 0 };
-  v.x = fx * state.vFwd + fz * state.vStrafe;
+  v.x = state.vx || 0;
   v.y = state.vy || 0;
-  v.z = fz * state.vFwd - fx * state.vStrafe;
+  v.z = state.vz || 0;
   return v;
+}
+
+/** Overwrite a body's horizontal world velocity. Kinematic movers keep
+ * their forward / strafe split in step with it. */
+function setPlanarVelocity(state, vx, vz) {
+  state.vx = vx;
+  state.vz = vz;
+  if (state.mode !== 'hover') {
+    const fx = Math.cos(state.yaw);
+    const fz = Math.sin(state.yaw);
+    state.vFwd = vx * fx + vz * fz;
+    state.vStrafe = vx * fz - vz * fx;
+  }
 }
 
 function slopes(ground, yaw, flatten) {
@@ -274,19 +377,21 @@ function movePlanar(state, profile, probe, dx, dz) {
 function dropIntoWall(state, measure) {
   const n = state.contact;
   if (!n) return 0;
-  const fx = Math.cos(state.yaw);
-  const fz = Math.sin(state.yaw);
-  const rx = Math.sin(state.yaw);
-  const rz = -Math.cos(state.yaw);
-  let vx = fx * state.vFwd + rx * state.vStrafe;
-  let vz = fz * state.vFwd + rz * state.vStrafe;
+  let vx;
+  let vz;
+  if (state.mode === 'hover') {
+    vx = state.vx;
+    vz = state.vz;
+  } else {
+    const fx = Math.cos(state.yaw);
+    const fz = Math.sin(state.yaw);
+    vx = fx * state.vFwd + fz * state.vStrafe;
+    vz = fz * state.vFwd - fx * state.vStrafe;
+  }
   const vn = vx * n.x + vz * n.z;
   if (vn >= 0) return 0;
   if (measure) return -vn;
-  vx -= vn * n.x;
-  vz -= vn * n.z;
-  state.vFwd = vx * fx + vz * fz;
-  state.vStrafe = vx * rx + vz * rz;
+  setPlanarVelocity(state, vx - vn * n.x, vz - vn * n.z);
   return -vn;
 }
 
@@ -301,6 +406,7 @@ function yawStep(state, profile, input, dt) {
   const turn = clamp(Number(input.turn) || 0, -1, 1);
   state.omega = approach(state.omega, turn * cap, profile.alphaSteer * dt);
   state.yaw += state.omega * dt;
+  state.turnAcc = (state.turnAcc || 0) + state.omega * dt;
   state.omegaFrac = cap > 1e-6 ? clamp(state.omega / cap, -1, 1) : 0;
 }
 
@@ -308,94 +414,214 @@ function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
+const _F = { x: 0, y: 0, z: 0 };
+const _U = { x: 0, y: 0, z: 0 };
+const _R = { x: 0, y: 0, z: 0 };
+
+function unitNormal(g) {
+  const n = g && g.normal;
+  if (!n) return { x: 0, y: 1, z: 0 };
+  const l = Math.hypot(n.x || 0, n.y || 0, n.z || 0) || 1;
+  return { x: (n.x || 0) / l, y: (n.y || 0) / l, z: (n.z || 0) / l };
+}
+
+/**
+ * Engine hover step (R1): default 0x45A2C0, or 0x45B60B for
+ * MoreLike12Physics. Order as executed: filter inputs, gravity, ground
+ * probe, ground factor gf, lift, self-righting, thrust, jump, control
+ * torques, drag; then integrate (semi-implicit Euler at STEP_SEC).
+ */
 function hoverStep(state, profile, input, probe, dt) {
-  const here = probe(state.x, state.z, state.y);
-  const alt = profile.setAltitude > 0 ? profile.setAltitude : 1;
-  // Airborne band: below airborneMinHeightRatio x setAltitude the land or
-  // water multipliers apply, above airborneMaxHeightRatio the airborne ones,
-  // blended between (the blend is calibrated; the guide names the two lines).
-  const ratio = (state.y - here.height) / alt;
-  const lo = profile.airborneMinRatio || 2;
-  const hi = Math.max(lo + 1e-3, profile.airborneMaxRatio || 5);
-  const air = clamp((ratio - lo) / (hi - lo), 0, 1);
-  const water = air < 1 && here.water;
-  const front = lerp(water ? profile.waterFront : 1, profile.airborneFront, air);
-  const side = lerp(water ? profile.waterSide : 1, profile.airborneSide, air);
-  const thr = lerp(water ? profile.waterThrottle : 1, profile.airborneThrottle, air);
+  const s = state;
+  if (!s.q) s.q = quatFromYaw(s.yaw);
+  if (s.mode !== 'hover') {
+    // Coming from a kinematic step (a morph tank deploying): keep its motion.
+    s.wP = 0; s.wR = 0; s.wY = s.omega || 0;
+    s.mode = 'hover';
+  }
+  const p = profile;
 
-  let target = 0;
-  if (input.fwd > 0) target = profile.velocForward * front;
-  else if (input.fwd < 0) target = -profile.velocReverse * front;
-  const opposing = (input.fwd > 0 && state.vFwd < -0.4) || (input.fwd < 0 && state.vFwd > 0.4);
-  let accel;
-  if (profile.arcade) accel = profile.velocForward * 2;
-  else if (input.fwd && !opposing) accel = profile.accelThrust * thr;
-  else if (opposing) accel = profile.accelBrake;
-  else accel = profile.accelDragStop + profile.coeffDrag * state.vFwd * state.vFwd;
-  state.vFwd = approach(state.vFwd, target, Math.abs(accel) * dt);
+  // 1. Low-passed controls (steer / throttle / strafe); pitch is direct.
+  const fk = Math.min(1, INPUT_FILTER * dt);
+  s.inThrottle += (clamp(Number(input.fwd) || 0, -1, 1) - s.inThrottle) * fk;
+  s.inStrafe += (clamp(Number(input.strafe) || 0, -1, 1) - s.inStrafe) * fk;
+  s.inSteer += (clamp(Number(input.turn) || 0, -1, 1) - s.inSteer) * fk;
+  const throttle = s.inThrottle;
+  const strafe = s.inStrafe;
+  const steer = s.inSteer;
+  const pitchIn = clamp(Number(input.pitch) || 0, -1, 1);
 
-  const strafeTarget = (input.strafe || 0) * profile.velocStrafe * side;
-  const strafeAccel = input.strafe ? profile.accelThrust * thr : profile.accelDragStop;
-  state.vStrafe = approach(state.vStrafe, strafeTarget, Math.abs(strafeAccel) * dt);
+  const F = quatRotate(s.q, 1, 0, 0, _F);
+  const U = quatRotate(s.q, 0, 1, 0, _U);
+  const R = quatRotate(s.q, 0, 0, -1, _R);
 
-  yawStep(state, profile, input, dt);
+  // 2-3. Gravity; the ground under the hull. The default path also reads
+  // the ground heightLookaheadTime ahead along the velocity (Like12 skips
+  // it); ground ahead that is a wall is left to the contact rule.
+  const here = probe(s.x, s.z, s.y);
+  let ground = here.height;
+  if (!p.like12 && p.heightLookahead > 0) {
+    const lx = s.vx * p.heightLookahead;
+    const lz = s.vz * p.heightLookahead;
+    const near = probe(s.x + lx, s.z + lz, s.y);
+    if (near && near.inBounds && !blocked(here, near, Math.hypot(lx, lz), null)) ground = Math.max(ground, near.height);
+  }
+  const n = unitNormal(here);
+  const alt = Math.max(0.5, p.setAltitude || 0);
+  const h = Math.max(0, s.y - ground);
 
-  const fx = Math.cos(state.yaw);
-  const fz = Math.sin(state.yaw);
-  const rx = Math.sin(state.yaw);
-  const rz = -Math.cos(state.yaw);
-  const dest = movePlanar(
-    state, profile, probe,
-    (fx * state.vFwd + rx * state.vStrafe) * dt,
-    (fz * state.vFwd + rz * state.vStrafe) * dt,
-  );
-  state.impact = dropIntoWall(state);
+  // 4. Ground factor: 1 at or below setAltitude, falling off above it.
+  const xr = h / alt - 1;
+  const gf = xr > 0 ? 1 / (1 + 0.25 * xr * xr) : 1;
 
-  if (profile.arcade) {
-    state.y = dest.height + alt;
-    state.vy = 0;
-  } else {
-    const vx = fx * state.vFwd + rx * state.vStrafe;
-    const vz = fz * state.vFwd + rz * state.vStrafe;
-    const h = state.y - dest.height;
-    const fullyAirborne = (state.y - dest.height) / alt > hi;
-    let lift = fullyAirborne ? 0 : GRAVITY + profile.liftSpring * (alt - h) - profile.liftDamp * state.vy;
-    lift = Math.max(0, lift);
-    if (input.jump && h < alt * 2.2) state.vy = Math.max(state.vy, profile.accelJump);
-    state.vy += (lift - GRAVITY) * dt;
-    state.y += state.vy * dt;
-    // heightLookaheadTime: the floor reads the ground just ahead, so a rise
-    // lifts the hull a step early instead of clipping it. Wall ground ahead
-    // is left to the contact rule.
-    const lx = vx * profile.heightLookahead;
-    const lz = vz * profile.heightLookahead;
-    const near = probe(state.x + lx, state.z + lz, state.y);
-    const nearOk = near && near.inBounds && !blocked(dest, near, Math.hypot(lx, lz), null);
-    const floor = (nearOk ? Math.max(dest.height, near.height) : dest.height) + 0.05;
-    if (state.y < floor) {
-      state.y = floor;
-      if (state.vy < 0) state.vy = 0;
-    }
-    if (dest.ceiling != null && state.y > dest.ceiling - 1.2) {
-      state.y = dest.ceiling - 1.2;
-      if (state.vy > 0) state.vy = 0;
-    }
+  let ax = 0;
+  let ay = -GRAVITY;
+  let az = 0;
+
+  // 5. Lift along the terrain normal; a repulsor only pushes.
+  const vn = n.x * s.vx + n.y * s.vy + n.z * s.vz;
+  const lift = GRAVITY * n.y - p.liftSpring * xr * n.y - p.liftDamp * vn * gf;
+  if (lift > 0) {
+    ax += lift * n.x;
+    ay += lift * n.y;
+    az += lift * n.z;
   }
 
-  // Orientation. Pitch is about the side axis: positive = nose up, so the
-  // terrain term is the slope ahead and thrust dips the nose. Roll is about
-  // the forward axis: positive = left side down (the world group's Z mirror
-  // puts raw +Z on the craft's left). The hull banks into a turn and leans
-  // into a strafe.
-  const sl = slopes(dest, state.yaw, profile.flattenTrackNormal);
-  const thrustFrac = profile.velocForward > 0 ? clamp(state.vFwd / profile.velocForward, -1, 1) : 0;
-  const strafeFrac = profile.velocStrafe > 0 ? clamp(state.vStrafe / profile.velocStrafe, -1, 1) : 0;
-  const wantPitch = sl.pitch - thrustFrac * profile.pitchThrust;
-  const wantRoll = sl.roll - strafeFrac * profile.rollStrafe + (state.omegaFrac || 0) * profile.rollSteer;
-  const k = clamp(profile.alphaTrack * dt, 0, 1);
-  state.pitch += (wantPitch - state.pitch) * k;
-  state.roll += (wantRoll - state.roll) * k;
-  state.speed = Math.hypot(state.vFwd, state.vStrafe);
+  // Land / water / airborne multipliers over the airborne height band
+  // (the band's blend shape is calibrated; the guide names its two lines).
+  const ratio = h / alt;
+  const lo = p.airborneMinRatio || 2;
+  const hi = Math.max(lo + 1e-3, p.airborneMaxRatio || 5);
+  const air = clamp((ratio - lo) / (hi - lo), 0, 1);
+  const water = air < 1 && here.water;
+  const frontMult = lerp(water ? p.waterFront : 1, p.airborneFront, air);
+  const sideMult = lerp(water ? p.waterSide : 1, p.airborneSide, air);
+  const thrMult = p.arcade ? 2 : lerp(water ? p.waterThrottle : 1, p.airborneThrottle, air);
+
+  // 7. Thrust: chase target speeds along the body's own front and right.
+  const vF = F.x * s.vx + F.y * s.vy + F.z * s.vz;
+  const vR = R.x * s.vx + R.y * s.vy + R.z * s.vz;
+  const vtF = frontMult * (throttle >= 0 ? p.velocForward : p.velocReverse) * throttle;
+  const vtS = sideMult * p.velocStrafe * strafe;
+  const eF = vtF - vF;
+  const eS = vtS - vR;
+  const eMag = Math.hypot(eF, eS);
+  const inMag = Math.min(1, Math.hypot(throttle, strafe));
+  const ny2 = n.y * n.y;
+  const tilt = p.like12 ? ny2
+    : p.minThrustReduce + (1 - p.minThrustReduce) * lerp(U.y * U.y, ny2, gf);
+  const dragStop = s.empty ? p.accelDragEmpty : p.accelDragStop;
+  const kDrag = eMag > 1e-4 ? dragStop * gf / eMag : 0;
+  const vtMag = Math.hypot(vtF, vtS);
+  const kThrust = vtMag > 1e-4
+    ? (p.minThrustRatio + (1 - p.minThrustRatio) * gf) * tilt * p.accelThrust * thrMult / vtMag
+    : kDrag;
+  const k = Math.min(lerp(kDrag, kThrust, inMag), 1 / dt);
+  let tx = k * (eF * F.x + eS * R.x);
+  let ty = k * (eF * F.y + eS * R.y);
+  let tz = k * (eF * F.z + eS * R.z);
+  // offsetDownwardThrust: drop the part pushing into the ground. Scaling
+  // it by gf (none high in the air) is calibrated.
+  const tn = tx * n.x + ty * n.y + tz * n.z;
+  if (tn < 0) {
+    const o = p.offsetDownwardThrust * gf * tn;
+    tx -= o * n.x;
+    ty -= o * n.y;
+    tz -= o * n.z;
+  }
+  ax += tx;
+  ay += ty;
+  az += tz;
+
+  // 8. Jump: along the body's up axis, fading with height.
+  if (input.jump && p.accelJump > 0) {
+    ax += p.accelJump * gf * U.x;
+    ay += p.accelJump * gf * U.y;
+    az += p.accelJump * gf * U.z;
+  }
+
+  // 10. Drag.
+  const speed0 = Math.hypot(s.vx, s.vy, s.vz);
+  if (p.coeffDrag > 0) {
+    ax -= p.coeffDrag * speed0 * s.vx;
+    ay -= p.coeffDrag * speed0 * s.vy;
+    az -= p.coeffDrag * speed0 * s.vz;
+  }
+
+  // 6 + 9. Angular: damping and self-righting toward the flattened terrain
+  // normal (weak in the air), plus control torques. Mouse pitch is not
+  // scaled by gf, so it still turns the hull in the air.
+  let nhx = n.x;
+  let nhy = n.y + (p.flattenTrackNormal || 0);
+  let nhz = n.z;
+  const nl = Math.hypot(nhx, nhy, nhz) || 1;
+  nhx /= nl; nhy /= nl; nhz /= nl;
+  const at = p.alphaTrack;
+  const ad = p.alphaDamp;
+  const aP = -ad * s.wP - at * gf * (F.x * nhx + F.y * nhy + F.z * nhz)
+    + at * p.pitchPitch * pitchIn - at * gf * p.pitchThrust * throttle;
+  const aR = -ad * s.wR - at * gf * (R.x * nhx + R.y * nhy + R.z * nhz)
+    + at * gf * (p.rollSteer * steer - p.rollStrafe * strafe);
+  const wMax = lerp(p.omegaSpin, p.omegaTurn, clamp(speed0 / Math.max(1, p.velocForward), 0, 1));
+  const aY = p.alphaSteer * clamp(steer - (wMax > 1e-6 ? s.wY / wMax : 0), -1, 1);
+
+  // Integrate.
+  s.vx += ax * dt;
+  s.vy += ay * dt;
+  s.vz += az * dt;
+  s.wP += aP * dt;
+  s.wY += aY * dt;
+  s.wR += aR * dt;
+  // Body-frame rotation vector: roll about +X, yaw about -Y, pitch about +Z.
+  qTurnLocal(s.q, s.wR * dt, -s.wY * dt, s.wP * dt);
+  s.turnAcc += s.wY * dt;
+  s.pitchAcc += s.wP * dt;
+
+  const dest = movePlanar(s, p, probe, s.vx * dt, s.vz * dt);
+  s.impact = dropIntoWall(s);
+  s.y += s.vy * dt;
+
+  // Ground contact: GROUND_ELASTICITY bounce above MIN_BOUNCE_VEL.
+  const floor = dest.height + FLOOR_CLEAR;
+  if (s.y < floor) {
+    s.y = floor;
+    const dn = unitNormal(dest);
+    const vIn = dn.x * s.vx + dn.y * s.vy + dn.z * s.vz;
+    if (vIn < 0) {
+      const e = -vIn > MIN_BOUNCE_VEL ? GROUND_ELASTICITY : 0;
+      s.vx -= (1 + e) * vIn * dn.x;
+      s.vy -= (1 + e) * vIn * dn.y;
+      s.vz -= (1 + e) * vIn * dn.z;
+      s.impact = Math.max(s.impact || 0, -vIn);
+    }
+  }
+  if (dest.ceiling != null && s.y > dest.ceiling - 1.2) {
+    s.y = dest.ceiling - 1.2;
+    if (s.vy > 0) s.vy = 0;
+  }
+  if (p.arcade && s.y < dest.height + alt) {
+    s.y = dest.height + alt;
+    if (s.vy < 0) s.vy = 0;
+  }
+
+  // Derived values for animation, sound, camera and AI.
+  quatRotate(s.q, 1, 0, 0, F);
+  quatRotate(s.q, 0, 1, 0, U);
+  quatRotate(s.q, 0, 0, -1, R);
+  s.vFwd = F.x * s.vx + F.y * s.vy + F.z * s.vz;
+  s.vStrafe = R.x * s.vx + R.y * s.vy + R.z * s.vz;
+  // Heading: the nose's ground track, or the up axis's when the nose points
+  // straight down (- when it points up), blended so it never flips.
+  const hx = F.x - F.y * U.x;
+  const hz = F.z - F.y * U.z;
+  if (Math.hypot(hx, hz) > 1e-6) s.yaw = Math.atan2(hz, hx);
+  s.pitch = Math.asin(clamp(F.y, -1, 1));
+  s.roll = Math.atan2(R.y, U.y);
+  s.omega = s.wY;
+  s.omegaFrac = wMax > 1e-6 ? clamp(s.wY / wMax, -1, 1) : 0;
+  s.speed = Math.hypot(s.vx, s.vy, s.vz);
+  s.gf = gf;
+  s.altitude = s.y - dest.height;
 }
 
 function kinematicStep(state, profile, input, probe, dt, pin) {
@@ -428,6 +654,10 @@ function kinematicStep(state, profile, input, probe, dt, pin) {
   state.pitch += (sl.pitch - state.pitch) * k;
   state.roll += (sl.roll - state.roll) * k;
   state.speed = Math.abs(state.vFwd);
+  state.mode = 'kinematic';
+  state.vx = fx * state.vFwd;
+  state.vz = fz * state.vFwd;
+  state.q = quatFromEulerYZX(state.roll, -state.yaw, state.pitch);
 }
 
 /** One fixed step. `probe(x, z, refY)` returns the ground sample. */
@@ -441,6 +671,7 @@ export function stepBody(state, profile, input, probe, dt) {
     const g = probe(state.x, state.z, state.y);
     state.y = g.height;
     state.speed = 0;
+    state.q = quatFromYaw(state.yaw);
   }
   return state;
 }
@@ -451,6 +682,15 @@ export function stepBody(state, profile, input, probe, dt) {
  * off; a tracked hull keeps only the forward part (its step zeroes strafe).
  */
 export function kickBody(state, kx, ky, kz, spin) {
+  // World velocity for the hover step; the forward / strafe split as well
+  // for a kinematic mover (each step reads its own).
+  state.vx = (state.vx || 0) + kx;
+  state.vz = (state.vz || 0) + kz;
+  state.wY = (state.wY || 0) + (spin || 0);
+  if (state.mode === 'hover') {
+    state.vy += ky || 0;
+    return state;
+  }
   const fx = Math.cos(state.yaw);
   const fz = Math.sin(state.yaw);
   const rx = Math.sin(state.yaw);
@@ -474,4 +714,23 @@ export function collisionDamage(massA, massB, relVel, armor, shield, scale) {
   const a = ARMOR[String(armor || 'N').toUpperCase()] ?? 1;
   const s = SHIELD[String(shield || 'N').toUpperCase()] ?? 1;
   return raw * a * s;
+}
+
+/**
+ * Hull-to-hull contact along the unit normal (nx, nz) from a to b: the
+ * closing speed is traded by mass with OBJECT_ELASTICITY restitution, or
+ * none below MIN_BOUNCE_VEL (guide 2471-2481). A side with mass 0 (static)
+ * does not move. Returns the closing speed before the exchange.
+ */
+export function contactImpulse(a, b, nx, nz, massA, massB) {
+  const vrel = ((b.vx || 0) - (a.vx || 0)) * nx + ((b.vz || 0) - (a.vz || 0)) * nz;
+  if (vrel >= 0) return 0;
+  const e = -vrel > MIN_BOUNCE_VEL ? OBJECT_ELASTICITY : 0;
+  const ia = massA > 0 ? 1 / massA : 0;
+  const ib = massB > 0 ? 1 / massB : 0;
+  if (ia + ib <= 0) return -vrel;
+  const j = -(1 + e) * vrel / (ia + ib);
+  if (ia) setPlanarVelocity(a, a.vx - j * ia * nx, a.vz - j * ia * nz);
+  if (ib) setPlanarVelocity(b, b.vx + j * ib * nx, b.vz + j * ib * nz);
+  return -vrel;
 }

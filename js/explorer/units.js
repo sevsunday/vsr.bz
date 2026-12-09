@@ -7,7 +7,7 @@
 
 import { ShipController } from './ship-controller.js';
 import {
-  profileFrom, createBody, stepBody, bodyVelocity, collisionDamage, kickBody, STEP_SEC,
+  profileFrom, createBody, stepBody, collisionDamage, kickBody, contactImpulse, STEP_SEC,
 } from './physics.js';
 import { deathExplosionStem } from '../fx/weapon-profile.js';
 import { normOdf, stemOf, unitNameOf, chainTerminal, numOf, odfEntry } from './catalog.js';
@@ -249,13 +249,10 @@ export function createUnits(world, catalog, loadout) {
     const bMoves = b.profile.archetype !== 'static';
     if (aMoves) { a.body.x -= nx * push * (bMoves ? 1 : 2); a.body.z -= nz * push * (bMoves ? 1 : 2); }
     if (bMoves) { b.body.x += nx * push * (aMoves ? 1 : 2); b.body.z += nz * push * (aMoves ? 1 : 2); }
-    const va = bodyVelocity(a.body);
-    const vb = bodyVelocity(b.body);
-    // Closing speed along the contact normal is what the hulls trade.
-    const rel = Math.max(0, (va.x - vb.x) * nx + (va.z - vb.z) * nz);
-    // Kill the closing speed so the hulls do not keep grinding.
-    if (aMoves) { a.body.vFwd *= 0.4; a.body.vStrafe *= 0.4; }
-    if (bMoves) { b.body.vFwd *= 0.4; b.body.vStrafe *= 0.4; }
+    // The hulls trade their closing speed by mass (OBJECT_ELASTICITY,
+    // MIN_BOUNCE_VEL); a static side does not move.
+    const rel = contactImpulse(a.body, b.body, nx, nz,
+      aMoves ? a.profile.mass : 0, bMoves ? b.profile.mass : 0);
     if (rel < COLLISION_MIN_REL || contacts.has(key)) return;   // one hit per contact
     // Each victim's own DAMAGE_SCALE (CraftClass / GameObjectClass).
     const dmgA = Math.min(a.maxHp * COLLISION_MAX_FRAC, collisionDamage(b.profile.mass, a.profile.mass, rel, a.armor, a.shield, a.profile.damageScale));
@@ -320,6 +317,7 @@ export function createUnits(world, catalog, loadout) {
       }
       const input = unit.input || { fwd: 0, strafe: 0, turn: 0, jump: false };
       let impact = 0;
+      unit.body.empty = !!unit.empty;
       for (let i = 0; i < steps; i++) {
         stepBody(unit.body, unit.profile, input, world.probe, h);
         impact = Math.max(impact, unit.body.impact || 0);

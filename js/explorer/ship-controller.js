@@ -556,7 +556,19 @@ export class ShipController {
    * roll about the resulting nose line. */
   applyBody(state) {
     this.rig.position.set(state.x, state.y, state.z);
-    this.rig.rotation.order = 'YZX';
-    this.rig.rotation.set(state.roll || 0, -(state.yaw || 0), state.pitch || 0);
+    if (state.q) this.rig.quaternion.set(state.q.x, state.q.y, state.q.z, state.q.w);
+    else {
+      this.rig.rotation.order = 'YZX';
+      this.rig.rotation.set(state.roll || 0, -(state.yaw || 0), state.pitch || 0);
+    }
+    this.heading = state.yaw || 0;
+  }
+
+  /** Scene-space horizontal heading of the hull (the physics body's
+   * ground track), steady even when the nose points straight down. The
+   * world group mirrors raw Z. */
+  headingWorld(target = new THREE.Vector3()) {
+    const yaw = this.heading || 0;
+    return target.set(Math.cos(yaw), 0, -Math.sin(yaw));
   }
 }
