@@ -481,7 +481,9 @@ export class ShipController {
     return [...groups.values()];
   }
 
-  setDeployed(on) {
+  /** Play the deploy clip forward (on) or back. `seconds` stretches it to
+   * the ODF's timeDeploy / timeUndeploy when given. */
+  setDeployed(on, seconds) {
     on = !!on;
     if (on === this.deployed) return;
     this.deployed = on;
@@ -497,11 +499,12 @@ export class ShipController {
     action.clampWhenFinished = true;
     action.paused = false;
     const clip = action.getClip();
-    action.timeScale = on ? 1 : -1;
+    const rate = seconds > 0 ? clip.duration / seconds : 1;
+    action.timeScale = on ? rate : -rate;
     if (!on) action.time = clip.duration;
     action.setEffectiveWeight(1);
     action.play();
-    this._deployTimer = clip.duration + 0.05;
+    this._deployTimer = clip.duration / rate + 0.05;
   }
 
   /** Per frame. `motion` is { throttle, lat } in -1..1 from the physics body. */

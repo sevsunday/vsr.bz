@@ -11,8 +11,10 @@ Standalone. Not invoked by process_stats.py. Writes:
   icon_<stem>.png for a small set
 - data/ui/explorer/palette.json from bzgame_init_color.cfg
 - data/ui/explorer/index.json
-- data/audio/<stem>.wav for every ship sound a VSR vehicle names
-  (HoverCraftClass soundThrust / soundTurbo / soundFly / soundJump,
+- data/audio/<stem>.wav for every ship sound a VSR vehicle names, plus the
+  deploy and build sounds (DeployableClass soundDeploy / soundUndeploy,
+  Factory / Armory / ConstructionRig soundBuild / soundFinish) of VSR
+  vehicles and buildings (HoverCraftClass soundThrust / soundTurbo / soundFly / soundJump,
   MorphTankClass soundThrust, TrackedVehicleClass engineSound / treadSound,
   WalkerClass engineSound / stepSound / jumpSound / landSound, CraftClass
   collideTerrainSound with its guide default collide03), plus the
@@ -50,6 +52,13 @@ SOUND_KEYS = {
     "TrackedVehicleClass": ("engineSound", "treadSound"),
     "WalkerClass": ("engineSound", "stepSound", "jumpSound", "landSound"),
     "CraftClass": ("collideTerrainSound", "CollideTerrainSound"),
+    # Deploy / morph and build sounds (guide DeployableClass, FactoryClass,
+    # ArmoryClass, ConstructionRigClass), on vehicles and buildings alike.
+    "DeployableClass": ("soundDeploy", "soundUndeploy"),
+    "TrackedDeployableClass": ("soundDeploy", "soundUndeploy"),
+    "FactoryClass": ("soundBuild", "soundFinish"),
+    "ArmoryClass": ("soundBuild", "soundFinish"),
+    "ConstructionRigClass": ("soundBuild", "soundFinish"),
 }
 # Guide defaults for sounds a craft plays when its ODF leaves the key out.
 DEFAULT_SOUNDS = ("collide03",)  # CraftClass CollideTerrainSound
@@ -122,10 +131,12 @@ def wire_names() -> list[str]:
 
 
 def ship_sound_stems() -> list[str]:
-    """Every wav stem a Vehicle ODF names in its movement-class sound keys."""
+    """Every wav stem a VSR Vehicle or Building ODF names in its sound keys."""
     db = json.loads(ODF_PATH.read_text(encoding="utf-8"))
     stems: set[str] = set()
-    for entry in (db.get("Vehicle") or {}).values():
+    entries = list((db.get("Vehicle") or {}).values())
+    entries += [e for k, e in (db.get("Building") or {}).items() if k.endswith("_vsr.odf")]
+    for entry in entries:
         for section, keys in SOUND_KEYS.items():
             sec = entry.get(section) or {}
             for key in keys:

@@ -19,6 +19,7 @@ import { createHpBars } from './hpbars.js';
 import { createShipLights } from './ship-lights.js';
 import { createEconomy } from './economy.js';
 import { createCommands } from './commands.js';
+import { createBuildFx } from './build-fx.js';
 import { createScrapGauge } from './scrap-gauge.js';
 import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
@@ -231,6 +232,7 @@ async function boot() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = shadowsOn;
+  renderer.localClippingEnabled = true;   // the Build effect's cut plane
 
   say('Loading ' + mapStem + '\u2026');
   let world;
@@ -270,7 +272,11 @@ async function boot() {
   if (mapFallbackNote) hud.toast(mapFallbackNote);
   const palette = createPalette(stage, catalog);
   const economy = createEconomy(stage, catalog, units);
+  const buildFx = createBuildFx({
+    worldGroup: world.worldGroup, catalog, db, fx: combat.fx, audio: combat.audio, teamHex: TEAM_HEX,
+  });
   const commands = createCommands({
+    buildFx,
     root: stage,
     units,
     world,
@@ -906,6 +912,7 @@ async function boot() {
   // Debug handle for headless checks (read-only use).
   window.__xp = {
     commands,
+    buildFx,
     units, world, combat, rig, palette, economy, effects, hud, hpbars, shipLights, setVolume, getVolume: () => volume,
     placement: () => ({ ghost, ghostYaw, lastCard }),
   };
@@ -1097,6 +1104,7 @@ async function boot() {
     if (driving && current.input && (current.input.fire || specialFire) && !current.empty && !palette.armed && !commands.waiting) firing.add(current.id);
     units.update(dt, current);
     commands.update(dt);
+    buildFx.update(dt);
     for (const p of units.takePickups()) pickUp(p.pod, p.craft);
     units.living().forEach((u) => {
       if (u.role !== 'turret' || !u.aimReady || u === current) return;

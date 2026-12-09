@@ -33,6 +33,7 @@
 
 import * as THREE from 'three';
 import { chainTerminal, numOf, odfEntry, stemOf, unitNameOf } from './catalog.js';
+import { buildLook, soundStem } from './build-look.js';
 
 const ARRIVE_M = 7;                 // calibrated
 // FactoryClass / ArmoryClass DropoffDZ default 32 m, "based off the
@@ -75,6 +76,10 @@ function idle() {
   return { fwd: 0, strafe: 0, turn: 0, pitch: 0, jump: false };
 }
 
+function deployData(u) {
+  return u.data.TrackedDeployableClass || u.data.DeployableClass || {};
+}
+
 function terminalOf(u) {
   return chainTerminal({ data: u.data });
 }
@@ -101,6 +106,7 @@ export function buildRules(data) {
 
 export function createCommands(opts) {
   const { root, units, world, economy, catalog, spawn, retire, note } = opts;
+  const buildFx = opts.buildFx || null;
   const db = catalog.db;
 
   const panel = el('aside', 'vt-xp-cmd');
@@ -308,8 +314,19 @@ export function createCommands(opts) {
     const o = orders.get(u.id);
     if (o && o.kind === 'build' && o.stage === 'travel') economy.refund(u.team, o.cost);
     if (o && o.pool) usedPools.delete(o.pool.uid);
+    if (o && o.job) o.job.cancel();
+    if (o && (o.kind === 'deploy' || (o.kind === 'scavenge' && o.stage === 'deploy'))) u.ship.setDeployed(false);
     orders.delete(u.id);
     u.input = idle();
+  }
+
+  /** Start the Build effect for `odf` at raw (x, z) built by `u`. */
+  function fxAt(u, odf, x, z, yaw, time, extra) {
+    if (!buildFx) return null;
+    const y = world.probe(x, z, u.body.y).height;
+    return buildFx.start(Object.assign({
+      odf, x, y, z, yaw, team: u.team, time, look: buildLook(u.data, u.odf), builder: u,
+    }, extra || {}));
   }
 
   function command(u, kind) {
@@ -337,7 +354,12 @@ export function createCommands(opts) {
       return false;
     }
     stop(u);
-    give(u, { kind: 'deploy', label: 'Deploying', t: deployTime(u, 10), into: name });
+    const t = deployTime(u, 10);
+    // The vehicle unfolds (its deploy clip over timeDeploy) while the
+    // building is built in place with the vehicle's Build effect.
+    u.ship.setDeployed(true, t);
+    const job = fxAt(u, name, u.body.x, u.body.z, u.body.yaw, t, { once: soundStem(deployData(u).soundDeploy) });
+    give(u, { kind: 'deploy', label: 'Deploying', t, into: name, job });
     note(u.name + ' deploying');
     return true;
   }
@@ -450,13 +472,13 @@ export function createCommands(opts) {
    * the dropoff point: DropoffDX/DZ along the hardpoint's own frame
    * (guide 4170-4178). Hardpoints face their local -Z in the converted
    * models, the convention the weapons already fire along. */
-  async function deliver(prod, spec) {
-    if (!prod || !prod.alive) return null;
+  /** Where a producer builds: its hp_vehicle (raw), the hardpoint's
+   * heading, and the dropoff point DropoffDX/DZ along it. */
+  function padOf(prod) {
     const d = prod.data;
     const fac = d.ArmoryClass || d.FactoryClass || {};
     const dx = numOf(fac, 'DropoffDX', 0);
     const dz = numOf(fac, 'DropoffDZ', DROPOFF_DZ);
-    const kick = !/^(0|false)$/i.test(String(fac.KickAllCraft == null ? '1' : fac.KickAllCraft));
     const hp = prod.ship.worldPointOf('hp_vehicle');
     let sx = prod.body.x;
     let sz = prod.body.z;
@@ -472,13 +494,51 @@ export function createCommands(opts) {
     // Engine X is right of Z-forward; right of raw heading (hx, hz) is (hz, -hx).
     const ex = sx + hx * dz + hz * dx;
     const ez = sz + hz * dz - hx * dx;
-    const yaw = Math.atan2(ez - sz, ex - sx);
+    return { fac, sx, sy, sz, ex, ez, yaw: Math.atan2(ez - sz, ex - sx) };
+  }
+
+  // Factory / recycler orders in progress: order -> Build effect job on the pad.
+  const factoryJobs = new Map();
+
+  function stepFactories() {
+    if (!buildFx) return;
+    for (const u of units.living()) {
+      if (!u.data.FactoryClass || u.data.ArmoryClass) continue;
+      const o = economy.orderOf(u);
+      if (!o || factoryJobs.has(o)) continue;
+      const pad = padOf(u);
+      const y = pad.sy != null ? pad.sy : world.probe(pad.sx, pad.sz, u.body.y).height;
+      const job = buildFx.start({
+        odf: o.odf, x: pad.sx, y, z: pad.sz, yaw: pad.yaw, team: u.team,
+        time: Math.max(0.2, o.time - o.elapsed), look: buildLook(u.data, u.odf), builder: u,
+        sound: soundStem(pad.fac.soundBuild),
+      });
+      factoryJobs.set(o, job);
+    }
+    for (const [o, job] of factoryJobs) {
+      if (!o.producer.alive || economy.orderOf(o.producer) !== o) {
+        job.cancel();
+        factoryJobs.delete(o);
+      }
+    }
+  }
+
+  async function deliver(prod, spec) {
+    if (!prod || !prod.alive) return null;
+    const job = spec.order ? factoryJobs.get(spec.order) : null;
+    if (job) factoryJobs.delete(spec.order);
+    const { fac, sx, sy, sz, ex, ez, yaw } = padOf(prod);
+    const kick = !/^(0|false)$/i.test(String(fac.KickAllCraft == null ? '1' : fac.KickAllCraft));
     const vehicle = (odfEntry(db, stemOf(spec.odf)) || {}).bucket === 'Vehicle';
+    if (buildFx) buildFx.sound(soundStem(fac.soundFinish), sx, sy == null ? prod.body.y : sy, sz);
     if (!vehicle || !kick) {
       // Armory pods and non-kicked builds appear at the dropoff point.
-      return spawn({ odf: spec.odf, team: spec.team, x: ex, z: ez, yaw });
+      const u = await spawn({ odf: spec.odf, team: spec.team, x: ex, z: ez, yaw });
+      if (job) job.finish();
+      return u;
     }
     const u = await spawn({ odf: spec.odf, team: spec.team, x: sx, z: sz, y: sy, yaw });
+    if (job) job.finish();
     if (!u) return null;
     u.scripted = true;
     drops.set(u.id, { sx, sz, sy: u.body.y, ex, ez, len: Math.hypot(ex - sx, ez - sz), t: 0 });
@@ -537,6 +597,7 @@ export function createCommands(opts) {
 
   function update(dt) {
     stepDrops(dt);
+    stepFactories();
     // Pools held by an extractor stay used.
     for (const u of units.living()) {
       if (terminalOf(u) !== 'extractor') continue;
@@ -547,6 +608,7 @@ export function createCommands(opts) {
       if (!u || !u.alive) {
         if (o.pool) usedPools.delete(o.pool.uid);
         if (o.kind === 'build' && o.stage === 'travel' && u) economy.refund(u.team, o.cost);
+        if (o.job) o.job.cancel();
         orders.delete(id);
         continue;
       }
@@ -583,6 +645,7 @@ export function createCommands(opts) {
           orders.delete(id);
           const name = u.name;
           swapInto(u, o.into, u.body.x, u.body.z, u.body.yaw).then((b) => {
+            if (o.job) o.job.finish();
             if (b) note(name + ' deployed');
             if (selected === u) { selected = b; level = b ? 'commands' : 'units'; paint(); }
           });
@@ -590,7 +653,14 @@ export function createCommands(opts) {
       } else if (o.kind === 'scavenge') {
         const off = numOf(u.data.ScavengerClass, 'deployOffset', 4.5);
         if (o.stage === 'travel') {
-          if (drive(u, o.pool.x, o.pool.z, off + 2)) { o.stage = 'deploy'; o.label = 'Deploying'; }
+          if (drive(u, o.pool.x, o.pool.z, off + 2)) {
+            o.stage = 'deploy';
+            o.label = 'Deploying';
+            u.ship.setDeployed(true, o.t);
+            const into = stemOf(u.data.ScavengerClass.deployClass || '');
+            const yaw = Math.atan2(o.pool.z - u.body.z, o.pool.x - u.body.x);
+            if (odfEntry(db, into)) o.job = fxAt(u, into, o.pool.x, o.pool.z, yaw, o.t, { once: soundStem(deployData(u).soundDeploy) });
+          }
         } else {
           u.input = idle();
           o.t -= dt;
@@ -602,6 +672,7 @@ export function createCommands(opts) {
             const name = u.name;
             const wasSel = selected === u;
             swapInto(u, into, o.pool.x, o.pool.z, yaw).then((b) => {
+              if (o.job) o.job.finish();
               if (b) note(name + ' deployed on a pool');
               if (wasSel) { selected = null; level = level === 'closed' ? 'closed' : 'units'; paint(); }
             });
@@ -609,13 +680,21 @@ export function createCommands(opts) {
         }
       } else if (o.kind === 'build') {
         if (o.stage === 'travel') {
-          if (drive(u, o.x, o.z, o.radius + WORK_M)) { o.stage = 'build'; o.label = 'Building ' + o.name; o.left = o.time; }
+          if (drive(u, o.x, o.z, o.radius + WORK_M)) {
+            o.stage = 'build';
+            o.label = 'Building ' + o.name;
+            o.left = o.time;
+            const rig = u.data.ConstructionRigClass || {};
+            o.job = fxAt(u, o.stem, o.x, o.z, o.yaw, o.time, { sound: soundStem(rig.soundBuild) });
+          }
         } else {
           u.input = idle();
           o.left -= dt;
           if (o.left <= 0) {
             orders.delete(id);
             spawn({ odf: o.stem, x: o.x, z: o.z, yaw: o.yaw, team: u.team }).then((b) => {
+              if (o.job) o.job.finish();
+              if (buildFx) buildFx.sound(soundStem((u.data.ConstructionRigClass || {}).soundFinish), o.x, u.body.y, o.z);
               if (b) note(o.name + ' built');
             });
           }

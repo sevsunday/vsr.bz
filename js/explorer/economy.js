@@ -217,7 +217,7 @@ export function createEconomy(root, catalog, units) {
       bank.orders = bank.orders.filter((o) => o.elapsed < o.time);
       // The producer places the unit at its hp_vehicle (commands.deliver).
       done.forEach((order) => {
-        onSpawn({ odf: order.odf, team: order.team, producer: order.producer });
+        onSpawn({ odf: order.odf, team: order.team, producer: order.producer, order });
       });
     }
     if (!panel.hidden) paint();
