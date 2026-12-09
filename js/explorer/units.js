@@ -10,6 +10,7 @@ import {
   profileFrom, createBody, stepBody, bodyVelocity, collisionDamage, STEP_SEC,
 } from './physics.js';
 import { normOdf, stemOf, unitNameOf, chainTerminal, numOf, odfEntry } from './catalog.js';
+import { slewSpecFrom, slewStep } from './turret.js';
 
 const TEAM_HEX = { 1: '#3d7ec9', 2: '#c4473a' };
 const PILOT = { i: 'isuser_m', e: 'esuser_m', f: 'fsuser_m' };
@@ -112,6 +113,8 @@ export function createUnits(world, catalog, loadout) {
       yawMax: numOf(turret, 'yawMax', Math.PI * 2),
       aimYaw: body.yaw,
       aimOmega: 0,
+      // Turret / head slew rates from the ODF (js/explorer/turret.js).
+      slew: slewSpecFrom(data),
       aimReady: false,
       occupied: false,
       empty: false,
@@ -209,15 +212,21 @@ export function createUnits(world, catalog, loadout) {
     const dist = Math.hypot(dx, dz);
     if (dist > unit.detectRange) return;
     const want = Math.atan2(dz, dx);
-    const err = wrap(want - unit.aimYaw);
-    const targetOmega = Math.max(-unit.omegaTurret, Math.min(unit.omegaTurret, err * 3));
-    const dOm = Math.max(-unit.alphaTurret * dt, Math.min(unit.alphaTurret * dt, targetOmega - unit.aimOmega));
-    unit.aimOmega += dOm;
-    let next = unit.aimYaw + unit.aimOmega * dt;
-    const rel = wrap(next - unit.body.yaw);
-    if (rel < unit.yawMin) next = unit.body.yaw + unit.yawMin;
-    if (rel > unit.yawMax) next = unit.body.yaw + unit.yawMax;
-    unit.aimYaw = next;
+    // The shared slew law (js/explorer/turret.js) at the tower's
+    // omegaTurret / alphaTurret, about its rest heading.
+    const R2D = 180 / Math.PI;
+    if (!unit.towerSlew) {
+      const bounded = unit.yawMax - unit.yawMin < Math.PI * 2 - 1e-6;
+      unit.towerSlew = {
+        yawRate: unit.omegaTurret * R2D, yawAlpha: unit.alphaTurret * R2D, yawFilter: 0, pitchFilter: 5,
+        yawMin: bounded ? unit.yawMin * R2D : null, yawMax: bounded ? unit.yawMax * R2D : null,
+        pitchMin: null, pitchMax: null,
+      };
+    }
+    const st = { yaw: wrap(unit.aimYaw - unit.body.yaw) * R2D, pitch: 0, omega: unit.aimOmega * R2D };
+    slewStep(st, wrap(want - unit.body.yaw) * R2D, 0, unit.towerSlew, dt, unit.towerSlew.yawMin == null);
+    unit.aimYaw = unit.body.yaw + st.yaw / R2D;
+    unit.aimOmega = st.omega / R2D;
     const point = player.ship.rig.getWorldPosition(player.ship.rig.position.clone());
     point.y += 1.5;
     // Aim the mesh at a point on the slewed bearing at the target's range.

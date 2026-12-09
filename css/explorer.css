@@ -754,3 +754,17 @@
   pointer-events: none;
   white-space: nowrap;
 }
+
+.vt-xp-tagmark {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2px solid var(--kb-warning, #f0ad4e);
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.vt-xp-tagmark[hidden] {
+  display: none;
+}

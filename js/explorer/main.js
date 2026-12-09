@@ -784,7 +784,9 @@ async function boot() {
       // muzzles actually point, and the reticle is drawn where it lands.
       const live = units.living();
       const viewPoint = rig.aimPoint(current.ship, live);
-      if (current.ship.hardpointGroups().length) current.ship.aimAtWorldPoint(viewPoint);
+      // The turret / head slews toward the view point at the ODF's rates,
+      // so the reticle (drawn on the fire line) trails a fast mouse turn.
+      if (current.ship.hardpointGroups().length) current.ship.aimAtWorldPoint(viewPoint, dt, current.slew);
       const line = combat.fireLine(current, rig.aimPitch);
       let firePoint = viewPoint;
       if (line) {
@@ -857,9 +859,14 @@ async function boot() {
     const sim = current ? combat.hudOf(current.id) : null;
     let lockAt = null;
     if (lock && lock.unit) lockAt = projectToStage(combat.lockAnchor(lock.unit, new THREE.Vector3()));
+    const tagged = current && current.alive ? combat.tagOf(current) : null;
+    const tagAt = tagged ? projectToStage(combat.lockAnchor(tagged, new THREE.Vector3())) : null;
     hud.update({
       lockAt,
-      lockHint: lock ? (lock.hint || (sim && sim.markers && sim.markers.length ? sim.hint : '') || '') : '',
+      tagAt,
+      // The team-filter rejection, else the sim's lock hint (locking %,
+      // out of range, outside the cone) while a unit is in play.
+      lockHint: lock ? (lock.hint || (lock.unit && sim ? sim.hint : '') || '') : '',
       player: current,
       sim,
       groups: current ? current.ship.hardpointGroups() : [],

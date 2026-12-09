@@ -10,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import { slewStep } from './turret.js';
 import {
   ensureOdfs, cloneModelBody, templateClips,
 } from '../../_map-analysis/render/js/replay-ship-models.js?v=pools4';
@@ -375,9 +376,16 @@ export class ShipController {
     return !!(this._yawNodes.length || this._pitchNodes.length || this._head);
   }
 
-  aimAtWorldPoint(point) {
+  /**
+   * Point the turret / head at a world point. With `dt` and a slew spec
+   * (js/explorer/turret.js slewSpecFrom) it turns at the ODF's rates;
+   * without, it snaps (placement previews, headless checks).
+   */
+  aimAtWorldPoint(point, dt, spec) {
     const yawNode = this._yawNodes[0] || this._head;
     if (!yawNode && !this._pitchNodes.length && !this._head) return false;
+    const prevYaw = this.turretYaw;
+    const prevPitch = this.turretPitch;
     if (yawNode) {
       const parent = yawNode.parent;
       const rest = yawNode.userData._restQuat || yawNode.quaternion;
@@ -405,6 +413,13 @@ export class ShipController {
       const d = point.clone().sub(pivotW);
       const horiz = Math.hypot(d.x, d.z);
       this.turretPitch = clamp(Math.atan2(d.y, Math.max(1e-3, horiz)) / DEG, this._pitchLim.min, this._pitchLim.max);
+    }
+    if (spec && dt > 0) {
+      const st = { yaw: prevYaw, pitch: prevPitch, omega: this._turretOmega || 0 };
+      slewStep(st, this.turretYaw, this.turretPitch, spec, dt, !!this._yawLim.wrap && spec.yawMin == null);
+      this.turretYaw = st.yaw;
+      this.turretPitch = st.pitch;
+      this._turretOmega = st.omega;
     }
     this._applyTurret();
     return true;

@@ -150,11 +150,22 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     const group = groups[unit.slot] || groups.find((g) => g.weaponOdf) || groups[0];
     const nodes = group && group.nodes.length ? group.nodes : [null];
     const hull = unit.ship.noseWorld(new THREE.Vector3());
+    // The player's mouse aim pitch tilts hull-fixed hardpoints about the
+    // hull's side axis (articulated ones already point where they aim).
+    // Calibrated: E1 (whether the game pitches the launch matrix or only
+    // the hull through pitchPitch) was not read.
+    const pitch = unit.directLob && unit.aimPitchDeg && !unit.ship.aimsHardpoints()
+      ? unit.aimPitchDeg * Math.PI / 180 : 0;
     return nodes.map((node) => {
       const pos = (unit.ship.worldPointOf(node) || unit.ship.rig.getWorldPosition(new THREE.Vector3())).clone();
       let fwd = node ? unit.ship.worldForwardOf(node, new THREE.Vector3()) : null;
       if (!fwd || fwd.lengthSq() < 1e-6 || Math.abs(fwd.y) > 0.92) fwd = hull.clone();
-      return { position: pos, forward: fwd.clone().normalize(), node };
+      fwd = fwd.clone().normalize();
+      if (pitch) {
+        const side = new THREE.Vector3().crossVectors(fwd, _up);
+        if (side.lengthSq() > 1e-8) fwd.applyAxisAngle(side.normalize(), pitch);
+      }
+      return { position: pos, forward: fwd, node };
     });
   }
 
@@ -163,11 +174,11 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
   }
 
   /** The unit nearest the aim ray inside the assist cone, or null. */
-  function unitUnderAim(shooter, origin, dir) {
+  function unitUnderAim(shooter, origin, dir, anyTeam) {
     let best = null;
     let bestAng = AIM_ASSIST_RAD;
     roster().forEach((u) => {
-      if (!u.alive || u === shooter || u.team === shooter.team) return;
+      if (!u.alive || u === shooter || (!anyTeam && u.team === shooter.team)) return;
       unitCenter(u, _v).sub(origin);
       const d = _v.length();
       if (d < 1 || d > AIM_ASSIST_MAX_M) return;
@@ -220,14 +231,16 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     const prof = profiles.get(stemOf(currentStem(unit)));
     if (prof && LOCKING.has(prof.id)) {
       // The pick, else the unit under the reticle when the filter admits it
-      // (the sim then reports range / cone), else the reticle's ground point.
+      // (the sim then reports range / cone). Never a ground point: a
+      // launcher locks objects only.
       const pick = lockPick(unit, prof);
       aim.lock = pick;
-      aim.filtered = !pick && aim.unit && aim.unit.alive && !teamPasses(prof.teamFilter, unit.team, aim.unit.team)
-        ? aim.unit : null;
+      const seen = aim.any || aim.unit;
+      aim.filtered = !pick && seen && seen.alive && !teamPasses(prof.teamFilter, unit.team, seen.team)
+        ? seen : null;
       if (pick) return targetDescr(pick);
       if (aim.unit && aim.unit.alive && !aim.filtered) return targetDescr(aim.unit);
-      return aim.point ? ghostAt(aim.point) : null;
+      return null;
     }
     aim.lock = null;
     aim.filtered = null;
@@ -244,8 +257,11 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
   function setAim(unit, point, rayOrigin, rayDir) {
     let under = null;
     let far = null;
+    let anyUnder = null;
     if (rayOrigin && rayDir) {
       under = unitUnderAim(unit, rayOrigin, rayDir);
+      // Any team: the unit a lock weapon's TeamFilter may reject.
+      anyUnder = unitUnderAim(unit, rayOrigin, rayDir, true);
       far = rayOrigin.clone().addScaledVector(rayDir, AIM_RAY_FAR);
     } else if (point) {
       const origin = unit.ship.rig.getWorldPosition(_w);
@@ -256,7 +272,7 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     // one so the HUD reads it between steps.
     const prev = aims.get(unit.id);
     aims.set(unit.id, {
-      point: point ? point.clone() : null, unit: under, far,
+      point: point ? point.clone() : null, unit: under, any: anyUnder, far,
       lock: prev ? prev.lock : null, filtered: prev ? prev.filtered : null,
     });
   }
@@ -275,12 +291,37 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     const aim = aims.get(unit.id);
     const prof = profiles.get(stemOf(currentStem(unit)));
     if (!aim || !prof || !LOCKING.has(prof.id)) return null;
-    const on = aim.lock && aim.lock.alive ? aim.lock
-      : (aim.unit && aim.unit.alive && !aim.filtered ? aim.unit : null);
+    const admits = (u) => u && u.alive && teamPasses(prof.teamFilter, unit.team, u.team);
+    const on = admits(aim.lock) ? aim.lock : (admits(aim.unit) ? aim.unit : null);
+    // Judged on this frame's reticle unit, not the last sim step's.
+    const seen = aim.any || aim.unit;
     return {
       unit: on,
-      hint: !on && aim.filtered ? teamFilterHint(prof) : '',
+      hint: !on && seen && seen.alive && !admits(seen) ? teamFilterHint(prof) : '',
     };
+  }
+
+  // Live tag fields (the sim's TargetingGun salvos) -> the unit the leader
+  // stuck to, read off the aim target when the field first appears.
+  const tagMarks = new Map();
+
+  /** The unit a live tag of this shooter is on (its salvo still to land),
+   * or null. */
+  function tagOf(unit) {
+    const sim = sims.get(unit.id);
+    if (!sim) return null;
+    const aim = aims.get(unit.id);
+    let on = null;
+    const live = new Set();
+    for (const f of sim.fields) {
+      if (!f.tag || f.dead || !f.tagOnTarget) continue;
+      live.add(f);
+      if (!tagMarks.has(f)) tagMarks.set(f, aim && aim.unit && aim.unit.alive ? aim.unit : null);
+      const u = tagMarks.get(f);
+      if (u && u.alive) on = u;
+    }
+    for (const f of [...tagMarks.keys()]) if (!live.has(f)) tagMarks.delete(f);
+    return on;
   }
 
   /** The point a lock ring centres on: hp_com, else the hull centre. */
@@ -324,6 +365,9 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
       getShipPosition: () => unit.ship.rig.getWorldPosition(new THREE.Vector3()),
       groundY: (x, z) => groundY(x, z),
       lobDirect: () => !!unit.directLob,
+      // The player's rounds leave along each hardpoint (no lead, no snap);
+      // AI gunners still lead their target.
+      fireAlong: () => (unit.directLob ? 'hardpoint' : null),
       onRecoil: () => unit.ship.fireRecoil(),
       onHit: (hit) => deliver(unit, hit),
     });
@@ -384,6 +428,7 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
    * Hull-fixed hardpoints add the mouse aim pitch about the hull's side
    * axis; articulated ones (turret, head) already point where they aim. */
   function fireLine(unit, pitchDeg) {
+    unit.aimPitchDeg = pitchDeg || 0;
     const muzzles = muzzlesOf(unit);
     if (!muzzles.length) return null;
     const origin = new THREE.Vector3();
@@ -395,10 +440,6 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     origin.multiplyScalar(1 / muzzles.length);
     if (dir.lengthSq() < 1e-8) return null;
     dir.normalize();
-    if (!unit.ship.aimsHardpoints() && pitchDeg) {
-      const side = new THREE.Vector3().crossVectors(dir, _up);
-      if (side.lengthSq() > 1e-8) dir.applyAxisAngle(side.normalize(), pitchDeg * Math.PI / 180);
-    }
     const prof = profiles.get(stemOf(currentStem(unit)));
     const ord = prof && prof.ord;
     let range = ord && ord.shotSpeed > 0 && ord.lifeSpan > 0 ? ord.shotSpeed * ord.lifeSpan : FIRE_LINE_DEFAULT;
@@ -444,6 +485,7 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     setSlot,
     stepSlot,
     lockOf,
+    tagOf,
     lockAnchor,
     pinFront,
     shotsOf,

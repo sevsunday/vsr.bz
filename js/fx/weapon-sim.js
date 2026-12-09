@@ -302,6 +302,12 @@ export function createRangeSim(opts) {
     // point. Absent, the gunner solves the lob onto the target (the range, AI).
     const lobDirectOpt = opts.lobDirect;
     const lobDirect = () => (typeof lobDirectOpt === 'function' ? !!lobDirectOpt() : !!lobDirectOpt);
+    // 'hardpoint': direct-fire rounds, launches and tag leaders leave along
+    // the muzzle's own forward through the weapon's cone, with no lead and
+    // no aim at the target (a player's guns; the Game Explorer). Absent, the
+    // gunner aims each round at the target with lead (the range, AI).
+    const fireAlongOpt = opts.fireAlong;
+    const fireAlongHardpoint = () => (typeof fireAlongOpt === 'function' ? fireAlongOpt() : fireAlongOpt) === 'hardpoint';
     function targetsNow() {
         if (!getTargetsOpt) {
             const t = getTargetOpt();
@@ -830,6 +836,7 @@ export function createRangeSim(opts) {
         const lift = gravity ? 0 : shotPitch;
         const target = overrideTarget || getTarget();
         const forward = muzzle.forward.clone().normalize();
+        if (!gravity && !overrideTarget && fireAlongHardpoint()) return applyCone(forward, variance, lift);
         if (!target || !target.alive) return applyCone(forward, variance, lift);
         _aim.copy(target.position).sub(muzzle.position);
         const flat = Math.hypot(_aim.x, _aim.z);

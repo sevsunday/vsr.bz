@@ -161,6 +161,9 @@ export function createHud(root, reticles, hudArt) {
   // Lock rings at the locked unit's hp_com (the shared sim's lockMarkers)
   // and the lock hint under the reticle.
   const locks = el('div', 'vt-xp-locks');
+  // TAG marker on the tagged unit until its salvo lands (renderer choice).
+  const tagMark = el('div', 'vt-xp-tagmark');
+  tagMark.hidden = true;
   const lockHint = el('p', 'vt-xp-lockhint', '');
   lockHint.hidden = true;
   // The game's own bindings (bzinput_common.cfg, bzgame_keys.cfg); Q, B, V
@@ -174,7 +177,7 @@ export function createHud(root, reticles, hudArt) {
   hintClose.setAttribute('aria-label', 'Dismiss');
   hintClose.addEventListener('click', () => { hint.hidden = true; });
   hint.append(hintClose);
-  hud.append(locks, reticle, lockHint, target, chip, dead, toastEl, hint);
+  hud.append(locks, tagMark, reticle, lockHint, target, chip, dead, toastEl, hint);
 
   // ---- settings (gear, top right) -------------------------------------------
   const settingsBtn = el('button', 'vt-xp-settings-btn');
@@ -443,6 +446,12 @@ export function createHud(root, reticles, hudArt) {
     }
     const lockAt = !sat && state.locked && !state.dead ? state.lockAt : null;
     paintLockRings(locks, state.sim && state.sim.markers, lockAt ? lockAt.x : null, lockAt ? lockAt.y : null, 'vt-xp-lock-ring');
+    const tagAt = !sat && !state.dead ? state.tagAt : null;
+    tagMark.hidden = !tagAt;
+    if (tagAt) {
+      tagMark.style.left = tagAt.x.toFixed(1) + 'px';
+      tagMark.style.top = tagAt.y.toFixed(1) + 'px';
+    }
     const lockText = sat || state.dead || !state.locked ? '' : (state.lockHint || '');
     lockHint.hidden = !lockText;
     if (lockText) {
