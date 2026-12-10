@@ -42,6 +42,7 @@ Sun shadows for the explorer, the 3D replay and the map page live in `_map-analy
 | `js/app.js` | Dashboard renderer |
 | `css/vtstats-theme.css` | Shared theme layer |
 | `docs/index.html` | Rendered docs (dictionary + developer guide) |
+| `docs/reference/vsr-dll-behaviour.md` | VSR mission DLL (source at `sevsunday/src`): what it changes in play, what the Explorer models, how to cite it |
 
 ## When Schema Changes
 
