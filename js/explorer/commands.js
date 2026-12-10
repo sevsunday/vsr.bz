@@ -161,6 +161,8 @@ export function createCommands(opts) {
   const onMorph = opts.onMorph || (() => {});
   const looseScrap = opts.looseScrap || null;
   const onOrder = opts.onOrder || (() => {});
+  // Start downloading a model the order will need (main.js prefetch).
+  const prefetch = opts.prefetch || (() => {});
   // Unit voices (voices.js): the ODF's AI Unit Messages; optional.
   const voices = opts.voices || null;
   const speak = (u, key) => { if (voices) voices.say(u, key); };
@@ -644,6 +646,8 @@ export function createCommands(opts) {
     // building's own.
     u.ship.setDeployed(true, t);
     deploySound(u);
+    // The building's model downloads during the unfold.
+    prefetch(name);
     give(u, { kind: 'deploy', label: 'Deploying', t, into: name });
     note(u.name + ' deploying');
     // user1Msg: "ordered to do USTATE", used by DeployBuilding (ivrecy:
@@ -682,6 +686,7 @@ export function createCommands(opts) {
     }
     stop(u);
     usedPools.add(p.uid);
+    prefetch(stemOf(u.data.ScavengerClass.deployClass || ''));
     give(u, { kind: 'scavenge', label: 'To pool', pool: p, stage: 'travel', t: deployTime(u, 5) });
     // goObjectMsg: "ordered to Goto an Object" (the pool).
     speak(u, 'goObjectMsg');
@@ -869,13 +874,13 @@ export function createCommands(opts) {
     speakFactory(prod, 'rescueMsg');
     if (!vehicle || !kick) {
       // Armory pods and non-kicked builds appear at the dropoff point.
-      const u = await spawn({ odf: spec.odf, team: spec.team, x: ex, z: ez, yaw });
+      const u = await spawn({ odf: spec.odf, team: spec.team, x: ex, z: ez, yaw, job: 'Building' });
       if (job) job.finish();
       return u;
     }
     const alt = altitudeOf(spec.odf);
     const base = sy == null ? world.probe(sx, sz, prod.body.y).height : sy;
-    const u = await spawn({ odf: spec.odf, team: spec.team, x: sx, z: sz, y: base + alt, yaw });
+    const u = await spawn({ odf: spec.odf, team: spec.team, x: sx, z: sz, y: base + alt, yaw, job: 'Building' });
     if (job) job.finish();
     if (!u) return null;
     u.body.y = base + (u.profile.setAltitude || 0);
@@ -933,10 +938,13 @@ export function createCommands(opts) {
     return false;
   }
 
-  async function swapInto(u, odf, x, z, yaw) {
-    const t = u.team;
+  /** Replace `u` with `odf`: load the new unit first, then retire the
+   * old one in the same tick, so there is never a frame with neither (the
+   * download used to fall between them). `job` names the chip's line. */
+  async function swapInto(u, odf, x, z, yaw, job) {
+    const b = await spawn({ odf, x, z, yaw, team: u.team, job });
     retire(u);
-    return spawn({ odf, x, z, yaw, team: t });
+    return b;
   }
 
   function update(dt) {
@@ -1021,12 +1029,16 @@ export function createCommands(opts) {
       } else if (o.kind === 'deploy') {
         u.input = idle();
         o.t -= dt;
-        if (o.t <= 0) {
-          orders.delete(id);
+        if (o.t <= 0 && !o.swapping) {
+          // The order stays while the building loads (the vehicle holds its
+          // unfolded pose and takes no other order), and goes with the swap.
+          o.swapping = true;
+          o.label = 'Deploying (loading model)';
           const name = u.name;
           // deployedMsg: "fully Deployed", from the vehicle as it hands over.
           speak(u, 'deployedMsg');
-          swapInto(u, o.into, u.body.x, u.body.z, u.body.yaw).then((b) => {
+          swapInto(u, o.into, u.body.x, u.body.z, u.body.yaw, 'Deploying').then((b) => {
+            if (orders.get(id) === o) orders.delete(id);
             if (b) note(name + ' deployed');
             if (selected === u) {
               // The selection follows the vehicle into its building, out of
@@ -1056,15 +1068,18 @@ export function createCommands(opts) {
         } else {
           u.input = idle();
           o.t -= dt;
-          if (o.t <= 0) {
-            orders.delete(id);
+          if (o.t <= 0 && !o.swapping) {
             const into = stemOf(u.data.ScavengerClass.deployClass || '');
-            if (!odfEntry(db, into)) { note('No extractor for ' + u.name); continue; }
+            if (!odfEntry(db, into)) { orders.delete(id); note('No extractor for ' + u.name); continue; }
+            // Kept while the extractor loads, as for a DeployBuilding.
+            o.swapping = true;
+            o.label = 'Deploying (loading model)';
             const yaw = Math.atan2(o.pool.z - u.body.z, o.pool.x - u.body.x);
             const name = u.name;
             const wasSel = selected === u;
             settling.add(o.pool.uid);
-            swapInto(u, into, o.pool.x, o.pool.z, yaw).then((b) => {
+            swapInto(u, into, o.pool.x, o.pool.z, yaw, 'Deploying').then((b) => {
+              if (orders.get(id) === o) orders.delete(id);
               settling.delete(o.pool.uid);
               if (b) note(name + ' deployed on a pool');
               if (wasSel) { selected = null; level = level === 'closed' ? 'closed' : 'units'; paint(); }
@@ -1100,8 +1115,10 @@ export function createCommands(opts) {
             orders.delete(id);
             const at = { x: t.body.x, z: t.body.z, yaw: t.body.yaw };
             const team = t.team;
-            retire(t);
-            spawn({ odf: o.stem, x: at.x, z: at.z, yaw: at.yaw, team }).then((b) => {
+            // Load the upgraded building first, then retire the old one,
+            // so the site is never empty while it downloads.
+            spawn({ odf: o.stem, x: at.x, z: at.z, yaw: at.yaw, team, job: 'Upgrading' }).then((b) => {
+              if (!t.removed) retire(t);
               if (o.job) o.job.finish();
               if (buildFx) buildFx.sound(soundStem((u.data.ConstructionRigClass || {}).soundFinish), at.x, u.body.y, at.z);
               if (b) note(o.name + ' ready');
@@ -1122,7 +1139,7 @@ export function createCommands(opts) {
           o.left -= dt;
           if (o.left <= 0) {
             orders.delete(id);
-            spawn({ odf: o.stem, x: o.x, z: o.z, yaw: o.yaw, team: u.team }).then((b) => {
+            spawn({ odf: o.stem, x: o.x, z: o.z, yaw: o.yaw, team: u.team, job: 'Building' }).then((b) => {
               if (o.job) o.job.finish();
               if (buildFx) buildFx.sound(soundStem((u.data.ConstructionRigClass || {}).soundFinish), o.x, u.body.y, o.z);
               if (b) note(o.name + ' built');
@@ -1463,6 +1480,7 @@ export function createCommands(opts) {
         return true;
       }
       stop(u);
+      prefetch(stemOf(up.filename));
       give(u, {
         kind: 'upgrade', label: 'To ' + best.name, stage: 'travel', target: best, stem: stemOf(up.filename),
         name: unitNameOf(up), cost, time: Math.max(0.5, numOf(go, 'buildTime', 5)),
@@ -1483,6 +1501,7 @@ export function createCommands(opts) {
         return true;
       }
       stop(u);
+      prefetch(pending.stem);
       give(u, {
         kind: 'build', label: 'To site', stage: 'travel', stem: pending.stem, name: pending.name,
         cost: paid, time: Math.max(0.5, pending.time), x: point.x, z: point.z, yaw: siteYaw, radius: pending.radius,
@@ -1512,7 +1531,7 @@ export function createCommands(opts) {
       : { x: me.body.x, z: me.body.z };
     // A little ahead of the spawn, toward the map centre, clear of the pilot.
     const ang = Math.atan2(-sp.z, -sp.x);
-    const u = await spawn({ odf: stem, x: sp.x + Math.cos(ang) * 30, z: sp.z + Math.sin(ang) * 30, yaw: ang, team: t });
+    const u = await spawn({ odf: stem, x: sp.x + Math.cos(ang) * 30, z: sp.z + Math.sin(ang) * 30, yaw: ang, team: t, job: 'Start base:' });
     if (!u) return 'Recycler failed to load';
     // Spawned with no producer: it reports in with its idle line.
     speak(u, 'selectWaitMsg');

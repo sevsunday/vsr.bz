@@ -273,7 +273,15 @@ export function createHud(root, reticles, hudArt) {
     hint.hidden = !keysBox.checked;
     try { localStorage.setItem('vt.xp.controls', keysBox.checked ? '1' : '0'); } catch (e) { /* private mode */ }
   });
-  settings.append(cockpitRow, cockpitNote, hpRow, tvRow, keysRow, hint);
+  // Loading mode (preload.js; vt.xp.preload): filled by setLoadingModes.
+  const loadRow = el('label', 'vt-xp-setting vt-xp-setting-select');
+  loadRow.hidden = true;
+  settings.append(cockpitRow, cockpitNote, hpRow, tvRow, loadRow, keysRow, hint);
+  // Sound paused by Esc (main.js): a tag at the top centre until the
+  // pointer locks again.
+  const pausedTag = el('div', 'vt-xp-paused', 'Sound paused (Esc) \u00b7 click the view to resume');
+  pausedTag.hidden = true;
+  hud.append(pausedTag);
   let onHpBars = null;
   hpBox.addEventListener('change', () => { if (onHpBars) onHpBars(hpBox.checked); });
   let onTargetView = null;
@@ -534,6 +542,23 @@ export function createHud(root, reticles, hudArt) {
     onHpBarsToggle(fn) { onHpBars = fn; },
     onTargetViewToggle(fn) { onTargetView = fn; },
     setHpBars(on) { hpBox.checked = !!on; },
+    /** The Loading select: { value, options: [{ value, label }], onChange }. */
+    setLoadingModes({ value, options, onChange }) {
+      loadRow.textContent = '';
+      loadRow.hidden = false;
+      loadRow.append(el('span', '', 'Loading'));
+      const sel = document.createElement('select');
+      sel.className = 'form-select form-select-sm';
+      for (const o of options) {
+        const opt = el('option', '', o.label);
+        opt.value = o.value;
+        opt.selected = o.value === value;
+        sel.append(opt);
+      }
+      sel.addEventListener('change', () => onChange(sel.value));
+      loadRow.append(sel);
+    },
+    setSoundPaused(on) { pausedTag.hidden = !on; },
     onWeaponRow(fn) { onWeaponRow = fn; },
   };
 }

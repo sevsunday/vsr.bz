@@ -1,13 +1,20 @@
 /* Game Explorer boot: real terrain, a driven ship, weapons, placed units. */
 
 import * as THREE from 'three';
+// First: it wraps fetch before any other Explorer module downloads.
+import { loads } from './loads.js';
+import { createLoadingScreen } from './loading-screen.js';
+import { createBusyChip } from './busy-chip.js';
+import {
+  PRELOAD_MODES, readPreloadMode, hasSavedPreloadMode, writePreloadMode, factionTree, createPreloader,
+} from './preload.js';
 import { loadWorld } from './world.js?v=cells1';
 import { loadManifest } from '../../_map-analysis/render/js/loader.js?v=terrain1';
 import {
   loadModelIndex, loadOdfDb, loadReticles, loadExplorerHud, loadMapRegistry,
   modelForOdf, stemOf, unitNameOf, dataUrl, odfEntry, numOf,
 } from './catalog.js';
-import { ShipController } from './ship-controller.js';
+import { ShipController, prefetchModel } from './ship-controller.js';
 import { createFinder, readPref, writePref, PREF_MAP, PREF_SHIP } from './nav-search.js';
 import { createCameraRig } from './camera.js';
 import { createUnits, TEAM_HEX } from './units.js';
@@ -136,6 +143,31 @@ const status = document.getElementById('xp-status');
 
 function say(text) { if (status) status.textContent = text; }
 
+// Boot loading screen (loading-screen.js): the steps in order.
+const BOOT_STEPS = [
+  { id: 'catalogs', label: 'Catalogs' },
+  { id: 'map', label: 'Map' },
+  { id: 'effects', label: 'Weapons and effects' },
+  { id: 'ship', label: 'Ship' },
+  { id: 'faction', label: 'Faction models' },
+  { id: 'gpu', label: 'Preparing the GPU' },
+];
+// The boot screen leaves this long after the last download ends, for
+// textures that start late. And it waits at most READY_CAP_MS for open
+// downloads after the first frame (a body nobody reads never ends).
+const READY_SETTLE_MS = 250;
+const READY_CAP_MS = 3000;
+// Under this measured rate the boot screen explains the background preload.
+const SLOW_RATE = 1e6;
+const loadingEl = document.getElementById('xp-loading');
+const screen = loadingEl ? createLoadingScreen(loadingEl, { steps: BOOT_STEPS, loads }) : null;
+let bootStep = null;
+function step(id, detail) {
+  if (bootStep && bootStep !== id && screen) screen.done(bootStep);
+  bootStep = id;
+  if (screen) screen.begin(id, detail);
+}
+
 function resize(renderer, rig, world) {
   const w = stage.clientWidth || window.innerWidth;
   const h = stage.clientHeight || window.innerHeight;
@@ -167,6 +199,7 @@ function cssColor(name, fallback) {
 
 async function boot() {
   say('Loading catalogs\u2026');
+  step('catalogs', 'ODF database, model index, reticles, HUD art, map list');
   const [index, db, reticles, hudArt, manifest, registry] = await Promise.all([
     loadModelIndex(), loadOdfDb(), loadReticles(), loadExplorerHud(),
     loadManifest(), loadMapRegistry(),
@@ -245,9 +278,12 @@ async function boot() {
   renderer.localClippingEnabled = true;   // the Build effect's cut plane
 
   say('Loading ' + mapStem + '\u2026');
+  if (screen) screen.setTitle('Map ' + mapStem + ' \u00b7 ship ' + shipOdf);
+  step('map', mapStem);
+  const onStage = (text) => { if (screen) screen.detail('map', text); };
   let world;
   try {
-    world = await loadWorld(mapStem, renderer, { tiles: true, fog: true, shadows: shadowsOn });
+    world = await loadWorld(mapStem, renderer, { tiles: true, fog: true, shadows: shadowsOn, onStage });
   } catch (err) {
     if (mapChoice.source !== 'pref' || mapStem === SITE_MAP) throw err;
     writePref(PREF_MAP, '');
@@ -257,7 +293,8 @@ async function boot() {
     mapChoice = { value: SITE_MAP, source: 'site' };
     if (mapFinder) mapFinder.setCurrent(SITE_MAP);
     say('Loading ' + SITE_MAP + '\u2026');
-    world = await loadWorld(SITE_MAP, renderer, { tiles: true, fog: true, shadows: shadowsOn });
+    if (screen) screen.setNote(mapFallbackNote);
+    world = await loadWorld(SITE_MAP, renderer, { tiles: true, fog: true, shadows: shadowsOn, onStage });
   }
   rig = createCameraRig(world.camera, canvas, world);
   resize(renderer, rig, world);
@@ -268,6 +305,7 @@ async function boot() {
   const loadout = createLoadout(db);
   units = createUnits(world, catalog, loadout);
   say('Loading weapons\u2026');
+  step('effects', 'effects index');
   // Scene-space ground: shots and effects live outside the mirrored group.
   const groundScene = (x, z) => world.probe(x, -z, 0).height;
   const combat = await createCombat(world.scene, world.camera, renderer, db, groundScene);
@@ -289,6 +327,11 @@ async function boot() {
   // The game's console (Ctrl+`) and its cheats (cheats.js). They apply to
   // the player: bzfree to the player's team, bzbody / bztnt to the hull
   // being driven, bzradar to both radars.
+  /** A unit's display name for the progress chip. */
+  const nameOf = (odf) => {
+    const found = odfEntry(db, odf);
+    return found ? unitNameOf(found).trim() : stemOf(odf);
+  };
   const devConsole = createConsole(stage, {
     onOpen: () => rig.releaseLock(),
     play: (stem) => combat.audio.play(stem, { loop: false }),
@@ -305,9 +348,21 @@ async function boot() {
   const groups = createGroups({ team: () => { const me = units.player(); return me ? me.team : team; } });
   // Unit voices: the ODF's AI Unit Messages, for the player's team only.
   const voices = createVoices({ audio: combat.audio, team: () => { const me = units.player(); return me ? me.team : team; } });
+  /** Download a model an order will need while the order runs (a deploy's
+   * building, a scavenger's extractor, a site, an upgrade, a factory
+   * order), so the unit appears on time. A background job on the chip. */
+  const prefetched = new Set();
+  function prefetchOdf(odf) {
+    const entry = odf ? catalog.modelFor(odf) : null;
+    if (!entry || prefetched.has(entry.stem)) return;
+    prefetched.add(entry.stem);
+    loads.job('Fetching ' + nameOf(odf), prefetchModel(entry), { background: true }).catch(() => prefetched.delete(entry.stem));
+  }
+  economy.onQueue(prefetchOdf);
   const commands = createCommands({
     groups,
     voices,
+    prefetch: prefetchOdf,
     onOrder: (r) => orderMarks.flash(r),
     buildFx,
     looseScrap,
@@ -316,11 +371,13 @@ async function boot() {
     world,
     economy,
     catalog,
-    spawn: async (spec) => {
+    // `spec.job` ("Building", "Deploying", "Start base:") names the
+    // progress chip's line while the model loads.
+    spawn: (spec) => loads.job((spec.job || 'Loading') + ' ' + nameOf(spec.odf), async () => {
       const u = await units.spawn(spec);
       if (u) combat.arm(u);
       return u;
-    },
+    }),
     // A unit that deploys into a building leaves the field at once.
     retire: (u) => {
       effects.drop(u);
@@ -360,10 +417,20 @@ async function boot() {
   let volume = readVolume();
   let lastVolume = volume || VOLUME_DEFAULT;
   combat.audio.setVolume(volume / 100);
+  // Esc pauses all sound until the pointer locks again (a click back into
+  // the view). It is not the volume setting: vt.xp.volume is untouched, and
+  // M / [ / ] keep working underneath it.
+  let soundPaused = false;
+  function pauseSound(on) {
+    if (soundPaused === !!on) return;
+    soundPaused = !!on;
+    combat.audio.setVolume(soundPaused ? 0 : volume / 100);
+    if (hud) hud.setSoundPaused(soundPaused);
+  }
   function setVolume(next, quiet) {
     volume = Math.max(0, Math.min(100, Math.round(next)));
     if (volume > 0) lastVolume = volume;
-    combat.audio.setVolume(volume / 100);
+    combat.audio.setVolume(soundPaused ? 0 : volume / 100);
     try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch { /* private mode */ }
     if (!quiet) hud.toast(volume > 0 ? `Volume ${volume}%` : 'Muted');
   }
@@ -419,6 +486,7 @@ async function boot() {
   }
 
   say('Loading ' + shipOdf + '\u2026');
+  step('ship', shipOdf);
   let player = await spawnPlayer(lastSpawn);
   palette.setTeam(team === 1 ? 2 : 1);
   if (!player && shipChoice.source === 'pref' && shipOdf !== SITE_SHIP) {
@@ -433,9 +501,60 @@ async function boot() {
   }
   if (!player) {
     say('No mesh for ' + shipOdf);
+    if (screen) screen.fail('ship', 'No mesh for ' + shipOdf);
     return;
   }
+  if (screen) screen.detail('ship', 'weapon effects');
   await combat.warm();
+
+  // ---- preload: the faction's models (preload.js) -------------------------------
+  let preloadMode = readPreloadMode();
+  const preloaders = new Map();   // race -> preloader
+  /** On-demand work is open: the preload waits. */
+  const userBusy = () => loads.snapshot().jobs.some((j) => j.state === 'open' && !j.background);
+  function preloadFaction(race) {
+    if (preloadMode === 'saver' || preloaders.has(race)) return preloaders.get(race) || null;
+    const root = race + 'vrecy_vsr';
+    if (!odfEntry(db, root)) return null;
+    const seen = new Set();
+    const models = [];
+    for (const odf of factionTree(db, odfEntry, root)) {
+      const entry = catalog.modelFor(odf);
+      if (!entry || seen.has(entry.stem)) continue;
+      seen.add(entry.stem);
+      models.push({ odf, entry });
+    }
+    const name = { i: 'ISDF', f: 'Scion', e: 'Hadean' }[race] || race.toUpperCase();
+    const job = loads.begin('Preloading ' + name, { background: true });
+    const pre = createPreloader({ models, fetchModel: prefetchModel, busy: userBusy, job });
+    preloaders.set(race, pre);
+    pre.start();
+    return pre;
+  }
+  const raceOf = (odf) => (stemOf(odf)[0] || 'i').toLowerCase();
+  const busyChip = createBusyChip(stage, loads);
+  xpBoot = {
+    preloadFaction,
+    raceOf,
+    busyChip,
+    getMode: () => preloadMode,
+    setMode: (v) => {
+      preloadMode = v;
+      writePreloadMode(v);
+    },
+  };
+  // The same choice in the settings gear; it applies from now on (Data
+  // saver stops nothing already running, Play sooner / everything start
+  // the faction preload if it has not run).
+  hud.setLoadingModes({
+    value: preloadMode,
+    options: PRELOAD_MODES,
+    onChange: (v) => {
+      xpBoot.setMode(v);
+      const me = units.player();
+      if (v !== 'saver' && me) preloadFaction(raceOf(me.odf));
+    },
+  });
 
   // Death explosion: effect, explSound, splash damage and kick (P4).
   units.setFx((unit, stem, pos) => combat.deathBlast(unit, stem, pos));
@@ -445,7 +564,7 @@ async function boot() {
     const spec = units.eject(unit);
     if (!spec) return;
     const wasPlayer = units.playerId === unit.id;
-    const pilot = await units.spawn(spec);
+    const pilot = await loads.job('Loading ' + nameOf(spec.odf), units.spawn(spec));
     if (!pilot) return;
     combat.arm(pilot);
     if (wasPlayer) {
@@ -482,11 +601,19 @@ async function boot() {
 
   // ---- drawers and pointer lock -------------------------------------------
   let lockChipWanted = true;
-  rig.onLockChange(() => {
+  rig.onLockChange((locked, byUser) => {
     lockChipWanted = !rig.locked;
+    // Esc (or leaving the page) pauses the sound; locking again resumes it.
+    // A drawer, the console or the satellite view releasing the lock
+    // themselves (releaseLock) does not.
+    if (byUser) pauseSound(true);
+    else if (locked) pauseSound(false);
     // Esc (the browser's lock release) cancels an armed placement.
     if (!rig.locked && palette.armed && !palette.isOpen) disarm();
   });
+  // A click in the view resumes too (views without pointer lock: free,
+  // satellite).
+  canvas.addEventListener('pointerdown', () => pauseSound(false));
   palette.onClose(() => { if (!economy.isOpen) rig.requestLock(); });
 
   function disarm() {
@@ -661,7 +788,7 @@ async function boot() {
     ghostYaw = 0;
     lastCard = odf;
     say(world.mapData.name || mapStem);
-    const unit = await units.spawn({ odf, x: rawX, z: rawZ, team: placeTeam, yaw });
+    const unit = await loads.job('Placing ' + nameOf(odf), units.spawn({ odf, x: rawX, z: rawZ, team: placeTeam, yaw }));
     if (unit) {
       combat.arm(unit);
       hud.toast('Placed ' + unit.name);
@@ -686,7 +813,7 @@ async function boot() {
       return;
     }
     lastCard = odf;
-    const unit = await units.spawn({ odf, x: rawX, z: rawZ, team: palette.team, yaw: yaw + Math.PI });
+    const unit = await loads.job('Adding ' + nameOf(odf), units.spawn({ odf, x: rawX, z: rawZ, team: palette.team, yaw: yaw + Math.PI }));
     if (!unit) return;
     combat.arm(unit);
     hud.toast('Added ' + unit.name);
@@ -871,7 +998,7 @@ async function boot() {
   async function respawn() {
     const me = units.player();
     if (me && me.alive) return;
-    const unit = await spawnPlayer(lastSpawn);
+    const unit = await loads.job('Loading ' + nameOf(lastSpawn.odf), spawnPlayer(lastSpawn));
     if (unit) syncUrl(unit);
     rig.requestLock();
   }
@@ -891,7 +1018,7 @@ async function boot() {
       yaw: me.body.yaw || 0,
       team: me.team,
     };
-    const unit = await units.spawn(spec);
+    const unit = await loads.job('Loading ' + nameOf(odf), units.spawn(spec));
     if (!unit) {
       note('No mesh for ' + odf);
       return;
@@ -900,6 +1027,7 @@ async function boot() {
     combat.drop(me.id);
     units.remove(me);
     takeControl(unit);
+    preloadFaction(raceOf(odf));
     lastSpawn.odf = odf;
     lastSpawn.mounts = null;
     lastSpawn.x = spec.x;
@@ -1123,6 +1251,7 @@ async function boot() {
     // Keys that work with or without a drawer up.
     if (!typing()) {
       if (rig.consumePress('Escape')) {
+        pauseSound(true);
         if (palette.isOpen || economy.isOpen || bay.open) {
           palette.close();
           economy.close();
@@ -1396,11 +1525,74 @@ async function boot() {
       syncUrl(current);
     }
     requestAnimationFrame(frame);
+    if (!firstFrame) {
+      firstFrame = true;
+      onFirstFrame();
+    }
   }
+  let firstFrame = false;
+  let onFirstFrame = () => {};
+  const firstFramed = new Promise((resolve) => { onFirstFrame = resolve; });
   requestAnimationFrame(frame);
+  await handOff(firstFramed, player);
 }
+
+/** Leave the boot screen once the first frame has drawn and the downloads
+ * have settled; in Load everything first, after the faction preload too. */
+async function handOff(firstFramed, player) {
+  if (!xpBoot) return;
+  const { preloadFaction, raceOf, busyChip, getMode, setMode } = xpBoot;
+  if (screen) {
+    screen.setMode({
+      value: getMode(),
+      options: PRELOAD_MODES,
+      onChange: (v) => {
+        setMode(v);
+        if (v === 'all') preloadFaction(raceOf(player.odf));
+      },
+    });
+  }
+  // Load everything first: the faction preload runs now and the screen
+  // waits for it. Play sooner starts it once the screen is gone, so the
+  // hand-off below is not held up by background downloads.
+  const pre = getMode() === 'all' ? preloadFaction(raceOf(player.odf)) : null;
+  if (pre) {
+    step('faction', '0 / ' + pre.total + ' models');
+    let skip;
+    const skipped = new Promise((resolve) => { skip = resolve; });
+    if (screen) screen.onPlayNow(() => skip());
+    const tick = setInterval(() => { if (screen) screen.detail('faction', pre.done + ' / ' + pre.total + ' models'); }, 250);
+    await Promise.race([pre.finished, skipped]);
+    clearInterval(tick);
+    if (screen) screen.onPlayNow(null);
+  } else if (screen) {
+    screen.skip('faction', getMode() === 'saver' ? 'off (data saver)' : 'in the background once you start');
+  }
+  step('gpu', 'shaders and first frame');
+  await firstFramed;
+  // Settle: no open download for READY_SETTLE_MS, or READY_CAP_MS at most.
+  const t0 = performance.now();
+  let quietSince = performance.now();
+  while (performance.now() - t0 < READY_CAP_MS) {
+    await new Promise((r) => setTimeout(r, 50));
+    if (loads.openCount) quietSince = performance.now();
+    else if (performance.now() - quietSince >= READY_SETTLE_MS) break;
+  }
+  if (screen) {
+    screen.done('gpu');
+    const rate = loads.rate();
+    if (!hasSavedPreloadMode() && rate > 0 && rate < SLOW_RATE) {
+      screen.setNote('Slow connection (' + (rate / 1e6).toFixed(1) + ' MB/s): your faction\u2019s models keep loading in the background. Settings \u2192 Loading changes this.');
+    }
+    await screen.close();
+  }
+  busyChip.start();
+  if (getMode() === 'sooner') preloadFaction(raceOf(player.odf));
+}
+let xpBoot = null;
 
 boot().catch((err) => {
   console.error(err);
   say(String(err && err.message || err));
+  if (screen) screen.fail(bootStep, err);
 });

@@ -42,6 +42,192 @@
   z-index: 2;
 }
 
+/* Boot loading screen: covers the stage (canvas and HUD) until the
+   Explorer is ready. Renderer choice. */
+.vt-xp-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 6vh 1rem 2rem;
+  background: var(--kb-bg-body);
+  color: var(--kb-text-primary, inherit);
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+.vt-xp-loading.is-leaving { opacity: 0; pointer-events: none; }
+.vt-xp-loading[hidden] { display: none; }
+.vt-xp-loading__panel {
+  width: min(44rem, 100%);
+  font-family: var(--vt-font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+}
+.vt-xp-loading__title {
+  margin: 0 0 0.2rem;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+}
+.vt-xp-loading__sub {
+  margin: 0 0 1rem;
+  color: var(--kb-text-secondary);
+}
+.vt-xp-loading__steps {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.vt-xp-loading__steps li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.15rem 0;
+  color: var(--kb-text-secondary);
+}
+.vt-xp-loading__steps li.is-active,
+.vt-xp-loading__steps li.is-done { color: var(--kb-text-primary, inherit); }
+.vt-xp-loading__steps li.is-failed { color: var(--kb-danger, #e5484d); }
+.vt-xp-loading__mark {
+  flex: 0 0 0.9rem;
+  width: 0.9rem;
+  text-align: center;
+}
+.vt-xp-loading__steps li.is-pending .vt-xp-loading__mark::before { content: '\00b7'; }
+.vt-xp-loading__steps li.is-skipped .vt-xp-loading__mark::before { content: '\2192'; }
+.vt-xp-loading__steps li.is-done .vt-xp-loading__mark::before { content: '\2713'; color: var(--kb-success, #46a758); }
+.vt-xp-loading__steps li.is-failed .vt-xp-loading__mark::before { content: '\2715'; }
+.vt-xp-loading__steps li.is-active .vt-xp-loading__mark::before,
+.vt-xp-busy__spin::before {
+  content: '';
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--kb-border-subtle);
+  border-top-color: var(--kb-primary);
+  border-radius: 50%;
+  animation: vt-xp-spin 0.8s linear infinite;
+}
+@keyframes vt-xp-spin { to { transform: rotate(360deg); } }
+.vt-xp-loading__step { flex: 0 0 13rem; }
+.vt-xp-loading__info {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--kb-text-secondary);
+}
+.vt-xp-loading__bar,
+.vt-xp-loading__filebar,
+.vt-xp-busy__bar {
+  display: block;
+  height: 4px;
+  background: var(--kb-border-subtle);
+  overflow: hidden;
+}
+.vt-xp-loading__bar > span,
+.vt-xp-loading__filebar > span,
+.vt-xp-busy__bar > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--kb-primary);
+  transition: width 0.15s linear;
+}
+.vt-xp-loading__bar.is-indeterminate > span {
+  width: 30% !important;
+  animation: vt-xp-slide 1.2s ease-in-out infinite;
+}
+@keyframes vt-xp-slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.vt-xp-loading__totals-text { margin: 0.35rem 0 1rem; color: var(--kb-text-secondary); }
+.vt-xp-loading__now h2,
+.vt-xp-loading__log h2 {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--kb-text-secondary);
+}
+.vt-xp-loading__now ul {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.vt-xp-loading__now li {
+  display: grid;
+  grid-template-columns: 12rem 1fr auto;
+  gap: 0.15rem 0.6rem;
+  padding: 0.2rem 0;
+}
+.vt-xp-loading__file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-xp-loading__url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--kb-text-secondary);
+}
+.vt-xp-loading__size { text-align: right; white-space: nowrap; }
+.vt-xp-loading__filebar { grid-column: 1 / -1; height: 2px; }
+.vt-xp-loading__more { color: var(--kb-text-secondary); }
+.vt-xp-loading__note { margin: 0 0 0.6rem; color: var(--kb-warning, #ffb224); }
+.vt-xp-loading__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  margin: 0 0 1rem;
+}
+.vt-xp-loading__mode { display: flex; gap: 0.5rem; align-items: center; }
+.vt-xp-loading__mode select { width: auto; font-family: inherit; font-size: 0.75rem; }
+.vt-xp-loading__actions { display: flex; gap: 0.5rem; }
+.vt-xp-loading__error { margin: 0 0 1rem; color: var(--kb-danger, #e5484d); white-space: pre-wrap; }
+.vt-xp-loading__log ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 12rem;
+  overflow-y: auto;
+  color: var(--kb-text-secondary);
+}
+.vt-xp-loading__log li.is-missing { opacity: 0.6; }
+
+/* Progress chip after boot: top left, below the base panel and groups strip. It never takes
+   pointer events, so the game keeps running under it. Renderer choice. */
+.vt-xp-busy {
+  position: absolute;
+  top: 7.25rem;
+  left: 0.75rem;
+  z-index: 6;
+  min-width: 15rem;
+  max-width: min(26rem, 60vw);
+  padding: 0.35rem 0.55rem;
+  font-family: var(--vt-font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--kb-text-secondary);
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-border-subtle);
+  pointer-events: none;
+}
+.vt-xp-busy[hidden] { display: none; }
+.vt-xp-busy__job {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  color: var(--kb-text-primary, inherit);
+}
+.vt-xp-busy__job.is-background { color: var(--kb-text-secondary); }
+.vt-xp-busy__job.is-done { color: var(--kb-success, #46a758); }
+.vt-xp-busy__job.is-error { color: var(--kb-danger, #e5484d); }
+.vt-xp-busy__file {
+  margin-top: 0.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vt-xp-busy__bar { margin-top: 0.1rem; height: 2px; }
+
 /* "Beta" chip beside the brand: main.css's warning badge (amber, dark
  * text) sized for the navbar. The brand drops its margin-end (me-0) so
  * the container's gap alone separates the two. */
@@ -1097,6 +1283,27 @@
   border-radius: 2px;
   background: var(--kb-bg-card);
 }
+
+/* Esc paused the sound (main.js); a renderer choice. */
+.vt-xp-paused {
+  position: absolute;
+  top: 7.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 0.1rem 0.45rem;
+  font-family: var(--vt-font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--kb-warning);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: var(--kb-bg-card);
+  pointer-events: none;
+}
+.vt-xp-paused[hidden] { display: none; }
+.vt-xp-setting-select { display: grid; gap: 0.25rem; }
+.vt-xp-setting-select select { font-size: 0.72rem; }
 
 .vt-xp-win {
   position: absolute;

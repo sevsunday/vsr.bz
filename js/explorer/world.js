@@ -91,6 +91,9 @@ async function drapeMinimap(mesh, mapData) {
 }
 
 export async function loadWorld(stem, renderer, opts) {
+  // opts.onStage(text): which part of the map is loading (the boot screen).
+  const stage = (text) => { if (opts && typeof opts.onStage === 'function') opts.onStage(text); };
+  stage('heights and cells');
   const mapData = await loadMapData(String(stem || 'vsreuronig').toLowerCase());
   const hm = mapData.heightmap;
   const surface = buildTerrainSurface(hm, mapData.props, mapData.terrainHires);
@@ -136,6 +139,7 @@ export async function loadWorld(stem, renderer, opts) {
   const wantTiles = !opts || opts.tiles !== false;
   let onTiles = false;
   if (wantTiles && mapData.tileComposite) {
+    stage('terrain tiles');
     try {
       const built = await buildTileFloorMaterial(renderer, mapData);
       if (built && built.material) {
@@ -147,6 +151,7 @@ export async function loadWorld(stem, renderer, opts) {
     }
   }
   if (mesh.material && mesh.material.vertexColors) {
+    stage('minimap');
     try { await drapeMinimap(mesh, mapData); }
     catch (err) { console.warn('minimap', err); }
   }
@@ -155,6 +160,7 @@ export async function loadWorld(stem, renderer, opts) {
   const props = mapData.props || [];
   let propsGroup = null;
   if (props.length) {
+    stage(props.length + ' props');
     try {
       propsGroup = await buildPropsGroup(props, hm, renderer);
       worldGroup.add(propsGroup);
@@ -178,6 +184,7 @@ export async function loadWorld(stem, renderer, opts) {
   // mirrorZ: the world group is reflected on Z, so sky sprites authored
   // with compass azimuths (0 = north) point at -Z here.
   const skyState = { scene, camera, mapData, renderer, sun: lights.sun, sunDir, mirrorZ: true };
+  stage('sky');
   try { await attachSky(skyState); }
   catch (err) { console.warn('sky', err); }
 

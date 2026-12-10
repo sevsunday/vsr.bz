@@ -63,6 +63,28 @@ function loadTex(url, colorSpace) {
   });
 }
 
+const _warmed = new Set();
+
+/**
+ * Download a models-index entry ahead of its first spawn: the template
+ * (GLB and painted textures, through ensureOdfs, which dedupes and keeps
+ * it) and the emissive / normal / specular maps load() adds per spawn,
+ * warmed into the HTTP cache. A later load() then needs no network.
+ */
+export async function prefetchModel(entry) {
+  if (!entry) return;
+  const odf = entry.defaultLoadoutOdf || entry.primaryOdf;
+  await ensureOdfs([odf]);
+  const urls = [];
+  for (const [dir, list] of [['emissive', entry.emissiveTextures], ['normal', entry.normalTextures], ['specular', entry.specularTextures]]) {
+    for (const name of list || []) urls.push(texUrl(`textures/${dir}/${name}.png`));
+  }
+  await Promise.all(urls.filter((u) => !_warmed.has(u)).map((u) => {
+    _warmed.add(u);
+    return fetch(u).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+  }));
+}
+
 export class ShipController {
   constructor() {
     this.rig = new THREE.Group();

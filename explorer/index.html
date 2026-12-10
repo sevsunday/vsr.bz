@@ -158,6 +158,16 @@
   <main id="xp-stage" class="vt-xp-stage flex-grow-1">
     <canvas id="xp-canvas"></canvas>
     <p id="xp-status" class="vt-xp-status">Loading map…</p>
+    <!-- Boot loading screen (js/explorer/loading-screen.js fills it in). It is
+         static so it covers the stage from the first paint, while the scripts
+         themselves download. -->
+    <div id="xp-loading" class="vt-xp-loading" role="status" aria-live="polite">
+      <div class="vt-xp-loading__panel">
+        <h1 class="vt-xp-loading__title">Game Explorer</h1>
+        <p class="vt-xp-loading__sub">Loading scripts…</p>
+        <noscript><p class="vt-xp-loading__error">The Game Explorer needs JavaScript.</p></noscript>
+      </div>
+    </div>
   </main>
 
   <script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>

@@ -206,7 +206,9 @@ export function createCameraRig(camera, canvas, world) {
     locked = document.pointerLockElement === canvas;
     canvas.classList.toggle('is-locked', locked);
     if (!locked) clearButtons();
-    if (onLock) onLock(locked);
+    // byUser: the lock ended without releaseLock() (which clears
+    // lockWanted first), that is, the player pressed Esc or left the page.
+    if (onLock) onLock(locked, !locked && lockWanted);
   });
 
   window.addEventListener('keydown', (e) => {

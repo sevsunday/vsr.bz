@@ -127,6 +127,9 @@ export function createEconomy(root, catalog, units) {
   closeBtn.addEventListener('click', () => { panel.hidden = true; });
 
   let onSpawn = async () => {};
+  // Called with the ODF of each queued order, so its model can download
+  // during the build time instead of after it.
+  let onQueue = () => {};
   let onStartBase = null;
   const startBtn = el('button', 'vt-xp-chip', 'Start base');
   startBtn.type = 'button';
@@ -242,6 +245,7 @@ export function createEconomy(root, catalog, units) {
     if (bank.orders.some((o) => o.producer === prod.u)) return;
     if (bank.scrap < cost) return;
     bank.scrap -= cost;
+    onQueue(found.filename);
     bank.orders.push({
       team,
       lane: prod.lane,
@@ -301,6 +305,7 @@ export function createEconomy(root, catalog, units) {
     scrap(team) { return teams[team] ? teams[team].scrap : 0; },
     powered(team) { return census(team).powered; },
     onSpawn(fn) { onSpawn = fn; },
+    onQueue(fn) { onQueue = fn; },
     onStartBase(fn) { onStartBase = fn; },
     census,
     itemsOf(unit) {
