@@ -23,6 +23,7 @@ import {
     TURN_SEC, CLOSE_STOP_M, PLAN_MAX_SEC, SURFACE_MARGIN_M, OPENING_MAX_M,
 } from './weapons-weave.js';
 import { createStatusGauge, applyGamePalette } from './explorer/hud.js';
+import { aimLimitsFrom } from './fx/aim-limits.js';
 
 const GEOM = '../data/models/geometry/';
 const MODELS_INDEX = '../data/models/index.json';
@@ -37,8 +38,13 @@ const HP_ICONS = { GUN: 'gun', CANN: 'cannon', MORT: 'mortar', ROCK: 'rocket', S
 // Hardpoint category codes -> display words (same words as SLOT_LABELS in js/models.js).
 const HP_LABELS = { GUN: 'Gun', CANN: 'Cannon', MORT: 'Mortar', ROCK: 'Rocket', SPEC: 'Special', SHIE: 'Shield', HAND: 'Hand', PACK: 'Pack' };
 const HULL_TURN_FALLBACK = 1.5;   // rad/s when the models index has no drive.omegaTurn
-const HULL_PITCH_MIN = -25 * Math.PI / 180;   // nose-down limit for hull-fixed guns
-const HULL_PITCH_MAX = 45 * Math.PI / 180;    // nose-up limit
+// Fallback nose window for hull-fixed guns; the shooter's own
+// [-MinWeaponPitch, +MaxWeaponPitch] replaces it (js/fx/turret-aim.js).
+const HULL_PITCH_MIN = -25 * Math.PI / 180;
+const HULL_PITCH_MAX = 45 * Math.PI / 180;
+let hullPitchMin = HULL_PITCH_MIN;
+let hullPitchMax = HULL_PITCH_MAX;
+let aimReach = true;           // the target sits inside the turret's pitch window
 const NO_PARTS = { turretNodes: [], pitchNodes: [], recoilNodes: [], head: null };
 const _v = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
@@ -685,10 +691,29 @@ function paintReadout(state) {
     }
 }
 
+/* A merged ODF entry by file name, any category (null when absent). */
+function odfEntry(name) {
+    if (!db || !name) return null;
+    const key = String(name).toLowerCase();
+    for (const cat of Object.keys(db)) {
+        const group = db[cat];
+        if (!group || typeof group !== 'object') continue;
+        if (group[name]) return group[name];
+        for (const k of Object.keys(group)) if (k.toLowerCase() === key) return group[k];
+    }
+    return null;
+}
+
 /* The hint over the pills: release to fire, locking, out of the cone. */
 function paintHint(state) {
     if (!hudEls.hint) return;
-    const text = state && state.hint ? state.hint : '';
+    let text = state && state.hint ? state.hint : '';
+    if (!text && !aimReach) {
+        const lim = viewer && viewer.getAimLimits && viewer.getAimLimits();
+        text = lim
+            ? 'Outside the gun’s pitch range (' + Math.round(lim.pitchMin) + '° to +' + Math.round(lim.pitchMax) + '°)'
+            : 'Outside the gun’s pitch range';
+    }
     if (text === hudText.hint) return;
     hudText.hint = text;
     hudEls.hint.textContent = text;
@@ -1151,7 +1176,7 @@ function trackHull(dt) {
         const m = muzzles()[0];
         const to = aim.sub(m.position);
         const elev = (v) => Math.atan2(v.y, Math.max(1e-3, Math.hypot(v.x, v.z)));
-        const want = Math.max(HULL_PITCH_MIN, Math.min(HULL_PITCH_MAX, hullPitch + elev(to) - elev(m.forward)));
+        const want = Math.max(hullPitchMin, Math.min(hullPitchMax, hullPitch + elev(to) - elev(m.forward)));
         hullPitch += Math.max(-step, Math.min(step, want - hullPitch));
     }
     viewer.setRangeShipAim(hullYaw, hullPitch);
@@ -1541,6 +1566,15 @@ async function loadModels(snap) {
         // A turret fires only deployed; a deployed morph tank wears its
         // deployed shape. Both hold the deploy clip's last frame.
         if (snap.shooterDeployed) viewer.setDeployPose(true);
+        // Aim limits are the shooter ODF's own (ivturr aims +-57 deg,
+        // ivturr_vsr -57..+86); a hull-fixed nose stays inside its reticle
+        // window [-MinWeaponPitch, +MaxWeaponPitch].
+        const shooterOdf = snap.shooterStem ? snap.shooterStem + '.odf' : '';
+        viewer.setAimOdf(shooterOdf || (entry && entry.primaryOdf) || null);
+        const lim = aimLimitsFrom(odfEntry(shooterOdf));
+        hullPitchMin = lim ? lim.pitchMin * Math.PI / 180 : HULL_PITCH_MIN;
+        hullPitchMax = lim ? lim.pitchMax * Math.PI / 180 : HULL_PITCH_MAX;
+        aimReach = true;
         shipTravel = 0;
         hullYaw = 0;
         hullPitch = 0;
@@ -1795,7 +1829,11 @@ export async function mount(container, shared) {
         moveShip();
         placeTarget();
         trackHull(step);
-        if (target && hp > 0) viewer.aimAtWorldPoint(targetCenter(new THREE.Vector3()));
+        if (target && hp > 0) {
+            const point = targetCenter(new THREE.Vector3());
+            aimReach = viewer.pitchReaches(point);
+            viewer.aimAtWorldPoint(point);
+        } else aimReach = true;
         placeCamera(dt);
         audio.setListener(viewer.camera);
         const state = sim.update(dt);

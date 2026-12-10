@@ -781,6 +781,8 @@ function showViewer(entry) {
       activeViewer.setDriveProfile(entry.drive || null);
       if (activeViewer.setMotion) activeViewer.setMotion(entry.motion || null);
       setupAnimUI();
+      // Aim limits follow the shown loadout variant (parts.aimByOdf).
+      activeViewer.setAimOdf((els.loadoutVariant && els.loadoutVariant.value) || entry.primaryOdf);
       setupArticulationUI();
       setupColorsUI();
       setupTexturesUI(entry);
@@ -1270,6 +1272,19 @@ function updateControlsHint() {
   )).join('');
 }
 
+/* Slider ranges from the viewer's current aim limits; re-reads the angles,
+ * which the viewer clamps when the limits change. */
+function syncAimRange(art) {
+  if (!activeViewer) return;
+  const a = art || activeViewer.getArticulation();
+  els.partsYaw.min = String(Math.round(a.yawMin));
+  els.partsYaw.max = String(Math.round(a.yawMax));
+  els.partsPitch.min = String(Math.round(a.pitchMin));
+  els.partsPitch.max = String(Math.round(a.pitchMax));
+  const t = activeViewer.getTurret();
+  syncTurretSliders(t.yaw, t.pitch);
+}
+
 /* Reflect a turret yaw/pitch (deg) back onto the sliders + value labels (used
  * by the Center button and by the point-to-aim cursor callback). */
 function syncTurretSliders(yaw, pitch) {
@@ -1510,15 +1525,12 @@ function setupArticulationUI() {
 
   // Turret/head section (yaw always, pitch only when a pitch joint exists). A
   // walker head is a single joint aimed in both axes -> relabel "Turret" as
-  // "Head". Slider ranges come from the per-model limits (ODF head limits, or
-  // the conventional -180..180 yaw / -25..45 pitch for tank turrets).
+  // "Head". Slider ranges are the ODF aim limits of the shown variant
+  // (models index parts.aim / aimByOdf; free turrets yaw -180..180).
   els.partsTurret.hidden = !(art.turretYaw || art.turretPitch);
   els.partsPitchRow.hidden = !art.turretPitch;
   els.partsYawLabel.textContent = art.isHead ? 'Head' : 'Turret';
-  els.partsYaw.min = String(Math.round(art.yawMin));
-  els.partsYaw.max = String(Math.round(art.yawMax));
-  els.partsPitch.min = String(Math.round(art.pitchMin));
-  els.partsPitch.max = String(Math.round(art.pitchMax));
+  syncAimRange(art);
   els.partsAim.hidden = !(art.turretYaw || art.turretPitch);
   els.partsAim.classList.remove('on');
   els.partsKeys.hidden = !(art.turretYaw || art.turretPitch);
@@ -1750,6 +1762,8 @@ function setupLoadoutUI(entry) {
     if (activeViewer) {
       activeViewer.setPathingRadiusForOdf(els.loadoutVariant.value || entry.primaryOdf);
       syncCollisionReadouts();
+      activeViewer.setAimOdf(els.loadoutVariant.value || entry.primaryOdf);
+      syncAimRange();
     }
   };
   // Hide the dropdown chrome only when there's nothing to choose between AND

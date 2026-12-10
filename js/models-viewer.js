@@ -32,6 +32,10 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import {
+  aimLimitsFromParts, aimWindows, bindAimJoints, resetJoints, captureBase, applyAim,
+  solveYaw, solvePitch,
+} from './fx/turret-aim.js';
 
 const TEX_BASE = '../data/models/textures/';
 
@@ -364,8 +368,8 @@ const ART_RECOIL_RE = /^recoil/i;
 const ART_TREAD_MAT_RE = /tread/i;
 const ART_BANK_CLIPS = ['forward', 'reverse', 'neutral'];
 
-// Pitch is clamped to a generous gun-elevation window (deg). A later refinement
-// could read the real limits from the ODF.
+// Fallback gun-elevation window (deg), used only when the index carries no
+// `parts.aim` (js/fx/turret-aim.js AIM_FALLBACK); real limits are the ODF's.
 const ART_PITCH_MIN = -25;
 const ART_PITCH_MAX = 45;
 const ART_YAW_MIN = -180;
@@ -948,6 +952,7 @@ export class ObjectViewer {
   async load(url, hints = null, texInfo = null) {
     this.setDriveMode(false);   // never carry drive mode across a model swap
     this._artHints = hints;   // index.json `parts` block (ODF-authoritative)
+    this._aimOdf = null;      // primary ODF's aim limits until setAimOdf()
     // index.json texture info: `sets` = mod texture-set descriptors for this
     // model, `emissive`/`normal`/`specular` = stock aux-map stems. Each model
     // opens on stock.
@@ -2696,6 +2701,7 @@ export class ObjectViewer {
     this._artPitchNodes = [];
     this._artRecoil = [];
     this._artHeadNode = null;
+    this._aimJoints = { yawNodes: [], pitchNodes: [], head: null, all: [] };
     this._yawLim = { min: ART_YAW_MIN, max: ART_YAW_MAX, wrap: true };
     this._pitchLim = { min: ART_PITCH_MIN, max: ART_PITCH_MAX };
 
@@ -2711,43 +2717,30 @@ export class ObjectViewer {
     const haveHints = hints && (Array.isArray(hints.turretNodes)
       || Array.isArray(hints.pitchNodes) || Array.isArray(hints.recoilNodes)
       || hints.head);
+    let joints;
     if (haveHints) {
-      for (const nm of (hints.turretNodes || [])) {
-        const n = lookup(nm);
-        if (n) { n.userData._restQuat = n.quaternion.clone(); this._artYawNodes.push(n); }
-      }
-      for (const nm of (hints.pitchNodes || [])) {
-        const n = lookup(nm);
-        if (n) { n.userData._restQuat = n.quaternion.clone(); this._artPitchNodes.push(n); }
-      }
+      // Aim joints, axes and limits from the index (js/fx/turret-aim.js).
+      joints = bindAimJoints(hints, lookup);
       for (const nm of (hints.recoilNodes || [])) {
         const n = lookup(nm);
         if (n) addRecoil(n);
       }
-      if (hints.head) {
-        const n = lookup(hints.head.node);
-        if (n) {
-          n.userData._restQuat = n.quaternion.clone();
-          this._artHeadNode = n;
-          // Walker head: clamped to the ODF limits, never wraps.
-          this._yawLim = { min: hints.head.yawMin, max: hints.head.yawMax, wrap: false };
-          this._pitchLim = { min: hints.head.pitchMin, max: hints.head.pitchMax };
-        }
-      }
     } else {
       // Fallback: legacy node-name conventions.
+      const legacy = { turretNodes: [], pitchNodes: [] };
       model.traverse((o) => {
         if (!o.name) return;
-        if (ART_TURRET_YAW_RE.test(o.name)) {
-          o.userData._restQuat = o.quaternion.clone();
-          this._artYawNodes.push(o);
-        } else if (ART_TURRET_PITCH_RE.test(o.name)) {
-          o.userData._restQuat = o.quaternion.clone();
-          this._artPitchNodes.push(o);
-        }
+        if (ART_TURRET_YAW_RE.test(o.name)) legacy.turretNodes.push(o.name);
+        else if (ART_TURRET_PITCH_RE.test(o.name)) legacy.pitchNodes.push(o.name);
         if (ART_RECOIL_RE.test(o.name)) addRecoil(o);
       });
+      joints = bindAimJoints(legacy, lookup);
     }
+    this._aimJoints = joints;
+    this._artYawNodes = joints.yawNodes;
+    this._artPitchNodes = joints.pitchNodes;
+    this._artHeadNode = joints.head;
+    this._setAimLimits();
 
     this._artTreadMats = this._materials.filter(
       (m) => m.name && ART_TREAD_MAT_RE.test(m.name));
@@ -2903,6 +2896,29 @@ export class ObjectViewer {
     this._markShadowDirty();
   }
 
+  /* Aim limits for the shown ODF: `parts.aimByOdf[odf]`, else the primary's
+   * `parts.aim` (ODF-read at bake time, js/fx/turret-aim.js aimLimitsFrom),
+   * else the walker head hint, else the generic fallback window. */
+  _setAimLimits() {
+    const lim = aimLimitsFromParts(this._artHints, this._aimOdf);
+    const win = aimWindows(lim);
+    this._aimLimits = lim;
+    this._yawLim = win.yaw;
+    this._pitchLim = win.pitch;
+    this._turretYawDeg = this._clampYaw(this._turretYawDeg || 0);
+    this._turretPitchDeg = this._clampPitch(this._turretPitchDeg || 0);
+  }
+
+  /* Pick the ODF whose aim limits apply (a loadout variant of the same mesh:
+   * ivturr.odf aims +-57 deg, ivturr_vsr.odf -57..+86). */
+  setAimOdf(odf) {
+    this._aimOdf = odf || null;
+    this._setAimLimits();
+    if (this._aimJoints && this._aimJoints.all.length) this._applyTurret();
+  }
+
+  getAimLimits() { return this._aimLimits || null; }
+
   /* Constrain a yaw value to the model's limits: wrap 360 for free turrets,
    * clamp to [min,max] for walker heads. */
   _clampYaw(deg) {
@@ -2934,28 +2950,19 @@ export class ObjectViewer {
     this._keySlewPitch = this._hasPitch() ? Math.sign(pitchDir || 0) : 0;
   }
 
-  /* Compose the current yaw/pitch deltas onto each articulated joint's rest
-   * rotation. Yaw rotates turret_y about local Y; pitch rotates turret_x about
-   * local X. The walker head is a SINGLE node aimed in both axes, so it gets
-   * rest * Ry(yaw) * Rx(pitch) composed in one write. */
+  /* Compose the current yaw / pitch onto each aim joint's base pose for this
+   * frame (bind, or the deploy / bank clip pose): js/fx/turret-aim.js. */
   _applyTurret() {
-    if (this._artYawNodes.length) {
-      const q = new THREE.Quaternion().setFromAxisAngle(ART_AXIS_Y, this._turretYawDeg * DEG);
-      for (const n of this._artYawNodes) {
-        if (n.userData._restQuat) n.quaternion.copy(n.userData._restQuat).multiply(q);
-      }
-    }
-    if (this._artPitchNodes.length) {
-      const q = new THREE.Quaternion().setFromAxisAngle(ART_AXIS_X, this._turretPitchDeg * DEG);
-      for (const n of this._artPitchNodes) {
-        if (n.userData._restQuat) n.quaternion.copy(n.userData._restQuat).multiply(q);
-      }
-    }
-    if (this._artHeadNode && this._artHeadNode.userData._restQuat) {
-      const qy = new THREE.Quaternion().setFromAxisAngle(ART_AXIS_Y, this._turretYawDeg * DEG);
-      const qx = new THREE.Quaternion().setFromAxisAngle(ART_AXIS_X, this._turretPitchDeg * DEG);
-      this._artHeadNode.quaternion.copy(this._artHeadNode.userData._restQuat).multiply(qy).multiply(qx);
-    }
+    if (this._aimJoints) applyAim(this._aimJoints, this._turretYawDeg, this._turretPitchDeg);
+  }
+
+  /* Mixer step with the aim joints reset to bind first and the animated pose
+   * captured as the aim base after (js/fx/turret-aim.js frame order). */
+  _stepMixer(dt) {
+    const joints = this._aimJoints;
+    if (joints && joints.all.length) resetJoints(joints);
+    this._mixer.update(dt);
+    if (joints && joints.all.length) captureBase(joints);
   }
 
   /* Point-to-aim: the turret tracks the cursor. Yaw faces the cursor's point on
@@ -2985,26 +2992,9 @@ export class ObjectViewer {
       const plane = new THREE.Plane(ART_AXIS_Y.clone(), -pivotW.y);
       const hit = this._raycaster.ray.intersectPlane(plane, new THREE.Vector3());
       if (hit) {
-        const parent = yawNode.parent;
-        const rest = yawNode.userData._restQuat || yawNode.quaternion;
-        // Yaw rotation axis + rest forward (muzzle = local -Z), in PARENT space.
-        const yawAxis = ART_AXIS_Y.clone().applyQuaternion(rest).normalize();
-        const fwd0 = new THREE.Vector3(0, 0, -1).applyQuaternion(rest).normalize();
-        // Target direction in parent space (translation handled by point diff).
-        const tgt = parent ? parent.worldToLocal(hit.clone()) : hit.clone();
-        const piv = parent ? parent.worldToLocal(pivotW.clone()) : pivotW.clone();
-        const dir = tgt.sub(piv);
-        // Project both onto the plane perpendicular to the yaw axis.
-        dir.addScaledVector(yawAxis, -dir.dot(yawAxis));
-        fwd0.addScaledVector(yawAxis, -fwd0.dot(yawAxis));
-        if (dir.lengthSq() > 1e-8 && fwd0.lengthSq() > 1e-8) {
-          dir.normalize();
-          fwd0.normalize();
-          const s = new THREE.Vector3().crossVectors(fwd0, dir).dot(yawAxis);
-          const c = fwd0.dot(dir);
-          // Free turrets wrap; a limited walker head pins at its yaw limit.
-          this._turretYawDeg = this._clampYaw(Math.atan2(s, c) / DEG);
-        }
+        const deg = solveYaw(yawNode, hit);
+        // Free turrets wrap; a limited head pins at its yaw limit.
+        if (deg != null) this._turretYawDeg = this._clampYaw(deg);
       }
     }
 
@@ -3390,7 +3380,7 @@ export class ObjectViewer {
     action.time = action.getClip().duration;
     action.paused = true;
     this._activeAction = action;
-    this._mixer.update(0);
+    this._stepMixer(0);
     // The clip also turns the aim joints (the ISDF Turret's turret_y goes
     // from +90 deg folded to level), so aim and recoil compose on this pose.
     this._rebaseArticulation(false);
@@ -3400,17 +3390,12 @@ export class ObjectViewer {
   /* Aim joints and recoil nodes take their current transform as rest, or
    * (`bind`) go back to the load-time rest. */
   _rebaseArticulation(bind) {
-    const joints = this._artYawNodes.concat(this._artPitchNodes, this._artHeadNode ? [this._artHeadNode] : []);
-    for (const n of joints) {
-      const u = n.userData;
-      if (!u._restQuat) continue;
-      if (!u._bindQuat) u._bindQuat = u._restQuat.clone();
-      if (bind) {
-        u._restQuat.copy(u._bindQuat);
-        n.quaternion.copy(u._bindQuat);
-      } else {
-        u._restQuat.copy(n.quaternion);
-      }
+    // Aim joints need no re-base: their base is captured after every mixer
+    // step (_stepMixer). `bind` puts them back on the bind pose.
+    const joints = this._aimJoints;
+    if (bind && joints && joints.all.length) {
+      resetJoints(joints);
+      captureBase(joints);
     }
     for (const rec of this._artRecoil) {
       if (!rec.bindPos) rec.bindPos = rec.restPos.clone();
@@ -4289,7 +4274,7 @@ export class ObjectViewer {
     // the otherwise-static scene doesn't re-render shadows every frame.
     let moving = false;
     if (this._mixer) {
-      this._mixer.update(dt);
+      this._stepMixer(dt);
       if (this._activeAction && !this._activeAction.paused) moving = true;
     }
     // Held arrow-key slew: integrate the current direction(s) into the turret
@@ -4471,33 +4456,24 @@ export class ObjectViewer {
     const yawNode = this._artYawNodes[0] || this._artHeadNode;
     if (!yawNode && !this._hasPitch()) return false;
     if (yawNode) {
-      const parent = yawNode.parent;
-      const rest = yawNode.userData._restQuat || yawNode.quaternion;
-      const pivotW = yawNode.getWorldPosition(new THREE.Vector3());
-      const yawAxis = ART_AXIS_Y.clone().applyQuaternion(rest).normalize();
-      const fwd0 = new THREE.Vector3(0, 0, -1).applyQuaternion(rest).normalize();
-      const tgt = parent ? parent.worldToLocal(point.clone()) : point.clone();
-      const piv = parent ? parent.worldToLocal(pivotW.clone()) : pivotW.clone();
-      const dir = tgt.sub(piv);
-      dir.addScaledVector(yawAxis, -dir.dot(yawAxis));
-      fwd0.addScaledVector(yawAxis, -fwd0.dot(yawAxis));
-      if (dir.lengthSq() > 1e-8 && fwd0.lengthSq() > 1e-8) {
-        dir.normalize();
-        fwd0.normalize();
-        const s = new THREE.Vector3().crossVectors(fwd0, dir).dot(yawAxis);
-        const c = fwd0.dot(dir);
-        this._turretYawDeg = this._clampYaw(Math.atan2(s, c) / DEG);
-      }
+      const deg = solveYaw(yawNode, point);
+      if (deg != null) this._turretYawDeg = this._clampYaw(deg);
     }
     if (this._hasPitch()) {
       const pitchNode = this._artPitchNodes[0] || this._artHeadNode || yawNode;
-      const pivotW = pitchNode.getWorldPosition(new THREE.Vector3());
-      const d = point.clone().sub(pivotW);
-      const horiz = Math.hypot(d.x, d.z);
-      this._turretPitchDeg = this._clampPitch(Math.atan2(d.y, Math.max(1e-3, horiz)) / DEG);
+      this._turretPitchDeg = this._clampPitch(solvePitch(pitchNode, point));
     }
     this._applyTurret();
     return true;
+  }
+
+  /* True when a world point lies inside the turret's pitch window (the range
+   * says so instead of bending the gun past its stop). */
+  pitchReaches(point) {
+    if (!this._hasPitch()) return true;
+    const node = this._artPitchNodes[0] || this._artHeadNode || this._artYawNodes[0];
+    const p = solvePitch(node, point);
+    return p >= this._pitchLim.min - 0.5 && p <= this._pitchLim.max + 0.5;
   }
 
   /* Upload maps already on the ship and target, compile their programs, and
