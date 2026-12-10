@@ -1,5 +1,5 @@
 {
-  "schema_version": 21,
+  "schema_version": 22,
   "anim_format_version": 5,
   "texture_format_version": 5,
   "generated": "2026-10-10T17:41:23",
@@ -18994,7 +18994,30 @@
           "turret_x"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -28.648,
+          "pitchMax": 28.648,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "ivnutcracker.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 57.296,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "ivnutcracker_dm.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 57.296,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -48800,21 +48823,29 @@
       ],
       "parts": {
         "turret": true,
-        "pitch": false,
+        "pitch": true,
         "recoil": 0,
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "torso",
+          "torso"
+        ],
+        "pitchNodes": [
           "head",
           "larm",
           "rarm",
           "eyebone",
           "hp_eyepoint_1"
         ],
-        "pitchNodes": [],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "pilot",
@@ -50881,7 +50912,30 @@
           "turret_x"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -28.648,
+          "pitchMax": 28.648,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "ivsnowplow.odf": {
+            "source": "AssaultHoverClass",
+            "pitchMin": -5.73,
+            "pitchMax": 28.648,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "ivsnowplow_o.odf": {
+            "source": "AssaultHoverClass",
+            "pitchMin": -5.73,
+            "pitchMax": 28.648,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -51104,14 +51158,37 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y_1",
-          "hp_eyepoint"
+          "turret_y_1"
         ],
         "pitchNodes": [
-          "turret_x_1"
+          "turret_x_1",
+          "hp_eyepoint"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -85.944,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "fvartl_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -89.954,
+            "pitchMax": 89.954,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "fvartlcpuinsane_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -89.954,
+            "pitchMax": 89.954,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -51329,7 +51406,23 @@
           "recoil2",
           "recoil3"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultTankClass",
+          "pitchMin": -5.73,
+          "pitchMax": 28.648,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "ivatank_vsr.odf": {
+            "source": "AssaultTankClass",
+            "pitchMin": -5.73,
+            "pitchMax": 51.566,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "tracked",
@@ -51763,16 +51856,23 @@
         "treads": true,
         "bankClips": [],
         "turretNodes": [
-          "turret_y",
-          "hp_eyepoint"
+          "turret_y"
         ],
         "pitchNodes": [
-          "turret_x"
+          "turret_x",
+          "hp_eyepoint"
         ],
         "recoilNodes": [
           "recoil_1"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultTankClass",
+          "pitchMin": -5.73,
+          "pitchMax": 56.723,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "tracked",
@@ -53809,12 +53909,12 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y_1",
-          "hp_light_1",
-          "hp_eyepoint"
+          "turret_y_1"
         ],
         "pitchNodes": [
-          "turret_x_1"
+          "turret_x_1",
+          "hp_light_1",
+          "hp_eyepoint"
         ],
         "recoilNodes": [
           "recoil_r",
@@ -53822,7 +53922,23 @@
           "recoil_l2",
           "recoil_r2"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "ebshield.odf": {
+            "source": "CraftClass",
+            "pitchMin": -51.566,
+            "pitchMax": 51.566,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": null,
       "motion": {
@@ -54308,7 +54424,14 @@
           "Turret_x_1"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultTankClass",
+          "pitchMin": -40.107,
+          "pitchMax": 68.755,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "tracked",
@@ -54491,6 +54614,13 @@
           "yawMax": 180.0,
           "pitchMin": -40.0,
           "pitchMax": 40.0
+        },
+        "aim": {
+          "source": "WalkerClass",
+          "pitchMin": -40.0,
+          "pitchMax": 40.0,
+          "yawMin": -180.0,
+          "yawMax": 180.0
         }
       },
       "drive": {
@@ -55588,7 +55718,14 @@
           "turret_x_1"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultTankClass",
+          "pitchMin": -8.594,
+          "pitchMax": 91.673,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "tracked",
@@ -55813,12 +55950,12 @@
           "reverse"
         ],
         "turretNodes": [
-          "turret_y",
-          "hp_eyepoint"
+          "turret_y"
         ],
         "pitchNodes": [
           "turret_x_1",
-          "turret_x_2"
+          "turret_x_2",
+          "hp_eyepoint"
         ],
         "recoilNodes": [
           "recoil_1",
@@ -55826,7 +55963,44 @@
           "turret_x_1",
           "turret_x_2"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "fvturr_12xvsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "fvturr_st_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "fvturr_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "fvturrdm.odf": {
+            "source": "CraftClass",
+            "pitchMin": -85.944,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -56095,15 +56269,22 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y",
+          "turret_y"
+        ],
+        "pitchNodes": [
+          "turret_x",
           "hp_light_1",
           "hp_eyepoint"
         ],
-        "pitchNodes": [
-          "turret_x"
-        ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -85.944,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": null,
       "motion": {
@@ -56272,7 +56453,14 @@
           "turret_x"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -85.944,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": null,
       "motion": {
@@ -56384,17 +56572,24 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y_1",
-          "hp_eyepoint"
+          "turret_y_1"
         ],
         "pitchNodes": [
-          "turret_x_1"
+          "turret_x_1",
+          "hp_eyepoint"
         ],
         "recoilNodes": [
           "recoil_r",
           "recoil_l"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -85.944,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": null,
       "motion": {
@@ -56662,18 +56857,41 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y",
-          "hp_eyepoint"
+          "turret_y"
         ],
         "pitchNodes": [
           "turret_x_1",
-          "turret_x_2"
+          "turret_x_2",
+          "hp_eyepoint"
         ],
         "recoilNodes": [
           "recoil_l",
           "recoil_r"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -85.944,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "ibgtow_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -103.132,
+            "pitchMax": 103.132,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "ibmdet.odf": {
+            "source": "CraftClass",
+            "pitchMin": -28.648,
+            "pitchMax": 28.648,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": null,
       "motion": {
@@ -56994,7 +57212,14 @@
         "recoilNodes": [
           "recoil_1"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -42.972,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": null,
       "motion": {
@@ -57768,7 +57993,58 @@
           "recoil_3",
           "recoil_1"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultTankClass",
+          "pitchMin": -22.918,
+          "pitchMax": 51.566,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "evatanklink_vsr.odf": {
+            "source": "AssaultTankClass",
+            "pitchMin": -22.918,
+            "pitchMax": 56.723,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evatanks_vsr.odf": {
+            "source": "AssaultTankClass",
+            "pitchMin": -22.918,
+            "pitchMax": 56.723,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evatankscpuinsane_vsr.odf": {
+            "source": "AssaultTankClass",
+            "pitchMin": -22.918,
+            "pitchMax": 56.723,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evatanku_vsr.odf": {
+            "source": "AssaultTankClass",
+            "pitchMin": -22.918,
+            "pitchMax": 56.723,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evatankucpuinsane_vsr.odf": {
+            "source": "AssaultTankClass",
+            "pitchMin": -22.918,
+            "pitchMax": 56.723,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evatankudm_vsr.odf": {
+            "source": "AssaultTankClass",
+            "pitchMin": -22.918,
+            "pitchMax": 56.723,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "tracked",
@@ -58686,6 +58962,13 @@
           "yawMax": 75.0,
           "pitchMin": -40.0,
           "pitchMax": 30.0
+        },
+        "aim": {
+          "source": "WalkerClass",
+          "pitchMin": -40.0,
+          "pitchMax": 30.0,
+          "yawMin": -75.0,
+          "yawMax": 75.0
         }
       },
       "drive": {
@@ -58925,6 +59208,13 @@
           "yawMax": 75.0,
           "pitchMin": -40.0,
           "pitchMax": 30.0
+        },
+        "aim": {
+          "source": "WalkerClass",
+          "pitchMin": -40.0,
+          "pitchMax": 30.0,
+          "yawMin": -75.0,
+          "yawMax": 75.0
         }
       },
       "drive": {
@@ -59908,6 +60198,13 @@
           "yawMax": 80.0,
           "pitchMin": -30.0,
           "pitchMax": 30.0
+        },
+        "aim": {
+          "source": "WalkerClass",
+          "pitchMin": -30.0,
+          "pitchMax": 30.0,
+          "yawMin": -80.0,
+          "yawMax": 80.0
         }
       },
       "drive": {
@@ -60088,15 +60385,22 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y",
+          "turret_y"
+        ],
+        "pitchNodes": [
+          "turret_x",
           "hp_eyepoint",
           "hp_light_1"
         ],
-        "pitchNodes": [
-          "turret_x"
-        ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -114.592,
+          "pitchMax": 114.592,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": null,
       "motion": {
@@ -60433,7 +60737,23 @@
           "turret_x"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultHoverClass",
+          "pitchMin": -5.73,
+          "pitchMax": 28.648,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "snowman_mini.odf": {
+            "source": "CraftClass",
+            "pitchMin": -28.648,
+            "pitchMax": 28.648,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -60567,7 +60887,23 @@
           "turret_x"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultHoverClass",
+          "pitchMin": -5.73,
+          "pitchMax": 28.648,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "snowman_mini02.odf": {
+            "source": "CraftClass",
+            "pitchMin": -28.648,
+            "pitchMax": 28.648,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -61515,7 +61851,14 @@
           "turret_x"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -61670,7 +62013,30 @@
           "turret_x"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -85.944,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "ivnutcracker_toy.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 57.296,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "nutcracker_toy.odf": {
+            "source": "CraftClass",
+            "pitchMin": -28.648,
+            "pitchMax": 28.648,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -61853,21 +62219,29 @@
       ],
       "parts": {
         "turret": true,
-        "pitch": false,
+        "pitch": true,
         "recoil": 0,
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "torso",
+          "torso"
+        ],
+        "pitchNodes": [
           "head",
           "larm",
           "rarm",
           "eyebone",
           "hp_eyepoint_1"
         ],
-        "pitchNodes": [],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "pilot",
@@ -62126,21 +62500,29 @@
       ],
       "parts": {
         "turret": true,
-        "pitch": false,
+        "pitch": true,
         "recoil": 0,
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "torso",
+          "torso"
+        ],
+        "pitchNodes": [
           "head",
           "larm",
           "rarm",
           "eyebone",
           "hp_eyepoint_1"
         ],
-        "pitchNodes": [],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "pilot",
@@ -63596,7 +63978,14 @@
           "recoil1",
           "recoil2"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultTankClass",
+          "pitchMin": -11.459,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "tracked",
@@ -65600,17 +65989,40 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y_1",
-          "hp_eyepoint"
+          "turret_y_1"
         ],
         "pitchNodes": [
           "turret_x_1",
           "turret_x_2",
           "turret_x_3",
-          "turret_x_4"
+          "turret_x_4",
+          "hp_eyepoint"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -28.648,
+          "pitchMax": 28.648,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "cvturr_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "cvturrcpuinsane_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -67345,14 +67757,21 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y",
-          "hp_eyepoint"
+          "turret_y"
         ],
         "pitchNodes": [
-          "turret_x"
+          "turret_x",
+          "hp_eyepoint"
         ],
         "recoilNodes": [],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -85.944,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -67650,18 +68069,25 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y",
-          "hp_light_1",
-          "hp_eyepoint"
+          "turret_y"
         ],
         "pitchNodes": [
-          "turret_x"
+          "turret_x",
+          "hp_light_1",
+          "hp_eyepoint"
         ],
         "recoilNodes": [
           "gun_l",
           "gun_r"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": null,
       "motion": {
@@ -70134,7 +70560,14 @@
           "recoil_3",
           "recoil_4"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "AssaultTankClass",
+          "pitchMin": -5.73,
+          "pitchMax": 28.648,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": {
         "archetype": "tracked",
@@ -70850,7 +71283,51 @@
           "recoil1",
           "recoil2"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "ivtbowl.odf": {
+            "source": "CraftClass",
+            "pitchMin": -85.944,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "ivturr_12xvsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "ivturr_st_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "ivturr_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "ivturrdm.odf": {
+            "source": "CraftClass",
+            "pitchMin": -85.944,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -71602,6 +72079,13 @@
           "yawMax": 80.0,
           "pitchMin": -30.0,
           "pitchMax": 30.0
+        },
+        "aim": {
+          "source": "WalkerClass",
+          "pitchMin": -30.0,
+          "pitchMax": 30.0,
+          "yawMin": -80.0,
+          "yawMax": 80.0
         }
       },
       "drive": {
@@ -74034,17 +74518,61 @@
           "reverse"
         ],
         "turretNodes": [
-          "turret_y",
-          "hp_eyepoint"
+          "turret_y"
         ],
         "pitchNodes": [
-          "turret_x"
+          "turret_x",
+          "hp_eyepoint"
         ],
         "recoilNodes": [
           "recoil_r",
           "recoil_l"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -57.296,
+          "pitchMax": 57.296,
+          "yawMin": null,
+          "yawMax": null
+        },
+        "aimByOdf": {
+          "evturr_st_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evturr_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evturrcpuinsane_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evturrs_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          },
+          "evturrscpuinsane_vsr.odf": {
+            "source": "CraftClass",
+            "pitchMin": -57.296,
+            "pitchMax": 85.944,
+            "yawMin": null,
+            "yawMax": null
+          }
+        }
       },
       "drive": {
         "archetype": "hover",
@@ -75169,16 +75697,23 @@
         "treads": false,
         "bankClips": [],
         "turretNodes": [
-          "turret_y_1",
-          "hp_eyepoint"
+          "turret_y_1"
         ],
         "pitchNodes": [
-          "turret_x_1"
+          "turret_x_1",
+          "hp_eyepoint"
         ],
         "recoilNodes": [
           "recoil"
         ],
-        "head": null
+        "head": null,
+        "aim": {
+          "source": "CraftClass",
+          "pitchMin": -85.944,
+          "pitchMax": 85.944,
+          "yawMin": null,
+          "yawMax": null
+        }
       },
       "drive": null,
       "motion": {

@@ -46,6 +46,7 @@ import json
 import math
 import os
 import re
+import struct
 import sys
 import time
 import traceback
@@ -70,6 +71,9 @@ except ImportError:
     bz2_paths = None
 
 ODF_DB = PROJECT_ROOT / "data" / "odf.min.json"
+# index.json contract. 22: aim joints follow the ODF turretName order
+# (first yaws, the rest pitch) and `parts.aim` carries the ODF aim limits.
+INDEX_SCHEMA_VERSION = 22
 OUT_DIR = PROJECT_ROOT / "data" / "models"
 GEO_DIR = OUT_DIR / "geometry"
 TEX_PERF_DIR = OUT_DIR / "textures" / "perf"
@@ -212,8 +216,12 @@ def _classify_parts(full: dict, clip_names, odf_art=None) -> dict | None:
         aims a joint only when it is declared, so convention-named turret_y /
         turret_x nodes WITHOUT a declaration stay fixed (e.g. the ISDF Tank's
         gun is hull-fixed in game despite its mesh carrying both nodes). The
-        AXIS of a declared node is decided by name convention (turret_x* =
-        pitch, anything else yaws) since the ODF doesn't split yaw/pitch.
+        AXIS follows the declaration order, as the engine builds it: turretName1
+        yaws and every later name pitches (guide: "The first turretName is
+        horizontal (Y), all other turrets are Vertical (X)"; engine 0x48dd99 /
+        0x3ce38f loop pitch controllers from index 1). An hp_eyepoint or
+        hp_light declared after the head therefore pitches, never yaws twice.
+      - aim limits : `aim` from the primary ODF (_aim_limits_from_blocks).
       - recoil : ODF GameObjectClass.recoilName* + convention recoil* nodes
         (kept as a union -- Fire is an explicit viewer action and the engine
         evidence for convention-only recoil is ambiguous)
@@ -253,13 +261,14 @@ def _classify_parts(full: dict, clip_names, odf_art=None) -> dict | None:
     # (turret_y* or a custom base name) yaws -- so an ODF-declared pitch node
     # never lands in the yaw bucket.
     cand_turret = resolve(odf_art.get("turretNames"))
+    yaw_names = {str(n).lower() for n in (odf_art.get("yawNames") or [])}
     turret_nodes, pitch_nodes = [], []
     for nm in cand_turret:
-        if re.fullmatch(r"turret_x(_\d+)?", nm.lower()):
-            if nm not in pitch_nodes:
-                pitch_nodes.append(nm)
-        elif nm not in turret_nodes:
-            turret_nodes.append(nm)
+        if nm.lower() in yaw_names:
+            if nm not in turret_nodes:
+                turret_nodes.append(nm)
+        elif nm not in pitch_nodes:
+            pitch_nodes.append(nm)
 
     # Recoil: convention recoil* nodes + ODF recoilName* (walker guns name these
     # lgun / cannon_recoil_* / etc., which the convention misses entirely).
@@ -307,9 +316,96 @@ def _classify_parts(full: dict, clip_names, odf_art=None) -> dict | None:
         "recoilNodes": recoil_nodes,
         "head": head,
     }
+    if (turret or pitch) and odf_art.get("aim"):
+        parts["aim"] = odf_art["aim"]
+        if odf_art.get("aimByOdf"):
+            parts["aimByOdf"] = odf_art["aimByOdf"]
     if not (turret or pitch or parts["recoil"] or treads):
         return None
     return parts
+
+
+def _aim_float(sec, key, default):
+    if not isinstance(sec, dict):
+        return default
+    for k, v in sec.items():
+        if k.lower() == key.lower():
+            try:
+                return float(str(v).strip().rstrip("fF"))
+            except (TypeError, ValueError):
+                return default
+    return default
+
+
+AIM_ASSAULT_LABELS = frozenset({"assaulttank", "assaulthover"})
+AIM_WALKER_LABELS = frozenset({"iv_walker", "fv_walker", "walker"})
+
+
+def _aim_limits_from_blocks(blocks) -> dict | None:
+    """Turret / head aim limits in degrees (None = free), engine rule.
+
+    Mirrors js/fx/turret-aim.js aimLimitsFrom (the gate
+    _investigation/check_turret_aim.mjs compares the two):
+      - AssaultTank / AssaultHover: [pitchMin, pitchMax] rad, signed, default
+        -0.5 / 0.5 (engine 0x426513 hands them to the joint controller as is),
+        yawMin / yawMax (default +-1e30 = free).
+      - Walker: min/maxHeadPitch and min/maxHeadYaw, degrees.
+      - Every other turret class: [-MinWeaponPitch, +MaxWeaponPitch] from
+        CraftClass. Both default to +weaponPitch (default 0.5; loader
+        0x43d474 / 0x43d4c0) and the engine negates Min (0x48de0a, 0x3ce400).
+        Yaw: TurretTankClass / TurretCraftClass yawMin / yawMax.
+    """
+    if not isinstance(blocks, dict):
+        return None
+    chain = [str(c).strip().lower() for c in (blocks.get("inheritanceChain") or [])]
+    base = chain[-1] if chain else ""
+    deg = 180.0 / 3.141592653589793
+
+    def yaw_of(sec, scale):
+        lo = _aim_float(sec, "yawMin", -1e30)
+        hi = _aim_float(sec, "yawMax", 1e30)
+        if abs(lo) >= 1e29 or abs(hi) >= 1e29:
+            return None, None
+        return round(lo * scale, 3), round(hi * scale, 3)
+
+    if base in AIM_ASSAULT_LABELS or (not base and (blocks.get("AssaultTankClass") or blocks.get("AssaultHoverClass"))):
+        sec = blocks.get("AssaultTankClass") or blocks.get("AssaultHoverClass") or {}
+        ymin, ymax = yaw_of(sec, deg)
+        return {"source": "AssaultTankClass" if blocks.get("AssaultTankClass") or base == "assaulttank" else "AssaultHoverClass",
+                "pitchMin": round(_aim_float(sec, "pitchMin", -0.5) * deg, 3),
+                "pitchMax": round(_aim_float(sec, "pitchMax", 0.5) * deg, 3),
+                "yawMin": ymin, "yawMax": ymax}
+    wc = blocks.get("WalkerClass")
+    if base in AIM_WALKER_LABELS or (isinstance(wc, dict) and wc.get("headpiece")):
+        return {"source": "WalkerClass",
+                "pitchMin": _aim_float(wc, "minHeadPitch", -30.0),
+                "pitchMax": _aim_float(wc, "maxHeadPitch", 30.0),
+                "yawMin": _aim_float(wc, "minHeadYaw", -90.0),
+                "yawMax": _aim_float(wc, "maxHeadYaw", 90.0)}
+    cc = blocks.get("CraftClass") or {}
+    # Class default: 0.5, PersonClass 1.0 (guide, PersonClass defaults).
+    wp = _aim_float(cc, "weaponPitch", 1.0 if base == "person" else 0.5)
+    ymin = ymax = None
+    for name in ("TurretTankClass", "TurretCraftClass"):
+        if isinstance(blocks.get(name), dict):
+            ymin, ymax = yaw_of(blocks[name], deg)
+            break
+    return {"source": "CraftClass",
+            "pitchMin": round(-_aim_float(cc, "MinWeaponPitch", wp) * deg, 3),
+            "pitchMax": round(_aim_float(cc, "MaxWeaponPitch", wp) * deg, 3),
+            "yawMin": ymin, "yawMax": ymax}
+
+
+def _aim_by_odf(cands, primary) -> dict | None:
+    """Sparse {odf: aim} for linked ODFs whose limits differ from the primary
+    (ivturr.odf aims +-57 deg, ivturr_vsr.odf -57..+86)."""
+    base = _aim_limits_from_blocks(primary["blocks"])
+    out = {}
+    for c in sorted(cands, key=lambda c: c["odf"]):
+        a = _aim_limits_from_blocks(c["blocks"])
+        if a and a != base:
+            out[c["odf"]] = a
+    return out or None
 
 
 def _extract_odf_art(blocks: dict) -> dict:
@@ -319,18 +415,32 @@ def _extract_odf_art(blocks: dict) -> dict:
         also carries RecoilName<N> casing)
       - WalkerClass.headpiece + min/maxHead{Yaw,Pitch} -> the walker head joint
         (a single node aimed in BOTH yaw and pitch, with per-model limits)
-    Returns {turretNames, recoilNames, head|None}; node names are verified
+    Returns {turretNames (ordered), recoilNames, head|None}; turretNames[0]
+    is the yaw joint. Node names are verified
     against the real mesh later in _classify_parts."""
     go = blocks.get("GameObjectClass", {}) or {}
-    turret, recoil = [], []
+    numbered, recoil = [], []
+    count = None
     for k, v in go.items():
+        kl = k.lower()
+        if kl == "turretcount":
+            try:
+                count = max(0, min(8, int(float(str(v).rstrip("fF")))))
+            except (TypeError, ValueError):
+                count = None
         if not v or str(v).upper() == "NULL":
             continue
-        kl = k.lower()
-        if re.fullmatch(r"turretname\d+", kl):
-            turret.append(str(v))
+        m = re.fullmatch(r"turretname(\d+)", kl)
+        if m:
+            numbered.append((int(m.group(1)), str(v)))
         elif re.fullmatch(r"recoilname\d+", kl):
             recoil.append(str(v))
+    # By number, as the engine loads them (turretCount names, capped at 8:
+    # 0x457346); a missing count keeps every declared name.
+    numbered.sort(key=lambda t: t[0])
+    if count is not None:
+        numbered = [t for t in numbered if t[0] <= count]
+    turret = [nm for _, nm in numbered]
     head = None
     wc = blocks.get("WalkerClass")
     if isinstance(wc, dict) and wc.get("headpiece") and str(wc["headpiece"]).upper() != "NULL":
@@ -788,9 +898,11 @@ def enumerate_targets(odf_filter=None, prior_primary=None):
         # Articulation: union turret/recoil declarations across all candidate
         # ODFs (primary first), take the head from the first candidate declaring
         # a WalkerClass. Node existence is validated against the mesh later.
-        art_turret, art_recoil, art_head = [], [], None
+        art_turret, art_recoil, art_head, art_yaw = [], [], None, []
         for c in cands_sorted:
             a = _extract_odf_art(c["blocks"])
+            if a["turretNames"] and a["turretNames"][0] not in art_yaw:
+                art_yaw.append(a["turretNames"][0])
             for t in a["turretNames"]:
                 if t not in art_turret:
                     art_turret.append(t)
@@ -890,7 +1002,9 @@ def enumerate_targets(odf_filter=None, prior_primary=None):
             "factionCode": fcode,
             "factionName": FACTION_NAMES.get(fcode, "Other"),
             "odf_art": {"turretNames": art_turret, "recoilNames": art_recoil,
-                        "head": art_head},
+                        "head": art_head, "yawNames": art_yaw,
+                        "aim": _aim_limits_from_blocks(primary["blocks"]),
+                        "aimByOdf": _aim_by_odf(uniq_cands, primary)},
             "drive": drive,
             "motion": motion,
             "loadouts": loadouts or None,
@@ -2131,6 +2245,61 @@ def run_cockpits(args):
 # ----------------------------- main -----------------------------
 
 
+def _glb_node_names(path: Path) -> list:
+    """Node names from a GLB's JSON chunk (no geometry decode)."""
+    raw = path.read_bytes()
+    if len(raw) < 20 or raw[:4] != b"glTF":
+        return []
+    length = struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20:20 + length].decode("utf-8"))
+    return [n.get("name") or "" for n in doc.get("nodes", [])]
+
+
+AIM_PART_KEYS = ("turret", "pitch", "turretNodes", "pitchNodes")
+
+
+def run_refresh_parts(args):
+    """Aim-only index refresh: the joint axis rule and `parts.aim` come from
+    the ODFs; node names from the GLBs already published, so no mesh, texture
+    or thumbnail is touched. Recoil, treads, bank clips and walker heads keep
+    their published values (they need the .msh groups)."""
+    idx_path = OUT_DIR / "index.json"
+    doc = json.loads(idx_path.read_text(encoding="utf-8"))
+    prior_primary = {m["stem"]: m.get("primaryOdf") for m in doc.get("models", []) if "stem" in m}
+    targets = enumerate_targets(None, prior_primary)
+    changed, kept = [], []
+    for m in doc.get("models", []):
+        meta = targets.get(m.get("stem"))
+        glb = OUT_DIR / (m.get("glb") or "")
+        if not meta or not glb.is_file():
+            continue
+        names = _glb_node_names(glb)
+        fresh = _classify_parts({"nodes": [{"name": n, "groups": []} for n in names]},
+                                m.get("clips") or [], meta.get("odf_art"))
+        prior = m.get("parts")
+        if not fresh or not (fresh.get("turretNodes") or fresh.get("pitchNodes") or fresh.get("head")):
+            if prior and (prior.get("turretNodes") or prior.get("pitchNodes")):
+                kept.append(m["stem"])   # declared joints not in the GLB: leave as published
+            continue
+        merged = dict(prior or fresh)
+        for k in AIM_PART_KEYS:
+            merged[k] = fresh[k]
+        for k in ("aim", "aimByOdf"):
+            if fresh.get(k):
+                merged[k] = fresh[k]
+            else:
+                merged.pop(k, None)
+        if merged != prior:
+            changed.append(m["stem"])
+            m["parts"] = merged
+    doc["schema_version"] = INDEX_SCHEMA_VERSION
+    idx_path.write_text(_dumps_index(doc), encoding="utf-8")
+    print(f"refresh-parts: {len(changed)} entries changed: {', '.join(changed)}")
+    if kept:
+        print(f"refresh-parts: kept as published (joints not in GLB): {', '.join(kept)}")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Convert all baked BZCC .msh to .glb + textures + gallery")
     ap.add_argument("--odf", nargs="*", default=None,
@@ -2150,9 +2319,15 @@ def main():
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--cockpits", action="store_true",
                     help="Emit data/models/cockpits and patch index.json. Does not convert the model corpus.")
+    ap.add_argument("--refresh-parts", action="store_true",
+                    help="Re-derive the aim joints (turretNodes / pitchNodes) and aim limits "
+                         "of index.json from the ODFs and the node names in the published GLBs. "
+                         "Writes index.json only.")
     args = ap.parse_args()
     if args.cockpits:
         return run_cockpits(args)
+    if args.refresh_parts:
+        return run_refresh_parts(args)
 
     t0 = time.perf_counter()
     odf_filter = set(args.odf) if args.odf else None
@@ -2417,7 +2592,7 @@ def main():
                 m["cockpit"] = info
     cockpit_count = sum(1 for m in manifest if m.get("cockpit"))
     idx_path.write_text(_dumps_index({
-        "schema_version": 21,
+        "schema_version": INDEX_SCHEMA_VERSION,
         "anim_format_version": ANIM_FORMAT_VERSION,
         "texture_format_version": TEXTURE_FORMAT_VERSION,
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
