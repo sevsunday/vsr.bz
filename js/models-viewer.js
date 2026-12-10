@@ -33,7 +33,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import {
-  aimLimitsFromParts, aimWindows, bindAimJoints, resetJoints, captureBase, applyAim,
+  aimLimitsFromParts, aimWindows, bindAimJoints, applyAim,
   solveYaw, solvePitch,
 } from './fx/turret-aim.js';
 
@@ -2950,19 +2950,18 @@ export class ObjectViewer {
     this._keySlewPitch = this._hasPitch() ? Math.sign(pitchDir || 0) : 0;
   }
 
-  /* Compose the current yaw / pitch onto each aim joint's base pose for this
-   * frame (bind, or the deploy / bank clip pose): js/fx/turret-aim.js. */
+  /* Compose the current yaw / pitch onto each aim joint's pose for this frame
+   * (bind, or the deploy / bank clip pose) through its aim wrapper:
+   * js/fx/turret-aim.js. Runs every frame after the mixer. */
   _applyTurret() {
     if (this._aimJoints) applyAim(this._aimJoints, this._turretYawDeg, this._turretPitchDeg);
   }
 
-  /* Mixer step with the aim joints reset to bind first and the animated pose
-   * captured as the aim base after (js/fx/turret-aim.js frame order). */
+  /* Mixer step. The mixer owns the aim joints; the aim rides on wrapper nodes
+   * (js/fx/turret-aim.js), so nothing here touches them. */
   _stepMixer(dt) {
-    const joints = this._aimJoints;
-    if (joints && joints.all.length) resetJoints(joints);
     this._mixer.update(dt);
-    if (joints && joints.all.length) captureBase(joints);
+    if (this._aimJoints && this._aimJoints.all.length) this._applyTurret();
   }
 
   /* Point-to-aim: the turret tracks the cursor. Yaw faces the cursor's point on
@@ -3390,13 +3389,8 @@ export class ObjectViewer {
   /* Aim joints and recoil nodes take their current transform as rest, or
    * (`bind`) go back to the load-time rest. */
   _rebaseArticulation(bind) {
-    // Aim joints need no re-base: their base is captured after every mixer
-    // step (_stepMixer). `bind` puts them back on the bind pose.
-    const joints = this._aimJoints;
-    if (bind && joints && joints.all.length) {
-      resetJoints(joints);
-      captureBase(joints);
-    }
+    // Aim joints need no re-base: the aim rides on wrapper nodes over the
+    // joints' current (mixer) pose (js/fx/turret-aim.js).
     for (const rec of this._artRecoil) {
       if (!rec.bindPos) rec.bindPos = rec.restPos.clone();
       if (bind) {

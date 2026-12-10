@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { slewStep } from './turret.js';
 import {
-  aimLimitsFromParts, aimWindows, bindAimJoints, resetJoints, captureBase, applyAim,
+  aimLimitsFromParts, aimWindows, bindAimJoints, applyAim,
   solveYaw, solvePitch,
 } from '../fx/turret-aim.js';
 import {
@@ -211,8 +211,13 @@ export class ShipController {
     if (!this._mixer) return;
     if (this._bank && this._bank.sfx === sfx) return;
     this._stopBank();
+    // Deployed ('2') takes only the mesh's own deployed bank clips
+    // (forward2 / neutral2 / reverse2, morph tanks). A deployed turret has
+    // none and cannot move, so it holds the deploy clip's last frame: the
+    // travel clips would fold it back (the Guardian's neutral turns its gun
+    // arms to 37-45 deg, its deploy opens them to 3 deg).
     const pick = (base) => {
-      const name = this._clip(base + sfx) || this._clip(base);
+      const name = this._clip(base + sfx) || (sfx ? null : this._clip(base));
       return name ? this._actions[name] : null;
     };
     const set = { sfx, fwd: pick('forward'), neu: pick('neutral'), rev: pick('reverse') };
@@ -492,15 +497,10 @@ export class ShipController {
   /** Per frame. `motion` is { throttle, lat } in -1..1 from the physics body. */
   update(dt, motion) {
     if (this._mixer) {
-      // Aim joints back to bind, the clips pose them, that pose is the aim
-      // base (the deployed Turret's level head, not its folded bind pose).
-      const joints = this._joints;
-      if (joints.all.length) resetJoints(joints);
+      // The clips own the aim joints; the aim rides on wrapper nodes over
+      // their pose (js/fx/turret-aim.js), reapplied after every mixer step.
       this._mixer.update(dt);
-      if (joints.all.length) {
-        captureBase(joints);
-        this._applyTurret();
-      }
+      if (this._joints.all.length) this._applyTurret();
     }
     const throttle = motion ? motion.throttle || 0 : 0;
     const lat = motion ? motion.lat || 0 : 0;

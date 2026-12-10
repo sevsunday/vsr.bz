@@ -16,12 +16,15 @@
  * animated pose as the base is inferred from the game, where the deployed
  * Turret aims level; the composition order is the engine's.
  *
- * Frame order for a consumer with an AnimationMixer:
- *   resetJoints(joints)   // back to bind, so an un-animated joint has a clean base
- *   mixer.update(dt)
- *   captureBase(joints)   // this frame's pose = the aim base
- *   applyAim(joints, yawDeg, pitchDeg)   // base x Ry, base x Rx, head base x Ry x Rx
- * applyAim may run any number of times between frames (sliders, pointer).
+ * The aim never writes the joint itself. three's AnimationMixer writes a
+ * property only when its own output changes (PropertyMixer.apply), so a clip
+ * holding its last frame stops writing and anything else that touched the
+ * joint wins: resetting it to bind each frame tipped the deployed Turret's
+ * head straight up and snapped the Guardian's guns back to 45 deg. Instead
+ * bindAimJoints puts a wrapper node W (`<joint>__aim`) between each joint J
+ * and its parent, and applyAim sets W = J * R * J^-1 from J's current
+ * (mixer-owned) matrix, so the parent sees J * R: the turn in the joint's own
+ * frame on its animated pose. Call applyAim every frame after mixer.update.
  *
  * Positive pitch raises the muzzle (local -Z); angles are degrees.
  */
@@ -32,72 +35,91 @@ const AXIS_Y = new THREE.Vector3(0, 1, 0);
 const AXIS_X = new THREE.Vector3(1, 0, 0);
 const _q = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
+const _q3 = new THREE.Quaternion();
 
 export {
   AIM_FALLBACK, aimLimitsFrom, aimLimitsFromParts, aimWindows,
 } from './aim-limits.js';
 
+const _m = new THREE.Matrix4();
+const _mi = new THREE.Matrix4();
+const _mr = new THREE.Matrix4();
+
+/* Insert the aim wrapper above `n` (idempotent). */
+function wrap(n) {
+  const old = n.userData._aimWrap;
+  if (old && n.parent === old) return old;
+  const w = new THREE.Object3D();
+  w.name = `${n.name}__aim`;
+  w.matrixAutoUpdate = false;
+  w.userData._aimJoint = n;
+  const parent = n.parent;
+  if (parent) {
+    const i = parent.children.indexOf(n);
+    parent.add(w);
+    // Keep the joint's slot in the child list (traversal order).
+    parent.children.splice(parent.children.indexOf(w), 1);
+    parent.children.splice(i, 0, w);
+  }
+  w.add(n);
+  n.userData._aimWrap = w;
+  return w;
+}
+
 /**
  * Bind the aim joints named in a `parts` block. `find(name)` resolves a node
- * (case-insensitive). Returns { yawNodes, pitchNodes, head, all }.
+ * (case-insensitive). Each joint gets its aim wrapper. Returns
+ * { yawNodes, pitchNodes, head, all }.
  */
 export function bindAimJoints(parts, find) {
   const yawNodes = [];
   const pitchNodes = [];
   let head = null;
   const seen = new Set();
-  const take = (nm, list) => {
+  const take = (nm) => {
     const n = find(nm);
-    if (!n || seen.has(n)) return;
+    if (!n || seen.has(n) || /__aim$/.test(n.name)) return null;
     seen.add(n);
-    n.userData._bindQuat = n.quaternion.clone();
-    n.userData._baseQuat = n.quaternion.clone();
-    list.push(n);
+    wrap(n);
+    return n;
   };
   if (parts) {
-    for (const nm of parts.turretNodes || []) take(nm, yawNodes);
-    for (const nm of parts.pitchNodes || []) take(nm, pitchNodes);
-    if (parts.head && parts.head.node) {
-      const n = find(parts.head.node);
-      if (n && !seen.has(n)) {
-        n.userData._bindQuat = n.quaternion.clone();
-        n.userData._baseQuat = n.quaternion.clone();
-        head = n;
-      }
-    }
+    for (const nm of parts.turretNodes || []) { const n = take(nm); if (n) yawNodes.push(n); }
+    for (const nm of parts.pitchNodes || []) { const n = take(nm); if (n) pitchNodes.push(n); }
+    if (parts.head && parts.head.node) head = take(parts.head.node);
   }
   const all = yawNodes.concat(pitchNodes, head ? [head] : []);
   return { yawNodes, pitchNodes, head, all };
 }
 
-/** Put every aim joint back on its bind rotation (before mixer.update). */
-export function resetJoints(joints) {
-  for (const n of joints.all) {
-    if (n.userData._bindQuat) n.quaternion.copy(n.userData._bindQuat);
-  }
+function setWrap(n, rot) {
+  const w = n.userData._aimWrap;
+  if (!w) return;
+  n.updateMatrix();
+  _m.copy(n.matrix);
+  _mi.copy(_m).invert();
+  _mr.makeRotationFromQuaternion(rot);
+  w.matrix.copy(_m).multiply(_mr).multiply(_mi);
+  w.matrixWorldNeedsUpdate = true;
 }
 
-/** Take each joint's current rotation as this frame's aim base. */
-export function captureBase(joints) {
-  for (const n of joints.all) {
-    if (!n.userData._baseQuat) n.userData._baseQuat = new THREE.Quaternion();
-    n.userData._baseQuat.copy(n.quaternion);
-  }
-}
-
-/** base x Ry(yaw) on the yaw joint, base x Rx(pitch) on each pitch joint,
- * base x Ry x Rx on a walker head. */
+/** Joint x Ry(yaw) on the yaw joint, joint x Rx(pitch) on each pitch joint,
+ * joint x Ry x Rx on a walker head, each on the joint's current pose. */
 export function applyAim(joints, yawDeg, pitchDeg) {
   _q.setFromAxisAngle(AXIS_Y, (yawDeg || 0) * DEG);
-  for (const n of joints.yawNodes) {
-    if (n.userData._baseQuat) n.quaternion.copy(n.userData._baseQuat).multiply(_q);
-  }
+  for (const n of joints.yawNodes) setWrap(n, _q);
   _q2.setFromAxisAngle(AXIS_X, (pitchDeg || 0) * DEG);
-  for (const n of joints.pitchNodes) {
-    if (n.userData._baseQuat) n.quaternion.copy(n.userData._baseQuat).multiply(_q2);
+  for (const n of joints.pitchNodes) setWrap(n, _q2);
+  if (joints.head) setWrap(joints.head, _q3.copy(_q).multiply(_q2));
+}
+
+/** Aim back to zero (wrappers to identity); the joints keep their pose. */
+export function releaseAimJoints(joints) {
+  if (!joints) return;
+  for (const n of joints.all) {
+    const w = n.userData._aimWrap;
+    if (w) { w.matrix.identity(); w.matrixWorldNeedsUpdate = true; }
   }
-  const h = joints.head;
-  if (h && h.userData._baseQuat) h.quaternion.copy(h.userData._baseQuat).multiply(_q).multiply(_q2);
 }
 
 function wrapDeg(a) {
@@ -119,13 +141,14 @@ export function clampPitch(deg, win) {
 }
 
 /**
- * Yaw (deg, unclamped) that points the yaw joint's rest forward (local -Z,
- * on its base pose) at a world point, about the base-rotated local Y, in the
+ * Yaw (deg, unclamped) that points the yaw joint's forward (local -Z, on its
+ * current animated pose) at a world point, about the base-rotated local Y, in the
  * joint's parent space. Null when the point sits on the axis.
  */
 export function solveYaw(yawNode, point) {
-  const parent = yawNode.parent;
-  const base = yawNode.userData._baseQuat || yawNode.quaternion;
+  const w = yawNode.userData._aimWrap;
+  const parent = w ? w.parent : yawNode.parent;
+  const base = yawNode.quaternion;   // the joint's current (animated) pose
   const pivotW = yawNode.getWorldPosition(new THREE.Vector3());
   const yawAxis = AXIS_Y.clone().applyQuaternion(base).normalize();
   const fwd0 = new THREE.Vector3(0, 0, -1).applyQuaternion(base).normalize();
