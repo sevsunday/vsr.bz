@@ -394,18 +394,23 @@ def search_roots(bz2r: Path, workshop: Path) -> list[Path]:
 
 
 # The install keeps one copy of every voice clip per language under
-# bz2r_loc/bz2r_<lang>. Only the English folder is read; otherwise the
-# alphabetically first (German) copy would win.
-LOC_DIR = "bz2r_loc"
+# bz2r_loc/bz2r_<lang>, and some workshop items do the same under their own
+# folder (2319244444 BZC_loc/bz2r_de, 3493433992 FER_loc/bz2r_fr). Only the
+# English folder is read, wherever it sits; otherwise the alphabetically
+# first (German) copy would win. Folders named radio_mute (3712437547) hold
+# silent stand-ins for the voice clips and are skipped too.
 LOC_KEEP = "bz2r_en"
+LOC_RE = re.compile(r"^bz2r_[a-z]{2}$")
+MUTE_DIRS = {"radio_mute"}
 
 
 def _foreign_loc(path: Path) -> bool:
-    parts = [p.lower() for p in path.parts]
-    if LOC_DIR not in parts:
-        return False
-    i = parts.index(LOC_DIR)
-    return i + 1 < len(parts) and parts[i + 1] != LOC_KEEP
+    for part in (p.lower() for p in path.parts[:-1]):
+        if part in MUTE_DIRS:
+            return True
+        if LOC_RE.match(part) and part != LOC_KEEP:
+            return True
+    return False
 
 
 def index_files(roots: list[Path], exts: set[str]) -> dict[str, Path]:

@@ -27,6 +27,7 @@ import { createLooseScrap } from './loose-scrap.js';
 import { createScrapGauge } from './scrap-gauge.js';
 import { createGroups } from './groups.js';
 import { createGroupBar } from './group-bar.js';
+import { createVoices } from './voices.js';
 import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
 import { aimLimitsFrom } from '../fx/aim-limits.js';
@@ -302,8 +303,11 @@ async function boot() {
   const orderMarks = createOrderMarks(world);
   // F1-F10 unit groups of the player's team (groups.js).
   const groups = createGroups({ team: () => { const me = units.player(); return me ? me.team : team; } });
+  // Unit voices: the ODF's AI Unit Messages, for the player's team only.
+  const voices = createVoices({ audio: combat.audio, team: () => { const me = units.player(); return me ? me.team : team; } });
   const commands = createCommands({
     groups,
+    voices,
     onOrder: (r) => orderMarks.flash(r),
     buildFx,
     looseScrap,
@@ -460,6 +464,9 @@ async function boot() {
   try { targetViewOn = localStorage.getItem(TARGET_VIEW_KEY) !== '0'; }
   catch { /* default on */ }
   units.setOnDeath((unit) => {
+    // diedMsg (the unit's own last call, e.g. the Recycler's betty line);
+    // the player's ship stays quiet.
+    if (unit !== units.player()) voices.say(unit, 'diedMsg');
     effects.wreck(unit, unit.wreckFor || 6);
     effects.drop(unit);
     shipLights.drop(unit);
@@ -658,6 +665,8 @@ async function boot() {
     if (unit) {
       combat.arm(unit);
       hud.toast('Placed ' + unit.name);
+      // A unit spawned with no producer reports in with its idle line.
+      voices.say(unit, 'selectWaitMsg');
     }
   }
 
@@ -681,6 +690,7 @@ async function boot() {
     if (!unit) return;
     combat.arm(unit);
     hud.toast('Added ' + unit.name);
+    voices.say(unit, 'selectWaitMsg');
   }
 
   /** G (unbound in the game): drop the last placed card ahead again. */
@@ -756,7 +766,7 @@ async function boot() {
       return true;
     }
     if (commands.waiting) {
-      commands.act(orderPoint(me));
+      commands.act(orderPoint(me), frameLock);
       return true;
     }
     if (!palette.armed) return false;
@@ -773,26 +783,33 @@ async function boot() {
 
   economy.onSpawn((spec) => commands.deliver(spec.producer, spec));
 
-  /** The friendly the reticle is on, if Space can link to it: not while a
-   * command waits for a point, a card or site is armed, or the satellite
-   * view is up. */
-  function linkTarget(me) {
-    if (!me || commands.waiting || palette.armed || rig.mode === 'satellite') return null;
-    const u = combat.reticleUnit(me);
-    return commands.canLink(u) ? u : null;
+  /**
+   * This frame's lock-on (commands.lockOn) along the reticle's centre ray:
+   * the friendly Space would link to, or the enemy / pool / unit an order
+   * would go to. The order line, Space, a click and the HUD ring all read
+   * it. Null while a card is armed or the satellite view is up.
+   */
+  let frameLock = null;
+  function lookLock(me) {
+    if (!me || !me.alive || palette.armed || rig.mode === 'satellite') return null;
+    rig.aimRay(_oo, _od);
+    return commands.lockOn(_oo, _od);
   }
 
   /**
    * Where an order at the reticle lands (raw x, z): the centre
-   * ray's first unit or terrain hit. The terrain mesh is cut open inside
-   * some pieces (a scrap pool's bowl), so a ray that finds no ground is
-   * walked over the height probe instead, which covers them.
+   * ray's first unit or terrain hit, passing through the unit being
+   * ordered. The terrain mesh is cut open inside some pieces (a scrap
+   * pool's bowl), so a ray that finds no ground is walked over the height
+   * probe instead, which covers them.
    */
   const _oo = new THREE.Vector3();
   const _od = new THREE.Vector3();
   function orderPoint(me) {
     rig.aimRay(_oo, _od);
-    const hit = rig.castLine(_oo, _od, ORDER_RAY_M, units.living(), me);
+    const ordered = commands.open ? commands.selected : null;
+    const list = ordered ? units.living().filter((u) => u !== ordered) : units.living();
+    const hit = rig.castLine(_oo, _od, ORDER_RAY_M, list, me);
     if (hit.terrain || hit.unit) return { x: hit.point.x, z: -hit.point.z };
     for (let t = ORDER_STEP_M; t <= ORDER_RAY_M; t += ORDER_STEP_M) {
       const x = _oo.x + _od.x * t;
@@ -813,17 +830,16 @@ async function boot() {
   /**
    * The order marker this frame (order-marks.js), or null: what a waiting
    * menu command would order at the reticle; else, while driving, the
-   * select line to the friendly under the reticle, or what Space would
-   * order the selected unit to do where the reticle points.
+   * select line to the friendly the reticle locks, or what Space would
+   * order the selected unit to do there. `lock` is this frame's lookLock().
    */
-  function orderPreview(me, drawerOpen) {
+  function orderPreview(me, drawerOpen, lock) {
     if (!me || !me.alive) return null;
-    if (commands.waiting) return commands.resolve(orderPoint(me));
+    if (commands.waiting) return commands.resolve(orderPoint(me), lock);
     if (!rig.locked || drawerOpen) return null;
-    const link = linkTarget(me);
-    if (link && link !== commands.directed) return linkMark(me, link);
+    if (lock && lock.kind === 'link') return linkMark(me, lock.unit);
     if (!commands.directing || palette.armed || rig.mode === 'satellite') return null;
-    return commands.resolveLook(orderPoint(me), combat.reticleUnit(me));
+    return commands.resolveLook(orderPoint(me), lock);
   }
 
   async function enterNearest() {
@@ -1017,6 +1033,7 @@ async function boot() {
     groups,
     buildFx,
     looseScrap,
+    voices,
     units, world, combat, rig, palette, economy, effects, hud, hpbars, shipLights, setVolume, getVolume: () => volume,
     placement: () => ({ ghost, ghostYaw, lastCard }),
   };
@@ -1146,6 +1163,7 @@ async function boot() {
     }
 
     const driving = current && current.alive && !drawerOpen && rig.locked;
+    frameLock = driving ? lookLock(current) : null;
     const weaponSteps = rig.consumeWeaponSteps();
     if (current && current.alive) {
       current.input = driving ? rig.readInput(current.profile.archetype, current.body) : { ...idle };
@@ -1155,16 +1173,16 @@ async function boot() {
         // right click only.
         commands.keys((code) => rig.consumePress(code));
         if (commands.waiting && rig.consumePress('Space')) {
-          commands.act(orderPoint(current));
+          commands.act(orderPoint(current), frameLock);
         } else if (!commands.waiting) {
-          // menu_action (Space): on a friendly under the reticle, link to it
+          // menu_action (Space): on a friendly the reticle locks, link to it
           // (select it); else, with a unit selected, order it where the
-          // reticle points (resolveLook).
-          const link = linkTarget(current);
-          if (link && link !== commands.directed) {
+          // reticle points (resolveLook on the same lock as the line).
+          if (frameLock && frameLock.kind === 'link') {
+            const link = frameLock.unit;
             if (rig.consumePress('Space') && commands.selectUnit(link)) orderMarks.flash(linkMark(current, link));
           } else if (commands.directing && !palette.armed && rig.mode !== 'satellite') {
-            if (rig.consumePress('Space')) commands.actLook(orderPoint(current), combat.reticleUnit(current));
+            if (rig.consumePress('Space')) commands.actLook(orderPoint(current), frameLock);
           }
         }
         // While a card or a build site is armed the wheel turns its ghost instead.
@@ -1224,7 +1242,7 @@ async function boot() {
     if (current && current.alive && devConsole.is('tnt')) combat.giveAmmo(current, 1e6);
     units.update(dt, current);
     commands.update(dt);
-    orderMarks.preview(orderPreview(current, drawerOpen));
+    orderMarks.preview(orderPreview(current, drawerOpen, frameLock));
     orderMarks.update(dt);
     buildFx.update(dt, world.camera);
     for (const p of units.takePickups()) pickUp(p.pod, p.craft);
@@ -1281,7 +1299,7 @@ async function boot() {
       });
     });
     effects.tick(dt);
-    shipLights.update(units.living(), current);
+    shipLights.update(units.living(), current, rig.firstPerson);
 
     if (current) {
       rig.update(dt, current.ship);
@@ -1308,7 +1326,7 @@ async function boot() {
     if (lock && lock.unit) lockAt = projectToStage(combat.lockAnchor(lock.unit, new THREE.Vector3()));
     const tagged = current && current.alive ? combat.tagOf(current) : null;
     const tagAt = tagged ? projectToStage(combat.lockAnchor(tagged, new THREE.Vector3())) : null;
-    const linked = current && current.alive && rig.locked && !drawerOpen ? linkTarget(current) : null;
+    const linked = frameLock && frameLock.kind === 'link' && frameLock.unit.alive ? frameLock.unit : null;
     const linkAt = linked ? projectToStage(combat.lockAnchor(linked, new THREE.Vector3())) : null;
     const radarM = current ? parseFloat(String((current.data.CraftClass || {}).rangeScan || '')) || 0 : 0;
     hpbars.update(units.living(), current, hpAnchor, projectToStage, radarM || RADAR_DEFAULT_RANGE);

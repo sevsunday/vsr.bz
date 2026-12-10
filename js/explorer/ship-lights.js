@@ -148,8 +148,12 @@ export function createShipLights() {
     bound.delete(unit.id);
   }
 
-  /** Per frame over the living units; `player` gets the real lights. */
-  function update(list, player) {
+  /** Per frame over the living units; `player` gets the real lights.
+   * `firstPerson`: the view is in the player's cockpit, where the hull is
+   * hidden, so its bulb and burst sprites hide with it (they would float in
+   * front of the eye and slide as the hull pitches and rolls). Its real
+   * lights stay on and still light the ground. */
+  function update(list, player, firstPerson) {
     const live = new Set();
     for (const u of list) {
       if (!u.ship || !u.model) continue;
@@ -161,8 +165,9 @@ export function createShipLights() {
       const piloted = u === player || !u.empty;   // AI hulls carry a pilot
       for (const e of rec.entries) {
         const show = on && u.alive && (!e.def.onlyWhenPiloted || piloted);
-        e.bulb.visible = show;
-        e.burst.visible = show;
+        const sprite = show && !(firstPerson && u === player);
+        e.bulb.visible = sprite;
+        e.burst.visible = sprite;
         if (e.light) e.light.visible = show;
       }
     }

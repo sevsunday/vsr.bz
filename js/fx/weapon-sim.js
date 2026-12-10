@@ -717,8 +717,10 @@ export function createRangeSim(opts) {
 
     function flashAt(muzzle) {
         if (!profile || !profile.flashRef) return;
+        // A muzzle that can report where it is now (muzzle.follow) keeps its
+        // flash on the hardpoint while the hull moves.
         fx.burst(profile.map, profile.flashRef, muzzle.position.clone(), muzzle.forward.clone(), '',
-            { life: Math.max(0, profile.flashTime) + FLASH_EXTRA_SEC });
+            { life: Math.max(0, profile.flashTime) + FLASH_EXTRA_SEC, follow: muzzle.follow || null });
     }
 
     /* Play the explosion an ordnance names for `kind`, inlined head first,

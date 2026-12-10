@@ -64,6 +64,10 @@ SOUND_KEYS = {
     "ConstructionRigClass": ("soundBuild", "soundFinish"),
     "ScavengerClass": ("soundPickup",),
 }
+# Unit voices (js/explorer/voices.js): every *Msg key of these sections,
+# the guide's "AI Unit Message" lines (CraftClass) and a producer's
+# FactoryClass messages. VSR ODFs only; they carry their parents' lines.
+VOICE_SECTIONS = ("CraftClass", "FactoryClass")
 # Guide defaults for sounds a craft plays when its ODF leaves the key out.
 DEFAULT_SOUNDS = ("collide03",)  # CraftClass CollideTerrainSound
 COLOR_RE = re.compile(
@@ -160,6 +164,24 @@ def ship_sound_stems() -> list[str]:
     return sorted(stems)
 
 
+def voice_stems() -> list[str]:
+    """Every wav stem a VSR Vehicle or Building ODF names in a voice key."""
+    db = json.loads(ODF_PATH.read_text(encoding="utf-8"))
+    stems: set[str] = set()
+    for bucket in ("Vehicle", "Building"):
+        for odf, entry in (db.get(bucket) or {}).items():
+            if "vsr" not in odf.lower():
+                continue
+            for section in VOICE_SECTIONS:
+                for key, raw in (entry.get(section) or {}).items():
+                    if not key.lower().endswith("msg") or not isinstance(raw, str):
+                        continue
+                    stem = re.sub(r"\.wav$", "", raw.strip().strip('"').lower())
+                    if stem and stem != "null":
+                        stems.add(stem)
+    return sorted(stems)
+
+
 def event_sound_stems(bz2r: Path) -> list[str]:
     """Satellite-view event sounds of the races that ship an *event.odf."""
     stems: set[str] = set()
@@ -200,7 +222,8 @@ def vendor_sounds(bz2r: Path, workshop: Path) -> tuple[int, int, list[str], dict
     THRUST_PITCH_BASE 11025 Hz, so an 8000 Hz clip (evtanken) is pitched up;
     the page needs the native rate to reproduce that.
     """
-    stems = sorted(set(ship_sound_stems()) | set(event_sound_stems(bz2r)) | set(DEFAULT_SOUNDS) | set(CHEAT_SOUNDS))
+    stems = sorted(set(ship_sound_stems()) | set(voice_stems()) | set(event_sound_stems(bz2r))
+                   | set(DEFAULT_SOUNDS) | set(CHEAT_SOUNDS))
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     wanted = [s for s in stems if not (AUDIO_DIR / f"{s}.wav").exists()]
     present = len(stems) - len(wanted)

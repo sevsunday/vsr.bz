@@ -1155,9 +1155,28 @@ export function createFxRuntime(scene, assets) {
             if (o) { o.userData.fxKey = section.__key; o.userData.fxBase = base; o.userData.fxLife = life; o.userData.fxNode = node; }
         });
 
+        /* Put the drawn objects at node.pos. */
+        function placeObjects() {
+            if (obj && !isRibbon && base !== 'draw_static') {
+                if (base === 'draw_planar') obj.position.set(node.pos.x, groundAt(node.pos.x, node.pos.z) + 0.03, node.pos.z);
+                else obj.position.copy(node.pos);
+            }
+            if (halo) halo.position.copy(node.pos);
+            if (light) light.position.copy(node.pos);
+        }
+
+        /* An attached render (an effectName on a hull) sits on its hardpoint
+         * every frame (render guide: renders attached to objects are not free
+         * particles). It is placed here at once, not at the next update, so
+         * it is never a frame behind the hull or at the scene origin on its
+         * first frame. */
         node.setOrigin = function setOrigin(p, v) {
             node._follow = p;
             node._followVel = v || null;
+            if (p && !node.dead) {
+                node.pos.copy(p);
+                placeObjects();
+            }
         };
 
         /* Stop following the emitter and let the render age out on its own
@@ -1175,6 +1194,11 @@ export function createFxRuntime(scene, assets) {
         node.update = function update(dt) {
             if (node.dead) return;
             node.age += dt;
+            if (opts.follow && !node.released) {
+                // A muzzle flash rides its hardpoint while it lives.
+                const at = opts.follow();
+                if (at) node._follow = at;
+            }
             if (node._follow) node.pos.copy(node._follow);
             else if (segment && !isRibbon) {
                 // A hitscan round's companion renders ride the beam from muzzle
@@ -1186,9 +1210,8 @@ export function createFxRuntime(scene, assets) {
                 stepSim(node, dt, groundAt(node.pos.x, node.pos.z));
             }
             look();
+            placeObjects();
             if (obj && !isRibbon && base !== 'draw_static') {
-                if (base === 'draw_planar') obj.position.set(node.pos.x, groundAt(node.pos.x, node.pos.z) + 0.03, node.pos.z);
-                else obj.position.copy(node.pos);
                 if (inner) {
                     inner.rotation.x += num(section.addpitch, 0) * dt;
                     inner.rotation.y += num(section.addyaw, 0) * dt;
@@ -1202,8 +1225,6 @@ export function createFxRuntime(scene, assets) {
                     obj.rotation.z = node.spinStart + node.spin * node.age;
                 }
             }
-            if (halo) halo.position.copy(node.pos);
-            if (light) light.position.copy(node.pos);
             if (base === 'draw_wave') layoutWave();
             if (base === 'draw_static') layoutStatic(dt);
             if (isRibbon) {
@@ -1299,8 +1320,11 @@ export function createFxRuntime(scene, assets) {
     function burst(map, ref, position, velocity, preferPrefix, extra) {
         const section = typeof ref === 'string' ? sectionByRef(map, ref, preferPrefix) : ref;
         if (!section) return null;
+        // extra.follow: () => world point, for a burst that rides its source
+        // (a muzzle flash on a moving hull).
         return spawn(map, section, {
             position, velocity: velocity || new THREE.Vector3(), life: extra && extra.life > 0 ? extra.life : 0,
+            follow: extra && typeof extra.follow === 'function' ? extra.follow : null,
         }, 0);
     }
 

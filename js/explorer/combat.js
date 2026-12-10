@@ -175,7 +175,12 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
         const side = new THREE.Vector3().crossVectors(fwd, _up);
         if (side.lengthSq() > 1e-8) fwd.applyAxisAngle(side.normalize(), pitch);
       }
-      return { position: pos, forward: fwd, node };
+      // Where this muzzle is now, so its flash stays on the hardpoint while
+      // the hull moves (null once the hull is gone).
+      const here = new THREE.Vector3();
+      const follow = () => (unit.alive && unit.ship && unit.ship.rig.parent
+        ? unit.ship.worldPointOf(node, here) || unit.ship.rig.getWorldPosition(here) : null);
+      return { position: pos, forward: fwd, node, follow };
     });
   }
 

@@ -60,6 +60,16 @@ const ATTACK_RANGE = 120;           // m, calibrated engage distance
 const ATTACK_FIRE_ERR = 0.2;        // rad of heading error to open fire, calibrated
 const PICK_M = 30;                  // a Follow / Attack click picks a unit this close
 const POOL_SNAP_M = 30;             // a scavenger's Go this close to a free pool scavenges it
+// Lock-on (lockOn): the reticle's centre ray locks the target nearest it.
+// The cone and reach are combat.js's aim assist (AIM_ASSIST_RAD,
+// AIM_ASSIST_MAX_M), so a lock and the gun's aim agree. Calibrated: a held
+// lock stays while its miss is under LOCK_KEEP_RAD unless another target
+// beats it by LOCK_SWITCH_RAD (no flicker at an edge), and a pool is picked
+// over its extractor ring (POOL_CLEAR_M).
+const LOCK_CONE_RAD = 0.07;
+const LOCK_MAX_M = 600;
+const LOCK_KEEP_RAD = 0.11;
+const LOCK_SWITCH_RAD = 0.02;
 const BAD_CELL = 1 | 2 | 4 | 8 | 16;
 const SLOT_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
 const BASE_CLASSES = new Set(['powerplant', 'poweredbuilding', 'silo', 'commtower']);
@@ -151,6 +161,10 @@ export function createCommands(opts) {
   const onMorph = opts.onMorph || (() => {});
   const looseScrap = opts.looseScrap || null;
   const onOrder = opts.onOrder || (() => {});
+  // Unit voices (voices.js): the ODF's AI Unit Messages; optional.
+  const voices = opts.voices || null;
+  const speak = (u, key) => { if (voices) voices.say(u, key); };
+  const speakFactory = (u, key) => { if (voices) voices.sayFactory(u, key); };
   // F1-F10 unit groups (groups.js); optional so the menu works without them.
   const groups = opts.groups || null;
   const db = catalog.db;
@@ -183,6 +197,7 @@ export function createCommands(opts) {
   let squad = null;                 // { n } while a group (F1-F10) is selected
   let pending = null;               // { kind: 'go' | 'site', stem? }
   let siteYaw = 0;
+  let held = null;                  // last lockOn result, kept while it holds
   const orders = new Map();         // unit id -> order
   const usedPools = new Set();      // pool uid with an extractor or a scavenger bound to it
   const settling = new Set();       // pool uid while its extractor loads
@@ -363,6 +378,29 @@ export function createCommands(opts) {
     if (groups) groups.clearSelection();
     level = 'commands';
     paint();
+    speak(u, selectKey(u));
+  }
+
+  /** The select line for what `u` is doing (guide, AI Unit Message):
+   * Wait idle, Go on Go or heading to a pool (GoObject), Follow, Attack,
+   * Pickup collecting scrap, Deploy while deploying, User1 for a
+   * constructor at work; a producer says User1 while building, User2 when
+   * it cannot build (no power), else Wait. */
+  function selectKey(u) {
+    if (PRODUCERS.has(terminalOf(u))) {
+      const job = economy.orderOf(u);
+      return !job ? 'selectWaitMsg' : job.paused ? 'selectUser2Msg' : 'selectUser1Msg';
+    }
+    const o = orders.get(u.id);
+    const st = u.deploy && u.deploy.state;
+    if (st === 'deploying' || st === 'undeploying' || deploying(u)) return 'selectDeployMsg';
+    if (!o) return 'selectWaitMsg';
+    if (o.kind === 'go' || o.kind === 'scavenge') return 'selectGoMsg';
+    if (o.kind === 'follow') return 'selectFollowMsg';
+    if (o.kind === 'attack') return 'selectAttackMsg';
+    if (o.kind === 'collect') return 'selectPickupMsg';
+    if (o.kind === 'build' || o.kind === 'upgrade') return 'selectUser1Msg';
+    return 'selectOtherMsg';
   }
 
   /** A unit the player can link to by looking at it and pressing Space
@@ -416,6 +454,7 @@ export function createCommands(opts) {
     clearGrid();
     level = 'commands';
     paint();
+    speak(selected, selectKey(selected));
   }
 
   /** The other living units an order to `u` also goes to (its group). */
@@ -498,6 +537,8 @@ export function createCommands(opts) {
       if (d.t <= 0) {
         d.state = d.state === 'deploying' ? 'down' : 'up';
         if (d.state === 'up') u.deployLock = false;
+        // deployedMsg / packedMsg: "fully Deployed" / "fully Undeployed".
+        speak(u, d.state === 'down' ? 'deployedMsg' : 'packedMsg');
       }
     }
   }
@@ -559,20 +600,29 @@ export function createCommands(opts) {
     } else if (kind === 'stop') {
       stop(u);
       squadOf(u).forEach(stop);
-      level = 'commands';
+      speak(u, 'stopMsg');
+      close();
+      return;
     } else if (kind === 'deploy') {
-      deploy(u);
+      if (deploy(u)) { close(); return; }
     } else if (kind === 'toggleDeploy') {
-      const down = !isDown(u);
-      setDeploy(u, down);
-      squadOf(u).forEach((m) => { if (deployRule(m.data) && isDown(m) !== down) setDeploy(m, down); });
-      level = 'commands';
+      if (toggleDeploy(u)) { close(); return; }
     } else if (kind === 'scavenge') {
-      scavenge(u);
+      if (scavenge(u)) { close(); return; }
     } else if (kind === 'build') {
       level = 'build';
     }
     paint();
+  }
+
+  /** Deploy or undeploy (morph or unmorph) `u` and its group. */
+  function toggleDeploy(u) {
+    const down = !isDown(u);
+    if (!setDeploy(u, down)) return false;
+    squadOf(u).forEach((m) => { if (deployRule(m.data) && isDown(m) !== down) setDeploy(m, down); });
+    // No line of its own in the guide: the order fallback, otherMsg.
+    speak(u, 'otherMsg');
+    return true;
   }
 
   function deploy(u) {
@@ -587,13 +637,24 @@ export function createCommands(opts) {
     }
     stop(u);
     const t = deployTime(u, 10);
-    // The vehicle unfolds (its deploy clip over timeDeploy) while the
-    // building is built in place with the vehicle's Build effect.
+    // The vehicle unfolds (its deploy clip over timeDeploy); the building
+    // replaces it once the clip ends, with no Build effect: "The Building is
+    // constructed after the Deploy animation finishes, and replaces this
+    // object's Handle" (guide, DeployBuildingClass). The unfolded pose is the
+    // building's own.
     u.ship.setDeployed(true, t);
-    const job = fxAt(u, name, u.body.x, u.body.z, u.body.yaw, t, { once: soundStem(deployData(u).soundDeploy) });
-    give(u, { kind: 'deploy', label: 'Deploying', t, into: name, job });
+    deploySound(u);
+    give(u, { kind: 'deploy', label: 'Deploying', t, into: name });
     note(u.name + ' deploying');
+    // user1Msg: "ordered to do USTATE", used by DeployBuilding (ivrecy:
+    // "Deploying underway").
+    speak(u, 'user1Msg');
     return true;
+  }
+
+  /** The vehicle's soundDeploy, once, where it stands. */
+  function deploySound(u) {
+    if (buildFx) buildFx.sound(soundStem(deployData(u).soundDeploy), u.body.x, u.body.y, u.body.z);
   }
 
   function freePool(x, z) {
@@ -617,11 +678,14 @@ export function createCommands(opts) {
     const p = at ? freePool(at.x, at.z) : freePool(u.body.x, u.body.z);
     if (!p) {
       note('No free scrap pool');
-      return;
+      return false;
     }
     stop(u);
     usedPools.add(p.uid);
     give(u, { kind: 'scavenge', label: 'To pool', pool: p, stage: 'travel', t: deployTime(u, 5) });
+    // goObjectMsg: "ordered to Goto an Object" (the pool).
+    speak(u, 'goObjectMsg');
+    return true;
   }
 
   // ---- build sites -----------------------------------------------------------------
@@ -800,6 +864,9 @@ export function createCommands(opts) {
     const kick = !/^(0|false)$/i.test(String(fac.KickAllCraft == null ? '1' : fac.KickAllCraft));
     const vehicle = (odfEntry(db, stemOf(spec.odf)) || {}).bucket === 'Vehicle';
     if (buildFx) buildFx.sound(soundStem(fac.soundFinish), sx, sy == null ? prod.body.y : sy, sz);
+    // FactoryClass rescueMsg: "finished Building something". The new unit
+    // stays quiet.
+    speakFactory(prod, 'rescueMsg');
     if (!vehicle || !kick) {
       // Armory pods and non-kicked builds appear at the dropoff point.
       const u = await spawn({ odf: spec.odf, team: spec.team, x: ex, z: ez, yaw });
@@ -904,6 +971,9 @@ export function createCommands(opts) {
         if (!t || !t.alive) {
           orders.delete(id);
           u.input = idle();
+          // killedMsg: "the unit's current ATTACK target is dead" (killed,
+          // not removed from play).
+          if (o.kind === 'attack' && t && !t.removed && !(t.hp > 0)) speak(u, 'killedMsg');
           continue;
         }
         if (o.kind === 'follow') {
@@ -954,16 +1024,21 @@ export function createCommands(opts) {
         if (o.t <= 0) {
           orders.delete(id);
           const name = u.name;
+          // deployedMsg: "fully Deployed", from the vehicle as it hands over.
+          speak(u, 'deployedMsg');
           swapInto(u, o.into, u.body.x, u.body.z, u.body.yaw).then((b) => {
-            if (o.job) o.job.finish();
             if (b) note(name + ' deployed');
             if (selected === u) {
-              // The menu follows the vehicle into its building, out of the group.
+              // The selection follows the vehicle into its building, out of
+              // the group. A menu still open on it moves to the building's
+              // list; a closed menu stays closed.
               selected = b;
               squad = null;
               if (groups) groups.clearSelection();
-              level = !b ? 'units' : PRODUCERS.has(terminalOf(b)) ? 'build' : 'commands';
-              paint();
+              if (level !== 'closed') {
+                level = !b ? 'units' : PRODUCERS.has(terminalOf(b)) ? 'build' : 'commands';
+                paint();
+              }
             }
           });
         }
@@ -971,12 +1046,12 @@ export function createCommands(opts) {
         const off = numOf(u.data.ScavengerClass, 'deployOffset', 4.5);
         if (o.stage === 'travel') {
           if (drive(u, o.pool.x, o.pool.z, off + 2)) {
+            // Unfold onto the pool; the extractor replaces the scavenger when
+            // the clip ends (no Build effect, as for a DeployBuilding).
             o.stage = 'deploy';
             o.label = 'Deploying';
             u.ship.setDeployed(true, o.t);
-            const into = stemOf(u.data.ScavengerClass.deployClass || '');
-            const yaw = Math.atan2(o.pool.z - u.body.z, o.pool.x - u.body.x);
-            if (odfEntry(db, into)) o.job = fxAt(u, into, o.pool.x, o.pool.z, yaw, o.t, { once: soundStem(deployData(u).soundDeploy) });
+            deploySound(u);
           }
         } else {
           u.input = idle();
@@ -991,7 +1066,6 @@ export function createCommands(opts) {
             settling.add(o.pool.uid);
             swapInto(u, into, o.pool.x, o.pool.z, yaw).then((b) => {
               settling.delete(o.pool.uid);
-              if (o.job) o.job.finish();
               if (b) note(name + ' deployed on a pool');
               if (wasSel) { selected = null; level = level === 'closed' ? 'closed' : 'units'; paint(); }
             });
@@ -1106,14 +1180,13 @@ export function createCommands(opts) {
       }
     }
     if (selected && level !== 'closed' && consume('KeyC')) {
-      if (selected.data.DeployBuildingClass) deploy(selected);
-      else if (selected.data.ScavengerClass) scavenge(selected);
-      else if (deployRule(selected.data)) {
-        const down = !isDown(selected);
-        setDeploy(selected, down);
-        squadOf(selected).forEach((m) => { if (deployRule(m.data) && isDown(m) !== down) setDeploy(m, down); });
-      }
-      paint();
+      let done = false;
+      if (selected.data.DeployBuildingClass) done = deploy(selected);
+      else if (selected.data.ScavengerClass) done = scavenge(selected);
+      else if (deployRule(selected.data)) done = toggleDeploy(selected);
+      // An order that went through closes the menu; a refused one keeps it.
+      if (done) close();
+      else paint();
       return true;
     }
     return false;
@@ -1133,7 +1206,12 @@ export function createCommands(opts) {
       if (!it) return;
       const why = economy.queueAt(u, it.stem);
       note(why || ('Building ' + it.name));
-      if (!why) level = 'commands';
+      if (!why) {
+        // FactoryClass reloadMsg: "ordered to Build something".
+        speakFactory(u, 'reloadMsg');
+        close();
+        return;
+      }
     }
     paint();
   }
@@ -1153,14 +1231,20 @@ export function createCommands(opts) {
    * pool }, kind go | pool | attack | follow | upgrade | none; null when no
    * point command waits (or a build site, which has its own preview).
    */
-  function resolve(point) {
+  function resolve(point, lock) {
     if (level !== 'point' || !pending || !selected || !point) return null;
     const u = selected;
     const kind = pending.kind;
-    if (kind === 'go') return pointOrder(u, point);
+    if (kind === 'go') return pointOrder(u, point, lock);
     if (kind === 'follow' || kind === 'attack' || kind === 'upgrade') {
-      // Attack: the nearest unit of another team; Follow: any unit; Upgrade:
-      // the nearest own object with a GameObjectClass upgradeName (guide 1736).
+      // A unit the reticle locks onto wins (lockOn filters it by kind).
+      if (lock && lock.kind === kind && lock.unit && lock.unit.alive) {
+        const t = lock.unit;
+        return { kind, unit: u, x: t.body.x, z: t.body.z, target: t };
+      }
+      // Else, from the ground point: Attack, the nearest unit of another
+      // team; Follow, any unit; Upgrade, the nearest own object with a
+      // GameObjectClass upgradeName (guide 1736).
       let best = null;
       let bestD = PICK_M;
       for (const v of units.living()) {
@@ -1177,11 +1261,13 @@ export function createCommands(opts) {
     return null;
   }
 
-  /** Go to raw `point`: a scavenger near a free pool scavenges it instead,
-   * and a point off the map orders nothing. */
-  function pointOrder(u, point) {
+  /** Go to raw `point`: a scavenger sent to a free pool (the pool the
+   * reticle locks, else one near the point) scavenges it instead, and a
+   * point off the map orders nothing. */
+  function pointOrder(u, point, lock) {
     if (u.data.ScavengerClass) {
-      const p = poolNear(point);
+      const locked = lock && lock.kind === 'pool' && !usedPools.has(lock.pool.uid) ? lock.pool : null;
+      const p = locked || poolNear(point);
       if (p) return { kind: 'pool', unit: u, x: p.x, z: p.z, pool: p };
     }
     if (!world.probe(point.x, point.z, 0).inBounds) return { kind: 'none', want: 'go', unit: u, x: point.x, z: point.z };
@@ -1197,21 +1283,109 @@ export function createCommands(opts) {
 
   /**
    * With a unit selected and no menu command waiting, the order Space would
-   * give where the player looks: raw `point` is the reticle point, `looked`
-   * the unit under the reticle (any team). Same shape as resolve(): attack
-   * on an enemy (combat craft only), pool for a scavenger near a free pool,
-   * else go. Null for a building, a unit mid-deploy, or the selected unit
-   * itself.
+   * give where the player looks: raw `point` is the reticle point, `lock`
+   * this frame's lockOn(). Same shape as resolve(): attack on a locked enemy,
+   * pool on a locked (or nearby) free pool for a scavenger, else go. Null
+   * for a building or a unit mid-deploy.
    */
-  function resolveLook(point, looked) {
+  function resolveLook(point, lock) {
     if (!directing() || !point) return null;
     const u = selected;
-    if (looked === u || !canMove(u) || deploying(u)) return null;
-    const enemy = looked && looked.alive && looked.team !== u.team && looked.role !== 'powerup';
-    if (enemy && commandsFor(u).some((c) => c.kind === 'attack')) {
-      return { kind: 'attack', unit: u, x: looked.body.x, z: looked.body.z, target: looked };
+    if (!canMove(u) || deploying(u)) return null;
+    if (lock && lock.kind === 'attack' && lock.unit && lock.unit.alive) {
+      const t = lock.unit;
+      return { kind: 'attack', unit: u, x: t.body.x, z: t.body.z, target: t };
     }
-    return pointOrder(u, point);
+    return pointOrder(u, point, lock);
+  }
+
+  // ---- lock-on ---------------------------------------------------------------------
+  const _lc = new THREE.Vector3();
+  const _lp = new THREE.Vector3();
+
+  /** Angle (rad) from the ray to a sphere's edge, combat.js's aim-assist
+   * measure: the angle to the centre less atan(0.6 r / d). Infinity out of
+   * reach or behind. */
+  function missOf(origin, dir, centre, radius) {
+    _lc.copy(centre).sub(origin);
+    const d = _lc.length();
+    if (d < 1 || d > LOCK_MAX_M) return Infinity;
+    const cos = clamp(_lc.dot(dir) / d, -1, 1);
+    if (cos <= 0) return Infinity;
+    return Math.acos(cos) - Math.atan2(radius * 0.6, d);
+  }
+
+  function unitMiss(origin, dir, u) {
+    u.ship.rig.getWorldPosition(_lp);
+    _lp.y += Math.min(2.5, (u.ship.radius || 2) * 0.35);
+    return missOf(origin, dir, _lp, u.ship.radius || 3);
+  }
+
+  function poolMiss(origin, dir, p) {
+    _lp.set(p.x, world.groundAt(p.x, p.z), -p.z);
+    return missOf(origin, dir, _lp, POOL_CLEAR_M);
+  }
+
+  /** What the reticle could lock now, by the menu's state:
+   * - a menu command waiting for a unit (Attack / Follow / Upgrade): units
+   *   of that kind; for Go with a scavenger, free pools;
+   * - a unit selected (directing): own units to link to, enemies when it
+   *   has Attack, free pools when it is a scavenger;
+   * - nothing selected: own units to link to.
+   * The player's ship and the selected unit are never candidates. */
+  function lockCandidates() {
+    const me = units.player();
+    const sel = (level === 'commands' || level === 'build' || level === 'point') && selected && selected.alive ? selected : null;
+    const out = [];
+    const pools_ = (u) => {
+      if (!u || !u.data.ScavengerClass) return;
+      for (const p of pools) if (!usedPools.has(p.uid)) out.push({ kind: 'pool', pool: p });
+    };
+    if (level === 'point') {
+      const kind = pending && pending.kind;
+      if (kind === 'go') pools_(sel);
+      if (kind !== 'follow' && kind !== 'attack' && kind !== 'upgrade') return out;
+      for (const v of units.living()) {
+        if (v === me || v === sel || !v.ship || !v.ship.rig || v.role === 'powerup') continue;
+        if (kind === 'attack' && sel && v.team === sel.team) continue;
+        if (kind === 'upgrade' && (!sel || v.team !== sel.team || !upgradeOf(v))) continue;
+        out.push({ kind, unit: v });
+      }
+      return out;
+    }
+    const order = directing() && canMove(selected) && !deploying(selected) ? selected : null;
+    const hits = order && commandsFor(order).some((c) => c.kind === 'attack');
+    for (const v of units.living()) {
+      if (v === me || v === sel || !v.ship || !v.ship.rig) continue;
+      if (canLink(v)) out.push({ kind: 'link', unit: v });
+      else if (hits && v.team !== order.team && v.role !== 'powerup') out.push({ kind: 'attack', unit: v });
+    }
+    pools_(order);
+    return out;
+  }
+
+  /**
+   * The target the reticle's centre ray (scene `origin`, unit `dir`) locks
+   * onto: { kind: 'link' | 'attack' | 'follow' | 'upgrade' | 'pool', unit?,
+   * pool?, miss }, or null. The candidate nearest the ray inside the cone
+   * wins; the last lock holds while it stays inside LOCK_KEEP_RAD and no
+   * other beats it by LOCK_SWITCH_RAD. Call once a frame: the line and
+   * Space both read the result, so they never disagree.
+   */
+  function lockOn(origin, dir) {
+    let best = null;
+    let keep = null;
+    for (const c of lockCandidates()) {
+      c.miss = c.pool ? poolMiss(origin, dir, c.pool) : unitMiss(origin, dir, c.unit);
+      if (!Number.isFinite(c.miss)) continue;
+      if (held && c.kind === held.kind && c.unit === held.unit && c.pool === held.pool) keep = c;
+      if (!best || c.miss < best.miss) best = c;
+    }
+    let lock = null;
+    if (keep && keep.miss < LOCK_KEEP_RAD && (best === keep || best.miss > keep.miss - LOCK_SWITCH_RAD)) lock = keep;
+    else if (best && best.miss < LOCK_CONE_RAD) lock = best;
+    held = lock;
+    return lock;
   }
 
   /** Send a resolved go / pool / follow / attack order to the selected
@@ -1242,31 +1416,37 @@ export function createCommands(opts) {
     } else {
       return false;
     }
+    // The lead unit answers once for its group. A pool order spoke in
+    // scavenge() (goObjectMsg).
+    if (r.kind === 'go') speak(u, 'goMsg');
+    else if (r.kind === 'attack') speak(u, 'attackMsg');
+    else if (r.kind === 'follow') speak(u, r.target === units.player() ? 'followMeMsg' : 'followMsg');
     onOrder(r);
     return true;
   }
 
   /** Space with a unit selected and no menu command waiting: give the
-   * order resolveLook shows. The unit stays selected. */
-  function actLook(point, looked) {
-    const r = resolveLook(point, looked);
+   * order resolveLook shows, then close the menu. */
+  function actLook(point, lock) {
+    const r = resolveLook(point, lock);
     if (!r || !issue(r)) return false;
-    paint();
+    close();
     return true;
   }
 
-  /** Left click / Space with a command waiting: act at raw `point`. */
-  function act(point) {
+  /** Left click / Space with a command waiting: act at raw `point`, on
+   * this frame's `lock` when it holds a unit of the waiting kind. */
+  function act(point, lock) {
     if (level !== 'point' || !pending || !selected || !point) return false;
     const u = selected;
-    const r = resolve(point);
+    const r = resolve(point, lock);
     if (pending.kind === 'go' || pending.kind === 'follow' || pending.kind === 'attack') {
       if (r.kind === 'none') {
         note(r.want === 'go' ? 'Off the map' : r.want === 'attack' ? 'No enemy there' : 'No unit there');
         return true;
       }
       issue(r);
-      level = 'commands';
+      close();
     } else if (pending.kind === 'upgrade') {
       const best = r.target || null;
       if (!best) {
@@ -1288,7 +1468,9 @@ export function createCommands(opts) {
         name: unitNameOf(up), cost, time: Math.max(0.5, numOf(go, 'buildTime', 5)),
       });
       onOrder(r);
-      level = 'commands';
+      // ConstructionRig USTATE2 line (guide: user2Msg used by ConstructionRig).
+      speak(u, 'user2Msg');
+      close();
     } else if (pending.kind === 'site') {
       const chk = siteCheck(pending.stem, point.x, point.z, pending.radius);
       if (!chk.ok) {
@@ -1305,9 +1487,9 @@ export function createCommands(opts) {
         kind: 'build', label: 'To site', stage: 'travel', stem: pending.stem, name: pending.name,
         cost: paid, time: Math.max(0.5, pending.time), x: point.x, z: point.z, yaw: siteYaw, radius: pending.radius,
       });
-      level = 'commands';
-      pending = null;
-      clearGrid();
+      // ConstructionRig USTATE line (guide: user1Msg used by ConstructionRig).
+      speak(u, 'user1Msg');
+      close();
     }
     paint();
     return true;
@@ -1332,6 +1514,8 @@ export function createCommands(opts) {
     const ang = Math.atan2(-sp.z, -sp.x);
     const u = await spawn({ odf: stem, x: sp.x + Math.cos(ang) * 30, z: sp.z + Math.sin(ang) * 30, yaw: ang, team: t });
     if (!u) return 'Recycler failed to load';
+    // Spawned with no producer: it reports in with its idle line.
+    speak(u, 'selectWaitMsg');
     return '';
   }
 
@@ -1353,6 +1537,8 @@ export function createCommands(opts) {
     get directed() { return directing() ? selected : null; },
     resolveLook,
     actLook,
+    /** This frame's lock-on (see lockOn); call once a frame. */
+    lockOn,
     keys,
     act,
     preview,
