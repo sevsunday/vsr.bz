@@ -12,6 +12,7 @@ import {
 import { deathExplosionStem } from '../fx/weapon-profile.js';
 import { normOdf, stemOf, unitNameOf, chainTerminal, numOf, odfEntry } from './catalog.js';
 import { slewSpecFrom, slewStep } from './turret.js';
+import { aimLimitsFrom } from '../fx/aim-limits.js';
 
 export const TEAM_HEX = { 1: '#3d7ec9', 2: '#c4473a' };
 // _map-analysis/render/js/replay-structures.js STRUCTURE_GROUND_LIFT.
@@ -88,6 +89,9 @@ export function createUnits(world, catalog, loadout) {
     // the ground they stand on), not lifted by their lowest vertex.
     const isBuilding = found.bucket === 'Building';
     await ship.load(model, TEAM_HEX[opts.team] || TEAM_HEX[1], { seat: isBuilding });
+    // The unit's own ODF aim limits (a VSR variant differs from the mesh's
+    // primary ODF: ivturr_vsr aims -57..+86 deg, ivturr +-57).
+    ship.setAimLimits(aimLimitsFrom(data));
     if (world.shadows) world.shadows.prepare(ship.rig);
     world.worldGroup.add(ship.rig);
     const g = world.probe(opts.x, opts.z, 0);
@@ -309,6 +313,9 @@ export function createUnits(world, catalog, loadout) {
     // The shared slew law (js/explorer/turret.js) at the tower's
     // omegaTurret / alphaTurret, about its rest heading.
     const R2D = 180 / Math.PI;
+    if (!unit.towerSlew && unit.slew && unit.slew.source === 'TurretCraftClass') {
+      unit.towerSlew = unit.slew;   // omegaTurret / alphaTurret / yaw / pitch limits
+    }
     if (!unit.towerSlew) {
       const bounded = unit.yawMax - unit.yawMin < Math.PI * 2 - 1e-6;
       unit.towerSlew = {

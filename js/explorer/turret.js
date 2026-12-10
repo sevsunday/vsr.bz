@@ -5,17 +5,25 @@
  *   default 2.0), yawAlpha (turn acceleration, rad/s^2, default 5.0),
  *   yawMin / yawMax (default +-1e30: unbounded), pitchMin / pitchMax (rad,
  *   default -0.5 / 0.5), pitchFilter (pitch acceleration, default 5.0).
- * - TurretTankClass: omegaTurret / alphaTurret (default 2.0 / 5.0) and
- *   pitchFilter.
+ * - TurretTankClass: omegaTurret / alphaTurret (default 2.0 / 5.0), yawMin /
+ *   yawMax and pitchFilter (default 10.0: engine 0x490dd0, as the guide).
+ * - TurretCraftClass (gun towers) and ArtilleryClass: omegaTurret /
+ *   alphaTurret (2.0 / 5.0), yawMin / yawMax, pitchFilter (guide 5.0).
  * - WalkerClass: headYawRate (default 200; deg/s, as the ODFs' 100 reads),
  *   headYawFilter / headPitchFilter (default 10), min/maxHeadYaw and
  *   min/maxHeadPitch (degrees).
+ *
+ * Pitch limits are the unit's own (js/fx/turret-aim.js aimLimitsFrom):
+ * AssaultTank pitchMin / pitchMax, walker head limits, every other turret
+ * [-MinWeaponPitch, +MaxWeaponPitch].
  *
  * Yaw runs bang-bang under yawRate / yawAlpha and brakes in time to stop on
  * the bearing (calibrated: the engine's controller was not read). Pitch and
  * the walker's yaw close a first-order filter of that rate. Angles here are
  * degrees, as ShipController keeps them.
  */
+
+import { aimLimitsFrom } from '../fx/aim-limits.js';
 
 const DEG = 180 / Math.PI;
 
@@ -57,18 +65,22 @@ export function slewSpecFrom(data) {
       pitchMax: num(at, 'pitchMax', 0.5) * DEG,
     };
   }
-  const tt = data.TurretTankClass;
-  if (tt) {
+  for (const [name, pf] of [['TurretTankClass', 10.0], ['TurretCraftClass', 5.0], ['ArtilleryClass', 5.0]]) {
+    const tt = data[name];
+    if (!tt) continue;
+    const lim = aimLimitsFrom(data);
+    const yMin = num(tt, 'yawMin', -1e30);
+    const yMax = num(tt, 'yawMax', 1e30);
     return {
-      source: 'TurretTankClass',
+      source: name,
       yawRate: num(tt, 'omegaTurret', 2.0) * DEG,
       yawAlpha: num(tt, 'alphaTurret', 5.0) * DEG,
       yawFilter: 0,
-      pitchFilter: num(tt, 'pitchFilter', 5.0),
-      yawMin: null,
-      yawMax: null,
-      pitchMin: null,
-      pitchMax: null,
+      pitchFilter: num(tt, 'pitchFilter', pf),
+      yawMin: Math.abs(yMin) < 1e29 ? yMin * DEG : null,
+      yawMax: Math.abs(yMax) < 1e29 ? yMax * DEG : null,
+      pitchMin: lim ? lim.pitchMin : null,
+      pitchMax: lim ? lim.pitchMax : null,
     };
   }
   const wk = data.WalkerClass;

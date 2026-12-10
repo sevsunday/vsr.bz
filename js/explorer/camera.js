@@ -44,6 +44,9 @@ const PITCH_PER_PX = 0.09;          // deg of aim pitch per mouse pixel
 const STEER_FULL_PX_S = 900;        // mouse speed for full steer (calibrated)
 const PITCH_FULL_PX_S = 900;        // mouse speed for full pitch (calibrated)
 const MIN_READ_DT = 1 / 240;        // floor on the read interval
+// Fallback aim window (deg); the driven ship's own limits replace it
+// (setAimPitchLimits: turret / head limits, or the hull's reticle window
+// [-MinWeaponPitch, +MaxWeaponPitch], engine 0x43a567).
 const AIM_PITCH_MIN = -25;
 const AIM_PITCH_MAX = 45;
 const ORBIT_KEY_YAW_RATE = 1.6;     // rad/s while an arrow is held (renderer choice)
@@ -169,6 +172,8 @@ export function createCameraRig(camera, canvas, world) {
   let mouseDY = 0;
   let lastRead = 0;
   let aimPitch = 0;               // degrees
+  let aimMin = AIM_PITCH_MIN;
+  let aimMax = AIM_PITCH_MAX;
   let mask = 0;                   // pointer buttons last seen (chorded)
   let fireHeld = false;
   let specialHeld = false;
@@ -277,7 +282,7 @@ export function createCameraRig(camera, canvas, world) {
     const dy = e.movementY || 0;
     mouseDX += dx;
     mouseDY += dy;
-    aimPitch = clamp(aimPitch - dy * PITCH_PER_PX, AIM_PITCH_MIN, AIM_PITCH_MAX);
+    aimPitch = clamp(aimPitch - dy * PITCH_PER_PX, aimMin, aimMax);
   });
   // Middle-click autoscroll starts on mousedown; keep it off the canvas.
   canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
@@ -730,6 +735,16 @@ export function createCameraRig(camera, canvas, world) {
     get firstPerson() { return mode === 'cockpit' || mode === 'forward'; },
     get locked() { return locked; },
     get aimPitch() { return aimPitch; },
+    /** The driven ship's aim window ({ pitchMin, pitchMax } deg); null
+     * restores the fallback. */
+    setAimPitchLimits(lim) {
+      const lo = lim && Number.isFinite(lim.pitchMin) ? lim.pitchMin : AIM_PITCH_MIN;
+      const hi = lim && Number.isFinite(lim.pitchMax) ? lim.pitchMax : AIM_PITCH_MAX;
+      if (lo === aimMin && hi === aimMax) return;
+      aimMin = lo;
+      aimMax = hi;
+      aimPitch = clamp(aimPitch, aimMin, aimMax);
+    },
     get cockpitOn() { return cockpitOn; },
     get cockpitAvailable() { return cockpitAvailable; },
     get satellite() { return sat ? { focus: sat.focus.clone(), spec: sat.spec, pitch: sat.pitch, yaw: sat.yaw, dist: sat.dist, zoom: sat.zoom } : null; },

@@ -12,13 +12,15 @@
 import * as THREE from 'three';
 import { slewStep } from './turret.js';
 import {
+  aimLimitsFromParts, aimWindows, bindAimJoints, resetJoints, captureBase, applyAim,
+  solveYaw, solvePitch,
+} from '../fx/turret-aim.js';
+import {
   ensureOdfs, cloneModelBody, templateClips,
 } from '../../_map-analysis/render/js/replay-ship-models.js?v=pools4';
 
 const MODELS = new URL('../../data/models/', import.meta.url);
 const DEG = Math.PI / 180;
-const AXIS_Y = new THREE.Vector3(0, 1, 0);
-const AXIS_X = new THREE.Vector3(1, 0, 0);
 const LOCAL_Z = new THREE.Vector3(0, 0, 1);
 
 const RECOIL_DUR_SEC = 0.38;
@@ -29,8 +31,6 @@ const RECOIL_KICK_MAX = 0.6;
 const RECOIL_AXIS_SIGN = -1;
 const TREAD_SCROLL_RATE = 0.9;
 const DRIVE_ARC_SIGN = 1;
-const ART_PITCH_MIN = -25;
-const ART_PITCH_MAX = 45;
 
 const TEAM_DECL = 'uniform vec3 uTeamColor;\nuniform sampler2D uTeamMask;\nuniform float uTeamMix;\n';
 const TEAM_INJECT = `#include <map_fragment>
@@ -82,8 +82,11 @@ export class ShipController {
     this._pitchNodes = [];
     this._recoil = [];
     this._head = null;
-    this._yawLim = { min: -180, max: 180, wrap: true };
-    this._pitchLim = { min: ART_PITCH_MIN, max: ART_PITCH_MAX };
+    this._joints = { yawNodes: [], pitchNodes: [], head: null, all: [] };
+    const win = aimWindows(null);
+    this._yawLim = win.yaw;
+    this._pitchLim = win.pitch;
+    this.aimLimits = null;
     this.turretYaw = 0;
     this.turretPitch = 0;
     this._recoilT = 0;
@@ -112,7 +115,7 @@ export class ShipController {
     });
     const box = new THREE.Box3().setFromObject(body);
     this.radius = Math.max(1.5, box.getSize(new THREE.Vector3()).length() * 0.5);
-    this._bindArticulation(entry.parts || {});
+    this._bindArticulation(entry.parts || {}, odf);
     this._bindMixer(odf);
     this._rewireTeamColor();
     await this._applyExtraMaps(entry);
@@ -139,6 +142,8 @@ export class ShipController {
     this._teamMats = [];
     this._yawNodes = [];
     this._pitchNodes = [];
+    this._head = null;
+    this._joints = { yawNodes: [], pitchNodes: [], head: null, all: [] };
     this._recoil = [];
     this._treadMats = [];
   }
@@ -158,32 +163,22 @@ export class ShipController {
     return null;
   }
 
-  _bindArticulation(hints) {
+  _bindArticulation(hints, odf) {
     const addRecoil = (node) => {
       const axis = LOCAL_Z.clone().applyQuaternion(node.quaternion).normalize();
       this._recoil.push({ node, rest: node.position.clone(), axis });
     };
-    for (const nm of hints.turretNodes || []) {
-      const n = this._find(nm);
-      if (n) { n.userData._restQuat = n.quaternion.clone(); this._yawNodes.push(n); }
-    }
-    for (const nm of hints.pitchNodes || []) {
-      const n = this._find(nm);
-      if (n) { n.userData._restQuat = n.quaternion.clone(); this._pitchNodes.push(n); }
-    }
+    // Aim joints and their axes from the models index (js/fx/turret-aim.js).
+    const joints = bindAimJoints(hints, (nm) => this._find(nm));
+    this._joints = joints;
+    this._yawNodes = joints.yawNodes;
+    this._pitchNodes = joints.pitchNodes;
+    this._head = joints.head;
     for (const nm of hints.recoilNodes || []) {
       const n = this._find(nm);
       if (n) addRecoil(n);
     }
-    if (hints.head && hints.head.node) {
-      const n = this._find(hints.head.node);
-      if (n) {
-        n.userData._restQuat = n.quaternion.clone();
-        this._head = n;
-        this._yawLim = { min: hints.head.yawMin, max: hints.head.yawMax, wrap: false };
-        this._pitchLim = { min: hints.head.pitchMin, max: hints.head.pitchMax };
-      }
-    }
+    this.setAimLimits(aimLimitsFromParts(hints, odf));
     const mats = [];
     if (this.body) {
       this.body.traverse((o) => {
@@ -372,6 +367,15 @@ export class ShipController {
     return target.copy(ahead.sub(origin).normalize());
   }
 
+  /** Aim limits in degrees ({ pitchMin, pitchMax, yawMin, yawMax }, null yaw
+   * = free): the unit's own ODF (js/fx/turret-aim.js aimLimitsFrom). */
+  setAimLimits(limits) {
+    const win = aimWindows(limits);
+    this.aimLimits = limits || null;
+    this._yawLim = win.yaw;
+    this._pitchLim = win.pitch;
+  }
+
   /** True when the hardpoints ride an articulated turret or head, so they
    * point where the ship aims; false for hull-fixed guns. */
   aimsHardpoints() {
@@ -389,62 +393,38 @@ export class ShipController {
     const prevYaw = this.turretYaw;
     const prevPitch = this.turretPitch;
     if (yawNode) {
-      const parent = yawNode.parent;
-      const rest = yawNode.userData._restQuat || yawNode.quaternion;
-      const pivotW = yawNode.getWorldPosition(new THREE.Vector3());
-      const yawAxis = AXIS_Y.clone().applyQuaternion(rest).normalize();
-      const fwd0 = new THREE.Vector3(0, 0, -1).applyQuaternion(rest).normalize();
-      const tgt = parent ? parent.worldToLocal(point.clone()) : point.clone();
-      const piv = parent ? parent.worldToLocal(pivotW.clone()) : pivotW.clone();
-      const dir = tgt.sub(piv);
-      dir.addScaledVector(yawAxis, -dir.dot(yawAxis));
-      fwd0.addScaledVector(yawAxis, -fwd0.dot(yawAxis));
-      if (dir.lengthSq() > 1e-8 && fwd0.lengthSq() > 1e-8) {
-        dir.normalize();
-        fwd0.normalize();
-        const s = new THREE.Vector3().crossVectors(fwd0, dir).dot(yawAxis);
-        const c = fwd0.dot(dir);
-        let deg = Math.atan2(s, c) / DEG;
+      let deg = solveYaw(yawNode, point);
+      if (deg != null) {
         if (!this._yawLim.wrap) deg = clamp(deg, this._yawLim.min, this._yawLim.max);
         this.turretYaw = deg;
       }
     }
     if (this._pitchNodes.length || this._head) {
       const pitchNode = this._pitchNodes[0] || this._head || yawNode;
-      const pivotW = pitchNode.getWorldPosition(new THREE.Vector3());
-      const d = point.clone().sub(pivotW);
-      const horiz = Math.hypot(d.x, d.z);
-      this.turretPitch = clamp(Math.atan2(d.y, Math.max(1e-3, horiz)) / DEG, this._pitchLim.min, this._pitchLim.max);
+      this.turretPitch = clamp(solvePitch(pitchNode, point), this._pitchLim.min, this._pitchLim.max);
     }
     if (spec && dt > 0) {
       const st = { yaw: prevYaw, pitch: prevPitch, omega: this._turretOmega || 0 };
       slewStep(st, this.turretYaw, this.turretPitch, spec, dt, !!this._yawLim.wrap && spec.yawMin == null);
       this.turretYaw = st.yaw;
-      this.turretPitch = st.pitch;
+      this.turretPitch = clamp(st.pitch, this._pitchLim.min, this._pitchLim.max);
       this._turretOmega = st.omega;
     }
     this._applyTurret();
     return true;
   }
 
+  /** True when a world point lies inside the pitch window. */
+  pitchReaches(point) {
+    const node = this._pitchNodes[0] || this._head;
+    if (!node) return true;
+    const p = solvePitch(node, point);
+    return p >= this._pitchLim.min - 0.5 && p <= this._pitchLim.max + 0.5;
+  }
+
+  /* base x Ry / base x Rx on this frame's pose (js/fx/turret-aim.js). */
   _applyTurret() {
-    if (this._yawNodes.length) {
-      const q = new THREE.Quaternion().setFromAxisAngle(AXIS_Y, this.turretYaw * DEG);
-      for (const n of this._yawNodes) {
-        if (n.userData._restQuat) n.quaternion.copy(n.userData._restQuat).multiply(q);
-      }
-    }
-    if (this._pitchNodes.length) {
-      const q = new THREE.Quaternion().setFromAxisAngle(AXIS_X, this.turretPitch * DEG);
-      for (const n of this._pitchNodes) {
-        if (n.userData._restQuat) n.quaternion.copy(n.userData._restQuat).multiply(q);
-      }
-    }
-    if (this._head && this._head.userData._restQuat) {
-      const qy = new THREE.Quaternion().setFromAxisAngle(AXIS_Y, this.turretYaw * DEG);
-      const qx = new THREE.Quaternion().setFromAxisAngle(AXIS_X, this.turretPitch * DEG);
-      this._head.quaternion.copy(this._head.userData._restQuat).multiply(qy).multiply(qx);
-    }
+    applyAim(this._joints, this.turretYaw, this.turretPitch);
   }
 
   fireRecoil() {
@@ -511,7 +491,17 @@ export class ShipController {
 
   /** Per frame. `motion` is { throttle, lat } in -1..1 from the physics body. */
   update(dt, motion) {
-    if (this._mixer) this._mixer.update(dt);
+    if (this._mixer) {
+      // Aim joints back to bind, the clips pose them, that pose is the aim
+      // base (the deployed Turret's level head, not its folded bind pose).
+      const joints = this._joints;
+      if (joints.all.length) resetJoints(joints);
+      this._mixer.update(dt);
+      if (joints.all.length) {
+        captureBase(joints);
+        this._applyTurret();
+      }
+    }
     const throttle = motion ? motion.throttle || 0 : 0;
     const lat = motion ? motion.lat || 0 : 0;
     this._throttle = throttle;

@@ -27,6 +27,7 @@ import { createLooseScrap } from './loose-scrap.js';
 import { createScrapGauge } from './scrap-gauge.js';
 import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
+import { aimLimitsFrom } from '../fx/aim-limits.js';
 
 const SITE_MAP = 'vsreuronig';
 const SITE_SHIP = 'ivscout_vsr';
@@ -1108,6 +1109,10 @@ async function boot() {
       // the turret looks; the fire line is where the active group's
       // muzzles actually point, and the reticle is drawn where it lands.
       const live = units.living();
+      // The aim window is the driven unit's own (turret / head limits, or
+      // its reticle's [-MinWeaponPitch, +MaxWeaponPitch]).
+      if (current.aimWindow === undefined) current.aimWindow = aimLimitsFrom(current.data);
+      rig.setAimPitchLimits(current.aimWindow);
       const viewPoint = rig.aimPoint(current.ship, live);
       // The turret / head slews toward the view point at the ODF's rates,
       // so the reticle (drawn on the fire line) trails a fast mouse turn.
