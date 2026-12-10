@@ -212,7 +212,10 @@ export function createCameraRig(camera, canvas, world) {
   window.addEventListener('keydown', (e) => {
     if (typing()) return;
     const fKey = /^F\d+$/.test(e.code);
-    if (PREVENT.has(e.code) || (fKey && e.shiftKey) || (e.ctrlKey && e.code === 'KeyB')) e.preventDefault();
+    // F1-F10 (groups, Ctrl moves, Shift views) never reach the browser's
+    // help / reload / caret-browsing keys.
+    const groupKey = /^F([1-9]|10)$/.test(e.code);
+    if (PREVENT.has(e.code) || (fKey && e.shiftKey) || groupKey || (e.ctrlKey && e.code === 'KeyB')) e.preventDefault();
     if (!e.repeat) {
       const combo = (e.ctrlKey ? 'Ctrl+' : '') + (e.shiftKey && (fKey || e.ctrlKey) ? 'Shift+' : '') + e.code;
       pressed.add(combo);

@@ -361,6 +361,9 @@
   flex-direction: column;
   gap: 0.35rem;
   min-width: 15rem;
+  max-width: min(26rem, calc(100% - 1.8rem));
+  max-height: calc(100% - 4rem);
+  overflow-y: auto;
   padding: 0.6rem 0.75rem;
   pointer-events: auto;
   font-size: 0.8rem;
@@ -441,7 +444,8 @@
 .vt-xp-hud.is-hidden .vt-xp-weapons,
 .vt-xp-hud.is-hidden .vt-xp-reticle,
 .vt-xp-hud.is-hidden .vt-xp-target,
-.vt-xp-hud.is-hidden .vt-xp-hint,
+.vt-xp-hud.is-hidden .vt-xp-groupbar,
+.vt-xp-hud.is-satellite .vt-xp-groupbar,
 .vt-xp-hud.is-hidden .vt-xp-hpbars,
 .vt-xp-hud.is-hidden .vt-xp-statusicon,
 .vt-xp-hud.is-satellite .vt-xp-statusicon,
@@ -475,22 +479,17 @@
 }
 
 .vt-xp-hint {
-  position: absolute;
-  left: 50%;
-  top: 0.75rem;
-  transform: translateX(-50%);
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2rem 0.75rem;
-  margin: 0;
-  max-width: min(60rem, 92%);
-  padding: 0.25rem 1.6rem 0.25rem 0.5rem;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.2rem 0 0;
+  padding-top: 0.45rem;
   font-size: 0.66rem;
   color: var(--kb-text-muted);
-  background: color-mix(in srgb, var(--kb-bg-card) 70%, transparent);
-  pointer-events: auto;
+  border-top: 1px solid var(--kb-border-subtle);
 }
+
+.vt-xp-hint[hidden] { display: none; }
 
 .vt-xp-hint-group {
   display: flex;
@@ -526,17 +525,6 @@
   background: color-mix(in srgb, var(--kb-bg-card) 85%, var(--kb-text-muted));
   border-radius: 0.2rem;
   box-shadow: none;
-}
-
-.vt-xp-hint-close {
-  position: absolute;
-  right: 0.25rem;
-  top: 0;
-  padding: 0 0.3rem;
-  line-height: 1.4;
-  color: var(--kb-text-muted);
-  background: none;
-  border: 0;
 }
 
 /* ---- drawers ------------------------------------------------------------ */
@@ -718,7 +706,7 @@
 
 @media (max-width: 900px) {
   .vt-xp-hud { --vt-xp-scale: 1; }
-  .vt-xp-hint { display: none; }
+  .vt-xp-hud .vt-xp-groupbar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1156,3 +1144,166 @@
   outline: 2px solid var(--kb-primary);
   outline-offset: 2px;
 }
+
+/* ---- top bar: BasePanel + GroupPanel (js/explorer/group-bar.js) -----------
+ * bzgame_base.cfg / bzgame_group.cfg pixel sizes, in units of --gb (one
+ * reference px times the HUD scale). The strip is the cfg's Pos(5, 5) to
+ * 640 - 5 width, centred (renderer choice). */
+.vt-xp-groupbar {
+  --gb: calc(1px * var(--vt-xp-scale, 1));
+  position: absolute;
+  top: calc(5 * var(--gb));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: calc(5 * var(--gb));
+  height: calc(54 * var(--gb));
+  pointer-events: none;
+  z-index: 2;
+}
+.vt-xp-groupbar[hidden] { display: none; }
+
+.vt-xp-basepanel {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(9 * var(--gb));
+  width: calc(232 * var(--gb));
+}
+
+.vt-xp-grouppanel {
+  display: flex;
+  gap: calc(2 * var(--gb));
+  width: calc(398 * var(--gb));
+}
+
+.vt-xp-power {
+  position: relative;
+  width: calc(38 * var(--gb));
+  height: calc(50 * var(--gb));
+  background: var(--vt-xp-gb-back, rgba(0, 0, 0, 0.63));
+}
+.vt-xp-power .vt-xp-gb-icon {
+  position: absolute;
+  left: calc(3 * var(--gb));
+  top: 0;
+}
+.vt-xp-power-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(32 * var(--gb));
+  font: 600 calc(9 * var(--gb)) / 1.1 var(--vt-font-mono, ui-monospace, monospace);
+  text-align: center;
+  color: var(--vt-xp-hull-ok, #0f0);
+}
+.vt-xp-power.is-short .vt-xp-power-text { color: var(--vt-xp-hull-bad, #f00); }
+
+.vt-xp-gb-btn {
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(38 * var(--gb));
+  height: calc(54 * var(--gb));
+  padding: 0;
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.vt-xp-gb-btn.is-inert { cursor: default; }
+
+.vt-xp-gb-label {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(13 * var(--gb));
+  font: 600 calc(10 * var(--gb)) / calc(13 * var(--gb)) var(--vt-font-mono, ui-monospace, monospace);
+  text-align: center;
+  color: #fff;
+  background: var(--vt-xp-gb-label, rgba(0, 127, 255, 0.5));
+}
+
+.vt-xp-gb-back {
+  position: absolute;
+  left: 0;
+  top: calc(13 * var(--gb));
+  width: calc(38 * var(--gb));
+  height: calc(41 * var(--gb));
+  background: var(--vt-xp-gb-back, rgba(0, 0, 0, 0.63));
+}
+
+.vt-xp-gb-btn.is-selected .vt-xp-gb-label { background: var(--vt-xp-gb-label-on, rgba(255, 0, 127, 0.5)); }
+.vt-xp-gb-btn.is-selected .vt-xp-gb-back { background: var(--vt-xp-gb-back-on, rgba(127, 0, 63, 0.5)); }
+.vt-xp-gb-btn.is-empty .vt-xp-gb-back { opacity: 0.55; }
+.vt-xp-gb-btn:not(.is-inert):hover .vt-xp-gb-label { filter: brightness(1.3); }
+
+.vt-xp-gb-icon {
+  display: block;
+  width: calc(32 * var(--gb));
+  height: calc(32 * var(--gb));
+  object-fit: contain;
+}
+.vt-xp-gb-back .vt-xp-gb-icon {
+  position: absolute;
+  left: calc(3 * var(--gb));
+  top: 0;
+}
+.vt-xp-gb-icon[hidden] { display: none; }
+
+.vt-xp-gb-text {
+  position: absolute;
+  left: calc(3 * var(--gb));
+  top: 0;
+  width: calc(32 * var(--gb));
+  height: calc(32 * var(--gb));
+  font: 600 calc(8 * var(--gb)) / calc(32 * var(--gb)) var(--vt-font-mono, ui-monospace, monospace);
+  text-align: center;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* Base slot hull light: BasePanelLight 32 x 5 at (4, 32), HULLGAUGE. */
+.vt-xp-gb-hull {
+  position: absolute;
+  left: calc(4 * var(--gb));
+  top: calc(32 * var(--gb));
+  width: calc(32 * var(--gb));
+  height: calc(5 * var(--gb));
+  background: rgba(0, 0, 0, 0.5);
+}
+.vt-xp-gb-hull[hidden] { display: none; }
+.vt-xp-gb-hull-fill { display: block; height: 100%; }
+
+/* Group health lights: ten 2 x 5, starting at the icon's left + 1, 1 px
+ * under it; Light6 and Light8 sit one px further right. */
+.vt-xp-gb-lights {
+  position: absolute;
+  left: calc(4 * var(--gb));
+  top: calc(33 * var(--gb));
+  display: flex;
+  height: calc(5 * var(--gb));
+}
+.vt-xp-gb-light {
+  width: calc(2 * var(--gb));
+  height: 100%;
+}
+.vt-xp-gb-light:nth-child(6),
+.vt-xp-gb-light:nth-child(8) { margin-left: calc(1 * var(--gb)); }
+
+.vt-xp-gb-light.is-ok,
+.vt-xp-gb-hull-fill.is-ok { background: var(--vt-xp-hull-ok, #0f0); }
+.vt-xp-gb-light.is-warn,
+.vt-xp-gb-hull-fill.is-warn { background: var(--vt-xp-hull-warn, #ff0); }
+.vt-xp-gb-light.is-bad,
+.vt-xp-gb-hull-fill.is-bad { background: var(--vt-xp-hull-bad, #f00); }
+
+/* Build fill (GroupPanelButtonFill SQUAREGAUGE over the icon): the part
+ * still to build is shaded from the top. */
+.vt-xp-gb-fill {
+  position: absolute;
+  left: calc(3 * var(--gb));
+  top: 0;
+  width: calc(32 * var(--gb));
+  background: rgba(0, 0, 0, 0.6);
+  border-bottom: 1px solid var(--vt-xp-gb-label, rgba(0, 127, 255, 0.5));
+}
+.vt-xp-gb-fill[hidden] { display: none; }

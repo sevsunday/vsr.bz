@@ -8,7 +8,10 @@ Standalone. Not invoked by process_stats.py. Writes:
   (GameObjectClass unitStatus, else wire_<baseName>, baseName defaulting to
   the ODF name; a MorphTank's deployed image appends 2; guide 1159-1168,
   5034), as found in the game's search order, plus wire_blank; and
-  icon_<stem>.png for a small set
+  icon_<name>.png for every VSR vehicle and pilot's group-panel icon
+  (GameObjectClass unitIcon, else icon_<baseName>; guide 1164-1166) plus
+  the base-panel icons (bzgame_base.cfg icon_base, icon_base_nav and the
+  recycler / factory / armory slot icons)
 - data/ui/explorer/palette.json from bzgame_init_color.cfg
 - data/ui/explorer/index.json
 - data/audio/<stem>.wav for every ship sound a VSR vehicle names, plus the
@@ -66,7 +69,8 @@ DEFAULT_SOUNDS = ("collide03",)  # CraftClass CollideTerrainSound
 COLOR_RE = re.compile(
     r"(Foreground|Background|Gradient)\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)"
 )
-ICON_STEMS = ("ivtank", "ivscout", "ibrecy", "ibgtow", "ivscav")
+ICON_BUCKETS = ("Vehicle", "Pilot")
+BASE_ICONS = ("icon_base", "icon_base_nav", "icon_base_recy", "icon_base_fact", "icon_base_armo")
 WIRE_BUCKETS = ("Vehicle", "Building", "Pilot", "Powerup")
 # Satellite view on / off (guide CommBunkerClass DoBettyOn / DoBettyOff).
 EVENT_SOUND_KEYS = ("EVENT_SOUND_10", "EVENT_SOUND_15")
@@ -171,6 +175,23 @@ def event_sound_stems(bz2r: Path) -> list[str]:
     return sorted(stems)
 
 
+def icon_names() -> list[str]:
+    """The group-panel icon every VSR vehicle and pilot asks for: unitIcon,
+    else icon_<baseName>, baseName defaulting to the ODF name (guide
+    1164-1166), plus the base-panel icons."""
+    db = json.loads(ODF_PATH.read_text(encoding="utf-8"))
+    names: set[str] = set(BASE_ICONS)
+    for bucket in ICON_BUCKETS:
+        for odf, entry in (db.get(bucket) or {}).items():
+            if "vsr" not in odf.lower():
+                continue
+            go = entry.get("GameObjectClass") or {}
+            icon = str(go.get("unitIcon") or "").strip().strip('"').lower()
+            base = str(go.get("baseName") or odf[:-4]).strip().strip('"').lower()
+            names.add(Path(icon).stem if icon else f"icon_{base}")
+    return sorted(names)
+
+
 def vendor_sounds(bz2r: Path, workshop: Path) -> tuple[int, int, list[str], dict[str, int]]:
     """Copy missing ship wavs into data/audio.
 
@@ -261,9 +282,15 @@ def main() -> None:
         src = art.get(name)
         if src and save_image(src, OUT / f"{name}.png"):
             wires.append({"stem": name, "file": f"{name}.png"})
-    for stem in ICON_STEMS:
-        if save_dds(hud / "icons" / f"icon_{stem}.dds", OUT / f"icon_{stem}.png"):
-            icons.append({"stem": stem, "file": f"icon_{stem}.png"})
+    icon_missing = []
+    for name in icon_names():
+        src = art.get(name)
+        if src and src.suffix.lower() in (".dds", ".tga", ".png") and save_image(src, OUT / f"{name}.png"):
+            icons.append({"stem": name, "file": f"{name}.png"})
+        else:
+            icon_missing.append(name)
+    if icon_missing:
+        print(f"icons not found: {len(icon_missing)} ({', '.join(icon_missing[:20])})")
     colors = palette(bz2r / "bz2r_res" / "config" / "game" / "bzgame_init_color.cfg")
     (OUT / "palette.json").write_text(json.dumps(colors, indent=2) + "\n", encoding="utf-8")
     index = {

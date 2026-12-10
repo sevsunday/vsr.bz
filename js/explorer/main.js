@@ -25,6 +25,8 @@ import { createRadar } from './radar.js';
 import { createOrderMarks } from './order-marks.js';
 import { createLooseScrap } from './loose-scrap.js';
 import { createScrapGauge } from './scrap-gauge.js';
+import { createGroups } from './groups.js';
+import { createGroupBar } from './group-bar.js';
 import { profileFrom, bodyVelocity } from './physics.js';
 import { createLoadout, createLoadoutBay, lockBadgeOf } from './loadout.js';
 import { aimLimitsFrom } from '../fx/aim-limits.js';
@@ -296,7 +298,10 @@ async function boot() {
   // Order markers: a line and target mark for what a command click would
   // order, flashed when it goes out (order-marks.js).
   const orderMarks = createOrderMarks(world);
+  // F1-F10 unit groups of the player's team (groups.js).
+  const groups = createGroups({ team: () => { const me = units.player(); return me ? me.team : team; } });
   const commands = createCommands({
+    groups,
     onOrder: (r) => orderMarks.flash(r),
     buildFx,
     looseScrap,
@@ -325,6 +330,15 @@ async function boot() {
     },
   });
   const scrapGauge = createScrapGauge(hud.el);
+  // The game's top bar: base panel and F1-F10 group buttons (group-bar.js).
+  const iconFiles = new Map(((hudArt && hudArt.icons) || []).map((i) => [String(i.stem).toLowerCase(), i.file]));
+  const groupBar = createGroupBar(hud.el, {
+    iconUrl: (name) => {
+      const f = iconFiles.get(String(name || '').toLowerCase());
+      return f ? dataUrl('ui/explorer/' + f) : '';
+    },
+    onToggle: (n) => commands.toggleGroup(n),
+  });
   // Cockpit and map radars, R toggles (radar_mode, bzinput_common.cfg).
   const radar = createRadar(hud.el, world);
   economy.onStartBase(async () => {
@@ -946,6 +960,7 @@ async function boot() {
     radar,
     orderMarks,
     commands,
+    groups,
     buildFx,
     looseScrap,
     units, world, combat, rig, palette, economy, effects, hud, hpbars, shipLights, setVolume, getVolume: () => volume,
@@ -1274,6 +1289,18 @@ async function boot() {
       // Horizontal FOV of the view camera for the radar's view cone.
       hfov: 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(world.camera.fov) / 2) * world.camera.aspect),
     });
+    groups.sync(units.living(), current);
+    if (current) {
+      const gTeam = current.team;
+      groupBar.update({
+        groups,
+        living: units.living(),
+        team: gTeam,
+        census: economy.census(gTeam),
+        orders: economy.orders(gTeam),
+        iconFor: (odf) => { const e = odfEntry(db, odf); return e ? e.data : null; },
+      });
+    } else groupBar.update(null);
     if (current) {
       const info = economy.census(current.team);
       scrapGauge.update(info.max > 0 ? {

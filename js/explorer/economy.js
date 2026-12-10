@@ -15,6 +15,40 @@ const LANES = {
   constructionrig: 'constructor',
 };
 
+// Class defaults for GameObjectClass powerCost when the ODF sets none
+// (guide 1646 base 0): PoweredBuilding and every class under it draw 1
+// (guide 5401-5411), the Recycler 0 (5589), PowerPlant gives 3 and a
+// power lung 1 (5480-5489), TurretCraft (gun towers) draws 1 (6751).
+const POWER_DEFAULTS = {
+  powerplant: -3,
+  powerlung: -1,
+  recycler: 0,
+  turret: 1,
+  powered: 1,
+  armory: 1,
+  barracks: 1,
+  bomberbay: 1,
+  commbunker: 1,
+  commtower: 1,
+  factory: 1,
+  jammer: 1,
+  sensor: 1,
+  motionsensor: 1,
+  shieldtower: 1,
+  supplydepot: 1,
+  techcenter: 1,
+  teleportal: 1,
+};
+
+/** Power an object draws (negative: supplies): its powerCost, else its
+ * class default. */
+export function powerCostOf(data) {
+  const go = (data && data.GameObjectClass) || {};
+  const own = numOf(go, 'powerCost', NaN);
+  if (Number.isFinite(own)) return own;
+  return POWER_DEFAULTS[chainTerminal({ data })] || 0;
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -107,7 +141,7 @@ export function createEconomy(root, catalog, units) {
     let supply = 0;
     let demand = 0;
     live.forEach((u) => {
-      const cost = numOf(u.data.GameObjectClass, 'powerCost', 0);
+      const cost = powerCostOf(u.data);
       if (cost < 0) supply += -cost;
       else demand += cost;
     });
@@ -191,7 +225,7 @@ export function createEconomy(root, catalog, units) {
       btn.type = 'button';
       btn.append(el('span', 'vt-xp-card-name', unitNameOf(found)));
       btn.append(el('span', 'vt-xp-card-meta', missing || `${cost} scrap · ${time}s`));
-      btn.disabled = !!busy || !!missing || bank.scrap < cost || !info.powered && numOf(go, 'powerCost', 0) > 0;
+      btn.disabled = !!busy || !!missing || bank.scrap < cost || !info.powered && powerCostOf(found.data) > 0;
       btn.addEventListener('click', () => queue(team, prod, found, cost, time));
       list.append(btn);
     });
@@ -242,7 +276,7 @@ export function createEconomy(root, catalog, units) {
       // stops building while its team is short ("Unable to build something,
       // such as No Power", FactoryClass selectUser2Msg).
       bank.orders.forEach((order) => {
-        const draws = numOf(order.producer.data.GameObjectClass || {}, 'powerCost', 0) > 0;
+        const draws = powerCostOf(order.producer.data) > 0;
         order.paused = draws && !info.powered;
         if (!order.paused) order.elapsed += dt;
       });
@@ -297,6 +331,8 @@ export function createEconomy(root, catalog, units) {
       queue(unit.team, { u: unit, lane }, item.found, item.cost, item.time);
       return '';
     },
+    /** The team's queued build orders (read-only; the group bar's fill). */
+    orders(team) { return teams[team] ? teams[team].orders : []; },
     orderOf(unit) {
       const bank = teams[unit.team];
       return bank ? bank.orders.find((o) => o.producer === unit) || null : null;

@@ -16,8 +16,8 @@
 import { dataUrl } from './catalog.js';
 import { paintLockRings } from '../fx/lock-rings.js';
 
-const HULL_WARN = 0.5;        // HULLGAUGE state 1 (yellow) below this ratio
-const HULL_BAD = 0.25;        // state 2 (red) below this ratio
+export const HULL_WARN = 0.5;        // HULLGAUGE state 1 (yellow) below this ratio
+export const HULL_BAD = 0.25;        // state 2 (red) below this ratio
 export const RADAR_DEFAULT_RANGE = 300;   // CraftClass.rangeScan when the ODF has none
 const HP_ICONS = { GUN: 'gun', CANN: 'cannon', MORT: 'mortar', ROCK: 'rocket', SPEC: 'special', SHIE: 'shield', HAND: 'hand', PACK: 'pack' };
 const SLOT_WORDS = { GUN: 'Gun', CANN: 'Cannon', MORT: 'Mortar', ROCK: 'Rocket', SPEC: 'Special', SHIE: 'Shield', HAND: 'Hand', PACK: 'Pack' };
@@ -51,12 +51,13 @@ export function statusWireOf(odf, data, deployed) {
 }
 
 // The game's own bindings (bzinput_common.cfg, bzgame_keys.cfg); Q, B, V
-// and [ ] are explorer-only keys the game leaves free. Third field: shown
-// only in that context.
+// and [ ] are explorer-only keys the game leaves free. Third field: the
+// context the key applies in.
 const HINT_GROUPS = [
   ['Drive', [['Mouse', 'steer / pitch'], ['W S', 'throttle'], ['A D', 'strafe'], ['E', 'jump'], ['C', 'deploy', 'deploy']]],
   ['Fire', [['LMB', 'fire'], ['RMB Wheel', 'next weapon'], ['MMB', 'special']]],
-  ['Command', [['`', 'menu'], ['1-0', 'pick'], ['Tab', 'back', 'menu'], ['Space', 'act', 'menu'], ['Esc', 'close', 'menu']]],
+  ['Command', [['`', 'menu'], ['1-0', 'pick'], ['Tab', 'back', 'menu'], ['Space', 'act', 'menu'], ['Esc', 'close', 'menu'],
+    ['F1-F10', 'group'], ['Ctrl+F1-F10', 'move to group']]],
   ['View', [['Shift+F1', 'cockpit'], ['Shift+F2', 'forward'], ['Shift+F3', 'chase'], ['Shift+F12', 'free'],
     ['Shift+F4', 'cockpit model'], ['Shift+F10', 'satellite'], ['- =', 'zoom'], ['Arrows', 'orbit'], ['T', 'target'], ['R', 'radar']]],
   ['Tools', [['Ctrl+B', 'eject'], ['V', 'enter'], ['P', 'loadout'], ['Q', 'add'], ['G', 'again'], ['B', 'build'],
@@ -113,6 +114,14 @@ export function applyGamePalette(target) {
     set('--vt-xp-hud-text', rgba(textG.foreground_0, 1));
     set('--vt-xp-panel', rgba(textG.background_0, 0.5));
     set('--vt-xp-radar', rgba(ammoG.foreground_0, 0.55));
+    // Group / base panel buttons (bzgame_group.cfg ColorGroup GROUPBACK on
+    // the back, DEFAULT on the label; state 1 is the toggled button).
+    const backG = pal.GROUPBACK || {};
+    const defG = pal.DEFAULT || {};
+    set('--vt-xp-gb-back', rgba(backG.background_12));
+    set('--vt-xp-gb-back-on', rgba(backG.background_1));
+    set('--vt-xp-gb-label', rgba(defG.background_0));
+    set('--vt-xp-gb-label-on', rgba(defG.background_1));
   }).catch(() => {});
 }
 
@@ -195,10 +204,11 @@ export function createHud(root, reticles, hudArt) {
   // into the same rect of the canvas.
   const targetView = el('div', 'vt-xp-targetview');
   targetView.hidden = true;
-  // One small badge per binding, grouped (HINT_GROUPS).
+  // The key list (HINT_GROUPS): one small badge per binding, grouped. It
+  // lives in the settings panel behind "Show controls" (vt.xp.controls,
+  // default off) so the top centre stays free for the group bar.
   const hint = el('div', 'vt-xp-hint');
   hint.setAttribute('aria-label', 'Controls');
-  const ctxKeys = new Map();      // context -> badge elements shown only then
   let deployLabel = null;
   for (const [group, binds] of HINT_GROUPS) {
     const row = el('div', 'vt-xp-hint-group');
@@ -208,22 +218,12 @@ export function createHud(root, reticles, hudArt) {
       keys.split(' ').forEach((k) => badge.append(el('kbd', '', k)));
       const text = el('span', 'vt-xp-key-label', label);
       badge.append(text);
-      if (when) {
-        badge.hidden = true;
-        if (!ctxKeys.has(when)) ctxKeys.set(when, []);
-        ctxKeys.get(when).push(badge);
-        if (when === 'deploy') deployLabel = text;
-      }
+      if (when === 'deploy') deployLabel = text;
       row.append(badge);
     }
     hint.append(row);
   }
-  const hintClose = el('button', 'vt-xp-hint-close', '\u00d7');
-  hintClose.type = 'button';
-  hintClose.setAttribute('aria-label', 'Dismiss');
-  hintClose.addEventListener('click', () => { hint.hidden = true; });
-  hint.append(hintClose);
-  hud.append(locks, tagMark, reticle, lockHint, targetView, target, chip, dead, toastEl, hint);
+  hud.append(locks, tagMark, reticle, lockHint, targetView, target, chip, dead, toastEl);
 
   // ---- settings (gear, top right) -------------------------------------------
   const settingsBtn = el('button', 'vt-xp-settings-btn');
@@ -254,7 +254,20 @@ export function createHud(root, reticles, hudArt) {
   tvBox.type = 'checkbox';
   tvBox.className = 'form-check-input';
   tvRow.append(tvBox, el('span', '', 'Target view'));
-  settings.append(cockpitRow, cockpitNote, hpRow, tvRow);
+  // Show controls (vt.xp.controls): the key list inside this panel.
+  const keysRow = el('label', 'vt-xp-setting');
+  const keysBox = document.createElement('input');
+  keysBox.type = 'checkbox';
+  keysBox.className = 'form-check-input';
+  keysRow.append(keysBox, el('span', '', 'Show controls'));
+  const readPref = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  keysBox.checked = readPref('vt.xp.controls') === '1';
+  hint.hidden = !keysBox.checked;
+  keysBox.addEventListener('change', () => {
+    hint.hidden = !keysBox.checked;
+    try { localStorage.setItem('vt.xp.controls', keysBox.checked ? '1' : '0'); } catch (e) { /* private mode */ }
+  });
+  settings.append(cockpitRow, cockpitNote, hpRow, tvRow, keysRow, hint);
   let onHpBars = null;
   hpBox.addEventListener('change', () => { if (onHpBars) onHpBars(hpBox.checked); });
   let onTargetView = null;
@@ -478,14 +491,15 @@ export function createHud(root, reticles, hudArt) {
       chip.textContent = 'Click to take control \u00b7 Esc releases the mouse';
     }
     dead.hidden = !state.dead;
-    if (!state.fine) hint.textContent = 'This view needs a mouse and keyboard to drive.';
+    if (!state.fine) {
+      chip.hidden = false;
+      chip.textContent = 'This view needs a mouse and keyboard to drive.';
+    }
   }
 
-  /** Context badges: `deploy` ('deploy' | 'morph' | '') for the flown
-   * craft, `menu` while the command menu is open. */
+  /** Context: `deploy` ('deploy' | 'morph' | '') for the flown craft names
+   * the C key's label in the key list. */
   function context(ctx) {
-    const show = { deploy: !!(ctx && ctx.deploy), menu: !!(ctx && ctx.menu) };
-    for (const [when, list] of ctxKeys) list.forEach((b) => { b.hidden = !show[when]; });
     if (deployLabel && ctx && ctx.deploy) deployLabel.textContent = ctx.deploy;
   }
 

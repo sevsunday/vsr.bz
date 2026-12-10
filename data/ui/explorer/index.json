@@ -280,20 +280,292 @@
   ],
   "icons": [
     {
-      "stem": "ivtank",
-      "file": "icon_ivtank.png"
+      "stem": "icon_base",
+      "file": "icon_base.png"
     },
     {
-      "stem": "ivscout",
-      "file": "icon_ivscout.png"
+      "stem": "icon_base_armo",
+      "file": "icon_base_armo.png"
     },
     {
-      "stem": "ibgtow",
+      "stem": "icon_base_fact",
+      "file": "icon_base_fact.png"
+    },
+    {
+      "stem": "icon_base_nav",
+      "file": "icon_base_nav.png"
+    },
+    {
+      "stem": "icon_base_recy",
+      "file": "icon_base_recy.png"
+    },
+    {
+      "stem": "icon_camerapod_vsr",
+      "file": "icon_camerapod_vsr.png"
+    },
+    {
+      "stem": "icon_cvatank",
+      "file": "icon_cvatank.png"
+    },
+    {
+      "stem": "icon_cvcons",
+      "file": "icon_cvcons.png"
+    },
+    {
+      "stem": "icon_cvdcar",
+      "file": "icon_cvdcar.png"
+    },
+    {
+      "stem": "icon_cvgorg",
+      "file": "icon_cvgorg.png"
+    },
+    {
+      "stem": "icon_cvhatank",
+      "file": "icon_cvhatank.png"
+    },
+    {
+      "stem": "icon_cvmlay",
+      "file": "icon_cvmlay.png"
+    },
+    {
+      "stem": "icon_cvrbomb",
+      "file": "icon_cvrbomb.png"
+    },
+    {
+      "stem": "icon_cvrecy",
+      "file": "icon_cvrecy.png"
+    },
+    {
+      "stem": "icon_cvscav",
+      "file": "icon_cvscav.png"
+    },
+    {
+      "stem": "icon_cvscout",
+      "file": "icon_cvscout.png"
+    },
+    {
+      "stem": "icon_cvserv",
+      "file": "icon_cvserv.png"
+    },
+    {
+      "stem": "icon_cvtalon",
+      "file": "icon_cvtalon.png"
+    },
+    {
+      "stem": "icon_cvtank",
+      "file": "icon_cvtank.png"
+    },
+    {
+      "stem": "icon_cvturr",
+      "file": "icon_cvturr.png"
+    },
+    {
+      "stem": "icon_cvwalk",
+      "file": "icon_cvwalk.png"
+    },
+    {
+      "stem": "icon_cvwraith",
+      "file": "icon_cvwraith.png"
+    },
+    {
+      "stem": "icon_evartl",
+      "file": "icon_evartl.png"
+    },
+    {
+      "stem": "icon_evatank",
+      "file": "icon_evatank.png"
+    },
+    {
+      "stem": "icon_evatanku",
+      "file": "icon_evatanku.png"
+    },
+    {
+      "stem": "icon_evcons",
+      "file": "icon_evcons.png"
+    },
+    {
+      "stem": "icon_evkami",
+      "file": "icon_evkami.png"
+    },
+    {
+      "stem": "icon_evmisl",
+      "file": "icon_evmisl.png"
+    },
+    {
+      "stem": "icon_evmislu",
+      "file": "icon_evmislu.png"
+    },
+    {
+      "stem": "icon_evmort",
+      "file": "icon_evmort.png"
+    },
+    {
+      "stem": "icon_evrecy",
+      "file": "icon_evrecy.png"
+    },
+    {
+      "stem": "icon_evscav",
+      "file": "icon_evscav.png"
+    },
+    {
+      "stem": "icon_evscout",
+      "file": "icon_evscout.png"
+    },
+    {
+      "stem": "icon_evscoutu",
+      "file": "icon_evscoutu.png"
+    },
+    {
+      "stem": "icon_evserv",
+      "file": "icon_evserv.png"
+    },
+    {
+      "stem": "icon_evtank",
+      "file": "icon_evtank.png"
+    },
+    {
+      "stem": "icon_evtanku",
+      "file": "icon_evtanku.png"
+    },
+    {
+      "stem": "icon_evturr",
+      "file": "icon_evturr.png"
+    },
+    {
+      "stem": "icon_evturrs",
+      "file": "icon_evturrs.png"
+    },
+    {
+      "stem": "icon_evwalk",
+      "file": "icon_evwalk.png"
+    },
+    {
+      "stem": "icon_fbspir",
+      "file": "icon_fbspir.png"
+    },
+    {
+      "stem": "icon_fspilo",
+      "file": "icon_fspilo.png"
+    },
+    {
+      "stem": "icon_fvarch",
+      "file": "icon_fvarch.png"
+    },
+    {
+      "stem": "icon_fvartl",
+      "file": "icon_fvartl.png"
+    },
+    {
+      "stem": "icon_fvatank",
+      "file": "icon_fvatank.png"
+    },
+    {
+      "stem": "icon_fvcons",
+      "file": "icon_fvcons.png"
+    },
+    {
+      "stem": "icon_fvrecy",
+      "file": "icon_fvrecy.png"
+    },
+    {
+      "stem": "icon_fvscav",
+      "file": "icon_fvscav.png"
+    },
+    {
+      "stem": "icon_fvscout",
+      "file": "icon_fvscout.png"
+    },
+    {
+      "stem": "icon_fvsent",
+      "file": "icon_fvsent.png"
+    },
+    {
+      "stem": "icon_fvserv",
+      "file": "icon_fvserv.png"
+    },
+    {
+      "stem": "icon_fvtank",
+      "file": "icon_fvtank.png"
+    },
+    {
+      "stem": "icon_fvtug",
+      "file": "icon_fvtug.png"
+    },
+    {
+      "stem": "icon_fvturr",
+      "file": "icon_fvturr.png"
+    },
+    {
+      "stem": "icon_fvwalk",
+      "file": "icon_fvwalk.png"
+    },
+    {
+      "stem": "icon_ibgtow",
       "file": "icon_ibgtow.png"
     },
     {
-      "stem": "ivscav",
+      "stem": "icon_ispilo",
+      "file": "icon_ispilo.png"
+    },
+    {
+      "stem": "icon_ivapc",
+      "file": "icon_ivapc.png"
+    },
+    {
+      "stem": "icon_ivatank",
+      "file": "icon_ivatank.png"
+    },
+    {
+      "stem": "icon_ivbomb",
+      "file": "icon_ivbomb.png"
+    },
+    {
+      "stem": "icon_ivcons",
+      "file": "icon_ivcons.png"
+    },
+    {
+      "stem": "icon_ivmbike",
+      "file": "icon_ivmbike.png"
+    },
+    {
+      "stem": "icon_ivmisl",
+      "file": "icon_ivmisl.png"
+    },
+    {
+      "stem": "icon_ivrckt",
+      "file": "icon_ivrckt.png"
+    },
+    {
+      "stem": "icon_ivrecy",
+      "file": "icon_ivrecy.png"
+    },
+    {
+      "stem": "icon_ivscav",
       "file": "icon_ivscav.png"
+    },
+    {
+      "stem": "icon_ivscout",
+      "file": "icon_ivscout.png"
+    },
+    {
+      "stem": "icon_ivserv",
+      "file": "icon_ivserv.png"
+    },
+    {
+      "stem": "icon_ivtank",
+      "file": "icon_ivtank.png"
+    },
+    {
+      "stem": "icon_ivtug",
+      "file": "icon_ivtug.png"
+    },
+    {
+      "stem": "icon_ivturr",
+      "file": "icon_ivturr.png"
+    },
+    {
+      "stem": "icon_ivwalk",
+      "file": "icon_ivwalk.png"
     }
   ],
   "palette": "palette.json",

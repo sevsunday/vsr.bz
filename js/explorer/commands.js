@@ -150,6 +150,8 @@ export function createCommands(opts) {
   const onMorph = opts.onMorph || (() => {});
   const looseScrap = opts.looseScrap || null;
   const onOrder = opts.onOrder || (() => {});
+  // F1-F10 unit groups (groups.js); optional so the menu works without them.
+  const groups = opts.groups || null;
   const db = catalog.db;
 
   const panel = el('aside', 'vt-xp-cmd');
@@ -177,6 +179,7 @@ export function createCommands(opts) {
 
   let level = 'closed';             // closed | units | commands | build | point
   let selected = null;              // unit
+  let squad = null;                 // { n } while a group (F1-F10) is selected
   let pending = null;               // { kind: 'go' | 'site', stem? }
   let siteYaw = 0;
   const orders = new Map();         // unit id -> order
@@ -310,7 +313,10 @@ export function createCommands(opts) {
       if (!list.length) rows.append(row('', 'No units', 'Start a base from the Build panel (B)', true));
       foot.textContent = '1-0 select · Tab cancel';
     } else if (level === 'commands' && selected) {
-      head.textContent = selected.name;
+      const count = squad ? 1 + squadOf(selected).length : 0;
+      head.textContent = squad
+        ? `F${squad.n + 1} · ${selected.name}${count > 1 ? ' ×' + count : ''}`
+        : selected.name;
       commandsFor(selected).forEach((c, i) => rows.append(row(keyLabel(i), c.label)));
       const o = orders.get(selected.id) || economy.orderOf(selected);
       foot.textContent = (o ? (o.label || ('Building ' + o.name)) + ' · ' : '') + 'Tab back';
@@ -342,14 +348,45 @@ export function createCommands(opts) {
   function close() {
     level = 'closed';
     pending = null;
+    squad = null;
+    if (groups) groups.clearSelection();
     clearGrid();
     paint();
   }
 
   function select(u) {
     selected = u;
+    squad = null;
+    if (groups) groups.clearSelection();
     level = 'commands';
     paint();
+  }
+
+  /** control.group.toggleN: select group n's units (its first unit's
+   * commands; Go, Follow, Attack, Stop and Deploy go to all of them), or
+   * deselect it. */
+  function toggleGroup(n) {
+    if (!groups) return;
+    const on = groups.toggle(n);
+    const members = on >= 0 ? groups.members(n).filter((u) => u.alive) : [];
+    if (!members.length) {
+      if (on >= 0) groups.clearSelection();
+      squad = null;
+      if (level !== 'closed') close();
+      return;
+    }
+    selected = members[0];
+    squad = { n };
+    pending = null;
+    clearGrid();
+    level = 'commands';
+    paint();
+  }
+
+  /** The other living units an order to `u` also goes to (its group). */
+  function squadOf(u) {
+    if (!squad || u !== selected) return [];
+    return groups.members(squad.n).filter((m) => m !== u && m.alive);
   }
 
   function back() {
@@ -484,11 +521,14 @@ export function createCommands(opts) {
       level = 'point';
     } else if (kind === 'stop') {
       stop(u);
+      squadOf(u).forEach(stop);
       level = 'commands';
     } else if (kind === 'deploy') {
       deploy(u);
     } else if (kind === 'toggleDeploy') {
-      setDeploy(u, !isDown(u));
+      const down = !isDown(u);
+      setDeploy(u, down);
+      squadOf(u).forEach((m) => { if (deployRule(m.data) && isDown(m) !== down) setDeploy(m, down); });
       level = 'commands';
     } else if (kind === 'scavenge') {
       scavenge(u);
@@ -975,6 +1015,20 @@ export function createCommands(opts) {
       else close();
     }
     if (consume('Tab')) back();
+    // bzgame_keys.cfg: F1-F10 control.group.toggleN, Ctrl+F1-F10 control.group.moveN.
+    if (groups) {
+      for (let n = 0; n < 10; n++) {
+        if (consume('Ctrl+F' + (n + 1)) && selected && selected.alive) {
+          if (groups.move(selected, n)) {
+            note(`${selected.name} to F${n + 1}`);
+            // The moved unit leaves the selected group: the menu keeps it alone.
+            if (squad && squad.n !== n) { squad = null; groups.clearSelection(); }
+          } else if (groups.groupOf(selected) !== n) note(`F${n + 1} is full`);
+          paint();
+        }
+        if (consume('F' + (n + 1))) toggleGroup(n);
+      }
+    }
     const slot = SLOT_KEYS.findIndex((k) => consume(k));
     if (slot >= 0) {
       if (level === 'closed' || level === 'units') {
@@ -991,7 +1045,11 @@ export function createCommands(opts) {
     if (selected && level !== 'closed' && consume('KeyC')) {
       if (selected.data.DeployBuildingClass) deploy(selected);
       else if (selected.data.ScavengerClass) scavenge(selected);
-      else if (deployRule(selected.data)) setDeploy(selected, !isDown(selected));
+      else if (deployRule(selected.data)) {
+        const down = !isDown(selected);
+        setDeploy(selected, down);
+        squadOf(selected).forEach((m) => { if (deployRule(m.data) && isDown(m) !== down) setDeploy(m, down); });
+      }
       paint();
       return true;
     }
@@ -1076,6 +1134,7 @@ export function createCommands(opts) {
         return true;
       }
       give(u, { kind: 'go', label: 'Moving', x: point.x, z: point.z });
+      squadOf(u).forEach((m) => give(m, { kind: 'go', label: 'Moving', x: point.x, z: point.z }));
       onOrder(r);
       level = 'commands';
     } else if (pending.kind === 'follow' || pending.kind === 'attack') {
@@ -1087,6 +1146,11 @@ export function createCommands(opts) {
       }
       stop(u);
       give(u, { kind: pending.kind, label: (attack ? 'Attacking ' : 'Following ') + best.name, target: best });
+      squadOf(u).forEach((m) => {
+        if (m === best) return;
+        stop(m);
+        give(m, { kind: pending.kind, label: (attack ? 'Attacking ' : 'Following ') + best.name, target: best });
+      });
       onOrder(r);
       level = 'commands';
     } else if (pending.kind === 'upgrade') {
@@ -1164,6 +1228,8 @@ export function createCommands(opts) {
     get placing() { return level === 'point' && pending && pending.kind === 'site' ? pending.stem : null; },
     get selected() { return selected; },
     set siteYaw(v) { siteYaw = v; },
+    /** A group button was clicked (group-bar.js). */
+    toggleGroup,
     keys,
     act,
     preview,
