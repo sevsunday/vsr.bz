@@ -772,6 +772,15 @@ async function boot() {
 
   economy.onSpawn((spec) => commands.deliver(spec.producer, spec));
 
+  /** The friendly the reticle is on, if Space can link to it: not while a
+   * command waits for a point, a card or site is armed, or the satellite
+   * view is up. */
+  function linkTarget(me) {
+    if (!me || commands.waiting || palette.armed || rig.mode === 'satellite') return null;
+    const u = combat.reticleUnit(me);
+    return commands.canLink(u) ? u : null;
+  }
+
   async function enterNearest() {
     const me = units.player();
     if (!me) return;
@@ -1103,6 +1112,11 @@ async function boot() {
         if (commands.waiting && rig.consumePress('Space')) {
           const p = rig.aimPoint(current.ship, units.living());
           if (p) commands.act({ x: p.x, z: -p.z });
+        } else if (!commands.waiting) {
+          // menu_action (Space) on the friendly under the reticle: link to
+          // it and open its commands.
+          const link = linkTarget(current);
+          if (link && rig.consumePress('Space')) commands.selectUnit(link);
         }
         // While a card or a build site is armed the wheel turns its ghost instead.
         if (weaponSteps && (palette.armed || commands.placing)) ghostYaw += weaponSteps * GHOST_TURN;
@@ -1251,11 +1265,15 @@ async function boot() {
     if (lock && lock.unit) lockAt = projectToStage(combat.lockAnchor(lock.unit, new THREE.Vector3()));
     const tagged = current && current.alive ? combat.tagOf(current) : null;
     const tagAt = tagged ? projectToStage(combat.lockAnchor(tagged, new THREE.Vector3())) : null;
+    const linked = current && current.alive && rig.locked && !drawerOpen ? linkTarget(current) : null;
+    const linkAt = linked ? projectToStage(combat.lockAnchor(linked, new THREE.Vector3())) : null;
     const radarM = current ? parseFloat(String((current.data.CraftClass || {}).rangeScan || '')) || 0 : 0;
     hpbars.update(units.living(), current, hpAnchor, projectToStage, radarM || RADAR_DEFAULT_RANGE);
     hud.update({
       lockAt,
       tagAt,
+      // The friendly Space would link to (name, screen point).
+      link: linkAt ? { at: linkAt, name: linked.name, selected: commands.selected === linked } : null,
       // The team-filter rejection, else the sim's lock hint (locking %,
       // out of range, outside the cone) while a unit is in play.
       lockHint: lock ? (lock.hint || (lock.unit && sim ? sim.hint : '') || '') : '',

@@ -56,7 +56,7 @@ export function statusWireOf(odf, data, deployed) {
 const HINT_GROUPS = [
   ['Drive', [['Mouse', 'steer / pitch'], ['W S', 'throttle'], ['A D', 'strafe'], ['E', 'jump'], ['C', 'deploy', 'deploy']]],
   ['Fire', [['LMB', 'fire'], ['RMB Wheel', 'next weapon'], ['MMB', 'special']]],
-  ['Command', [['`', 'menu'], ['1-0', 'pick'], ['Tab', 'back', 'menu'], ['Space', 'act', 'menu'], ['Esc', 'close', 'menu'],
+  ['Command', [['`', 'menu'], ['1-0', 'pick'], ['Space', 'link unit / act'], ['Tab', 'back', 'menu'], ['Esc', 'close', 'menu'],
     ['F1-F10', 'group'], ['Ctrl+F1-F10', 'move to group']]],
   ['View', [['Shift+F1', 'cockpit'], ['Shift+F2', 'forward'], ['Shift+F3', 'chase'], ['Shift+F12', 'free'],
     ['Shift+F4', 'cockpit model'], ['Shift+F10', 'satellite'], ['- =', 'zoom'], ['Arrows', 'orbit'], ['T', 'target'], ['R', 'radar']]],
@@ -198,6 +198,12 @@ export function createHud(root, reticles, hudArt) {
   // TAG marker on the tagged unit until its salvo lands (renderer choice).
   const tagMark = el('div', 'vt-xp-tagmark');
   tagMark.hidden = true;
+  // Link marker on the friendly under the reticle: Space selects it
+  // (menu_action) and opens its commands. Look is a renderer choice.
+  const linkMark = el('div', 'vt-xp-linkmark');
+  linkMark.hidden = true;
+  const linkLabel = el('span', 'vt-xp-linkmark-label', '');
+  linkMark.append(el('span', 'vt-xp-linkmark-ring'), linkLabel);
   const lockHint = el('p', 'vt-xp-lockhint', '');
   lockHint.hidden = true;
   // Target View frame (GamePrefs TargetView*); main.js renders the target
@@ -223,7 +229,7 @@ export function createHud(root, reticles, hudArt) {
     }
     hint.append(row);
   }
-  hud.append(locks, tagMark, reticle, lockHint, targetView, target, chip, dead, toastEl);
+  hud.append(locks, tagMark, linkMark, reticle, lockHint, targetView, target, chip, dead, toastEl);
 
   // ---- settings (gear, top right) -------------------------------------------
   const settingsBtn = el('button', 'vt-xp-settings-btn');
@@ -443,6 +449,15 @@ export function createHud(root, reticles, hudArt) {
     if (tagAt) {
       tagMark.style.left = tagAt.x.toFixed(1) + 'px';
       tagMark.style.top = tagAt.y.toFixed(1) + 'px';
+    }
+    const link = !sat && !state.dead && state.locked ? state.link : null;
+    linkMark.hidden = !link;
+    if (link) {
+      linkMark.style.left = link.at.x.toFixed(1) + 'px';
+      linkMark.style.top = link.at.y.toFixed(1) + 'px';
+      linkMark.classList.toggle('is-selected', !!link.selected);
+      const text = link.selected ? link.name : 'Space · ' + link.name;
+      if (linkLabel.textContent !== text) linkLabel.textContent = text;
     }
     const lockText = sat || state.dead || !state.locked ? '' : (state.lockHint || '');
     lockHint.hidden = !lockText;

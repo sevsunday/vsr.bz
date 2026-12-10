@@ -287,6 +287,12 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     });
   }
 
+  /** The unit of any team under this frame's reticle ray, or null. */
+  function reticleUnit(unit) {
+    const aim = aims.get(unit.id);
+    return aim && aim.any && aim.any.alive ? aim.any : null;
+  }
+
   function aimedUnit(unit) {
     const aim = aims.get(unit.id);
     if (unit.pinned && unit.pinned.alive) return unit.pinned;
@@ -505,6 +511,7 @@ export async function createCombat(scene, camera, renderer, db, groundScene) {
     setAim,
     fireLine,
     aimedUnit,
+    reticleUnit,
     update,
     hudOf,
     currentStem,

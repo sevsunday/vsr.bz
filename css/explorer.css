@@ -1307,3 +1307,41 @@
   border-bottom: 1px solid var(--vt-xp-gb-label, rgba(0, 127, 255, 0.5));
 }
 .vt-xp-gb-fill[hidden] { display: none; }
+
+/* Link marker (hud.js): the friendly under the reticle that Space would
+ * select. Renderer choice: a green bracket ring with the unit's name. */
+.vt-xp-linkmark {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.vt-xp-linkmark[hidden] { display: none; }
+.vt-xp-linkmark-ring {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 2px dashed var(--vt-xp-hull-ok, #3d3);
+  border-radius: 50%;
+  animation: vt-xp-link-spin 4s linear infinite;
+}
+.vt-xp-linkmark.is-selected .vt-xp-linkmark-ring {
+  border-style: solid;
+  animation: none;
+}
+.vt-xp-linkmark-label {
+  position: absolute;
+  left: 24px;
+  top: -8px;
+  white-space: nowrap;
+  font: 600 0.72rem/1.2 var(--vt-font-mono, ui-monospace, monospace);
+  color: var(--vt-xp-hull-ok, #3d3);
+  text-shadow: 0 0 2px #000, 0 0 3px #000;
+}
+@keyframes vt-xp-link-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-xp-linkmark-ring { animation: none; }
+}

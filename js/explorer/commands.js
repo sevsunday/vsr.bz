@@ -362,6 +362,14 @@ export function createCommands(opts) {
     paint();
   }
 
+  /** A unit the player can link to by looking at it and pressing Space
+   * (menu_action): a crewed vehicle of the player's team, not the flown
+   * ship. Buildings and gun towers are picked from the menu (` 1-0). */
+  function canLink(u) {
+    return !!u && u.alive && u.team === team() && u !== units.player()
+      && u.role === 'vehicle' && !u.empty && !u.occupied;
+  }
+
   /** control.group.toggleN: select group n's units (its first unit's
    * commands; Go, Follow, Attack, Stop and Deploy go to all of them), or
    * deselect it. */
@@ -1230,6 +1238,9 @@ export function createCommands(opts) {
     set siteYaw(v) { siteYaw = v; },
     /** A group button was clicked (group-bar.js). */
     toggleGroup,
+    canLink,
+    /** Space on a linked unit: open its commands. */
+    selectUnit(u) { if (canLink(u)) select(u); },
     keys,
     act,
     preview,
