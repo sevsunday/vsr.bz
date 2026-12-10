@@ -2064,8 +2064,8 @@ How long, in seconds, between Radar Pings.
 weaponPitch = 0.5f  
 How far up/down the Reticle or Turrets can aim.  
     
-MinWeaponPitch = -weaponPitch  
-How far down the Reticle or Turrets can aim.  
+MinWeaponPitch = weaponPitch  
+How far down the Reticle or Turrets can aim, as a positive magnitude in radians. The engine loads it with a default of +weaponPitch (0x43d474) and negates it when it builds the turret pitch limit (0x48de0a / 0x3ce400), so 1.0 means 57° below level. (Earlier versions of this guide wrote the default as "-weaponPitch"; that is the sign it is applied with, not the stored value.)  
     
 MaxWeaponPitch = weaponPitch  
 How far up the Reticle or Turrets can aim.  
