@@ -56,6 +56,11 @@
   // Page lives at /raw/; all repo-root assets and sibling pages are one
   // directory up. Matcher URLs inside /raw/ stay query-only (`?match=`).
   const ROOT = '../';
+  // data/sessions is not deployed to Pages (see .github/workflows/pages.yml),
+  // so the live site reads session files from main on raw.githubusercontent.com
+  // (CORS-open; the .gz is gunzipped here, so its content type does not matter).
+  // A local server keeps reading the working copy.
+  const SESSIONS_REMOTE_ROOT = 'https://raw.githubusercontent.com/sevsunday/vsr.bz/main/';
   const SEARCH_HIT_CAP = 2000;
   const SEARCH_WALK_CHUNK = 8000;
   const DESCRIPTOR_URL = ROOT + 'vendor/protobufjs/statsgate.proto.json';
@@ -852,7 +857,15 @@
     // manifest provides one in the future.
     const sessionName = entry.id.replace('T', '-') + '.binpb.gz';
     const submitter = entry.submitter || 'VTrider';
-    return `${ROOT}data/sessions/${encodeURIComponent(submitter)}/${encodeURIComponent(sessionName)}`;
+    const rel = `data/sessions/${encodeURIComponent(submitter)}/${encodeURIComponent(sessionName)}`;
+    return (isLocalHost() ? ROOT : SESSIONS_REMOTE_ROOT) + rel;
+  }
+
+
+  function isLocalHost() {
+    const h = location.hostname;
+    return location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1'
+      || h === '[::1]' || h.endsWith('.localhost') || h.endsWith('.test');
   }
 
   async function fetchProcessed(url) {

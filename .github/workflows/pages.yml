@@ -1,0 +1,112 @@
+# Builds and deploys vsr.bz to GitHub Pages.
+#
+# Replaces the built-in "Deploy from branch" job, which uploaded the whole
+# repo (8.9 GB) and timed out. The sparse checkout below leaves out what the
+# site never fetches, so the checkout itself is the site. A new top-level page
+# folder is included automatically; only the paths listed with "!" are left
+# out. Keep that list and paths-ignore in step.
+#
+# data/sessions is left out: the Raw browser loads session files from
+# raw.githubusercontent.com on the live site (js/raw-browser.js).
+#
+# Repo setting this needs: Settings > Pages > Source = "GitHub Actions".
+
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "_map-analysis/vsrmaplist/**"
+      - "_map-analysis/reference-repos/**"
+      - "_map-analysis/scripts/**"
+      - "data/sessions/**"
+      - "data/session_temp/**"
+      - "tmp/**"
+      - "critique/Analysis/**"
+      - "_object-render/**"
+      - "_ui-cursor/**"
+      - "_axis-analysis/**"
+      - ".cursor/**"
+      - ".claude/**"
+      - ".vscode/**"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Free runner disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell || true
+          df -h /
+
+      - name: Check out the site
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/_map-analysis/vsrmaplist/
+            !/_map-analysis/reference-repos/
+            !/_map-analysis/scripts/
+            !/data/sessions/
+            !/data/session_temp/
+            !/tmp/
+            !/critique/Analysis/
+            !/_object-render/
+            !/_ui-cursor/
+            !/_axis-analysis/
+            !/.cursor/
+            !/.claude/
+            !/.vscode/
+
+      - name: Check the site size
+        run: |
+          du -h --max-depth=1 --exclude=.git . | sort -rh | head -15
+          du -h --max-depth=1 data | sort -rh | head -10
+          bytes=$(du -sb --exclude=.git . | cut -f1)
+          gb=$(awk "BEGIN { printf \"%.2f\", $bytes / 1073741824 }")
+          echo "Site size: ${gb} GB"
+          # Deploys of about 6 GB of files have worked; 8.9 GB timed out.
+          if [ "$bytes" -gt 7516192768 ]; then
+            echo "::error::Site is ${gb} GB, over the 7 GB guard. Leave more out in pages.yml or move data off Pages."
+            exit 1
+          elif [ "$bytes" -gt 6979321856 ]; then
+            echo "::warning::Site is ${gb} GB, close to the 7 GB guard."
+          fi
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 1200000

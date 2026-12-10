@@ -97,6 +97,12 @@ data/sessions/<username>/*.binpb.gz → process_stats.py → data/processed/*.js
                                      data/odf.min.json (weapon name resolution)
 ```
 
+## Deployment
+
+GitHub Pages is built by `.github/workflows/pages.yml` (Pages source: "GitHub Actions"), not by deploying the branch. Its sparse checkout publishes the repo minus a short `!` list of paths the site never fetches (`_map-analysis/vsrmaplist`, `data/sessions`, `tmp`, dev sandboxes and the like). New top-level pages are included automatically. If a page starts fetching a listed path, take it off the list and out of `paths-ignore`. The build fails if the site goes over 7 GB; the full 8.9 GB repo timed out in deploy.
+
+`data/sessions` is not on Pages: on the live site the Raw browser fetches session files from `raw.githubusercontent.com/sevsunday/vsr.bz/main/`, while a local server still reads the working copy.
+
 ## Session File Structure
 
 Session files are organized by submitter username:
