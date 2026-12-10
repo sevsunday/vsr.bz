@@ -49,7 +49,7 @@ export function createGroups(opts = {}) {
   let rev = 0;
 
   function eligible(u, player) {
-    return !!u && u.alive && u.team === team() && u !== player
+    return !!u && u.alive && !u.removed && u.team === team() && u !== player
       && GROUPED_ROLES.has(u.role) && !u.empty && !u.occupied;
   }
 
@@ -96,16 +96,18 @@ export function createGroups(opts = {}) {
   /** Bring the groups in line with the live units: drop the dead, the
    * removed and the ineligible; group the new. Call once a frame. */
   function sync(living, player) {
+    const live = new Set();
+    for (const u of living) if (eligible(u, player)) live.add(u.id);
+    // A member must still be on the field: a removed hull (a deploy swap)
+    // leaves its group even if something kept it marked alive.
     for (let n = 0; n < GROUP_COUNT; n++) {
       const g = slots[n];
       for (let i = g.length - 1; i >= 0; i--) {
-        if (!eligible(g[i], player)) take(g[i]);
+        if (!live.has(g[i].id) || g[i].removed) take(g[i]);
       }
     }
-    const live = new Set();
     for (const u of living) {
-      if (!eligible(u, player)) continue;
-      live.add(u.id);
+      if (!live.has(u.id)) continue;
       if (!groupOf.has(u.id)) assignNew(u);
     }
     // Forget ungrouped ids that left, so they are regrouped if they return.

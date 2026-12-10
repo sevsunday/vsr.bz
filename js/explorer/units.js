@@ -236,9 +236,14 @@ export function createUnits(world, catalog, loadout) {
     kickBody(unit.body, dx * v, dy * v, dz * v, -side * (spin || 0));
   }
 
+  /** Take a unit off the field without a death (a deploy swap, a retired
+   * hull). It reads as gone (`alive` false, `removed` true) to everything
+   * still holding it: groups, the command menu, orders and locks. */
   function remove(unit) {
     const i = list.indexOf(unit);
     if (i >= 0) list.splice(i, 1);
+    unit.alive = false;
+    unit.removed = true;
     livingDirty = true;
     if (unit.ship) {
       world.worldGroup.remove(unit.ship.rig);

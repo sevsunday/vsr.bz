@@ -547,7 +547,10 @@ export function createCommands(opts) {
   }
 
   function deploy(u) {
-    if (!u || !u.data.DeployBuildingClass) return false;
+    if (!u || !u.alive || !u.data.DeployBuildingClass) return false;
+    // Once only: a second Deploy while it unfolds would build a second building.
+    const busy = orders.get(u.id);
+    if (busy && busy.kind === 'deploy') return false;
     const name = stemOf(u.data.DeployBuildingClass.deployName || '');
     if (!odfEntry(db, name)) {
       note('No deploy building for ' + u.name);
@@ -911,7 +914,14 @@ export function createCommands(opts) {
           swapInto(u, o.into, u.body.x, u.body.z, u.body.yaw).then((b) => {
             if (o.job) o.job.finish();
             if (b) note(name + ' deployed');
-            if (selected === u) { selected = b; level = b ? 'commands' : 'units'; paint(); }
+            if (selected === u) {
+              // The menu follows the vehicle into its building, out of the group.
+              selected = b;
+              squad = null;
+              if (groups) groups.clearSelection();
+              level = b ? 'commands' : 'units';
+              paint();
+            }
           });
         }
       } else if (o.kind === 'scavenge') {
