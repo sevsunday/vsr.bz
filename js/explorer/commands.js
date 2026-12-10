@@ -716,7 +716,10 @@ export function createCommands(opts) {
     if (!body) return terrain;
     deckRay.set(_from.set(x, fromY, -z), _down);
     deckRay.far = Math.max(0, fromY - terrain + 0.5);
-    const hit = deckRay.intersectObject(body, true).find((h) => shown(h.object));
+    // Sprites (ship lights, flares) need the camera to raycast and are no
+    // deck: only meshes count.
+    deckRay.camera = world.camera;
+    const hit = deckRay.intersectObject(body, true).find((h) => h.object.isMesh && !h.object.isSprite && shown(h.object));
     return hit ? Math.max(terrain, hit.point.y) : terrain;
   }
 
