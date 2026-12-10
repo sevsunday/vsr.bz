@@ -1,13 +1,15 @@
 /* Game Explorer: command order markers (renderer choice; the colours are the
- * user's spec). While a command waits for a point, a line runs from the
- * selected unit to what the reticle would order:
+ * user's spec). With a unit selected (or a command waiting for a point), a
+ * line runs from the selected unit to what the reticle would order:
  *   go      green line, green square on the ground at the point
  *   pool    a scavenger's Go near a free pool: the line locks to the pool
  *           and turns white, white ring on the pool (deploy)
- *   attack  red line to the enemy the click would pick, red ring round it
+ *   attack  red line to the enemy the order would pick, red ring round it
  *   follow  green line and ring to the unit
  *   upgrade white line and ring to the building
  *   none    nothing valid there: a dim grey line to the point
+ *   link    the friendly under the reticle that Space would select: a
+ *           dashed green line from the player's ship (r.from) and a ring
  * Issuing the order flashes the same marker and fades it out.
  *
  * Everything lives in scene space (raw z negated), drawn over the world
@@ -18,8 +20,11 @@ import * as THREE from 'three';
 
 const COLOURS = {
   go: 0x3cff3c, pool: 0xffffff, attack: 0xff3b30, follow: 0x3cff3c, upgrade: 0xffffff, none: 0x8a8a8a,
+  link: 0x3cff3c,
 };
+const DASHED = new Set(['link']);
 const STEP_M = 4;          // ribbon samples along the path
+const DASH_M = 2.5;        // dash and gap length of a dashed line
 const LIFT_M = 0.6;        // above the ground
 const WIDTH_M = 0.7;
 const FLASH_SEC = 1.5;
@@ -38,14 +43,15 @@ function buildMark(world, r) {
   const colour = COLOURS[r.kind] != null ? COLOURS[r.kind] : COLOURS.none;
   const group = new THREE.Group();
   const mat = material(colour);
-  const u = r.unit;
-  const sx = u.body.x;
-  const sz = u.body.z;
+  const src = r.from || r.unit;
+  const sx = src.body.x;
+  const sz = src.body.z;
   const ex = r.x;
   const ez = r.z;
   const len = Math.hypot(ex - sx, ez - sz);
+  const dashed = DASHED.has(r.kind);
   if (len > 0.5) {
-    const n = Math.max(1, Math.ceil(len / STEP_M));
+    const n = Math.max(1, Math.ceil(len / (dashed ? DASH_M : STEP_M)));
     const px = -(ez - sz) / len * (WIDTH_M / 2);    // raw perpendicular (xz)
     const pz = (ex - sx) / len * (WIDTH_M / 2);
     const pos = [];
@@ -56,7 +62,8 @@ function buildMark(world, r) {
       const z = sz + (ez - sz) * t;
       const y = world.groundAt(x, z) + LIFT_M;
       pos.push(x - px, y, -(z - pz), x + px, y, -(z + pz));
-      if (i < n) {
+      // A dashed line leaves every other quad out.
+      if (i < n && (!dashed || i % 2 === 0)) {
         const a = i * 2;
         idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
       }
@@ -101,7 +108,8 @@ export function createOrderMarks(world) {
 
   /** Rebuild only when what the marker shows moved or changed. */
   function keyOf(r) {
-    return [r.kind, r.unit.id, Math.round(r.unit.body.x), Math.round(r.unit.body.z),
+    const src = r.from || r.unit;
+    return [r.kind, src.id, Math.round(src.body.x), Math.round(src.body.z),
       Math.round(r.x * 2), Math.round(r.z * 2), r.target ? r.target.id : ''].join('|');
   }
 

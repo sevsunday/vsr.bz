@@ -120,6 +120,8 @@ const GHOST_ALPHA = 160 / 255;
 const GHOST_WIRE_ALPHA = 127 / 255;
 const GHOST_TURN = Math.PI / 12;         // one wheel notch while a card is armed (renderer choice)
 const PLACE_RING_M = 4;
+const ORDER_RAY_M = 600;               // reticle reach for an order point (aimPoint's)
+const ORDER_STEP_M = 2;                // probe walk step when the ray finds no ground mesh
 // Satellite view: the player team's CommBunkerClass building, else the
 // faction's own (renderer choice: the game needs the building placed).
 const COMM_FALLBACK = { i: 'ibcbun_vsr', e: 'ebcbun_vsr', f: 'fbantm_vsr' };
@@ -754,8 +756,7 @@ async function boot() {
       return true;
     }
     if (commands.waiting) {
-      const p = rig.aimPoint(me.ship, units.living());
-      if (p) commands.act({ x: p.x, z: -p.z });
+      commands.act(orderPoint(me));
       return true;
     }
     if (!palette.armed) return false;
@@ -779,6 +780,50 @@ async function boot() {
     if (!me || commands.waiting || palette.armed || rig.mode === 'satellite') return null;
     const u = combat.reticleUnit(me);
     return commands.canLink(u) ? u : null;
+  }
+
+  /**
+   * Where an order at the reticle lands (raw x, z): the centre
+   * ray's first unit or terrain hit. The terrain mesh is cut open inside
+   * some pieces (a scrap pool's bowl), so a ray that finds no ground is
+   * walked over the height probe instead, which covers them.
+   */
+  const _oo = new THREE.Vector3();
+  const _od = new THREE.Vector3();
+  function orderPoint(me) {
+    rig.aimRay(_oo, _od);
+    const hit = rig.castLine(_oo, _od, ORDER_RAY_M, units.living(), me);
+    if (hit.terrain || hit.unit) return { x: hit.point.x, z: -hit.point.z };
+    for (let t = ORDER_STEP_M; t <= ORDER_RAY_M; t += ORDER_STEP_M) {
+      const x = _oo.x + _od.x * t;
+      const y = _oo.y + _od.y * t;
+      const z = -(_oo.z + _od.z * t);
+      const g = world.probe(x, z, y);
+      if (!g.inBounds) break;
+      if (y <= g.height) return { x, z };
+    }
+    return { x: hit.point.x, z: -hit.point.z };
+  }
+
+  /** The select line's marker: from the player's ship to `u`. */
+  function linkMark(me, u) {
+    return { kind: 'link', from: me, unit: me, target: u, x: u.body.x, z: u.body.z };
+  }
+
+  /**
+   * The order marker this frame (order-marks.js), or null: what a waiting
+   * menu command would order at the reticle; else, while driving, the
+   * select line to the friendly under the reticle, or what Space would
+   * order the selected unit to do where the reticle points.
+   */
+  function orderPreview(me, drawerOpen) {
+    if (!me || !me.alive) return null;
+    if (commands.waiting) return commands.resolve(orderPoint(me));
+    if (!rig.locked || drawerOpen) return null;
+    const link = linkTarget(me);
+    if (link && link !== commands.directed) return linkMark(me, link);
+    if (!commands.directing || palette.armed || rig.mode === 'satellite') return null;
+    return commands.resolveLook(orderPoint(me), combat.reticleUnit(me));
   }
 
   async function enterNearest() {
@@ -1110,13 +1155,17 @@ async function boot() {
         // right click only.
         commands.keys((code) => rig.consumePress(code));
         if (commands.waiting && rig.consumePress('Space')) {
-          const p = rig.aimPoint(current.ship, units.living());
-          if (p) commands.act({ x: p.x, z: -p.z });
+          commands.act(orderPoint(current));
         } else if (!commands.waiting) {
-          // menu_action (Space) on the friendly under the reticle: link to
-          // it and open its commands.
+          // menu_action (Space): on a friendly under the reticle, link to it
+          // (select it); else, with a unit selected, order it where the
+          // reticle points (resolveLook).
           const link = linkTarget(current);
-          if (link && rig.consumePress('Space')) commands.selectUnit(link);
+          if (link && link !== commands.directed) {
+            if (rig.consumePress('Space') && commands.selectUnit(link)) orderMarks.flash(linkMark(current, link));
+          } else if (commands.directing && !palette.armed && rig.mode !== 'satellite') {
+            if (rig.consumePress('Space')) commands.actLook(orderPoint(current), combat.reticleUnit(current));
+          }
         }
         // While a card or a build site is armed the wheel turns its ghost instead.
         if (weaponSteps && (palette.armed || commands.placing)) ghostYaw += weaponSteps * GHOST_TURN;
@@ -1175,13 +1224,7 @@ async function boot() {
     if (current && current.alive && devConsole.is('tnt')) combat.giveAmmo(current, 1e6);
     units.update(dt, current);
     commands.update(dt);
-    // While a command waits for a point, mark what the reticle would order.
-    if (commands.waiting && current) {
-      const p = rig.aimPoint(current.ship, units.living());
-      orderMarks.preview(p ? commands.resolve({ x: p.x, z: -p.z }) : null);
-    } else {
-      orderMarks.preview(null);
-    }
+    orderMarks.preview(orderPreview(current, drawerOpen));
     orderMarks.update(dt);
     buildFx.update(dt, world.camera);
     for (const p of units.takePickups()) pickUp(p.pod, p.craft);
@@ -1273,7 +1316,7 @@ async function boot() {
       lockAt,
       tagAt,
       // The friendly Space would link to (name, screen point).
-      link: linkAt ? { at: linkAt, name: linked.name, selected: commands.selected === linked } : null,
+      link: linkAt ? { at: linkAt, name: linked.name, selected: commands.directed === linked } : null,
       // The team-filter rejection, else the sim's lock hint (locking %,
       // out of range, outside the cone) while a unit is in play.
       lockHint: lock ? (lock.hint || (lock.unit && sim ? sim.hint : '') || '') : '',

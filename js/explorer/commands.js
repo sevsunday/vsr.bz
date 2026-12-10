@@ -59,6 +59,7 @@ const FOLLOW_M = 18;                // calibrated
 const ATTACK_RANGE = 120;           // m, calibrated engage distance
 const ATTACK_FIRE_ERR = 0.2;        // rad of heading error to open fire, calibrated
 const PICK_M = 30;                  // a Follow / Attack click picks a unit this close
+const POOL_SNAP_M = 30;             // a scavenger's Go this close to a free pool scavenges it
 const BAD_CELL = 1 | 2 | 4 | 8 | 16;
 const SLOT_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
 const BASE_CLASSES = new Set(['powerplant', 'poweredbuilding', 'silo', 'commtower']);
@@ -184,6 +185,7 @@ export function createCommands(opts) {
   let siteYaw = 0;
   const orders = new Map();         // unit id -> order
   const usedPools = new Set();      // pool uid with an extractor or a scavenger bound to it
+  const settling = new Set();       // pool uid while its extractor loads
 
   const pools = (world.mapData.objects || [])
     .filter((o) => o && o.kind === 'scrap_pool')
@@ -319,7 +321,8 @@ export function createCommands(opts) {
         : selected.name;
       commandsFor(selected).forEach((c, i) => rows.append(row(keyLabel(i), c.label)));
       const o = orders.get(selected.id) || economy.orderOf(selected);
-      foot.textContent = (o ? (o.label || ('Building ' + o.name)) + ' · ' : '') + 'Tab back';
+      foot.textContent = (o ? (o.label || ('Building ' + o.name)) + ' · ' : '')
+        + (canMove(selected) && !deploying(selected) ? 'Space orders at the reticle · ' : '') + 'Tab back';
     } else if (level === 'build' && selected) {
       head.textContent = selected.name + ' · Build';
       const bank = economy.scrap(selected.team);
@@ -364,10 +367,34 @@ export function createCommands(opts) {
 
   /** A unit the player can link to by looking at it and pressing Space
    * (menu_action): a crewed vehicle of the player's team, not the flown
-   * ship. Buildings and gun towers are picked from the menu (` 1-0). */
+   * ship, or one of its producers (recycler, factory, armory). Other
+   * buildings and gun towers are picked from the menu (` 1-0). */
   function canLink(u) {
-    return !!u && u.alive && u.team === team() && u !== units.player()
-      && u.role === 'vehicle' && !u.empty && !u.occupied;
+    if (!u || !u.alive || u.team !== team() || u === units.player() || u.occupied) return false;
+    return PRODUCERS.has(terminalOf(u)) || (u.role === 'vehicle' && !u.empty);
+  }
+
+  /** Space on a linked unit: select it. A producer opens on its build
+   * list, its only command. */
+  function selectUnit(u) {
+    if (!canLink(u)) return false;
+    select(u);
+    if (PRODUCERS.has(terminalOf(u))) {
+      level = 'build';
+      paint();
+    }
+    return true;
+  }
+
+  /** A unit that takes Go (not a building). */
+  function canMove(u) {
+    return !!u && commandsFor(u).some((c) => c.kind === 'go');
+  }
+
+  /** A unit is selected and no menu command waits for a point: where the
+   * player looks is an order Space can give (resolveLook). */
+  function directing() {
+    return !!selected && selected.alive && (level === 'commands' || level === 'build');
   }
 
   /** control.group.toggleN: select group n's units (its first unit's
@@ -398,7 +425,9 @@ export function createCommands(opts) {
   }
 
   function back() {
-    if (level === 'point' || level === 'build') level = 'commands';
+    // A producer's command list holds only Build: step past it.
+    if (level === 'build' && selected && PRODUCERS.has(terminalOf(selected))) level = 'units';
+    else if (level === 'point' || level === 'build') level = 'commands';
     else if (level === 'commands') level = 'units';
     else level = 'closed';
     pending = null;
@@ -576,6 +605,12 @@ export function createCommands(opts) {
       if (d < bestD) { best = p; bestD = d; }
     }
     return best;
+  }
+
+  /** The free pool a scavenger's Go at raw `point` would scavenge, if any. */
+  function poolNear(point) {
+    const p = freePool(point.x, point.z);
+    return p && Math.hypot(p.x - point.x, p.z - point.z) < POOL_SNAP_M ? p : null;
   }
 
   function scavenge(u, at) {
@@ -842,7 +877,12 @@ export function createCommands(opts) {
     stepFactories();
     stepDeploys(dt);
     stepScavengers();
-    // Pools held by an extractor stay used.
+    // Used pools, rebuilt each frame: a scavenger's order holds one, so does
+    // an extractor standing on it (or loading onto it). A pool whose order
+    // was stopped or whose extractor died is free again.
+    usedPools.clear();
+    for (const o of orders.values()) if (o.pool) usedPools.add(o.pool.uid);
+    for (const uid of settling) usedPools.add(uid);
     for (const u of units.living()) {
       if (terminalOf(u) !== 'extractor') continue;
       for (const p of pools) if (Math.hypot(p.x - u.body.x, p.z - u.body.z) < POOL_CLEAR_M) usedPools.add(p.uid);
@@ -922,7 +962,7 @@ export function createCommands(opts) {
               selected = b;
               squad = null;
               if (groups) groups.clearSelection();
-              level = b ? 'commands' : 'units';
+              level = !b ? 'units' : PRODUCERS.has(terminalOf(b)) ? 'build' : 'commands';
               paint();
             }
           });
@@ -948,7 +988,9 @@ export function createCommands(opts) {
             const yaw = Math.atan2(o.pool.z - u.body.z, o.pool.x - u.body.x);
             const name = u.name;
             const wasSel = selected === u;
+            settling.add(o.pool.uid);
             swapInto(u, into, o.pool.x, o.pool.z, yaw).then((b) => {
+              settling.delete(o.pool.uid);
               if (o.job) o.job.finish();
               if (b) note(name + ' deployed on a pool');
               if (wasSel) { selected = null; level = level === 'closed' ? 'closed' : 'units'; paint(); }
@@ -1115,13 +1157,7 @@ export function createCommands(opts) {
     if (level !== 'point' || !pending || !selected || !point) return null;
     const u = selected;
     const kind = pending.kind;
-    if (kind === 'go') {
-      if (u.data.ScavengerClass) {
-        const p = freePool(point.x, point.z);
-        if (p && Math.hypot(p.x - point.x, p.z - point.z) < 30) return { kind: 'pool', unit: u, x: p.x, z: p.z, pool: p };
-      }
-      return { kind: 'go', unit: u, x: point.x, z: point.z };
-    }
+    if (kind === 'go') return pointOrder(u, point);
     if (kind === 'follow' || kind === 'attack' || kind === 'upgrade') {
       // Attack: the nearest unit of another team; Follow: any unit; Upgrade:
       // the nearest own object with a GameObjectClass upgradeName (guide 1736).
@@ -1141,38 +1177,95 @@ export function createCommands(opts) {
     return null;
   }
 
+  /** Go to raw `point`: a scavenger near a free pool scavenges it instead,
+   * and a point off the map orders nothing. */
+  function pointOrder(u, point) {
+    if (u.data.ScavengerClass) {
+      const p = poolNear(point);
+      if (p) return { kind: 'pool', unit: u, x: p.x, z: p.z, pool: p };
+    }
+    if (!world.probe(point.x, point.z, 0).inBounds) return { kind: 'none', want: 'go', unit: u, x: point.x, z: point.z };
+    return { kind: 'go', unit: u, x: point.x, z: point.z };
+  }
+
+  /** On a deploy that a new order would break (recycler unfolding,
+   * scavenger settling onto its pool). */
+  function deploying(u) {
+    const o = orders.get(u.id);
+    return !!o && (o.kind === 'deploy' || (o.kind === 'scavenge' && o.stage === 'deploy'));
+  }
+
+  /**
+   * With a unit selected and no menu command waiting, the order Space would
+   * give where the player looks: raw `point` is the reticle point, `looked`
+   * the unit under the reticle (any team). Same shape as resolve(): attack
+   * on an enemy (combat craft only), pool for a scavenger near a free pool,
+   * else go. Null for a building, a unit mid-deploy, or the selected unit
+   * itself.
+   */
+  function resolveLook(point, looked) {
+    if (!directing() || !point) return null;
+    const u = selected;
+    if (looked === u || !canMove(u) || deploying(u)) return null;
+    const enemy = looked && looked.alive && looked.team !== u.team && looked.role !== 'powerup';
+    if (enemy && commandsFor(u).some((c) => c.kind === 'attack')) {
+      return { kind: 'attack', unit: u, x: looked.body.x, z: looked.body.z, target: looked };
+    }
+    return pointOrder(u, point);
+  }
+
+  /** Send a resolved go / pool / follow / attack order to the selected
+   * unit and its group. A new order stops the old one first, so a pool a
+   * scavenger was heading to is freed and a travelling constructor's
+   * scrap comes back. */
+  function issue(r) {
+    const u = r.unit;
+    if (r.kind === 'pool') {
+      scavenge(u, { x: r.x, z: r.z });
+    } else if (r.kind === 'go') {
+      const to = (m) => {
+        stop(m);
+        give(m, { kind: 'go', label: 'Moving', x: r.x, z: r.z });
+      };
+      to(u);
+      squadOf(u).forEach(to);
+    } else if (r.kind === 'follow' || r.kind === 'attack') {
+      const t = r.target;
+      const label = (r.kind === 'attack' ? 'Attacking ' : 'Following ') + t.name;
+      stop(u);
+      give(u, { kind: r.kind, label, target: t });
+      squadOf(u).forEach((m) => {
+        if (m === t) return;
+        stop(m);
+        give(m, { kind: r.kind, label, target: t });
+      });
+    } else {
+      return false;
+    }
+    onOrder(r);
+    return true;
+  }
+
+  /** Space with a unit selected and no menu command waiting: give the
+   * order resolveLook shows. The unit stays selected. */
+  function actLook(point, looked) {
+    const r = resolveLook(point, looked);
+    if (!r || !issue(r)) return false;
+    paint();
+    return true;
+  }
+
   /** Left click / Space with a command waiting: act at raw `point`. */
   function act(point) {
     if (level !== 'point' || !pending || !selected || !point) return false;
     const u = selected;
     const r = resolve(point);
-    if (pending.kind === 'go') {
-      if (r.kind === 'pool') {
-        scavenge(u, point);
-        onOrder(r);
-        level = 'commands';
-        paint();
+    if (pending.kind === 'go' || pending.kind === 'follow' || pending.kind === 'attack') {
+      if (r.kind === 'none') {
+        note(r.want === 'go' ? 'Off the map' : r.want === 'attack' ? 'No enemy there' : 'No unit there');
         return true;
       }
-      give(u, { kind: 'go', label: 'Moving', x: point.x, z: point.z });
-      squadOf(u).forEach((m) => give(m, { kind: 'go', label: 'Moving', x: point.x, z: point.z }));
-      onOrder(r);
-      level = 'commands';
-    } else if (pending.kind === 'follow' || pending.kind === 'attack') {
-      const attack = pending.kind === 'attack';
-      const best = r.target || null;
-      if (!best) {
-        note(attack ? 'No enemy there' : 'No unit there');
-        return true;
-      }
-      stop(u);
-      give(u, { kind: pending.kind, label: (attack ? 'Attacking ' : 'Following ') + best.name, target: best });
-      squadOf(u).forEach((m) => {
-        if (m === best) return;
-        stop(m);
-        give(m, { kind: pending.kind, label: (attack ? 'Attacking ' : 'Following ') + best.name, target: best });
-      });
-      onOrder(r);
+      issue(r);
       level = 'commands';
     } else if (pending.kind === 'upgrade') {
       const best = r.target || null;
@@ -1252,8 +1345,14 @@ export function createCommands(opts) {
     /** A group button was clicked (group-bar.js). */
     toggleGroup,
     canLink,
-    /** Space on a linked unit: open its commands. */
-    selectUnit(u) { if (canLink(u)) select(u); },
+    /** Space on a linked unit: select it (a producer opens its build list). */
+    selectUnit,
+    /** A unit is selected and where the player looks is an order (Space). */
+    get directing() { return directing(); },
+    /** The unit being ordered (selected, menu open on it), else null. */
+    get directed() { return directing() ? selected : null; },
+    resolveLook,
+    actLook,
     keys,
     act,
     preview,

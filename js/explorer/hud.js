@@ -56,7 +56,7 @@ export function statusWireOf(odf, data, deployed) {
 const HINT_GROUPS = [
   ['Drive', [['Mouse', 'steer / pitch'], ['W S', 'throttle'], ['A D', 'strafe'], ['E', 'jump'], ['C', 'deploy', 'deploy']]],
   ['Fire', [['LMB', 'fire'], ['RMB Wheel', 'next weapon'], ['MMB', 'special']]],
-  ['Command', [['`', 'menu'], ['1-0', 'pick'], ['Space', 'link unit / act'], ['Tab', 'back', 'menu'], ['Esc', 'close', 'menu'],
+  ['Command', [['`', 'menu'], ['1-0', 'pick'], ['Space', 'select / order'], ['Tab', 'back', 'menu'], ['Esc', 'close', 'menu'],
     ['F1-F10', 'group'], ['Ctrl+F1-F10', 'move to group']]],
   ['View', [['Shift+F1', 'cockpit'], ['Shift+F2', 'forward'], ['Shift+F3', 'chase'], ['Shift+F12', 'free'],
     ['Shift+F4', 'cockpit model'], ['Shift+F10', 'satellite'], ['- =', 'zoom'], ['Arrows', 'orbit'], ['T', 'target'], ['R', 'radar']]],
