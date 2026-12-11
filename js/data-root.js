@@ -14,8 +14,9 @@
 (function () {
   'use strict';
   var LIVE = 'https://data.vsr.bz/';
-  // Flip to true once R2 holds a full copy of data/ (DEVELOPER_GUIDE §9.1).
-  var LIVE_ON = false;
+  // false sends vsr.bz back to /data/ on Pages, which only works while
+  // Pages still carries data/ (DEVELOPER_GUIDE §9.1).
+  var LIVE_ON = true;
   var LIVE_HOSTS = { 'vsr.bz': 1, 'www.vsr.bz': 1 };
 
   var me = document.currentScript && document.currentScript.src;

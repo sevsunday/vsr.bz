@@ -3,7 +3,7 @@
  * own URL, so a module works on a page without the classic tag. */
 const LIVE = 'https://data.vsr.bz/';
 // Keep in step with LIVE_ON in js/data-root.js.
-const LIVE_ON = false;
+const LIVE_ON = true;
 const LIVE_HOSTS = new Set(['vsr.bz', 'www.vsr.bz']);
 const siteRoot = new URL('../', import.meta.url).href;
 

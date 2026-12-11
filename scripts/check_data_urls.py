@@ -68,7 +68,7 @@ def scan(rel: str) -> list[str]:
     for n, line in enumerate(text.splitlines(), 1):
         if MARKER in line or COMMENT.match(line):
             continue
-        # Social preview tags carry absolute https://vsr.bz/data/ URLs on
+        # Social preview tags carry absolute https://data.vsr.bz/ URLs on
         # purpose: crawlers need a fixed address.
         if "og:image" in line or "twitter:image" in line:
             continue

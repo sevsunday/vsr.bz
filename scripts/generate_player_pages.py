@@ -40,6 +40,8 @@ import vtsr_bands
 # canonical) so embedded link previews resolve even when shared without
 # the host prefix. CNAME in repo root is the source of truth.
 SITE_URL = "https://vsr.bz"
+# data/ is served from R2 (DEVELOPER_GUIDE §9.1); social images point there.
+DATA_URL = "https://data.vsr.bz"
 
 # Bumped whenever the rendered stub HTML changes shape (new meta tag,
 # new template placeholder, new section in the static fold, etc.).
@@ -619,7 +621,7 @@ def _player_og_summary(rating: dict, slug_map: dict) -> dict:
         "og_title": og_title,
         "og_description": og_description,
         "meta_description": og_description,
-        "og_image_url": f"{slug_map.get('site_url') or SITE_URL}/data/og/player-card.png",
+        "og_image_url": f"{DATA_URL}/og/player-card.png",
     }
 
 

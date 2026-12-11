@@ -1,18 +1,15 @@
 # Builds and deploys vsr.bz to GitHub Pages.
 #
-# Replaces the built-in "Deploy from branch" job, which uploaded the whole
-# repo (8.9 GB) and timed out. The sparse checkout below leaves out what the
-# site never fetches, so the checkout itself is the site. A new top-level page
-# folder is included automatically; only the paths listed with "!" are left
-# out. Keep that list and paths-ignore in step.
+# The sparse checkout below leaves out what the site never fetches, so the
+# checkout itself is the site (about 175 MB). A new top-level page folder is
+# included automatically; only the paths listed with "!" are left out. Keep
+# that list and paths-ignore in step.
 #
-# data/sessions is left out: the Raw browser loads session files from
-# raw.githubusercontent.com on the live site (js/raw-browser.js).
-# _map-analysis/calibration is left out: a local calibration tool no page
-# links to.
-#
-# data/ is also mirrored to R2 (data-sync.yml). Once js/data-root.js points
-# vsr.bz at https://data.vsr.bz/, data/ comes out of this list too.
+# data/ is left out: vsr.bz reads it from https://data.vsr.bz/ (Cloudflare
+# R2), which data-sync.yml keeps in step with the repo. A push that changes
+# only data/ (a portal publish, a process_stats.py run) never deploys Pages.
+# Session files come from raw.githubusercontent.com (js/raw-browser.js).
+# _map-analysis/calibration is a local tool no page links to.
 #
 # Repo setting this needs: Settings > Pages > Source = "GitHub Actions".
 
@@ -26,8 +23,7 @@ on:
       - "_map-analysis/reference-repos/**"
       - "_map-analysis/scripts/**"
       - "_map-analysis/calibration/**"
-      - "data/sessions/**"
-      - "data/session_temp/**"
+      - "data/**"
       - "tmp/**"
       - "critique/Analysis/**"
       - "_object-render/**"
@@ -69,8 +65,7 @@ jobs:
             !/_map-analysis/reference-repos/
             !/_map-analysis/scripts/
             !/_map-analysis/calibration/
-            !/data/sessions/
-            !/data/session_temp/
+            !/data/
             !/tmp/
             !/critique/Analysis/
             !/_object-render/
@@ -86,16 +81,16 @@ jobs:
       - name: Check the site size
         run: |
           du -h --max-depth=1 --exclude=.git . | sort -rh | head -15
-          du -h --max-depth=1 data | sort -rh | head -10
           bytes=$(du -sb --exclude=.git . | cut -f1)
           gb=$(awk "BEGIN { printf \"%.2f\", $bytes / 1073741824 }")
           echo "Site size: ${gb} GB"
-          # Deploys of about 6 GB of files have worked; 8.9 GB timed out.
-          if [ "$bytes" -gt 7516192768 ]; then
-            echo "::error::Site is ${gb} GB, over the 7 GB guard. Leave more out in pages.yml or move data off Pages."
+          # GitHub's Pages limit is 1 GB, and multi-GB deploys stalled. Big
+          # files belong in data/ (served from R2), not beside the pages.
+          if [ "$bytes" -gt 1073741824 ]; then
+            echo "::error::Site is ${gb} GB, over the 1 GB Pages limit. Move large files into data/ or leave them out above."
             exit 1
-          elif [ "$bytes" -gt 6979321856 ]; then
-            echo "::warning::Site is ${gb} GB, close to the 7 GB guard."
+          elif [ "$bytes" -gt 838860800 ]; then
+            echo "::warning::Site is ${gb} GB, close to the 1 GB Pages limit."
           fi
 
       - name: Upload the site
@@ -107,53 +102,14 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 15
     permissions:
-      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: https://vsr.bz/
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # actions/deploy-pages caps its wait at 10 minutes and then cancels the
-      # deployment; syncing about 5 GB takes longer. This calls the same Pages
-      # deployments API and waits up to 30 minutes without cancelling.
       - name: Deploy to GitHub Pages
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
-        with:
-          script: |
-            const { owner, repo } = context.repo;
-            const arts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts,
-              { owner, repo, run_id: context.runId, per_page: 100 });
-            const art = arts.find(a => a.name === 'github-pages');
-            if (!art) { core.setFailed('No github-pages artifact in this run'); return; }
-            core.info(`Artifact ${art.id}: ${(art.size_in_bytes / 1073741824).toFixed(2)} GB`);
-
-            const oidc_token = await core.getIDToken();
-            const created = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
-              owner, repo, artifact_id: art.id, pages_build_version: context.sha, oidc_token,
-            });
-            const id = created.data.id;
-            core.info(`Created deployment ${id}`);
-
-            const failed = ['deployment_failed', 'deployment_content_failed',
-              'deployment_cancelled', 'deployment_lost'];
-            const deadline = Date.now() + 30 * 60 * 1000;
-            let last = '';
-            while (Date.now() < deadline) {
-              await new Promise(r => setTimeout(r, 30000));
-              let status = 'unknown_status';
-              try {
-                const res = await github.request(
-                  'GET /repos/{owner}/{repo}/pages/deployments/{id}', { owner, repo, id });
-                status = res.data.status || 'unknown_status';
-              } catch (e) {
-                core.warning(`Status check failed: ${e.message}`);
-              }
-              if (status !== last) core.info(`Status: ${status}`);
-              last = status;
-              if (status === 'succeed') { core.info('Deployed to https://vsr.bz/'); return; }
-              if (failed.includes(status)) { core.setFailed(`Pages deployment ended: ${status}`); return; }
-            }
-            core.setFailed(`Still "${last}" after 30 minutes; the deployment was left running, not cancelled.`);
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

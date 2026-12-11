@@ -47,6 +47,8 @@ import vtsr_bands
 # the host prefix. CNAME in repo root is the source of truth. Mirrors
 # generate_player_pages.SITE_URL.
 SITE_URL = "https://vsr.bz"
+# data/ is served from R2 (DEVELOPER_GUIDE §9.1); social images point there.
+DATA_URL = "https://data.vsr.bz"
 
 # Bumped whenever the rendered stub HTML changes shape (new meta tag,
 # new template placeholder, new section in the static fold, etc.).
@@ -1157,8 +1159,8 @@ def _resolve_og_image_url(slug: str, project_root: Path) -> str:
     """
     candidate = project_root / "data" / "maps" / f"{slug}.png"
     if candidate.exists():
-        return f"{SITE_URL}/data/maps/{slug}.png"
-    return f"{SITE_URL}/data/og/map-card.png"
+        return f"{DATA_URL}/maps/{slug}.png"
+    return f"{DATA_URL}/og/map-card.png"
 
 
 def _format_stub_html(

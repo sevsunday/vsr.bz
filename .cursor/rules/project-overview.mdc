@@ -99,11 +99,11 @@ data/sessions/<username>/*.binpb.gz → process_stats.py → data/processed/*.js
 
 ## Deployment
 
-GitHub Pages is built by `.github/workflows/pages.yml` (Pages source: "GitHub Actions"), not by deploying the branch. Its sparse checkout publishes the repo minus a short `!` list of paths the site never fetches (`_map-analysis/vsrmaplist`, `data/sessions`, `tmp`, dev sandboxes and the like). New top-level pages are included automatically. If a page starts fetching a listed path, take it off the list and out of `paths-ignore`. The build fails if the site goes over 7 GB; the full 8.9 GB repo timed out in deploy.
+GitHub Pages is built by `.github/workflows/pages.yml` (Pages source: "GitHub Actions"), not by deploying the branch. Its sparse checkout publishes the repo minus a short `!` list of paths the site never fetches (`data/`, `_map-analysis/vsrmaplist`, `tmp`, dev sandboxes and the like), about 175 MB. New top-level pages are included automatically. If a page starts fetching a listed path, take it off the list and out of `paths-ignore`. The build fails over 1 GB (GitHub's Pages limit); large files belong in `data/`.
 
 `data/sessions` is not on Pages: on the live site the Raw browser fetches session files from `raw.githubusercontent.com/sevsunday/vsr.bz/main/`, while a local server still reads the working copy.
 
-`data/` is mirrored to Cloudflare R2 at `https://data.vsr.bz/` by `.github/workflows/data-sync.yml` (changed files only on each push). Every browser URL into `data/` goes through the data root: `vsrData(rel)` / `VSR_DATA_ROOT` (`js/data-root.js`, loaded first on every page) or `dataUrl(rel)` / `DATA_ROOT` (`js/data-root.mjs`). Never build `'data/…'` or `../data/…` by hand; `scripts/check_data_urls.py` fails the Pages build on it. The root is data.vsr.bz on vsr.bz once `LIVE_ON` is set, and the local `data/` everywhere else. Details: DEVELOPER_GUIDE §9.1.
+`data/` is mirrored to Cloudflare R2 at `https://data.vsr.bz/` by `.github/workflows/data-sync.yml` (changed files only on each push). Every browser URL into `data/` goes through the data root: `vsrData(rel)` / `VSR_DATA_ROOT` (`js/data-root.js`, loaded first on every page) or `dataUrl(rel)` / `DATA_ROOT` (`js/data-root.mjs`). Never build `'data/…'` or `../data/…` by hand; `scripts/check_data_urls.py` fails the Pages build on it. The root is data.vsr.bz on vsr.bz and the local `data/` everywhere else; Pages does not carry `data/`. Details: DEVELOPER_GUIDE §9.1.
 
 ## Session File Structure
 

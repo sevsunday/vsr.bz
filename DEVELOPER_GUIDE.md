@@ -939,7 +939,7 @@ All browser dependencies are vendored under `vendor/`. No CDN usage, except the 
 - classic scripts: `vsrData('processed/matches.json')` or `window.VSR_DATA_ROOT`, from `js/data-root.js`, which every page loads before `js/theme.js` (the player and map templates too);
 - ES modules: `dataUrl('models/index.json')` or `DATA_ROOT` from `js/data-root.mjs`.
 
-The root is `https://data.vsr.bz/` on `vsr.bz` and `www.vsr.bz` once `LIVE_ON` is `true` in both files, and the checkout's own `data/` everywhere else. To try a local checkout against R2, add `?data=live` (one page load) or set localStorage `vt.dataRoot` to `live` (or to any root URL; remove the key to go back). `?data=local` forces the checkout.
+The root is `https://data.vsr.bz/` on `vsr.bz` and `www.vsr.bz` (`LIVE_ON` in both files), and the checkout's own `data/` everywhere else. Pages does not carry `data/` at all (`pages.yml`), so a push that changes only data never deploys Pages. Social preview images (`og:image`, `twitter:image`, from `DATA_URL` in the page generators) and the ELO paper's source links point at data.vsr.bz directly. To try a local checkout against R2, add `?data=live` (one page load) or set localStorage `vt.dataRoot` to `live` (or to any root URL; remove the key to go back). `?data=local` forces the checkout.
 
 Paths stored in JSON stay relative to `data/` and are joined with the root. `minimap_png_rel` (`../../../data/maps/<stem>.png`) is rewritten onto the root in `_map-analysis/render/js/loader.js`. Session files are not mirrored: the Raw browser reads them from `raw.githubusercontent.com` on the live site.
 
@@ -955,7 +955,7 @@ Paths stored in JSON stay relative to `data/` and are joined with the root. `min
 
 **Caching.** Cloudflare cache rules on `data.vsr.bz`: 60 s for the aggregates that change with every publish (`processed/matches.json`, `processed/match_contributions.json`, `processed/elo_*`, `processed/player_slugs.json`, `processed/map_stats.json`, `processed/ship_names.json`, `map-registry.json`), one day for everything else. A new match therefore shows on vsr.bz within about a minute of its publish.
 
-**Rollback.** Set `LIVE_ON = false` in `js/data-root.js` and `js/data-root.mjs`; vsr.bz then reads `/data/` from Pages again, as long as Pages still carries it.
+**Rollback.** Revert the cutover commit: it sets `LIVE_ON = true` and takes `data/` out of `pages.yml` together, and both have to go back at once. That deploy is the full multi-GB site again, which Pages handles poorly. Fixing R2 or a sync is almost always quicker: run "Sync data to R2" by hand for a full `rclone sync --checksum`.
 
 ---
 
