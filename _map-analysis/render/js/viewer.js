@@ -41,6 +41,7 @@ import {
 import { buildPropsGroup } from './props.js?v=props6';
 import { mountLiquids } from './liquids.js?v=liquids2';
 import { buildTerrainSurface } from './terrain-owners.js?v=3';
+import { dataUrl } from '../../../js/data-root.mjs';
 
 // ---------------- State ----------------
 
@@ -96,7 +97,7 @@ let topdownFrames = null;
 async function ensureTopdownFrames() {
   if (topdownFrames) return topdownFrames;
   try {
-    const res = await fetch('../../data/render/loose_overlay.json', { cache: 'no-store' });
+    const res = await fetch(dataUrl('render/loose_overlay.json'), { cache: 'no-store' });
     if (!res.ok) throw new Error(String(res.status));
     const data = await res.json();
     topdownFrames = (data && data.maps) || {};
@@ -171,7 +172,7 @@ function renderDirectory(maps) {
 function makeCard(m) {
   const name = escapeHtml(m.name || m.stem);
   const stem = escapeHtml(m.stem);
-  const thumb = `../../data/maps/${m.stem}.png`;
+  const thumb = dataUrl(`maps/${m.stem}.png`);
   const cells = (m.src_cells_x && m.src_cells_z)
     ? `${m.src_cells_x}&times;${m.src_cells_z}` : '?';
   const worldM = (m.src_cells_x && m.src_cells_z)

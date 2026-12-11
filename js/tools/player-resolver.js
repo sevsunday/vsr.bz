@@ -88,13 +88,13 @@
 
   // ---------------------------------------------------------------- Constants
 
-  const KNOWN_HOSTS_URL_CANDIDATES = ['../data/known-hosts.json', 'data/known-hosts.json'];
-  const ELO_CURRENT_URL_CANDIDATES = ['../data/processed/elo_current.json', 'data/processed/elo_current.json'];
-  const CMDR_ELO_URL_CANDIDATES = ['../data/processed/elo_commander_current.json', 'data/processed/elo_commander_current.json'];
-  const ELO_2V2_URL_CANDIDATES = ['../data/processed/elo_2v2_current.json', 'data/processed/elo_2v2_current.json'];
-  const PLAYER_SLUGS_URL_CANDIDATES = ['../data/processed/player_slugs.json', 'data/processed/player_slugs.json'];
-  const STEAM_ROSTER_URL_CANDIDATES = ['../data/steamid_to_name.txt', 'data/steamid_to_name.txt'];
-  const VSR_MAP_LIST_URL_CANDIDATES = ['../data/vsrmaplist.json', 'data/vsrmaplist.json'];
+  const KNOWN_HOSTS_URL_CANDIDATES = [vsrData('known-hosts.json')];
+  const ELO_CURRENT_URL_CANDIDATES = [vsrData('processed/elo_current.json')];
+  const CMDR_ELO_URL_CANDIDATES = [vsrData('processed/elo_commander_current.json')];
+  const ELO_2V2_URL_CANDIDATES = [vsrData('processed/elo_2v2_current.json')];
+  const PLAYER_SLUGS_URL_CANDIDATES = [vsrData('processed/player_slugs.json')];
+  const STEAM_ROSTER_URL_CANDIDATES = [vsrData('steamid_to_name.txt')];
+  const VSR_MAP_LIST_URL_CANDIDATES = [vsrData('vsrmaplist.json')];
 
   const SITE_URL = 'https://vsr.bz';
   const PROVISIONAL_ANCHOR_VTSR = 1500;

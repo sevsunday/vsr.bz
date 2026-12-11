@@ -80,13 +80,14 @@
 import * as THREE from 'three';
 import { DDSLoader } from 'three/addons/loaders/DDSLoader.js';
 import { GLTFLoader } from '../../../vendor/three/addons/loaders/GLTFLoader.js';
+import { dataUrl } from '../../../js/data-root.mjs';
 
 // Module-relative so the Game Explorer (a different document URL) resolves
 // the same sky files the replay does.
-const DATA_ROOT = new URL('../../../data/render/', import.meta.url);
+const RENDER_ROOT = new URL(dataUrl('render/'));
 
-function dataUrl(rel) {
-  return new URL(rel, DATA_ROOT).href;
+function renderUrl(rel) {
+  return new URL(rel, RENDER_ROOT).href;
 }
 // Geometry radius; the rig is scaled per frame to the camera's far plane.
 const SKY_RADIUS = 2800;
@@ -300,7 +301,7 @@ function tuneDds(tex, anisotropy) {
 }
 
 function loadDds(rel, anisotropy) {
-  const url = dataUrl(rel);
+  const url = renderUrl(rel);
   return new Promise((resolve, reject) => {
     new DDSLoader().load(url, (tex) => {
       tuneDds(tex, anisotropy);
@@ -695,7 +696,7 @@ function addFogSkirt(rig, fogHex, fogParams, heightM) {
 }
 
 function loadGlb(rel) {
-  const url = dataUrl(rel);
+  const url = renderUrl(rel);
   return new Promise((resolve, reject) => {
     new GLTFLoader().load(url, resolve, undefined, reject);
   });

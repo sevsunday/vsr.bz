@@ -17,8 +17,9 @@
 
 import { ObjectViewer, LIGHT_PRESETS } from './models-viewer.js';
 import { scaleToMillimeters, buildStl, build3mf } from './model-print.js';
+import { dataUrl } from './data-root.mjs';
 
-const MODELS_BASE = '../data/models/';
+const MODELS_BASE = dataUrl('models/');
 const QUALITY_KEY = 'vt.obj.quality';
 const LIGHT_ON_KEY = 'vt.obj.light.on';
 const LIGHT_AZ_KEY = 'vt.obj.light.az';

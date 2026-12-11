@@ -217,9 +217,7 @@
 
   function ensureOdfIndex() {
     if (odfIndexPromise) return odfIndexPromise;
-    const s = st();
-    const prefix = (s && s.dataPrefix) || '';
-    odfIndexPromise = fetch(`${prefix}data/models/index.json`, { cache: 'force-cache' })
+    odfIndexPromise = fetch(vsrData('models/index.json'), { cache: 'force-cache' })
       .then(r => (r.ok ? r.json() : null))
       .then(j => { odfIndex = (j && j.odf_index) || null; })
       .catch(() => { odfIndex = null; });
@@ -241,8 +239,7 @@
     }
     const mesh = odfIndex && odfIndex[`${stem}.odf`];
     if (!mesh) return null;
-    const s = st();
-    return `${(s && s.dataPrefix) || ''}data/models/shots/${encodeURIComponent(mesh)}/hero.png`;
+    return vsrData(`models/shots/${encodeURIComponent(mesh)}/hero.png`);
   }
 
   // ---- Filter bar ------------------------------------------------------------------
@@ -934,7 +931,6 @@
     // Schedule strength / quarterly form / climbers (js/players-tab.js).
     const trendsPane = document.querySelector(TAB_TARGET.trends);
     if (trendsPane) trendsPane.setAttribute('data-vt-players-tab', '');
-    global.__vtDataPrefix = s.dataPrefix || '';
     global.__vtContributions = s.contributions;
     global.__vtElo = s.elo;
     global.__vtCmdrElo = s.cmdrElo === undefined ? undefined : s.cmdrElo;

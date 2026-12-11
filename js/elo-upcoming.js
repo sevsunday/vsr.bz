@@ -83,7 +83,7 @@
         ['GitHub \u2197', 'https://github.com/sevsunday/vsr.bz/tree/main/scripts']] },
     { key: 'data', group: 'ours',
       html: 'Test data: <code>data/joint_test_ledger.json</code> (every logged prediction, append-only) and <code>data/processed/validation_summary.json</code> (the live numbers on this tab, rewritten every pipeline run).',
-      links: [['joint_test_ledger.json', '../data/joint_test_ledger.json'], ['validation_summary.json', '../data/processed/validation_summary.json']] },
+      links: [['joint_test_ledger.json', vsrData('joint_test_ledger.json')], ['validation_summary.json', vsrData('processed/validation_summary.json')]] },
     { key: 'f9', group: 'ours',
       html: 'F9bomber&rsquo;s match log: community games from January 2025 on, used for who won only.',
       links: [['F9bomber \u2197', 'https://f9bomber.com'], ['games \u2197', 'https://bz2stats.us/pages/vsr.html']] },

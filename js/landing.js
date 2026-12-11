@@ -21,7 +21,7 @@
   const FACTION_TITLE = { i: 'ISDF', f: 'Scion', e: 'Hadean' };
   const LATEST_COUNT = 4;
   const F9_KEY = 'vt.home.f9';
-  const F9_LATEST_URL = 'data/processed/f9_latest.json';
+  const F9_LATEST_URL = vsrData('processed/f9_latest.json');
   const LIVE_SCRIPTS = [
     'js/bz2api.js',
     'js/live-session-card.js',
@@ -434,7 +434,7 @@
     }
     list.innerHTML = top.map((m) => {
       const key = String(m.map || '').replace(/\.bzn$/i, '').toLowerCase();
-      const src = key ? 'data/maps/' + encodeURIComponent(key) + '.png' : '';
+      const src = key ? vsrData('maps/') + encodeURIComponent(key) + '.png' : '';
       const thumb = src
         ? '<img class="vt-home-match-thumb" src="' + esc(src) + '" alt="" decoding="async">'
           + '<span class="vt-home-match-ph" hidden><i class="bi bi-map"></i></span>'
@@ -688,7 +688,7 @@
     const mapHtml = top.length
       ? top.map((row) => {
         const href = row.key ? 'map/' + encodeURIComponent(row.key) + '/' : 'map/';
-        const src = row.key ? 'data/maps/' + encodeURIComponent(row.key) + '.png' : '';
+        const src = row.key ? vsrData('maps/') + encodeURIComponent(row.key) + '.png' : '';
         const thumb = src
           ? '<img class="vt-home-map-thumb" src="' + esc(src) + '" alt="" decoding="async">'
             + '<span class="vt-home-map-ph" hidden><i class="bi bi-map"></i></span>'
@@ -1468,10 +1468,10 @@
     watchTheme();
     wireF9Toggle();
     Promise.all([
-      json('data/processed/matches.json'),
-      json('data/processed/elo_current.json'),
-      json('data/processed/elo_commander_current.json'),
-      json('data/processed/player_slugs.json'),
+      json(vsrData('processed/matches.json')),
+      json(vsrData('processed/elo_current.json')),
+      json(vsrData('processed/elo_commander_current.json')),
+      json(vsrData('processed/player_slugs.json')),
       f9Shown() ? loadF9() : null,
     ]).then((files) => {
       manifest = Array.isArray(files[0]) ? files[0] : [];
@@ -1489,7 +1489,7 @@
       paintMeta();
       requestAnimationFrame(fitRising);
       // Season branding loads after first paint and never blocks it.
-      json('data/processed/elo_seasons.json').then((seasons) => {
+      json(vsrData('processed/elo_seasons.json')).then((seasons) => {
         if (!seasons) return;
         homeSeasons = seasons;
         paintHomeLists();

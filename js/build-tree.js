@@ -23,8 +23,8 @@
         supplydepot: 'Supply',
     };
 
-    const SHOTS_BASE = '../data/models/shots/';
-    const THUMB_BASE = '../data/models/thumbnails/';
+    const SHOTS_BASE = vsrData('models/shots/');
+    const THUMB_BASE = vsrData('models/thumbnails/');
 
     let index = new Map();
     let seq = 0;
@@ -535,7 +535,7 @@
 
         setStatus('Loading build trees\u2026', false);
         try {
-            const response = await fetch('../data/odf.min.json', { cache: 'no-store' });
+            const response = await fetch(vsrData('odf.min.json'), { cache: 'no-store' });
             if (!response.ok) throw new Error('HTTP ' + response.status);
             const data = await response.json();
             index = new Map();

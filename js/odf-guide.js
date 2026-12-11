@@ -3,11 +3,11 @@
     'use strict';
 
     const RESULT_LIMIT = 20;
-    const DATA_URL = '../../data/odf-guide.json';
+    const DATA_URL = vsrData('odf-guide.json');
     // Second book, merged into the same TOC/search as one top-level group.
     // Built by scripts/extract_console_reference.py; 404-safe.
-    const CONSOLE_DATA_URL = '../../data/console-reference.json?v=console1';
-    const ODF_DATA_URL = '../../data/odf.min.json';
+    const CONSOLE_DATA_URL = vsrData('console-reference.json?v=console1');
+    const ODF_DATA_URL = vsrData('odf.min.json');
     const TIER_LABELS = {
         verified: 'Verified in-game',
         engine: 'Engine text',
@@ -15,8 +15,8 @@
         inferred: 'Inferred, unverified',
         unverified: 'Community knowledge, unverified',
     };
-    const SHOTS_BASE = '../../data/models/shots/';
-    const THUMB_BASE = '../../data/models/thumbnails/';
+    const SHOTS_BASE = vsrData('models/shots/');
+    const THUMB_BASE = vsrData('models/thumbnails/');
     const TOKEN_RE = /\*[A-Za-z][A-Za-z0-9_]*\.odf|[A-Za-z][A-Za-z0-9_]*\.odf|"[A-Za-z][A-Za-z0-9_]*(?:\.odf)?"|[A-Za-z][A-Za-z0-9_]*/g;
 
     const ROLE_LABELS = {

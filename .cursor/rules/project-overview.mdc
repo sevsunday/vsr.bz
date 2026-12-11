@@ -103,6 +103,8 @@ GitHub Pages is built by `.github/workflows/pages.yml` (Pages source: "GitHub Ac
 
 `data/sessions` is not on Pages: on the live site the Raw browser fetches session files from `raw.githubusercontent.com/sevsunday/vsr.bz/main/`, while a local server still reads the working copy.
 
+`data/` is mirrored to Cloudflare R2 at `https://data.vsr.bz/` by `.github/workflows/data-sync.yml` (changed files only on each push). Every browser URL into `data/` goes through the data root: `vsrData(rel)` / `VSR_DATA_ROOT` (`js/data-root.js`, loaded first on every page) or `dataUrl(rel)` / `DATA_ROOT` (`js/data-root.mjs`). Never build `'data/…'` or `../data/…` by hand; `scripts/check_data_urls.py` fails the Pages build on it. The root is data.vsr.bz on vsr.bz once `LIVE_ON` is set, and the local `data/` everywhere else. Details: DEVELOPER_GUIDE §9.1.
+
 ## Session File Structure
 
 Session files are organized by submitter username:
@@ -131,4 +133,4 @@ Faction is determined by slot convention: slots 1-5 = Team 1, slots 6-10 = Team 
 
 ## Dependencies
 
-All dependencies are vendored locally in `vendor/`. No CDN usage. Bootstrap 5.3.2, Chart.js 4.4.7, Bootstrap Icons, Geist Sans 1.8.0, Geist Mono 1.8.0.
+All dependencies are vendored locally in `vendor/`. No CDN usage. Serving the repo's own `data/` from data.vsr.bz is data hosting, not a dependency CDN. Bootstrap 5.3.2, Chart.js 4.4.7, Bootstrap Icons, Geist Sans 1.8.0, Geist Mono 1.8.0.

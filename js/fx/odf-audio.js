@@ -1,3 +1,4 @@
+import { dataUrl } from '../data-root.mjs';
 /* Weapon-effect audio. One-shot and looping clips from data/audio/.
  * SoundPerShot 0 loops the fire sound (machine guns); anything else plays
  * one instance per shot. Charge weapons ramp playbackRate while held.
@@ -14,7 +15,7 @@
  * GainNode first (setLockVolume): they are 2D and unattenuated, so at the
  * tuned gain they sit far above the positioned weapon reports.
  */
-const AUDIO_BASE = '../data/audio/';
+const AUDIO_BASE = dataUrl('audio/');
 const AUDIO_GAIN = 0.6;            // base gain for every clip
 const AUDIO_REF_DISTANCE = 15;     // metres at which a positioned clip plays at full gain
 const AUDIO_ROLLOFF = 1.0;         // inverse-distance rolloff factor

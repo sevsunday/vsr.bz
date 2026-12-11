@@ -8,7 +8,10 @@
 export const QUALITY_STORAGE_KEY = 'vt.replay.quality.v1';
 export const TEXTURE_SET_KEY = 'vt.replay.textureSet';
 export const MODELS_STORAGE_KEY = 'vt.replay.models';
-export const CACHE_NAME = 'vt-replay-assets-v1';
+// v2: data/ moved to the data root (js/data-root.mjs); v1 keys are stale.
+export const CACHE_NAME = 'vt-replay-assets-v2';
+// Drop the v1 cache once; its same-origin keys are never read again.
+try { if (typeof caches !== 'undefined') caches.delete('vt-replay-assets-v1').catch(() => {}); } catch (e) { /* no Cache Storage */ }
 export const SLOW_LOAD_HINT_SEC = 15;
 
 export const PRESETS = {

@@ -930,6 +930,33 @@ All browser dependencies are vendored under `vendor/`. No CDN usage, except the 
 
 `vendor/three/addons/` holds `OrbitControls`, `CSM`, the `DDSLoader`, `GLTFLoader` and `LDrawLoader` loaders, `LDrawConditionalLineMaterial`, `SimplexNoise`, `BufferGeometryUtils`, and the `postprocessing/` passes and `shaders/` behind the Models viewer's Ultra mode. `_map-analysis/render/vendor/three/` (the 3D replay) and `portal/static/vendor/` (the upload portal) carry their own copies.
 
+### 9.1 Data hosting (`data.vsr.bz`)
+
+`data/` is mirrored to a Cloudflare R2 bucket (`vsr-data`) served at `https://data.vsr.bz/`. This is data hosting, not a dependency CDN: the files are the repo's own `data/` tree, git stays the source of truth, and the vendoring rule above still holds for code.
+
+**One data root.** Every browser URL into `data/` goes through one helper:
+
+- classic scripts: `vsrData('processed/matches.json')` or `window.VSR_DATA_ROOT`, from `js/data-root.js`, which every page loads before `js/theme.js` (the player and map templates too);
+- ES modules: `dataUrl('models/index.json')` or `DATA_ROOT` from `js/data-root.mjs`.
+
+The root is `https://data.vsr.bz/` on `vsr.bz` and `www.vsr.bz` once `LIVE_ON` is `true` in both files, and the checkout's own `data/` everywhere else. To try a local checkout against R2, add `?data=live` (one page load) or set localStorage `vt.dataRoot` to `live` (or to any root URL; remove the key to go back). `?data=local` forces the checkout.
+
+Paths stored in JSON stay relative to `data/` and are joined with the root. `minimap_png_rel` (`../../../data/maps/<stem>.png`) is rewritten onto the root in `_map-analysis/render/js/loader.js`. Session files are not mirrored: the Raw browser reads them from `raw.githubusercontent.com` on the live site.
+
+`scripts/check_data_urls.py` fails on any string that starts a data path by itself (`'data/…'`, `"../data/…"`, `` `${prefix}data/…` ``) in `js/`, the render viewer or the page HTML. `pages.yml` runs it before every deploy. A line that must keep a literal path ends with `// data-url-ok`.
+
+**Cross-origin rules.** The bucket's CORS policy allows `GET` and `HEAD` from `https://vsr.bz`, `https://www.vsr.bz`, `http://localhost:8765` and `http://127.0.0.1:8765`. An image that is read back into a canvas needs `img.crossOrigin = 'anonymous'` (see the models viewer's cutout sample). `<a download>` is ignored across origins, so downloads fetch into a blob first (Raw browser).
+
+**Sync.** `.github/workflows/data-sync.yml`:
+
+- on a push to `main` that touches `data/` (not `data/sessions`), it diffs `before..after`, fetches only the changed blobs, `rclone copy`s them and deletes the removed ones, usually in well under a minute;
+- `workflow_dispatch` and a weekly run do a full `rclone sync --checksum` (also the fallback when a push has no usable `before`);
+- it needs the repo variable `R2_ACCOUNT_ID` and the secrets `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`, and every job is skipped while the variable is empty.
+
+**Caching.** Cloudflare cache rules on `data.vsr.bz`: 60 s for the aggregates that change with every publish (`processed/matches.json`, `processed/match_contributions.json`, `processed/elo_*`, `processed/player_slugs.json`, `processed/map_stats.json`, `processed/ship_names.json`, `map-registry.json`), one day for everything else. A new match therefore shows on vsr.bz within about a minute of its publish.
+
+**Rollback.** Set `LIVE_ON = false` in `js/data-root.js` and `js/data-root.mjs`; vsr.bz then reads `/data/` from Pages again, as long as Pages still carries it.
+
 ---
 
 ## 10. Map Assets & Overlays

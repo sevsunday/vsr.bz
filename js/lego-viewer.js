@@ -27,8 +27,9 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { dataUrl } from './data-root.mjs';
 
-const LEGO_BASE = '../data/lego/';
+const LEGO_BASE = dataUrl('lego/');
 const LDCONFIG_URL = LEGO_BASE + 'LDConfig.ldr';
 
 const BASE_SHADOW_MAP = 2048;

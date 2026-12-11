@@ -1,3 +1,4 @@
+import { dataUrl } from '../../../js/data-root.mjs';
 /* render/js/replay-elo.js
  *
  * Lobby VSR-T Δ strip. Ratings are post-match — this is labeled
@@ -5,7 +6,7 @@
  * Compact: the same list lives inside the roster bottom sheet.
  */
 
-const MATCH_JSON_DIR = '../../data/processed';
+const MATCH_JSON_DIR = dataUrl('processed');
 const ELO_STRIP_ENABLED = false;
 
 let _state = null;

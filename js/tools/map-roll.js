@@ -46,9 +46,9 @@
     '6': 6,
     'all': 0,
   };
-  const MATCHES_URL_CANDIDATES = ['../data/processed/matches.json', 'data/processed/matches.json'];
-  const REGISTRY_URL_CANDIDATES = ['../data/map-registry.json', 'data/map-registry.json'];
-  const MAP_STATS_URL_CANDIDATES = ['../data/processed/map_stats.json', 'data/processed/map_stats.json'];
+  const MATCHES_URL_CANDIDATES = [vsrData('processed/matches.json')];
+  const REGISTRY_URL_CANDIDATES = [vsrData('map-registry.json')];
+  const MAP_STATS_URL_CANDIDATES = [vsrData('processed/map_stats.json')];
 
   // ---------------------------------------------------------------- State
 
@@ -176,7 +176,7 @@
       || (vsrEntry && vsrEntry.Pools)
       || null;
     // Image priority: local cached PNG -> vsrmaplist Image
-    const localImg = `../data/maps/${encodeURIComponent(lowerFile)}.png`;
+    const localImg = vsrData(`maps/${encodeURIComponent(lowerFile)}.png`);
     const vsrImg = vsrEntry && vsrEntry.Image ? vsrEntry.Image : null;
 
     return {

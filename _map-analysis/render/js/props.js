@@ -15,9 +15,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../../../vendor/three/addons/loaders/GLTFLoader.js';
 import { sampleTerrainHeight } from './objects.js?v=pools4';
+import { dataUrl } from '../../../js/data-root.mjs';
 
 // Module-relative so a page outside the replay folder still finds the GLBs.
-const MODELS_ROOT = new URL('../../../data/models/', import.meta.url);
+const MODELS_ROOT = new URL(dataUrl('models/'), import.meta.url);
 const GEOM_DIR = new URL('geometry/', MODELS_ROOT).href;
 const PERF_DIR = new URL('textures/perf/', MODELS_ROOT).href;
 const EMISSIVE_DIR = new URL('textures/emissive/', MODELS_ROOT).href;

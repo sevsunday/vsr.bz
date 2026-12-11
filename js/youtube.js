@@ -208,7 +208,7 @@
     $("yt-count").textContent = message;
   }
 
-  fetch("../data/external/youtube.json")
+  fetch(vsrData("external/youtube.json"))
     .then(function (response) {
       if (!response.ok) throw new Error("missing");
       return response.json();

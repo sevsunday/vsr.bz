@@ -16,6 +16,7 @@
  */
 
 import { loadMatchIndex, loadMapManifest } from './replay-data.js';
+import { dataUrl } from '../../../js/data-root.mjs';
 
 const DURATION_BANDS = [
   { id: 'short',   label: '<10 min',  min: 0,    max: 600 },
@@ -261,7 +262,7 @@ function sortRows(rows, mode) {
 function makeMatchCard(m) {
   const stem = (m.map || '').replace(/\.bzn$/i, '').toLowerCase();
   const mapName = escapeHtml(m.map_display_name || m.map || stem);
-  const thumb = `../../data/maps/${stem}.png`;
+  const thumb = dataUrl(`maps/${stem}.png`);
   const date = m.date ? formatRelativeDate(m.date) : '';
   const duration = formatDuration(m.duration_sec || 0);
   const playerCount = m.player_count || 0;

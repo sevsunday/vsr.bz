@@ -29,6 +29,7 @@ import {
   ENHANCED_PACK_IDS,
   LEGO_SET_ID,
 } from '../../../js/replay-quality.js?v=rqsite2';
+import { dataUrl } from '../../../js/data-root.mjs';
 
 export const MODELS_STORAGE_KEY = 'vt.replay.models';
 export const TEXTURE_SET_KEY = 'vt.replay.textureSet';
@@ -87,9 +88,9 @@ const FACTION_ODFS = [
   'ivrecy_vsr.odf', 'evrecy_vsr.odf', 'fvrecy_vsr.odf',
 ];
 
-const MODELS_ROOT = new URL('../../../data/models/', import.meta.url);
+const MODELS_ROOT = new URL(dataUrl('models/'), import.meta.url);
 const INDEX_URL = new URL('index.json', MODELS_ROOT).href;
-const LEGO_ROOT = new URL('../../../data/lego/', import.meta.url);
+const LEGO_ROOT = new URL(dataUrl('lego/'), import.meta.url);
 // Used only when the stock mesh for a mapped ODF failed to load.
 const LEGO_FALLBACK_METERS = 12;
 

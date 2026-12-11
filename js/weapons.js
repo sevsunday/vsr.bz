@@ -9,9 +9,9 @@
     if (!Calc) return;
     const fmt = Calc.fmt;
 
-    const RETICLE_BASE = '../data/ui/reticles/';
-    const HUD_BASE = '../data/ui/hud/';
-    const THUMB_BASE = '../data/models/thumbnails/';
+    const RETICLE_BASE = vsrData('ui/reticles/');
+    const HUD_BASE = vsrData('ui/hud/');
+    const THUMB_BASE = vsrData('models/thumbnails/');
     const ODF_HREF = '../odf/?odf=';
     // No weapon here: an empty URL opens the ship's own stock loadout, so the
     // landing weapon comes from the ODF (see applyShipWeapon in boot).
@@ -2300,7 +2300,7 @@
         const empty = { packs: [], fxIndexes: [], contributors: [] };
         let index = null;
         try {
-            const response = await fetch('../data/contrib/index.json', { cache: 'no-cache' });
+            const response = await fetch(vsrData('contrib/index.json'), { cache: 'no-cache' });
             if (response.ok) index = await response.json();
         } catch (err) {
             index = null;
@@ -2311,8 +2311,8 @@
             if (!entry || !entry.odf) return null;
             try {
                 const [odfRes, fxRes] = await Promise.all([
-                    fetch('../data/' + entry.odf, { cache: 'no-cache' }),
-                    entry.fx ? fetch('../data/' + entry.fx, { cache: 'no-cache' }) : Promise.resolve(null),
+                    fetch(window.VSR_DATA_ROOT + entry.odf, { cache: 'no-cache' }),
+                    entry.fx ? fetch(window.VSR_DATA_ROOT + entry.fx, { cache: 'no-cache' }) : Promise.resolve(null),
                 ]);
                 if (!odfRes.ok) throw new Error(entry.odf + ': HTTP ' + odfRes.status);
                 const odf = await odfRes.json();
@@ -2387,7 +2387,7 @@
         let reticles = null;
         try {
             const [dbResult, retResult] = await Promise.allSettled([
-                fetchJson('../data/odf.min.json'),
+                fetchJson(vsrData('odf.min.json')),
                 fetchJson(RETICLE_BASE + 'index.json'),
             ]);
             if (dbResult.status !== 'fulfilled') throw dbResult.reason;

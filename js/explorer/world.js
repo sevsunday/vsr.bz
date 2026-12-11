@@ -64,6 +64,7 @@ function normalAt(hm, x, z) {
 async function drapeMinimap(mesh, mapData) {
   const rel = mapData.minimapRel;
   if (!rel) return false;
+  // loader.js resolves minimapRel on the data root (absolute).
   const url = new URL(rel, RENDER_PAGE).href;
   const tex = await new Promise((resolve) => {
     new THREE.TextureLoader().load(url, resolve, undefined, () => resolve(null));

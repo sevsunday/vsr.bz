@@ -14,6 +14,13 @@
  * Installed on import, before any other Explorer module fetches.
  */
 import * as THREE from 'three';
+import { DATA_ROOT } from '../data-root.mjs';
+
+const DATA_ORIGIN = new URL(DATA_ROOT).origin;
+/** A URL as "/data/…" when it is under the data root, else its path. */
+function pathOf(abs) {
+  return abs.href.startsWith(DATA_ROOT) ? '/data/' + abs.href.slice(DATA_ROOT.length) : abs.pathname + abs.search;
+}
 
 const NOTIFY_MS = 120;
 // A body nobody reads stops after one chunk (stream backpressure) and would
@@ -111,13 +118,15 @@ function createLoads() {
     else if (input && input.url) raw = input.url;
     let abs = null;
     try { abs = new URL(raw, location.href); } catch { abs = null; }
-    // Same origin only; blob: and data: URLs are already-downloaded bytes.
-    if (!abs || abs.origin !== location.origin || abs.protocol === 'blob:' || abs.protocol === 'data:') {
+    // This origin and the data root's (data.vsr.bz) only; blob: and data:
+    // URLs are already-downloaded bytes.
+    const ours = abs && (abs.origin === location.origin || abs.origin === DATA_ORIGIN);
+    if (!ours || abs.protocol === 'blob:' || abs.protocol === 'data:') {
       return nativeFetch(input, init);
     }
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     if (method !== 'GET') return nativeFetch(input, init);
-    const it = start(abs.pathname + abs.search, 'fetch');
+    const it = start(pathOf(abs), 'fetch');
     return nativeFetch(input, init).then((res) => {
       it.moved = performance.now();
       it.headers = true;

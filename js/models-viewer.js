@@ -36,8 +36,9 @@ import {
   aimLimitsFromParts, aimWindows, bindAimJoints, applyAim,
   solveYaw, solvePitch,
 } from './fx/turret-aim.js';
+import { dataUrl } from './data-root.mjs';
 
-const TEX_BASE = '../data/models/textures/';
+const TEX_BASE = dataUrl('models/textures/');
 
 /* Same cutout rule as _map-analysis/render/js/props.js. Foliage cards sample
  * an atlas whose empty texels are black RGB with alpha 0; without alphaTest
@@ -100,22 +101,22 @@ function imageIsCutout(image) {
 }
 // Team-color masks live in a single perf-resolution set (no HQ variant); keyed by
 // the diffuse/material stem so a material name maps straight to its mask.
-const TEX_TEAMCOLOR_BASE = '../data/models/textures/teamcolor/';
+const TEX_TEAMCOLOR_BASE = dataUrl('models/textures/teamcolor/');
 // Emissive glow maps (single perf-resolution set, keyed by diffuse stem).
-const TEX_EMISSIVE_BASE = '../data/models/textures/emissive/';
+const TEX_EMISSIVE_BASE = dataUrl('models/textures/emissive/');
 // Tangent-space normal maps (single 1024px set, keyed by diffuse stem; decoded
 // from the BC5S `_n.dds` sources by the pipeline).
-const TEX_NORMAL_BASE = '../data/models/textures/normal/';
+const TEX_NORMAL_BASE = dataUrl('models/textures/normal/');
 // Specular->roughness maps (512px grayscale, keyed by diffuse stem; converted
 // from the legacy spec/gloss `_s.dds` sources). TWO parallel sets: the default
 // stylized luminance conversion + the game-authored alpha-gloss conversion
 // behind the Light pane's "True lighting" toggle.
-const TEX_SPECULAR_BASE = '../data/models/textures/specular/';
-const TEX_SPECULAR_TRUE_BASE = '../data/models/textures/specular_true/';
+const TEX_SPECULAR_BASE = dataUrl('models/textures/specular/');
+const TEX_SPECULAR_TRUE_BASE = dataUrl('models/textures/specular_true/');
 // Workshop mod texture-override sets: textures/mods/<packId>/{perf,hq,teamcolor,
 // emissive,normal,specular}/<stem>.{png,dds}. Which stems each pack covers comes
 // from the manifest's per-model `textureSets` block (no 404 probing).
-const TEX_MODS_BASE = '../data/models/textures/mods/';
+const TEX_MODS_BASE = dataUrl('models/textures/mods/');
 // dx11_default_psh flag `n` reconstructs the normal as T*x - B*y + N*z
 // (the shader multiplies the green sample by -1). three.js is OpenGL Y-up,
 // so normalScale.y is -1. Flip this to false if grooves read inverted.
@@ -1060,6 +1061,8 @@ export class ObjectViewer {
     const url = this._perfPngUrl(name);
     const pending = new Promise((resolve) => {
       const img = new Image();
+      // Read back with getImageData below; data/ may be on another origin.
+      img.crossOrigin = 'anonymous';
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
       img.src = url;

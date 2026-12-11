@@ -119,12 +119,10 @@
   }
 
   const CMDR_HISTORY_URL_CANDIDATES = [
-    'data/processed/elo_commander_history.json',
-    '../data/processed/elo_commander_history.json',
+    vsrData('processed/elo_commander_history.json'),
   ];
   const TWO_V_TWO_HISTORY_URL_CANDIDATES = [
-    'data/processed/elo_2v2_history.json',
-    '../data/processed/elo_2v2_history.json',
+    vsrData('processed/elo_2v2_history.json'),
   ];
 
   const AXIS_LABELS = {
@@ -382,12 +380,10 @@
   // `elo_joint.win_probability`; gate _investigation/check_joint_parity.mjs.
 
   const JOINT_CURRENT_URL_CANDIDATES = [
-    'data/processed/elo_joint_current.json',
-    '../data/processed/elo_joint_current.json',
+    vsrData('processed/elo_joint_current.json'),
   ];
   const JOINT_HISTORY_URL_CANDIDATES = [
-    'data/processed/elo_joint_history.json',
-    '../data/processed/elo_joint_history.json',
+    vsrData('processed/elo_joint_history.json'),
   ];
   /** Test states in which the preview shows. It is hidden before the memo
    *  is signed (`not_started`) and once the test is `withdrawn` or `ended`. */

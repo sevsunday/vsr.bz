@@ -42,8 +42,8 @@
   const POLL_MAX_BACKOFF_MS = 120_000;
   const BOOT_DELAY_MS = 500;
 
-  const KNOWN_HOSTS_URL_CANDIDATES = ['data/known-hosts.json', '../data/known-hosts.json'];
-  const STEAM_ROSTER_URL_CANDIDATES = ['data/steamid_to_name.txt', '../data/steamid_to_name.txt'];
+  const KNOWN_HOSTS_URL_CANDIDATES = [vsrData('known-hosts.json')];
+  const STEAM_ROSTER_URL_CANDIDATES = [vsrData('steamid_to_name.txt')];
   const GAMEWATCH_FRAME_SRC = 'gw/index.html?embed=1';
 
   // ---------------------------------------------------------------- State

@@ -146,11 +146,7 @@
   const FRAMES = 64;
 
   function resolveAssetUrl() {
-    const rel = '../data/ui/cursor-sprite.png';
-    if (SCRIPT_URL) {
-      try { return new URL(rel, SCRIPT_URL).href; } catch (_) { /* fall through */ }
-    }
-    return 'data/ui/cursor-sprite.png';
+    return vsrData('ui/cursor-sprite.png');
   }
 
   const ASSET_URL = resolveAssetUrl();

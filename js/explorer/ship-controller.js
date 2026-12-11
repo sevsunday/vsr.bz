@@ -18,8 +18,9 @@ import {
 import {
   ensureOdfs, cloneModelBody, templateClips,
 } from '../../_map-analysis/render/js/replay-ship-models.js?v=pools4';
+import { dataUrl } from '../data-root.mjs';
 
-const MODELS = new URL('../../data/models/', import.meta.url);
+const MODELS = new URL(dataUrl('models/'));
 const DEG = Math.PI / 180;
 const LOCAL_Z = new THREE.Vector3(0, 0, 1);
 

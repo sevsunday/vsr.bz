@@ -130,6 +130,7 @@ import {
   loadBuildingCuts,
 } from './terrain-cuts.js?v=orient1';
 import { initReplayElo, updateReplayElo, rebuildReplayElo, acceptParentElo } from './replay-elo.js';
+import { dataUrl } from '../../../js/data-root.mjs';
 
 // ============================================================================
 // Module-level state
@@ -1224,7 +1225,7 @@ function wireTransport() {
 
   if (tTot) tTot.textContent = formatDuration(STATE.totalSec);
   if (window.VTVideoLinks) {
-    window.VTVideoLinks.ensureLoaded({ url: '../../data/external/match_videos.json' })
+    window.VTVideoLinks.ensureLoaded({ url: dataUrl('external/match_videos.json') })
       .then(() => syncWatchVodButton());
   }
   wireWatchVodPicker();

@@ -10,9 +10,10 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { dataUrl } from '../data-root.mjs';
 
-const BASE = new URL('../../data/models/cockpits/', import.meta.url);
-const TEX_BASE = new URL('../../data/models/textures/perf/', import.meta.url);
+const BASE = new URL(dataUrl('models/cockpits/'));
+const TEX_BASE = new URL(dataUrl('models/textures/perf/'));
 const gltfLoader = new GLTFLoader();
 const texLoader = new THREE.TextureLoader();
 const texCache = new Map();

@@ -23,11 +23,12 @@
  */
 
 import { loadMapData, loadManifest, fetchJsonWithProgress } from './loader.js?v=terrain1';
+import { dataUrl } from '../../../js/data-root.mjs';
 
 // Path roots. The replay page lives at _map-analysis/render/replay.html, so
 // production data is reached via `../../`. Static-server-rooted-at-repo-root
 // (per render/README.md "Open it") makes these resolve as expected.
-const MATCH_JSON_DIR    = '../../data/processed';
+const MATCH_JSON_DIR    = dataUrl('processed');
 const MATCH_INDEX_PATH  = `${MATCH_JSON_DIR}/matches.json`;
 const CALIB_CONFIG_DIR  = '../calibration/configs';
 

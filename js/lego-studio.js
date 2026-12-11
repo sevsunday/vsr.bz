@@ -3,7 +3,7 @@
  * Attached shots come from data/lego/index.json. Shots that never matched a
  * model are listed in data/lego/studio.json and live under data/lego/unmatched/.
  */
-const LEGO_BASE = '../../data/lego/';
+const LEGO_BASE = vsrData('lego/');
 
 const els = {
   grid: document.getElementById('studio-grid'),

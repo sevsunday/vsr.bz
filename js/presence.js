@@ -249,7 +249,7 @@
   function loadHosts() {
     if (knownHosts) return Promise.resolve(knownHosts);
     if (hostsPromise) return hostsPromise;
-    const url = siteUrl('data/known-hosts.json') || 'data/known-hosts.json';
+    const url = vsrData('known-hosts.json');
     hostsPromise = fetch(url, { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
       .catch(() => null)

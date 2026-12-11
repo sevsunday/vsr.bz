@@ -324,9 +324,9 @@
 
   async function boot() {
     const [audit, log, sheet] = await Promise.all([
-      load('data/processed/f9_audit.json'),
-      load('data/external/f9_pull_log.json'),
-      load('data/external/f9_sheet_audit.json'),
+      load(vsrData('processed/f9_audit.json')),
+      load(vsrData('external/f9_pull_log.json')),
+      load(vsrData('external/f9_sheet_audit.json')),
     ]);
     const status = $('f9a-status');
     if (!audit && !sheet) {

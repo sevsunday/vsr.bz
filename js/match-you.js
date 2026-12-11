@@ -546,7 +546,7 @@
 
   function ensure1v1() {
     if (window.__vtElo1v1History !== undefined) return Promise.resolve(window.__vtElo1v1History);
-    return fetch('data/processed/elo_1v1_history.json', { cache: 'no-store' })
+    return fetch(vsrData('processed/elo_1v1_history.json'), { cache: 'no-store' })
       .then((res) => (res && res.ok) ? res.json() : null)
       .catch(() => null)
       .then((json) => {

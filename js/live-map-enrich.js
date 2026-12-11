@@ -25,17 +25,11 @@
 
   // ---------------------------------------------------------------- Config
 
-  const MAP_REGISTRY_URL_CANDIDATES = [
-    '../data/map-registry.json',
-    'data/map-registry.json',
-  ];
+  const MAP_REGISTRY_URL_CANDIDATES = [vsrData('map-registry.json')];
 
-  // /gw and /tools sit one level down. The dashboard landing is at the
-  // site root, so the same enrich has to point at the local PNG either way.
+  // Map PNGs live under the data root (js/data-root.js) on every page.
   function localMapPrefix() {
-    const path = (typeof location !== 'undefined' && location.pathname) || '';
-    const root = /\/(?:gw|tools)(?:\/|$)/.test(path) ? '../' : '';
-    return root + 'data/maps/';
+    return vsrData('maps/');
   }
 
   // ---------------------------------------------------------------- State

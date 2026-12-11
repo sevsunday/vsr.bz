@@ -1,3 +1,4 @@
+import { dataUrl } from '../../../js/data-root.mjs';
 /* render/js/loader.js
  *
  * Fetches a <stem>.3d.json emitted by extract_3d.py, decodes the base64
@@ -37,10 +38,10 @@
 // (replay.html / index.html) inside `_map-analysis/render/`.
 // Resolved from this module, not the document, so a page outside
 // `_map-analysis/render/` (the Game Explorer) fetches the same files.
-const DATA_ROOT = new URL('../../../data/render/', import.meta.url);
+const RENDER_ROOT = new URL(dataUrl('render/'));
 
-function dataUrl(rel) {
-  return new URL(rel, DATA_ROOT).href;
+function renderUrl(rel) {
+  return new URL(rel, RENDER_ROOT).href;
 }
 
 export function readUrlParams() {
@@ -60,7 +61,7 @@ export function readUrlParams() {
  */
 export async function loadManifest() {
   try {
-    const res = await fetch(dataUrl('_manifest.json'));
+    const res = await fetch(renderUrl('_manifest.json'));
     if (!res.ok) return [];
     const raw = await res.json();
     return raw.maps || [];
@@ -119,7 +120,7 @@ export async function fetchJsonWithProgress(url, onProgress) {
 }
 
 export async function loadMapData(stem, onProgress) {
-  const url = dataUrl(`${stem}.3d.json?v=schema4`);
+  const url = renderUrl(`${stem}.3d.json?v=schema4`);
   const raw = await fetchJsonWithProgress(url, onProgress);
   if (raw.schema_version !== 4) {
     throw new Error(`unsupported schema_version ${raw.schema_version} `
@@ -185,7 +186,12 @@ export async function loadMapData(stem, onProgress) {
       xFlipped: !!wr.x_flipped,
       yFlipped: !!wr.y_flipped,
     },
-    minimapRel:   raw.minimap_png_rel,
+    // The extract stores the PNG relative to this page
+    // ("../../../data/maps/<stem>.png"); resolve it on the data root so it
+    // holds wherever data/ is served from. Absolute from here on.
+    minimapRel:   raw.minimap_png_rel
+      ? dataUrl(String(raw.minimap_png_rel).replace(/^(?:\.\.\/)*data\//, ''))
+      : raw.minimap_png_rel,
     minimapDim:   raw.minimap_dim,
     // Tier 3 "Game tiles" composite inputs. Bundle of color tint PNG +
     // 3 alpha PNGs + base64 InfoMap + tile name list. Null when the bake
@@ -225,7 +231,7 @@ export async function loadPropsSidecar(stem) {
   const empty = { props: [], terrainHires: [] };
   if (!stem) return empty;
   try {
-    const res = await fetch(dataUrl(`${stem}.props.json?v=props4`));
+    const res = await fetch(renderUrl(`${stem}.props.json?v=props4`));
     if (!res.ok) return empty;
     const doc = await res.json();
     if (!Array.isArray(doc.props)) return empty;
@@ -263,7 +269,7 @@ function decodeHiresBlocks(blocks) {
 export async function loadSkySidecar(stem) {
   if (!stem) return null;
   try {
-    const res = await fetch(dataUrl(`${stem}.sky.json?v=sky-atmo5`));
+    const res = await fetch(renderUrl(`${stem}.sky.json?v=sky-atmo5`));
     if (!res.ok) return null;
     return await res.json();
   } catch (e) {
@@ -278,7 +284,7 @@ let _tilesManifestCache = null;
 export async function loadTilesManifest() {
   if (_tilesManifestCache !== null) return _tilesManifestCache;
   try {
-    const res = await fetch(dataUrl('tiles/_manifest.json'));
+    const res = await fetch(renderUrl('tiles/_manifest.json'));
     if (!res.ok) {
       _tilesManifestCache = { tiles: [], byName: {}, missing: [] };
       return _tilesManifestCache;

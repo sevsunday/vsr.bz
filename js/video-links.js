@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const DEFAULT_URL = 'data/external/match_videos.json';
+  const DEFAULT_URL = vsrData('external/match_videos.json');
   const GAP_SNAP_MAX_SEC = 90;
 
   // undefined = not tried; null = 404 / parse failure; object = store.

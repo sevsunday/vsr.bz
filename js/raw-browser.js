@@ -83,8 +83,8 @@
   const PROTO_SCHEMA_V4 = 'v4';
   const PROTO_SCHEMA_V5 = 'v5';
   const ROOT_MESSAGE = 'statsgate.ClientStatSession';
-  const PROTO_DOCS_URL = ROOT + 'data/proto-docs.json';
-  const FIELD_DOCS_MANUAL_URL = ROOT + 'data/field-docs-manual.json';
+  const PROTO_DOCS_URL = vsrData('proto-docs.json');
+  const FIELD_DOCS_MANUAL_URL = vsrData('field-docs-manual.json');
 
   // Sentinel damage filter — kept in sync with SENTINEL_DAMAGE_THRESHOLD in
   // scripts/process_stats.py. Engine's DAMAGE_TYPE_UNKNOWN force-kill
@@ -742,7 +742,7 @@
   // --- Manifest + HEAD size fetches ---
 
   async function loadManifest() {
-    const res = await fetch(ROOT + 'data/processed/matches.json', { cache: 'no-store' });
+    const res = await fetch(vsrData('processed/matches.json'), { cache: 'no-store' });
     if (!res.ok) throw new Error(`Failed to load manifest (HTTP ${res.status})`);
     return res.json();
   }
@@ -814,7 +814,7 @@
     if (backLink) backLink.href = `${ROOT}matches/?match=${encodeURIComponent(matchId)}`;
 
     // URLs for the three artifacts.
-    const processedUrl = `${ROOT}data/processed/${entry.file}`;
+    const processedUrl = vsrData(`processed/${entry.file}`);
     const binpbUrl = buildBinpbUrl(entry);
 
     // Start size fetches + both data loads in parallel.
@@ -857,7 +857,8 @@
     // manifest provides one in the future.
     const sessionName = entry.id.replace('T', '-') + '.binpb.gz';
     const submitter = entry.submitter || 'VTrider';
-    const rel = `data/sessions/${encodeURIComponent(submitter)}/${encodeURIComponent(sessionName)}`;
+    // Session files stay off the data root: raw GitHub on the live site.
+    const rel = `data/sessions/${encodeURIComponent(submitter)}/${encodeURIComponent(sessionName)}`; // data-url-ok
     return (isLocalHost() ? ROOT : SESSIONS_REMOTE_ROOT) + rel;
   }
 
@@ -1078,12 +1079,18 @@
   }
 
   async function downloadProcessedJson(url) {
+    // <a download> is ignored for another origin (data/ on the data root),
+    // so download through a blob URL.
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blobUrl = URL.createObjectURL(await res.blob());
     const a = document.createElement('a');
-    a.href = url;
+    a.href = blobUrl;
     a.download = `${state.matchId}.processed.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
   }
 
   // --- Match select dropdown ---

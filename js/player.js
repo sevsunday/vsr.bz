@@ -754,8 +754,8 @@
     if (state.sparkHistoryPromise) return state.sparkHistoryPromise;
     const prefix = state.dataPrefix || '';
     state.sparkHistoryPromise = Promise.all([
-      fetchJson(`${prefix}data/processed/elo_history.json`).catch(() => null),
-      fetchJson(`${prefix}data/processed/elo_commander_history.json`).catch(() => null),
+      fetchJson(vsrData(`processed/elo_history.json`)).catch(() => null),
+      fetchJson(vsrData(`processed/elo_commander_history.json`)).catch(() => null),
     ]).then(([thug, cmdr]) => {
       state.sparkT = thug ? sparkSeriesFromThugHistory(thug) : null;
       state.sparkC = cmdr ? sparkSeriesFromCmdrHistory(cmdr) : null;
@@ -1729,14 +1729,14 @@
   async function renderRatingTabBody(rating) {
     if (!state.eloHistory) {
       try {
-        state.eloHistory = await fetchJson(`${state.dataPrefix}data/processed/elo_history.json`);
+        state.eloHistory = await fetchJson(vsrData(`processed/elo_history.json`));
       } catch (e) {
         console.warn('player.js: elo_history fetch failed', e);
       }
     }
     if (!state.contributions) {
       try {
-        state.contributions = await fetchJson(`${state.dataPrefix}data/processed/match_contributions.json`);
+        state.contributions = await fetchJson(vsrData(`processed/match_contributions.json`));
       } catch (e) {
         console.warn('player.js: match_contributions fetch failed', e);
       }
@@ -3104,7 +3104,7 @@
   function ensureCmdrEloLoaded() {
     if (state.cmdrElo !== undefined) return Promise.resolve(state.cmdrElo);
     if (!_cmdrEloFetchPromise) {
-      _cmdrEloFetchPromise = fetchJson(`${state.dataPrefix}data/processed/elo_commander_current.json`)
+      _cmdrEloFetchPromise = fetchJson(vsrData(`processed/elo_commander_current.json`))
         .catch(() => null)
         .then(json => { state.cmdrElo = json || null; return state.cmdrElo; });
     }
@@ -3118,7 +3118,7 @@
   function ensureCmdrEloHistoryLoaded() {
     if (state.cmdrEloHistory !== undefined) return Promise.resolve(state.cmdrEloHistory);
     if (!_cmdrEloHistFetchPromise) {
-      _cmdrEloHistFetchPromise = fetchJson(`${state.dataPrefix}data/processed/elo_commander_history.json`)
+      _cmdrEloHistFetchPromise = fetchJson(vsrData(`processed/elo_commander_history.json`))
         .catch(() => null)
         .then(json => { state.cmdrEloHistory = json || null; return state.cmdrEloHistory; });
     }
@@ -3134,8 +3134,8 @@
     }
     if (!_v1EloFetchPromise) {
       _v1EloFetchPromise = Promise.all([
-        fetchJson(`${state.dataPrefix}data/processed/elo_1v1_current.json`).catch(() => null),
-        fetchJson(`${state.dataPrefix}data/processed/elo_1v1_history.json`).catch(() => null),
+        fetchJson(vsrData(`processed/elo_1v1_current.json`)).catch(() => null),
+        fetchJson(vsrData(`processed/elo_1v1_history.json`)).catch(() => null),
       ]).then(([cur, hist]) => {
         state.v1Elo = cur || null;
         state.v1EloHistory = hist || null;
@@ -3154,8 +3154,8 @@
     }
     if (!_v2EloFetchPromise) {
       _v2EloFetchPromise = Promise.all([
-        fetchJson(`${state.dataPrefix}data/processed/elo_2v2_current.json`).catch(() => null),
-        fetchJson(`${state.dataPrefix}data/processed/elo_2v2_history.json`).catch(() => null),
+        fetchJson(vsrData(`processed/elo_2v2_current.json`)).catch(() => null),
+        fetchJson(vsrData(`processed/elo_2v2_history.json`)).catch(() => null),
       ]).then(([cur, hist]) => {
         state.v2Elo = cur || null;
         state.v2EloHistory = hist || null;
@@ -3169,7 +3169,7 @@
   function ensureMapRegistryLoaded() {
     if (state.mapRegistry !== undefined) return Promise.resolve(state.mapRegistry);
     if (!_mapRegistryFetchPromise) {
-      _mapRegistryFetchPromise = fetchJson(`${state.dataPrefix}data/map-registry.json`)
+      _mapRegistryFetchPromise = fetchJson(vsrData(`map-registry.json`))
         .catch(() => null)
         .then(json => { state.mapRegistry = json || null; return state.mapRegistry; });
     }
@@ -3183,7 +3183,7 @@
   function ensureF9CommunityLoaded() {
     if (state.f9Community !== undefined) return Promise.resolve(state.f9Community);
     if (!_f9CommunityFetchPromise) {
-      _f9CommunityFetchPromise = fetchJson(`${state.dataPrefix}data/external/f9_community.json`)
+      _f9CommunityFetchPromise = fetchJson(vsrData(`external/f9_community.json`))
         .catch(() => null)
         .then(json => { state.f9Community = json || null; return state.f9Community; });
     }
@@ -3193,13 +3193,13 @@
   function ensureMatchVideosLoaded() {
     if (window.VTVideoLinks) {
       return window.VTVideoLinks.ensureLoaded({
-        url: `${state.dataPrefix}data/external/match_videos.json`,
+        url: vsrData(`external/match_videos.json`),
       });
     }
     if (window.__vtMatchVideos !== undefined) {
       return Promise.resolve(window.__vtMatchVideos);
     }
-    return fetchJson(`${state.dataPrefix}data/external/match_videos.json`)
+    return fetchJson(vsrData(`external/match_videos.json`))
       .catch(() => null)
       .then((json) => {
         window.__vtMatchVideos = (json && json.matches) ? json : { matches: {} };
@@ -4983,14 +4983,14 @@
     // renders are instant.
     if (!state.eloHistory) {
       try {
-        state.eloHistory = await fetchJson(`${state.dataPrefix}data/processed/elo_history.json`);
+        state.eloHistory = await fetchJson(vsrData(`processed/elo_history.json`));
       } catch (e) {
         console.warn('player.js compare: elo_history fetch failed', e);
       }
     }
     if (!state.contributions) {
       try {
-        state.contributions = await fetchJson(`${state.dataPrefix}data/processed/match_contributions.json`);
+        state.contributions = await fetchJson(vsrData(`processed/match_contributions.json`));
       } catch (e) {
         console.warn('player.js compare: match_contributions fetch failed', e);
       }
@@ -6046,18 +6046,18 @@
     const sparkPromise = startSparkHistories();
     try {
       const [elo, slugMap, validation, , , shipNames, seasons] = await Promise.all([
-        fetchJson(`${state.dataPrefix}data/processed/elo_current.json`).catch(() => null),
-        fetchJson(`${state.dataPrefix}data/processed/player_slugs.json`).catch(() => null),
+        fetchJson(vsrData(`processed/elo_current.json`)).catch(() => null),
+        fetchJson(vsrData(`processed/player_slugs.json`)).catch(() => null),
         // Bootstrap noise band for the Rating chart (improvement #6,
         // June 2026 fable review (git history)). Graceful 404: null hides the band.
-        fetchJson(`${state.dataPrefix}data/processed/validation_summary.json`).catch(() => null),
+        fetchJson(vsrData(`processed/validation_summary.json`)).catch(() => null),
         ensureMatchVideosLoaded(),
         // VSR-C for the directory sort + card chip (404-safe).
         ensureCmdrEloLoaded(),
         // Ship display names for the raw loadout stems (404-safe -> stems).
-        fetchJson(`${state.dataPrefix}data/processed/ship_names.json`).catch(() => null),
+        fetchJson(vsrData(`processed/ship_names.json`)).catch(() => null),
         // Open-season line on the hero card (404-safe -> no line).
-        fetchJson(`${state.dataPrefix}data/processed/elo_seasons.json`).catch(() => null),
+        fetchJson(vsrData(`processed/elo_seasons.json`)).catch(() => null),
       ]);
       VTSRDisplay.setConfig(elo);
       state.elo = elo;
@@ -6075,7 +6075,7 @@
     // and we have something to aggregate.
     try {
       if (window.VTAggregate && state.elo) {
-        const contributions = await fetchJson(`${state.dataPrefix}data/processed/match_contributions.json`).catch(() => null);
+        const contributions = await fetchJson(vsrData(`processed/match_contributions.json`)).catch(() => null);
         if (contributions) {
           state.contributions = contributions;
           const result = window.VTAggregate.build(

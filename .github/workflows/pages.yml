@@ -8,6 +8,11 @@
 #
 # data/sessions is left out: the Raw browser loads session files from
 # raw.githubusercontent.com on the live site (js/raw-browser.js).
+# _map-analysis/calibration is left out: a local calibration tool no page
+# links to.
+#
+# data/ is also mirrored to R2 (data-sync.yml). Once js/data-root.js points
+# vsr.bz at https://data.vsr.bz/, data/ comes out of this list too.
 #
 # Repo setting this needs: Settings > Pages > Source = "GitHub Actions".
 
@@ -20,6 +25,7 @@ on:
       - "_map-analysis/vsrmaplist/**"
       - "_map-analysis/reference-repos/**"
       - "_map-analysis/scripts/**"
+      - "_map-analysis/calibration/**"
       - "data/sessions/**"
       - "data/session_temp/**"
       - "tmp/**"
@@ -62,6 +68,7 @@ jobs:
             !/_map-analysis/vsrmaplist/
             !/_map-analysis/reference-repos/
             !/_map-analysis/scripts/
+            !/_map-analysis/calibration/
             !/data/sessions/
             !/data/session_temp/
             !/tmp/
@@ -72,6 +79,9 @@ jobs:
             !/.cursor/
             !/.claude/
             !/.vscode/
+
+      - name: Check data URLs go through the data root
+        run: python3 scripts/check_data_urls.py
 
       - name: Check the site size
         run: |

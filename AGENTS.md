@@ -23,7 +23,7 @@ Architecture, data contracts, and per-page behavior live in `.cursor/rules/` and
 
 Three load-bearing conventions, restated so they are hard to miss:
 
-1. **All dependencies are vendored** in `vendor/` — no CDN usage, ever. The one exception is `elo/analysis/` (Tailwind, Chart.js, and Inter from a CDN), documented in `project-overview.mdc`.
+1. **All dependencies are vendored** in `vendor/` — no CDN usage, ever. The one exception is `elo/analysis/` (Tailwind, Chart.js, and Inter from a CDN), documented in `project-overview.mdc`. The repo's own `data/` served from data.vsr.bz (R2) is data hosting, not a CDN; browser code reaches it only through `vsrData()` / `dataUrl()` (DEVELOPER_GUIDE §9.1).
 2. **The Python pipeline owns aggregation** (`scripts/process_stats.py` → `data/processed/*.json`). The single documented exception is `js/all-matches-aggregator.js`, which sums `match_contributions.json` for the Players hub, the Meta page and the ELO page. The match dashboard does not load it.
 3. **Schema version discipline**: `scripts/statsgate.proto` is the source of truth for the current raw schema (older schemas stay frozen for backward decode). Bump `PIPELINE_VERSION` when pipeline output semantics change, `match.schema_version` when the per-match JSON contract changes, `ELO_SCHEMA_VERSION` when rating semantics change, and `SEASON_SCHEMA_VERSION` (`scripts/seasons.py`) when the season calendar, seed, place lines or season update rules change. They are orthogonal — see `schema-migration.mdc`.
 

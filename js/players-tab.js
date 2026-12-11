@@ -10,8 +10,7 @@
  *
  * Mounts into the first element carrying `data-vt-players-tab` (the
  * hub's Trends pane; legacy id `all-tab-players` still resolves). Data
- * paths are prefixed with `window.__vtDataPrefix` ('' on the dashboard,
- * '../' on /player/, '../../' on a pre-gen stub).
+ * paths go through `vsrData()` (js/data-root.js).
  *
  * Depends on charts.js globals (activeCharts, glassTooltipConfig,
  * getThemeColors, applyThemeDefaults, withAlpha, Chart).
@@ -24,10 +23,6 @@
   function rootEl() {
     return document.querySelector('[data-vt-players-tab]') || document.getElementById('all-tab-players');
   }
-  function dataPath(rel) {
-    return (window.__vtDataPrefix || '') + rel;
-  }
-
   const state = {
     role: 'commander',
     showSmall: false,
@@ -397,12 +392,12 @@
     if (built) return Promise.resolve(built);
     if (buildPromise) return buildPromise;
     buildPromise = Promise.all([
-      window.__vtContributions ? Promise.resolve(window.__vtContributions) : fetchJson(dataPath('data/processed/match_contributions.json')),
-      window.__vtEloHistory !== undefined ? Promise.resolve(window.__vtEloHistory) : fetchJson(dataPath('data/processed/elo_history.json')),
-      window.__vtEloCommanderHistory !== undefined ? Promise.resolve(window.__vtEloCommanderHistory) : fetchJson(dataPath('data/processed/elo_commander_history.json')),
-      window.__vtCmdrElo !== undefined ? Promise.resolve(window.__vtCmdrElo) : fetchJson(dataPath('data/processed/elo_commander_current.json')),
-      window.__vtElo !== undefined ? Promise.resolve(window.__vtElo) : fetchJson(dataPath('data/processed/elo_current.json')),
-      fetchJson(dataPath('data/external/f9_ledger.json')),
+      window.__vtContributions ? Promise.resolve(window.__vtContributions) : fetchJson(vsrData('processed/match_contributions.json')),
+      window.__vtEloHistory !== undefined ? Promise.resolve(window.__vtEloHistory) : fetchJson(vsrData('processed/elo_history.json')),
+      window.__vtEloCommanderHistory !== undefined ? Promise.resolve(window.__vtEloCommanderHistory) : fetchJson(vsrData('processed/elo_commander_history.json')),
+      window.__vtCmdrElo !== undefined ? Promise.resolve(window.__vtCmdrElo) : fetchJson(vsrData('processed/elo_commander_current.json')),
+      window.__vtElo !== undefined ? Promise.resolve(window.__vtElo) : fetchJson(vsrData('processed/elo_current.json')),
+      fetchJson(vsrData('external/f9_ledger.json')),
     ]).then(function (parts) {
       built = buildIndex(parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]);
       return built;

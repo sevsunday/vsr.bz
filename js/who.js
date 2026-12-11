@@ -163,9 +163,9 @@
 
   function dataUrl(file) {
     if (SRC) {
-      try { return new URL('../data/processed/' + file, SRC).href; } catch (_) { /* */ }
+      try { return new URL(vsrData('processed/') + file, SRC).href; } catch (_) { /* */ }
     }
-    return 'data/processed/' + file;
+    return vsrData('processed/') + file;
   }
 
   function paintStyle(id) {

@@ -162,10 +162,10 @@ function buildVsrPlayset(data) {
 // convention emitted by scripts/object-render/, keyed by the model geometry
 // stem (the .fbx basename declared by the ODF's GameObjectClass.geometryName).
 const SHOT_ANGLES = ['hero', 'front', 'back', 'left', 'right', 'top', 'bottom'];
-const MODELS_SHOTS_BASE = '../data/models/shots/';
+const MODELS_SHOTS_BASE = vsrData('models/shots/');
 const MODELS_VIEWER_BASE = '../models/index.html';
-const MODELS_THUMBS_BASE = '../data/models/thumbnails/';
-const GUIDE_URL = '../data/odf-guide.json';
+const MODELS_THUMBS_BASE = vsrData('models/thumbnails/');
+const GUIDE_URL = vsrData('odf-guide.json');
 
 // Compare: per-category unit + pin tray for this browser tab.
 const COMPARE_TRAY_KEY = 'vt.odf.compare.v1';
@@ -487,7 +487,7 @@ class ODFBrowser {
 
     async loadData() {
         try {
-            const response = await fetch('../data/odf.min.json', { cache: 'no-store' });
+            const response = await fetch(vsrData('odf.min.json'), { cache: 'no-store' });
             this.data = await response.json();
 
             // O(1) lookup index built once (Bug 3 fix).
@@ -1346,7 +1346,7 @@ class ODFBrowser {
                         <code class="vt-odf-audio-name">${value}</code>
                         <button class="btn btn-sm btn-outline-secondary d-flex align-items-center p-1 rounded-circle"
                                 type="button" aria-label="Play ${escapeAttr(value)}" title="Play"
-                                onclick="browser.playAudio('../data/audio/${value}', this)">
+                                onclick="browser.playAudio(vsrData('audio/${value}'), this)">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-play-fill" viewBox="0 0 16 16">
                                 <path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/>
                             </svg>

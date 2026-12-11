@@ -134,8 +134,7 @@
   const TWO_V_TWO_REVIEW_GAMES = 30;
 
   const VALIDATION_URL_CANDIDATES = [
-    '../data/processed/validation_summary.json',
-    'data/processed/validation_summary.json',
+    vsrData('processed/validation_summary.json'),
   ];
 
   // ---------------------------------------------------------------- State

@@ -24,11 +24,12 @@ import {
 } from './weapons-weave.js';
 import { createStatusGauge, applyGamePalette } from './explorer/hud.js';
 import { aimLimitsFrom } from './fx/aim-limits.js';
+import { DATA_ROOT, dataUrl } from './data-root.mjs';
 
-const GEOM = '../data/models/geometry/';
-const MODELS_INDEX = '../data/models/index.json';
-const RETICLE = '../data/ui/reticles/';
-const HUD_ICONS = '../data/ui/hud/';
+const GEOM = dataUrl('models/geometry/');
+const MODELS_INDEX = dataUrl('models/index.json');
+const RETICLE = dataUrl('ui/reticles/');
+const HUD_ICONS = dataUrl('ui/hud/');
 const ORBIT_RATE = 0.16;          // rad/s, the hover-around-the-ship view
 const RESPAWN_SEC = 2.5;
 const VOLUME_KEY = 'vt.wpn.range.volume';   // localStorage, 0..100; missing = 100
@@ -199,8 +200,8 @@ function assetMaps() {
     const textures = {};
     const geometry = {};
     const idx = fxIndex || {};
-    Object.keys(idx.textures || {}).forEach((stem) => { textures[stem] = '../data/' + idx.textures[stem].file; });
-    Object.keys(idx.geometry || {}).forEach((stem) => { geometry[stem] = '../data/' + idx.geometry[stem].file; });
+    Object.keys(idx.textures || {}).forEach((stem) => { textures[stem] = DATA_ROOT + idx.textures[stem].file; });
+    Object.keys(idx.geometry || {}).forEach((stem) => { geometry[stem] = DATA_ROOT + idx.geometry[stem].file; });
     return { textures, geometry };
 }
 
@@ -209,7 +210,7 @@ function contribSoundUrls() {
     const sounds = (fxIndex && fxIndex.sounds) || {};
     Object.keys(sounds).forEach((stem) => {
         const file = sounds[stem] && sounds[stem].file;
-        if (file && file.indexOf('audio/') !== 0) urls[stem] = '../data/' + file;
+        if (file && file.indexOf('audio/') !== 0) urls[stem] = DATA_ROOT + file;
     });
     return urls;
 }
@@ -1744,8 +1745,8 @@ export async function mount(container, shared) {
         + 'Renders, sounds and impact effects are the weapon\'s own ODF effect definitions; damage per hit is the ODF value for this target\'s class.</p>';
 
     const [odf, fxIdx, ret, pits] = await Promise.all([
-        (shared && shared.db) ? Promise.resolve(shared.db) : fetch('../data/odf.min.json').then((r) => r.json()),
-        fetch('../data/fx/index.json').then((r) => r.json()).catch(() => null),
+        (shared && shared.db) ? Promise.resolve(shared.db) : fetch(dataUrl('odf.min.json')).then((r) => r.json()),
+        fetch(dataUrl('fx/index.json')).then((r) => r.json()).catch(() => null),
         fetch(RETICLE + 'index.json').then((r) => r.json()).catch(() => null),
         loadCockpitIndex(),
     ]);

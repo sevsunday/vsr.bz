@@ -242,10 +242,9 @@
     // Map image priority: local cached PNG -> vsrmaplist Image -> iondriver
     // enrichment URL -> placeholder. The onerror handler shifts the head of
     // a pipe-delimited data-fallbacks list on each load failure.
-    // `dataPrefix` opt lets callers point at the right relative path:
-    //   - root pages (index.html)             -> 'data/' (default)
-    //   - subdirectory pages (tools/, etc.)   -> '../data/'
-    const dataPrefix = (typeof opts.dataPrefix === 'string') ? opts.dataPrefix : 'data/';
+    // `dataPrefix` opt overrides where map PNGs come from; the default is
+    // the data root (js/data-root.js), which is right on every page.
+    const dataPrefix = (typeof opts.dataPrefix === 'string') ? opts.dataPrefix : vsrData('');
     const localImg = mapKey ? `${dataPrefix}maps/${encodeURIComponent(mapKey)}.png` : '';
     const vsrImg = (vsrEntry && vsrEntry.Image) ? vsrEntry.Image : '';
     const remoteImg = session.mapImageUrl || '';

@@ -613,11 +613,11 @@
   function topdownSrc(row) {
     // Bump when the overhead photos are recaptured so a cached URL does not
     // keep the previous generation. Catalog screenshots are a different file.
-    return `${state.dataPrefix}data/render/topdown/${encodeURIComponent(row.key)}.png?v=topdown2`;
+    return vsrData(`render/topdown/${encodeURIComponent(row.key)}.png?v=topdown2`);
   }
 
   function iondriverSrc(row) {
-    return row.image_path ? `${state.dataPrefix}data/${row.image_path}` : '';
+    return row.image_path ? vsrData(`${row.image_path}`) : '';
   }
 
   function bindTopdownFallback(root) {
@@ -1062,7 +1062,7 @@
       body.innerHTML = exploreMissingHtml();
       return;
     }
-    const jsonUrl = `${state.dataPrefix}data/render/${encodeURIComponent(stem)}.3d.json`;
+    const jsonUrl = vsrData(`render/${encodeURIComponent(stem)}.3d.json`);
     let ok = false;
     try {
       let res = await fetch(jsonUrl, { method: 'HEAD', cache: 'no-store' });
@@ -1548,13 +1548,13 @@
 
     try {
       const [mapStats, registry, slugMap, f9Community, looseOverlay] = await Promise.all([
-        fetchJson(`${state.dataPrefix}data/processed/map_stats.json`).catch(() => null),
-        fetchJson(`${state.dataPrefix}data/map-registry.json`).catch(() => null),
-        fetchJson(`${state.dataPrefix}data/processed/player_slugs.json`).catch(() => null),
+        fetchJson(vsrData(`processed/map_stats.json`)).catch(() => null),
+        fetchJson(vsrData(`map-registry.json`)).catch(() => null),
+        fetchJson(vsrData(`processed/player_slugs.json`)).catch(() => null),
         // F9bomber community-ledger rollups (404-safe; only the per-map
         // "community games" hero chip reads it).
-        fetchJson(`${state.dataPrefix}data/external/f9_community.json`).catch(() => null),
-        fetchJson(`${state.dataPrefix}data/render/loose_overlay.json`).catch(() => null),
+        fetchJson(vsrData(`external/f9_community.json`)).catch(() => null),
+        fetchJson(vsrData(`render/loose_overlay.json`)).catch(() => null),
       ]);
       state.mapStats = mapStats;
       state.registry = registry;

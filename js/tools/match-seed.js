@@ -18,19 +18,16 @@
 
   function matchUrls(id) {
     return [
-      `../data/processed/${encodeURIComponent(id)}.json`,
-      `data/processed/${encodeURIComponent(id)}.json`,
+      vsrData(`processed/${encodeURIComponent(id)}.json`),
     ];
   }
 
   const ELO_HISTORY_URLS = [
-    '../data/processed/elo_history.json',
-    'data/processed/elo_history.json',
+    vsrData('processed/elo_history.json'),
   ];
 
   const CMDR_HISTORY_URLS = [
-    '../data/processed/elo_commander_history.json',
-    'data/processed/elo_commander_history.json',
+    vsrData('processed/elo_commander_history.json'),
   ];
 
   function readQuery() {

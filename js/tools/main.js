@@ -189,7 +189,7 @@
     const mapKey = session.mapFile ? String(session.mapFile).replace(/\.bzn$/i, '').toLowerCase() : '';
     const vsrEntry = mapKey && vsrMap ? vsrMap.get(mapKey) : null;
     const mapName = session.mapName || (vsrEntry && vsrEntry.Name) || session.mapFile || 'Unknown map';
-    const localImg = mapKey ? `../data/maps/${encodeURIComponent(mapKey)}.png` : '';
+    const localImg = mapKey ? vsrData(`maps/${encodeURIComponent(mapKey)}.png`) : '';
     const vsrImg = vsrEntry && vsrEntry.Image ? vsrEntry.Image : '';
     const imgChain = [localImg, vsrImg, session.mapImageUrl].filter(Boolean);
 

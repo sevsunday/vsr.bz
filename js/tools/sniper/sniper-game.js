@@ -31,6 +31,7 @@
  */
 
 import * as THREE from 'three';
+import { dataUrl } from '../../data-root.mjs';
 
 // ---------------------------------------------------------------- Tunables
 
@@ -739,7 +740,7 @@ function _setupResizeObserver(ctx) {
 // dynamically imports the module. Pixabay-licensed (Pixabay Content License,
 // royalty-free, no attribution required) M24 sniper recording — see
 // data/sniper/README.md for full attribution.
-const GUNSHOT_SAMPLE_URL = new URL('../../../data/sniper/sounds/gunshot.mp3', import.meta.url).href;
+const GUNSHOT_SAMPLE_URL = new URL(dataUrl('sniper/sounds/gunshot.mp3'), import.meta.url).href;
 
 function _setupAudio(ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;

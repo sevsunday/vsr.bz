@@ -12,9 +12,10 @@ import { DDSLoader } from 'three/addons/loaders/DDSLoader.js';
 
 import { loadTilesManifest } from './loader.js?v=terrain1';
 import { cachedBlobUrl } from '../../../js/replay-quality.js';
+import { dataUrl } from '../../../js/data-root.mjs';
 
 // Module-relative (not document-relative) so the Game Explorer can reuse this.
-const RENDER_ROOT = new URL('../../../data/render/', import.meta.url);
+const RENDER_ROOT = new URL(dataUrl('render/'), import.meta.url);
 
 function renderUrl(rel) {
   return new URL(rel, RENDER_ROOT).href;

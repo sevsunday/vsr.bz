@@ -1,0 +1,173 @@
+# Mirrors data/ to the Cloudflare R2 bucket served at https://data.vsr.bz/.
+#
+# Git stays the source of truth; this only copies. js/data-root.js decides
+# whether pages read data/ from the bucket (vsr.bz) or the checkout
+# (localhost).
+#
+# push   copies the files the push added or changed and deletes the ones it
+#        removed (git diff before..after), fetching only those blobs
+# full   rclone sync --checksum of the whole tree: the first upload, the
+#        weekly drift check, and the fallback when a push has no usable
+#        "before" (new branch, force push)
+#
+# data/sessions and data/session_temp are not mirrored: the Raw browser
+# reads session files from raw.githubusercontent.com.
+#
+# Inert until the repo variable R2_ACCOUNT_ID is set (every job is skipped).
+# Needs: vars.R2_ACCOUNT_ID, secrets.R2_ACCESS_KEY_ID, secrets.R2_SECRET_ACCESS_KEY.
+
+name: Sync data to R2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "!data/sessions/**"
+      - "!data/session_temp/**"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full: rclone sync --checksum of all of data/"
+        type: choice
+        options: [full]
+        default: full
+  schedule:
+    - cron: "41 6 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: data-sync
+  cancel-in-progress: false
+
+env:
+  BUCKET: vsr-data
+  # rclone remote "r2", configured from the environment (no config file).
+  RCLONE_CONFIG_R2_TYPE: s3
+  RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+  RCLONE_CONFIG_R2_ENDPOINT: https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+  RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+  RCLONE_CONFIG_R2_ACL: private
+
+jobs:
+  sync:
+    if: ${{ vars.R2_ACCOUNT_ID != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Choose the mode
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            echo "mode=push" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+          fi
+
+      # push: full history without file contents; blobs come on demand.
+      - name: Check out history (push)
+        if: steps.mode.outputs.mode == 'push'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+
+      - name: List the changed files (push)
+        if: steps.mode.outputs.mode == 'push'
+        id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "before commit $BEFORE is not in history; falling back to full" >&2
+            echo "fallback=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-status --no-renames -z "$BEFORE" "$AFTER" -- data \
+            ':(exclude)data/sessions' ':(exclude)data/session_temp' > diff.z
+          # name-status -z: STATUS NUL PATH NUL
+          python3 - <<'PY'
+          import pathlib
+          parts = pathlib.Path("diff.z").read_bytes().split(b"\0")
+          up, gone = [], []
+          for status, path in zip(parts[0::2], parts[1::2]):
+              p = path.decode()
+              (gone if status.startswith(b"D") else up).append(p)
+          pathlib.Path("changed.txt").write_text("".join(p + "\n" for p in up))
+          pathlib.Path("removed.txt").write_text("".join(p[len("data/"):] + "\n" for p in gone))
+          print(f"{len(up)} to upload, {len(gone)} to delete")
+          PY
+          if [ -s changed.txt ]; then
+            # Write just these files (the sparse checkout holds .github/ only);
+            # git fetches their blobs in one batch.
+            git checkout --ignore-skip-worktree-bits "$AFTER" --pathspec-from-file=changed.txt
+            sed 's#^data/##' changed.txt > upload.txt
+          else
+            : > upload.txt
+          fi
+          echo "fallback=0" >> "$GITHUB_OUTPUT"
+
+      # full: the data/ tree only, as the Pages site used to carry it.
+      - name: Check out data/ (full)
+        if: steps.mode.outputs.mode == 'full' || steps.diff.outputs.fallback == '1'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          clean: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/
+            !/data/sessions/
+            !/data/session_temp/
+
+      - name: Install rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone
+          rclone version | head -1
+
+      - name: Upload the changes (push)
+        if: steps.mode.outputs.mode == 'push' && steps.diff.outputs.fallback == '0'
+        env:
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -s upload.txt ]; then
+            rclone copy data "r2:$BUCKET" --files-from upload.txt --no-traverse \
+              --transfers 16 --checkers 16 --stats-one-line --stats 15s -v
+          fi
+          if [ -s removed.txt ]; then
+            while IFS= read -r p; do
+              [ -n "$p" ] && rclone deletefile "r2:$BUCKET/$p" -v || true
+            done < removed.txt
+          fi
+          echo "uploaded $(wc -l < upload.txt), deleted $(wc -l < removed.txt)"
+
+      - name: Mirror everything (full)
+        if: steps.mode.outputs.mode == 'full' || steps.diff.outputs.fallback == '1'
+        env:
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          du -sh data
+          # --checksum: compare MD5 with the R2 ETag (every file is under the
+          # multipart cutoff, so ETags are plain MD5s); checkout mtimes mean
+          # nothing.
+          rclone sync data "r2:$BUCKET" --checksum --fast-list \
+            --exclude "sessions/**" --exclude "session_temp/**" \
+            --transfers 32 --checkers 32 --stats-one-line --stats 30s -v

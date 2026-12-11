@@ -9,8 +9,9 @@
  * scripts/build_lego.py from his BrickLink Studio .io files.
  */
 import { LegoViewer } from './lego-viewer.js';
+import { dataUrl } from './data-root.mjs';
 
-const LEGO_BASE = '../data/lego/';
+const LEGO_BASE = dataUrl('lego/');
 const DARKVALE_URL = 'https://steamcommunity.com/profiles/76561198136459671';
 
 const els = {

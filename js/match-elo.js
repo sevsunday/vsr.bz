@@ -677,7 +677,7 @@
       return Promise.resolve(window.__vtCmdrEloHistory);
     }
     if (!_cmdrHistPromise) {
-      _cmdrHistPromise = fetch('data/processed/elo_commander_history.json', { cache: 'no-store' })
+      _cmdrHistPromise = fetch(vsrData('processed/elo_commander_history.json'), { cache: 'no-store' })
         .then((res) => (res && res.ok) ? res.json() : null)
         .catch(() => null)
         .then((json) => { window.__vtCmdrEloHistory = json; return json; });
@@ -902,7 +902,7 @@
       return Promise.resolve(window.__vtElo1v1History);
     }
     if (!_v1HistPromise) {
-      _v1HistPromise = fetch('data/processed/elo_1v1_history.json', { cache: 'no-store' })
+      _v1HistPromise = fetch(vsrData('processed/elo_1v1_history.json'), { cache: 'no-store' })
         .then((res) => (res && res.ok) ? res.json() : null)
         .catch(() => null)
         .then((json) => { window.__vtElo1v1History = json; return json; });
@@ -996,7 +996,7 @@
       return Promise.resolve(window.__vtElo2v2History);
     }
     if (!_v2HistPromise) {
-      _v2HistPromise = fetch('data/processed/elo_2v2_history.json', { cache: 'no-store' })
+      _v2HistPromise = fetch(vsrData('processed/elo_2v2_history.json'), { cache: 'no-store' })
         .then((res) => (res && res.ok) ? res.json() : null)
         .catch(() => null)
         .then((json) => { window.__vtElo2v2History = json; return json; });

@@ -636,14 +636,14 @@
     wireTabs();
     watchTheme();
     try {
-      const contributions = await loadJson('../data/processed/match_contributions.json');
+      const contributions = await loadJson(vsrData('processed/match_contributions.json'));
       if (!contributions || typeof VTAggregate === 'undefined' || typeof VTAggregate.build !== 'function') {
         throw new Error('contributions');
       }
       const [registry, slugs, f9] = await Promise.all([
-        loadJson('../data/map-registry.json'),
-        loadJson('../data/processed/player_slugs.json'),
-        loadJson('../data/external/f9_community.json'),
+        loadJson(vsrData('map-registry.json')),
+        loadJson(vsrData('processed/player_slugs.json')),
+        loadJson(vsrData('external/f9_community.json')),
       ]);
       mapRegistry = registry || {};
       slugMap = slugs;

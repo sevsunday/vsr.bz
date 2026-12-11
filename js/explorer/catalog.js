@@ -1,12 +1,11 @@
-/* Shared catalogs for the Game Explorer. Fetches are module-relative so the
- * page URL does not matter. odf.min.json values are strings.
+/* Shared catalogs for the Game Explorer. Fetches go through the data root
+ * (js/data-root.mjs), so the page URL does not matter. odf.min.json values
+ * are strings.
  */
 
-const DATA = new URL('../../data/', import.meta.url);
+import { dataUrl } from '../data-root.mjs';
 
-export function dataUrl(rel) {
-  return new URL(rel, DATA).href;
-}
+export { dataUrl };
 
 function loadJson(rel) {
   return fetch(dataUrl(rel)).then((res) => {

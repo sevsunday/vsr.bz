@@ -179,11 +179,10 @@
     // a catalog miss) -> vsrmaplist remote -> nomap.svg terminal fallback.
     // nomap.svg lives alongside the local map images and never 404s, so an
     // <img> is ALWAYS rendered (no empty/hidden thumb).
-    const prefix = sitePrefix();
-    const localImg = slug ? `${prefix}data/maps/${encodeURIComponent(slug)}.png` : '';
+    const localImg = slug ? vsrData(`maps/${encodeURIComponent(slug)}.png`) : '';
     const remoteImg = session.mapImageUrl || '';
     const vsrImg = (vsrEntry && vsrEntry.Image) ? vsrEntry.Image : '';
-    const candidates = [localImg, remoteImg, vsrImg, `${prefix}data/maps/nomap.svg`]
+    const candidates = [localImg, remoteImg, vsrImg, vsrData(`maps/nomap.svg`)]
       .filter((v, i, a) => v && a.indexOf(v) === i);
     const primary = candidates[0];
     const fallbacks = candidates.slice(1).join('|');

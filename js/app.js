@@ -762,7 +762,7 @@
   const manifestPrefix = 'Match index · matches.json';
   bootRow('manifest', manifestPrefix, 'active');
   try {
-    manifest = await fetchJsonWithProgress('data/processed/matches.json', (got, total, phase) => {
+    manifest = await fetchJsonWithProgress(vsrData('processed/matches.json'), (got, total, phase) => {
       bootRow('manifest', fetchLabel(manifestPrefix, got, total, phase), 'active');
     });
     bootRow('manifest', manifestPrefix, 'done');
@@ -781,7 +781,7 @@
   const registryPrefix = 'Map catalog · map-registry.json';
   bootRow('registry', registryPrefix, 'active');
   try {
-    mapRegistry = await fetchJsonWithProgress('data/map-registry.json', (got, total, phase) => {
+    mapRegistry = await fetchJsonWithProgress(vsrData('map-registry.json'), (got, total, phase) => {
       bootRow('registry', fetchLabel(registryPrefix, got, total, phase), 'active');
     });
     bootRow('registry', registryPrefix, 'done');
@@ -809,8 +809,8 @@
   let f9Matched = {};
   let f9VideoLinks = {};
   const communityReady = Promise.all([
-    fetch('data/processed/f9_games.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
-    fetch('data/external/f9_video_links.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
+    fetch(vsrData('processed/f9_games.json')).then(r => (r.ok ? r.json() : null)).catch(() => null),
+    fetch(vsrData('external/f9_video_links.json')).then(r => (r.ok ? r.json() : null)).catch(() => null),
   ]).then(([games, links]) => {
     f9VideoLinks = (links && links.links) || {};
     f9Matched = (games && games.matched) || {};
@@ -1043,7 +1043,7 @@
     // a neutral placeholder so card sizing stays stable.
     const mapKey = (entry.map || '').replace(/\.bzn$/i, '').toLowerCase();
     const regEntry = (mapRegistry && mapRegistry[mapKey]) || null;
-    const thumbSrc = regEntry && regEntry.image_path ? ('data/' + regEntry.image_path) : '';
+    const thumbSrc = regEntry && regEntry.image_path ? (window.VSR_DATA_ROOT + regEntry.image_path) : '';
     // Same brightness lift the banner / modal apply, so picker cards don't
     // visually disagree with the in-context views downstream of them.
     const pickerLift = lumaLiftClass(regEntry && regEntry.luma_band);
@@ -2766,7 +2766,7 @@
   // which forces every match to the empty state -- a degraded but
   // crash-free outcome.
   const REPLAY_VIEWER_PATH = '_map-analysis/render/replay.html';
-  const REPLAY_MANIFEST_PATH = 'data/render/_manifest.json';
+  const REPLAY_MANIFEST_PATH = vsrData('render/_manifest.json');
   let __replayManifestPromise = null;
   let __replayManifestStems = null; // Set<string> | null
   let replayExpandActive = false;
@@ -2825,7 +2825,7 @@
     if (window.__vtEloCommanderHistory !== undefined) {
       return Promise.resolve(window.__vtEloCommanderHistory);
     }
-    return fetch('data/processed/elo_commander_history.json', { cache: 'no-store' })
+    return fetch(vsrData('processed/elo_commander_history.json'), { cache: 'no-store' })
       .then((res) => (res && res.ok ? res.json() : null))
       .catch(() => null)
       .then((json) => {
@@ -3486,7 +3486,7 @@
     let data;
     try {
       [data] = await Promise.all([
-        fetchJsonWithProgress('data/processed/' + file, (got, total, phase) => {
+        fetchJsonWithProgress(vsrData('processed/') + file, (got, total, phase) => {
           bootRow('match', fetchLabel(matchPrefix, got, total, phase), 'active');
         }),
         ensureEloLoaded(),
@@ -3715,7 +3715,7 @@
     // uncertainty UI.
     const historyPrefix = 'Ratings · elo_history.json';
     bootRow('elo-history', historyPrefix, 'active');
-    const histPromise = fetchJsonWithProgress('data/processed/elo_history.json', (got, total, phase) => {
+    const histPromise = fetchJsonWithProgress(vsrData('processed/elo_history.json'), (got, total, phase) => {
       bootRow('elo-history', fetchLabel(historyPrefix, got, total, phase), 'active');
     }).then((json) => {
       bootRow('elo-history', historyPrefix, 'done');
@@ -3725,9 +3725,9 @@
       return null;
     });
     const [eloRes, slugRes, valRes, hist] = await Promise.all([
-      fetch('data/processed/elo_current.json', { cache: 'no-store' }).catch(() => null),
-      fetch('data/processed/player_slugs.json', { cache: 'no-store' }).catch(() => null),
-      fetch('data/processed/validation_summary.json', { cache: 'no-store' }).catch(() => null),
+      fetch(vsrData('processed/elo_current.json'), { cache: 'no-store' }).catch(() => null),
+      fetch(vsrData('processed/player_slugs.json'), { cache: 'no-store' }).catch(() => null),
+      fetch(vsrData('processed/validation_summary.json'), { cache: 'no-store' }).catch(() => null),
       histPromise,
     ]);
     try {
@@ -4583,7 +4583,7 @@
 
   function ensureCombatShipOdfs() {
     if (combatShipOdfsPromise) return combatShipOdfsPromise;
-    combatShipOdfsPromise = fetch('data/combat_ship_odfs.json', { cache: 'no-store' })
+    combatShipOdfsPromise = fetch(vsrData('combat_ship_odfs.json'), { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
       .then(j => {
         const stems = (j && Array.isArray(j.stems)) ? j.stems : [];
@@ -5264,7 +5264,7 @@
     const img = new Image();
     img.decoding = 'async';
     img.loading = 'eager';
-    img.src = 'data/' + imagePath;
+    img.src = window.VSR_DATA_ROOT + imagePath;
     mapImageCache.set(mapFileKey, img);
     return img;
   }
@@ -5293,7 +5293,7 @@
     const thumb = document.getElementById('info-map-thumb');
     if (thumb) {
       if (meta.imagePath) {
-        thumb.src = 'data/' + meta.imagePath;
+        thumb.src = window.VSR_DATA_ROOT + meta.imagePath;
         thumb.alt = meta.title || info.name || meta.key;
         thumb.title = meta.title || '';
       } else {
@@ -5389,7 +5389,7 @@
     }
 
     if (meta.imagePath) {
-      imageEl.src = 'data/' + meta.imagePath;
+      imageEl.src = window.VSR_DATA_ROOT + meta.imagePath;
       if (imageCol) imageCol.classList.remove('d-none');
     } else {
       imageEl.removeAttribute('src');

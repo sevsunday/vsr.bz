@@ -75,7 +75,7 @@
 (function () {
   'use strict';
 
-  const DATA = '../data/processed/';
+  const DATA = vsrData('processed/');
 
   // VSR-1v1 / VSR-2v2 are hidden site-wide while this is false (the
   // switch lives in js/vtsr-display.js). Hidden: their pills stay

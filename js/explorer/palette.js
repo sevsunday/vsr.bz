@@ -4,7 +4,7 @@
  * adds it straight away in front of the player and keeps the drawer open.
  */
 
-import { stemOf, unitNameOf, chainTerminal } from './catalog.js';
+import { stemOf, unitNameOf, chainTerminal, dataUrl } from './catalog.js';
 
 const SKIP = /virtual_class|cpu|insane/i;
 const DBLCLICK_MS = 260;   // a second click inside this window is a quick add, not an arm
@@ -37,7 +37,7 @@ export function createPalette(root, catalog) {
         name: unitNameOf({ data, filename }),
         terminal: chainTerminal({ data }),
         faction: (filename[0] || '').toLowerCase(),
-        thumb: model.thumb ? new URL('../../data/models/' + model.thumb, import.meta.url).href : '',
+        thumb: model.thumb ? dataUrl('models/' + model.thumb) : '',
         scrap: go.scrapCost || '',
       });
     });
