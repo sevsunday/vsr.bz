@@ -969,7 +969,7 @@
           legend: { position: 'bottom', labels: { color: cssVar('--kb-text-primary', '#eee'), filter: item => item.text !== 'P25' && item.text !== 'P75' } },
           tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y == null ? '\u2014' : stat.fmt(ctx.parsed.y)}`, afterBody: items => (items.length ? [`${series[items[0].dataIndex].n} rated rows`] : []) } },
         },
-        scales: { x: { ticks: { color: muted }, grid: { display: false } }, y: { ticks: { color: muted, callback: v => stat.fmt(v) }, grid: { color: 'rgba(255,255,255,0.06)' } } },
+        scales: { x: { ticks: { color: muted }, grid: { display: false } }, y: { ticks: { color: muted, callback: v => stat.fmt(v) }, grid: { color: kbGridColor(0.06) } } },
       },
     });
     keepChart('trends', chart);
@@ -995,7 +995,7 @@
       options: {
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { position: 'bottom', labels: { color: cssVar('--kb-text-primary', '#eee'), boxWidth: 10 } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } } },
-        scales: { x: { stacked: true, ticks: { color: muted }, grid: { display: false } }, y: { stacked: true, min: 0, max: 100, ticks: { color: muted, callback: v => `${v}%` }, grid: { color: 'rgba(255,255,255,0.06)' } } },
+        scales: { x: { stacked: true, ticks: { color: muted }, grid: { display: false } }, y: { stacked: true, min: 0, max: 100, ticks: { color: muted, callback: v => `${v}%` }, grid: { color: kbGridColor(0.06) } } },
       },
     }));
   }
@@ -1022,7 +1022,7 @@
         plugins: { legend: { position: 'bottom', labels: { color: cssVar('--kb-text-primary', '#eee'), boxWidth: 10 } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y == null ? '\u2014' : (ctx.dataset.type === 'line' ? ctx.parsed.y.toFixed(0) + '%' : ctx.parsed.y)}` } } },
         scales: {
           x: { ticks: { color: muted }, grid: { display: false } },
-          y: { position: 'left', beginAtZero: true, ticks: { color: muted, precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' }, title: { display: true, text: 'picks', color: muted } },
+          y: { position: 'left', beginAtZero: true, ticks: { color: muted, precision: 0 }, grid: { color: kbGridColor(0.06) }, title: { display: true, text: 'picks', color: muted } },
           y2: { position: 'right', min: 0, max: 100, ticks: { color: muted, callback: v => `${v}%` }, grid: { drawOnChartArea: false }, title: { display: true, text: 'win %', color: muted } },
         },
       },
@@ -1050,7 +1050,7 @@
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: { legend: { position: 'bottom', labels: { color: cssVar('--kb-text-primary', '#eee'), boxWidth: 10 } } },
-        scales: { x: { stacked: true, ticks: { color: muted }, grid: { display: false } }, y: { stacked: false, beginAtZero: true, ticks: { color: muted, precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' } } },
+        scales: { x: { stacked: true, ticks: { color: muted }, grid: { display: false } }, y: { stacked: false, beginAtZero: true, ticks: { color: muted, precision: 0 }, grid: { color: kbGridColor(0.06) } } },
       },
     }));
   }

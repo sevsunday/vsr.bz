@@ -15,8 +15,16 @@ function destroyAllCharts() {
   activeCharts = [];
 }
 
+// Colour tokens are declared in oklch()/color-mix(); canvas code appends hex
+// alpha ("+ 'cc'") to them, so colour-looking values are resolved to #rrggbb.
+// Non-colour tokens (durations, sizes) pass through untouched.
+const COLOR_VALUE_RE = /^(#|rgb|hsl|hwb|lab|lch|oklab|oklch|color|color-mix|[a-z]+$)/i;
 function getCSSVar(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (v && COLOR_VALUE_RE.test(v) && typeof window.kbResolveColor === 'function') {
+    return window.kbResolveColor(v);
+  }
+  return v;
 }
 
 function getThemeColors() {
@@ -309,8 +317,8 @@ function renderTimeline(canvasId, timeline, allNames, mode) {
         wheel: { enabled: true, speed: 0.08 },
         drag: {
           enabled: true,
-          backgroundColor: 'rgba(99, 102, 241, 0.18)',
-          borderColor: 'rgba(99, 102, 241, 0.55)',
+          backgroundColor: kbThemeAlpha(kbThemeColor('--kb-primary', '#6366f1'), 0.18),
+          borderColor: kbThemeAlpha(kbThemeColor('--kb-primary', '#6366f1'), 0.55),
           borderWidth: 1,
           threshold: 5,
         },
@@ -410,8 +418,8 @@ function renderEconomyScrapChart(canvasId, economy, matchMeta) {
         wheel: { enabled: true, speed: 0.08 },
         drag: {
           enabled: true,
-          backgroundColor: 'rgba(99, 102, 241, 0.18)',
-          borderColor: 'rgba(99, 102, 241, 0.55)',
+          backgroundColor: kbThemeAlpha(kbThemeColor('--kb-primary', '#6366f1'), 0.18),
+          borderColor: kbThemeAlpha(kbThemeColor('--kb-primary', '#6366f1'), 0.55),
           borderWidth: 1,
           threshold: 5,
         },
@@ -547,8 +555,8 @@ function renderEconomyPoolsChart(canvasId, economy, matchMeta, opts) {
         wheel: { enabled: true, speed: 0.08 },
         drag: {
           enabled: true,
-          backgroundColor: 'rgba(99, 102, 241, 0.18)',
-          borderColor: 'rgba(99, 102, 241, 0.55)',
+          backgroundColor: kbThemeAlpha(kbThemeColor('--kb-primary', '#6366f1'), 0.18),
+          borderColor: kbThemeAlpha(kbThemeColor('--kb-primary', '#6366f1'), 0.55),
           borderWidth: 1,
           threshold: 5,
         },
@@ -893,8 +901,8 @@ function renderPlayerWeapons(canvasId, leaderboard, weaponMeta) {
     datasets.push({
       label: 'Other',
       data: otherData,
-      backgroundColor: '#666666cc',
-      borderColor: '#666666',
+      backgroundColor: kbThemeAlpha(getCSSVar('--kb-text-muted') || '#666666', 0.8),
+      borderColor: getCSSVar('--kb-text-muted') || '#666666',
       borderWidth: 1,
     });
   }

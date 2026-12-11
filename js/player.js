@@ -1271,8 +1271,8 @@
           r: {
             min: 0, max: 1,
             ticks: { display: false, stepSize: 0.25 },
-            grid: { color: 'rgba(255,255,255,0.10)' },
-            angleLines: { color: 'rgba(255,255,255,0.12)' },
+            grid: { color: kbGridColor(0.10) },
+            angleLines: { color: kbGridColor(0.12) },
             pointLabels: {
               color: (typeof getCSSVar === 'function' && getCSSVar('--kb-text-muted')) || '#888',
               font: { size: 11 },
@@ -1711,7 +1711,7 @@
         },
         scales: {
           x: { ticks: { color: muted, autoSkip: true, maxTicksLimit: 10 }, grid: { display: false } },
-          y: { min: -1, max: 1, ticks: { color: muted, stepSize: 0.5 }, grid: { color: 'rgba(255,255,255,0.06)' } },
+          y: { min: -1, max: 1, ticks: { color: muted, stepSize: 0.5 }, grid: { color: kbGridColor(0.06) } },
         },
         onClick: (_e, els) => {
           if (!els || !els.length) return;
@@ -1952,7 +1952,7 @@
       min: data[0].x,
       max: data[n - 1].x,
       ticks: { color: themeMuted, autoSkip: true, maxTicksLimit: 8, callback: dateTickFormatter(data[0].x, data[n - 1].x) },
-      grid: { color: 'rgba(255,255,255,0.04)' },
+      grid: { color: kbGridColor(0.04) },
     } : {
       type: 'linear',
       min: 0.5,
@@ -1961,7 +1961,7 @@
         color: themeMuted, autoSkip: true, maxTicksLimit: 10, precision: 0,
         callback: (v) => (Number.isInteger(v) && v >= 1 && v <= n ? `#${v}` : ''),
       },
-      grid: { color: 'rgba(255,255,255,0.04)' },
+      grid: { color: kbGridColor(0.04) },
       title: { display: true, text: 'Game', color: themeMuted, font: { size: 10 } },
     };
 
@@ -3731,7 +3731,7 @@
       yScale: {
         beginAtZero: false,
         ticks: { color: themeMuted, maxTicksLimit: 6 },
-        grid:  { color: 'rgba(255,255,255,0.05)' },
+        grid:  { color: kbGridColor(0.05) },
         title: { display: true, text: 'VSR-C', color: themeText },
       },
     });
@@ -4263,7 +4263,7 @@
       yScale: {
         beginAtZero: false,
         ticks: { color: themeMuted, maxTicksLimit: 6 },
-        grid:  { color: 'rgba(255,255,255,0.05)' },
+        grid:  { color: kbGridColor(0.05) },
         title: { display: true, text: 'VSR-1v1', color: themeText },
       },
     });
@@ -5363,7 +5363,7 @@
                 return d.toLocaleDateString(undefined, opts);
               },
             },
-            grid: { color: 'rgba(255,255,255,0.04)' },
+            grid: { color: kbGridColor(0.04) },
             title: xMode === 'matches'
               ? { display: true, text: 'Matches played (rebased)', color: themeText }
               : { display: false },

@@ -269,7 +269,13 @@ async function openModel(slug) {
   syncPhotosButton(entry);
   renderPhotos(entry);
 
-  if (!viewer) viewer = new LegoViewer(els.stage);
+  if (!viewer) {
+    viewer = new LegoViewer(els.stage);
+    // Backdrop starts on the site's light/dark mode; the Dark/Light toggle still overrides it.
+    const siteBg = document.documentElement.dataset.mode === 'light' ? 'light' : 'dark';
+    viewer.setBackground(siteBg);
+    els.sceneBgSeg?.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('on', x.dataset.bg === siteBg));
+  }
   if (!controlsWired) { wireViewerControls(); controlsWired = true; }
   showLoading(true, 'Loading model\u2026');
   try {

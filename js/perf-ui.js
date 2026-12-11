@@ -391,8 +391,8 @@
           r: {
             min: 0, max: 1,
             ticks: { display: false, stepSize: 0.25 },
-            grid: { color: 'rgba(255,255,255,0.10)' },
-            angleLines: { color: 'rgba(255,255,255,0.12)' },
+            grid: { color: kbGridColor(0.10) },
+            angleLines: { color: kbGridColor(0.12) },
             pointLabels: { color: cssVar('--kb-text-muted', '#888'), font: { size: 11 } },
           },
         },

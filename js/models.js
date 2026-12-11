@@ -454,8 +454,9 @@ function scenePrefs() {
   const collision = localStorage.getItem(COLLISION_KEY);
   const pathing = localStorage.getItem(PATHING_KEY);
   return {
-    // Dark background is the default; light only when the user opts in.
-    bg: SCENE_BG_VALUES.includes(bg) ? bg : 'dark',
+    // An explicit choice wins; otherwise the backdrop follows the site mode.
+    bg: SCENE_BG_VALUES.includes(bg) ? bg
+      : (document.documentElement.dataset.mode === 'light' ? 'light' : 'dark'),
     // Grid/axes default ON when unset.
     grid: grid === null ? true : grid === '1',
     axes: axes === null ? true : axes === '1',
@@ -1987,14 +1988,14 @@ function resetAllViewer() {
   initLightPanel({ ...LIGHT_DEFAULT });   // re-sync slider values + handlers
   setLightOn(LIGHT_DEFAULT.on);           // panel dim + viewer + persist
 
-  // Display -> dark background, grid + axes on, collision overlays off + the
+  // Display -> background follows the site mode, grid + axes on, collision overlays off + the
   // pathing circle re-sized to the default variant.
-  localStorage.setItem(SCENE_BG_KEY, 'dark');
+  localStorage.removeItem(SCENE_BG_KEY);
   localStorage.setItem(GRID_KEY, '1');
   localStorage.setItem(AXES_KEY, '1');
   localStorage.setItem(COLLISION_KEY, '0');
   localStorage.setItem(PATHING_KEY, '0');
-  activeViewer.setBackgroundMode('dark');
+  activeViewer.setBackgroundMode(scenePrefs().bg);
   activeViewer.setGridVisible(true);
   activeViewer.setAxesVisible(true);
   activeViewer.setPathingRadiusForOdf(

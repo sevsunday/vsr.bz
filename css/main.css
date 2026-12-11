@@ -15,11 +15,19 @@ html {
 
 /* Override Bootstrap CSS variables to use our theme colors */
 :root,
-[data-theme="dark"],
-[data-theme="light"] {
+[data-theme][data-mode] {
     --bs-body-color: var(--kb-text-primary);
     --bs-body-bg: var(--kb-bg-body);
     --bs-heading-color: var(--kb-text-primary);
+    --bs-secondary-color: var(--kb-text-secondary);
+    --bs-tertiary-color: var(--kb-text-muted);
+    --bs-emphasis-color: var(--kb-text-primary);
+    --bs-secondary-bg: var(--kb-bg-subtle);
+    --bs-tertiary-bg: var(--kb-bg-muted);
+    --bs-border-color: var(--kb-border-default);
+    --bs-link-color: var(--kb-text-link);
+    --bs-link-hover-color: var(--kb-text-link-hover);
+    --bs-code-color: var(--kb-text-accent);
 }
 
 body {
@@ -30,13 +38,13 @@ body {
 }
 
 a {
-    color: var(--kb-primary);
+    color: var(--kb-text-link);
     text-decoration: none;
     transition: color var(--kb-transition-fast);
 }
 
 a:hover {
-    color: var(--kb-primary-hover);
+    color: var(--kb-text-link-hover);
 }
 
 /* ============================================================================
@@ -82,14 +90,15 @@ a:hover {
 }
 
 .btn-secondary {
-    background: linear-gradient(135deg, #3f3f46 0%, #52525b 100%);
+    background: var(--kb-bg-muted);
+    border: 1px solid var(--kb-border-default);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     color: var(--kb-text-primary);
 }
 
 .btn-secondary:hover,
 .btn-secondary:focus {
-    background: linear-gradient(135deg, #52525b 0%, #71717a 100%);
+    background: var(--kb-bg-active);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
     transform: translateY(-1px);
     color: var(--kb-text-primary);
@@ -97,7 +106,7 @@ a:hover {
 
 .btn-secondary:disabled,
 .btn-secondary.disabled {
-    background: linear-gradient(135deg, #3f3f46 0%, #52525b 100%);
+    background: var(--kb-bg-muted);
     color: var(--kb-text-primary);
     border-color: transparent;
     box-shadow: none;
@@ -135,14 +144,14 @@ a:hover {
 }
 
 .btn-success {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
     box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     color: #fff;
 }
 
 .btn-success:hover,
 .btn-success:focus {
-    background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
     box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
     transform: translateY(-1px);
     color: #fff;
@@ -150,7 +159,7 @@ a:hover {
 
 .btn-success:disabled,
 .btn-success.disabled {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
     color: #fff;
     border-color: transparent;
     box-shadow: none;
@@ -160,7 +169,7 @@ a:hover {
 .btn-warning {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
-    color: #fff;
+    color: #1c1917;
 }
 
 .btn-warning:hover,
@@ -168,13 +177,13 @@ a:hover {
     background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
     box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
     transform: translateY(-1px);
-    color: #fff;
+    color: #1c1917;
 }
 
 .btn-warning:disabled,
 .btn-warning.disabled {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    color: #fff;
+    color: #1c1917;
     border-color: transparent;
     box-shadow: none;
     transform: none;
@@ -278,20 +287,20 @@ a:hover {
 }
 
 .btn-outline-danger {
-    border: 1px solid #ef4444;
-    color: #ef4444;
+    border: 1px solid var(--kb-danger);
+    color: var(--kb-danger);
     background: transparent;
 }
 
 .btn-outline-danger:hover {
-    background: #ef4444;
-    color: #fff;
+    background: var(--kb-danger);
+    color: var(--kb-danger-fg);
 }
 
 .btn-outline-danger:disabled,
 .btn-outline-danger.disabled {
-    color: #ef4444;
-    border-color: #ef4444;
+    color: var(--kb-danger);
+    border-color: var(--kb-danger);
     background: transparent;
 }
 
@@ -303,7 +312,7 @@ a:hover {
 
 .btn-outline-warning:hover {
     background: var(--kb-warning);
-    color: #fff;
+    color: #1c1917;
 }
 
 .btn-outline-warning:disabled,
@@ -941,7 +950,7 @@ a:hover {
 }
 
 .text-accent {
-    color: var(--kb-accent) !important;
+    color: var(--kb-text-accent) !important;
 }
 
 .text-link {
@@ -954,7 +963,15 @@ a:hover {
 }
 
 .text-info {
-    color: var(--kb-info) !important;
+    color: var(--kb-text-info) !important;
+}
+
+.text-success {
+    color: var(--kb-success) !important;
+}
+
+.text-warning {
+    color: var(--kb-warning) !important;
 }
 
 .text-danger {

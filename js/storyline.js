@@ -313,8 +313,8 @@
           wheel: { enabled: true, speed: 0.08 },
           drag: {
             enabled: true,
-            backgroundColor: 'rgba(99, 102, 241, 0.18)',
-            borderColor: 'rgba(99, 102, 241, 0.55)',
+            backgroundColor: kbThemeAlpha(kbThemeColor('--kb-primary', '#6366f1'), 0.18),
+            borderColor: kbThemeAlpha(kbThemeColor('--kb-primary', '#6366f1'), 0.55),
             borderWidth: 1,
             threshold: 5,
           },

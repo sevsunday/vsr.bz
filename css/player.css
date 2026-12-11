@@ -1414,8 +1414,8 @@
   transition: background 100ms ease, color 100ms ease;
 }
 .vt-compare-mini-remove:hover {
-  background: color-mix(in oklab, var(--kb-danger) 50%, transparent);
-  color: #fff;
+  background: var(--kb-danger);
+  color: var(--kb-danger-fg);
 }
 .vt-compare-mini-head {
   display: flex;

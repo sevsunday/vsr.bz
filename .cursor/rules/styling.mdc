@@ -25,8 +25,9 @@ This project uses a 44-theme system with light/dark mode support. All colors MUS
 1. **ZERO hardcoded colors** in HTML inline styles or JavaScript. Always use `var(--kb-*)`.
 2. For muted backgrounds, use `*-muted` variants — never `bg-*-opacity-*`.
 3. Solid background → pair with `text-*-fg`. Muted background → use `text-*`.
-4. Chart.js colors: read via `getComputedStyle(document.documentElement).getPropertyValue('--kb-primary')` at render time.
-5. Charts must re-render when theme changes (destroy and recreate).
+4. Chart.js / canvas colors: read tokens with `kbThemeColor('--kb-primary')` (or `getCSSVar` in `js/charts.js`). Tokens are declared in `oklch()`/`color-mix()`, so a raw `getPropertyValue` string can't take a hex alpha suffix (`+ 'cc'`) or be parsed as hex; the helper resolves to `#rrggbb`. Use `kbThemeAlpha(color, a)` for translucent fills and `kbGridColor(a)` (scriptable) for grid/angle lines, never `rgba(255,255,255,…)` (invisible in light mode).
+5. Charts follow theme changes live: `js/theme.js` fires `kb:themechange` on `document` and recolours every `Chart.instances` entry by swapping token-derived colours old→new. A chart whose colours aren't token-derived (or a Three.js scene / custom canvas) listens to `kb:themechange` and redraws itself.
+5a. Legibility floor: `python scripts/audit_theme_contrast.py` must report 0 failures (text 4.5:1, muted/accent text 3:1, `-fg` on solid 4.5:1, across all 88 theme/mode blocks). After regenerating `css/themes.css`, run it with `--fix` to rebuild the generated `A11Y-OVERRIDES` block at the end of the file; never hand-edit that block.
 
 ### HTML Attributes
 
@@ -39,6 +40,7 @@ Theme switching via `window.KBTheme.setTheme(id)` and `window.KBTheme.setMode('l
 ### CSS Load Order (required)
 
 ```html
+<script src="js/theme-boot.js"></script>               <!-- Synchronous, before any CSS: applies saved theme/mode (no flash) -->
 <link rel="stylesheet" href="css/theme-system.css">    <!-- Variable foundation -->
 <link rel="stylesheet" href="css/themes.css">           <!-- 44 theme definitions -->
 <link rel="stylesheet" href="css/main.css">              <!-- Component styles -->
