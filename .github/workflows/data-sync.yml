@@ -13,8 +13,15 @@
 # data/sessions and data/session_temp are not mirrored: the Raw browser
 # reads session files from raw.githubusercontent.com.
 #
+# After an upload it purges Cloudflare's cache for the vsr.bz zone, so
+# data.vsr.bz serves the new files at once instead of after the cache rules'
+# TTLs (a day for per-match files). Only data.vsr.bz is proxied, so nothing
+# else in the zone is affected. Skipped while CF_PURGE_TOKEN is not set.
+#
 # Inert until the repo variable R2_ACCOUNT_ID is set (every job is skipped).
 # Needs: vars.R2_ACCOUNT_ID, secrets.R2_ACCESS_KEY_ID, secrets.R2_SECRET_ACCESS_KEY.
+# Optional: vars.CF_ZONE_ID and secrets.CF_PURGE_TOKEN (Zone > Cache Purge >
+# Purge, on vsr.bz only).
 
 name: Sync data to R2
 
@@ -156,6 +163,7 @@ jobs:
             done < removed.txt
           fi
           echo "uploaded $(wc -l < upload.txt), deleted $(wc -l < removed.txt)"
+          if [ -s upload.txt ] || [ -s removed.txt ]; then echo "changed=1" >> "$GITHUB_ENV"; fi
 
       - name: Mirror everything (full)
         if: steps.mode.outputs.mode == 'full' || steps.diff.outputs.fallback == '1'
@@ -171,3 +179,19 @@ jobs:
           rclone sync data "r2:$BUCKET" --checksum --fast-list \
             --exclude "sessions/**" --exclude "session_temp/**" \
             --transfers 32 --checkers 32 --stats-one-line --stats 30s -v
+          echo "changed=1" >> "$GITHUB_ENV"
+
+      - name: Purge the Cloudflare cache
+        if: env.changed == '1'
+        env:
+          ZONE: ${{ vars.CF_ZONE_ID }}
+          TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+        run: |
+          if [ -z "$ZONE" ] || [ -z "$TOKEN" ]; then
+            echo "CF_ZONE_ID or CF_PURGE_TOKEN not set; skipping the purge"
+            exit 0
+          fi
+          out=$(curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/purge_cache" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}')
+          echo "$out" | python3 -c "import json,sys; r=json.load(sys.stdin); print('purged' if r.get('success') else r.get('errors')); sys.exit(0 if r.get('success') else 1)"
