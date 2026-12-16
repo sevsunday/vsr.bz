@@ -13,8 +13,8 @@
       "url": "https://bz2stats.us/data/data.json",
       "page": "https://bz2stats.us/pages/vsr.html",
       "section": "vsr",
-      "sha256": "7b70ac315d014e8cb7db012e43b1b26456af60eaaaed64010d9143d59136e8d7",
-      "game_count": 1481
+      "sha256": "a722d6021dd779c12a5d340dd27151a8fbdcbc99fe8314527cb0c2d3cd34f3f2",
+      "game_count": 1487
     }
   },
   "funnel": {
@@ -29836,6 +29836,210 @@
       },
       "source": "feed",
       "key": "11.28.26/Iraq"
+    },
+    {
+      "row": 1483,
+      "date": "2026-12-04",
+      "map_title": "Remnant",
+      "map_key": "vsrremnant",
+      "size": "3v3",
+      "duration_sec": 651,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Econchump",
+          "steam64": "76561198068133931"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "12.04.26/Remnant"
+    },
+    {
+      "row": 1484,
+      "date": "2026-12-04",
+      "map_title": "Strategy Arena",
+      "map_key": "starena",
+      "size": "4v4",
+      "duration_sec": 411,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Econchump",
+          "steam64": "76561198068133931"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Cyber",
+            "steam64": "76561198824607769"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "12.04.26/Strategy Arena"
+    },
+    {
+      "row": 1485,
+      "date": "2026-12-04",
+      "map_title": "Red Slope",
+      "map_key": "stredslopevsr",
+      "size": "4v4",
+      "duration_sec": 411,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Econchump",
+          "steam64": "76561198068133931"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "SaggiSponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Cyber",
+            "steam64": "76561198824607769"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "12.04.26/Red Slope"
+    },
+    {
+      "row": 1486,
+      "date": "2026-12-04",
+      "map_title": "Phoenix",
+      "map_key": "stphoenixvsr",
+      "size": "3v3",
+      "duration_sec": 463,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649"
+        },
+        "2": {
+          "name": "Econchump",
+          "steam64": "76561198068133931"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "Judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "factions": {
+        "1": "ISDF",
+        "2": "ISDF"
+      },
+      "source": "feed",
+      "key": "12.04.26/Phoenix"
     }
   ],
   "overlaps": [
@@ -31753,15 +31957,15 @@
     }
   },
   "feed_funnel": {
-    "FINAL": 37,
-    "g6_pre_overlap": 148,
+    "FINAL": 41,
+    "g6_pre_overlap": 152,
     "g7_overlap": 111,
-    "rows_total": 172,
+    "rows_total": 178,
     "x_late_joiner": 1,
     "x_no_rosters": 4,
     "x_nodur": 1,
     "x_size": 6,
-    "x_uneven": 12,
+    "x_uneven": 14,
     "note_cmdr_in_thugs": 2
   },
   "feed_excluded": {

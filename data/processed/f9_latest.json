@@ -7,44 +7,44 @@
   },
   "games": [
     {
-      "id": "f9-1482",
-      "row": 1482,
-      "date": "2026-11-28",
-      "map_title": "Iraq",
-      "map_key": "stvsriraq",
+      "id": "f9-1486",
+      "row": 1486,
+      "date": "2026-12-04",
+      "map_title": "Phoenix",
+      "map_key": "stphoenixvsr",
       "size": "3v3",
-      "duration_sec": 4163,
+      "duration_sec": 463,
       "commanders": {
         "1": {
-          "name": "Nomad",
-          "steam64": "76561199066952713",
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
           "faction": "i"
         },
         "2": {
-          "name": "F9bomber",
-          "steam64": "76561198026325621",
+          "name": "econchump",
+          "steam64": "76561198068133931",
           "faction": "i"
         }
       },
       "thugs": {
         "1": [
           {
-            "name": "tom",
-            "steam64": "76561198079394192"
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
           },
           {
-            "name": "M.S",
-            "steam64": "76561198820311491"
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
           }
         ],
         "2": [
           {
-            "name": "MAX",
-            "steam64": "76561198877763773"
+            "name": "VTrider",
+            "steam64": "76561197974548434"
           },
           {
-            "name": "dd",
-            "steam64": "76561198088036138"
+            "name": "judgeguns",
+            "steam64": "76561198058690608"
           }
         ]
       },
@@ -52,44 +52,52 @@
       "source": "feed"
     },
     {
-      "id": "f9-1481",
-      "row": 1481,
-      "date": "2026-11-28",
-      "map_title": "Jade Green",
-      "map_key": "vsrjade",
-      "size": "3v3",
-      "duration_sec": 476,
+      "id": "f9-1485",
+      "row": 1485,
+      "date": "2026-12-04",
+      "map_title": "Red Slope",
+      "map_key": "stredslopevsr",
+      "size": "4v4",
+      "duration_sec": 411,
       "commanders": {
         "1": {
-          "name": "MAX",
-          "steam64": "76561198877763773",
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
           "faction": "i"
         },
         "2": {
-          "name": "M.S",
-          "steam64": "76561198820311491",
+          "name": "econchump",
+          "steam64": "76561198068133931",
           "faction": "i"
         }
       },
       "thugs": {
         "1": [
           {
-            "name": "dd",
-            "steam64": "76561198088036138"
+            "name": "VTrider",
+            "steam64": "76561197974548434"
           },
-          {
-            "name": "Nomad",
-            "steam64": "76561199066952713"
-          }
-        ],
-        "2": [
           {
             "name": "F9bomber",
             "steam64": "76561198026325621"
           },
           {
-            "name": "econchump",
-            "steam64": "76561198068133931"
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "sponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Cyber",
+            "steam64": "76561198824607769"
+          },
+          {
+            "name": "judgeguns",
+            "steam64": "76561198058690608"
           }
         ]
       },
@@ -97,18 +105,18 @@
       "source": "feed"
     },
     {
-      "id": "f9-1479",
-      "row": 1479,
-      "date": "2026-11-27",
-      "map_title": "Terron",
-      "map_key": "vsrterron",
+      "id": "f9-1484",
+      "row": 1484,
+      "date": "2026-12-04",
+      "map_title": "Strategy Arena",
+      "map_key": "starena",
       "size": "4v4",
-      "duration_sec": 1525,
+      "duration_sec": 411,
       "commanders": {
         "1": {
-          "name": "VTrider",
-          "steam64": "76561197974548434",
-          "faction": "f"
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "faction": "i"
         },
         "2": {
           "name": "econchump",
@@ -119,30 +127,30 @@
       "thugs": {
         "1": [
           {
-            "name": "Xohm",
-            "steam64": "76561198846500539"
-          },
-          {
-            "name": "Darkvale",
-            "steam64": "76561198136459671"
-          },
-          {
-            "name": "Nomad",
-            "steam64": "76561199066952713"
-          }
-        ],
-        "2": [
-          {
-            "name": "Vivify",
-            "steam64": "76561198345909972"
-          },
-          {
-            "name": "judgeguns",
-            "steam64": "76561198058690608"
+            "name": "Cyber",
+            "steam64": "76561198824607769"
           },
           {
             "name": "F9bomber",
             "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "sponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "judgeguns",
+            "steam64": "76561198058690608"
           }
         ]
       },
@@ -150,18 +158,18 @@
       "source": "feed"
     },
     {
-      "id": "f9-1478",
-      "row": 1478,
-      "date": "2026-11-27",
-      "map_title": "Mojave",
-      "map_key": "vsrmojave",
-      "size": "5v5",
-      "duration_sec": 945,
+      "id": "f9-1483",
+      "row": 1483,
+      "date": "2026-12-04",
+      "map_title": "Remnant",
+      "map_key": "vsrremnant",
+      "size": "3v3",
+      "duration_sec": 651,
       "commanders": {
         "1": {
-          "name": "VTrider",
-          "steam64": "76561197974548434",
-          "faction": "f"
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "faction": "i"
         },
         "2": {
           "name": "econchump",
@@ -172,38 +180,22 @@
       "thugs": {
         "1": [
           {
-            "name": "Herp McDerperson",
-            "steam64": "76561197962996353"
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
           },
           {
             "name": "judgeguns",
             "steam64": "76561198058690608"
-          },
-          {
-            "name": "Nomad",
-            "steam64": "76561199066952713"
-          },
-          {
-            "name": "F9mama",
-            "steam64": "76561198819202598"
           }
         ],
         "2": [
           {
-            "name": "The_Bylarge",
-            "steam64": "76561198834945971"
-          },
-          {
-            "name": "Vivify",
-            "steam64": "76561198345909972"
+            "name": "sponge",
+            "steam64": "76561198163015714"
           },
           {
             "name": "Darkvale",
             "steam64": "76561198136459671"
-          },
-          {
-            "name": "F9bomber",
-            "steam64": "76561198026325621"
           }
         ]
       },

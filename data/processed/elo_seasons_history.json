@@ -37895,6 +37895,94 @@
           "expected": 0.7423
         }
       }
+    },
+    {
+      "source": "f9",
+      "match_id": "",
+      "external_row": 1483,
+      "season_id": "2026-H2",
+      "sides": {
+        "1": {
+          "key": "76561198048896649",
+          "before": 1344.67,
+          "after": 1339.27,
+          "delta": -5.41,
+          "expected": 0.2703
+        },
+        "2": {
+          "key": "76561198068133931",
+          "before": 1548.17,
+          "after": 1553.58,
+          "delta": 5.41,
+          "expected": 0.7297
+        }
+      }
+    },
+    {
+      "source": "f9",
+      "match_id": "",
+      "external_row": 1484,
+      "season_id": "2026-H2",
+      "sides": {
+        "1": {
+          "key": "76561198048896649",
+          "before": 1339.27,
+          "after": 1335.1,
+          "delta": -4.17,
+          "expected": 0.2084
+        },
+        "2": {
+          "key": "76561198068133931",
+          "before": 1553.58,
+          "after": 1557.74,
+          "delta": 4.17,
+          "expected": 0.7916
+        }
+      }
+    },
+    {
+      "source": "f9",
+      "match_id": "",
+      "external_row": 1485,
+      "season_id": "2026-H2",
+      "sides": {
+        "1": {
+          "key": "76561198048896649",
+          "before": 1335.1,
+          "after": 1345.47,
+          "delta": 10.37,
+          "expected": 0.4817
+        },
+        "2": {
+          "key": "76561198068133931",
+          "before": 1557.74,
+          "after": 1547.38,
+          "delta": -10.37,
+          "expected": 0.5183
+        }
+      }
+    },
+    {
+      "source": "f9",
+      "match_id": "",
+      "external_row": 1486,
+      "season_id": "2026-H2",
+      "sides": {
+        "1": {
+          "key": "76561198048896649",
+          "before": 1345.47,
+          "after": 1343.26,
+          "delta": -2.21,
+          "expected": 0.1103
+        },
+        "2": {
+          "key": "76561198068133931",
+          "before": 1547.38,
+          "after": 1549.58,
+          "delta": 2.21,
+          "expected": 0.8897
+        }
+      }
     }
   ]
 }

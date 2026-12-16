@@ -13,14 +13,14 @@
   "comeback_games_required": 3,
   "command_stale_window_days": 90,
   "corpus_latest_date": "2026-11-20",
-  "computed_at": "2026-11-30T02:03:56Z",
+  "computed_at": "2026-12-16T07:08:49Z",
   "rated_match_count": 292,
   "matches_skipped_undetermined": 0,
   "matches_skipped_draw": 0,
   "matches_skipped_missing_commander": 0,
   "matches_skipped_duplicate_recording": 0,
   "k_external_scale": 1.0,
-  "external_duels_rated": 545,
+  "external_duels_rated": 549,
   "external_skipped_overlap_runtime": 1,
   "external_provider": {
     "name": "F9bomber",
@@ -61688,6 +61688,210 @@
         "t1_thug_mean": 1705.49,
         "t2_thug_mean": 1701.99,
         "diff": 3.5,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1483,
+      "date": "2026-12-04",
+      "map": "Remnant",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1341.93,
+          "after": 1336.78,
+          "delta": -5.15,
+          "expected": 0.2576,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198068133931",
+          "name": "econchump",
+          "before": 1556.71,
+          "after": 1561.86,
+          "delta": 5.15,
+          "expected": 0.7424,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1597.62,
+        "t2_thug_mean": 1566.68,
+        "diff": 30.94,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1484,
+      "date": "2026-12-04",
+      "map": "Strategy Arena",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1336.78,
+          "after": 1332.81,
+          "delta": -3.97,
+          "expected": 0.1983,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198068133931",
+          "name": "econchump",
+          "before": 1561.86,
+          "after": 1565.83,
+          "delta": 3.97,
+          "expected": 0.8017,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1724.42,
+        "t2_thug_mean": 1742.0,
+        "diff": -17.58,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1485,
+      "date": "2026-12-04",
+      "map": "Red Slope",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1332.81,
+          "after": 1343.47,
+          "delta": 10.66,
+          "expected": 0.4668,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198068133931",
+          "name": "econchump",
+          "before": 1565.83,
+          "after": 1555.16,
+          "delta": -10.66,
+          "expected": 0.5332,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1838.16,
+        "t2_thug_mean": 1628.26,
+        "diff": 209.9,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1486,
+      "date": "2026-12-04",
+      "map": "Phoenix",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1343.47,
+          "after": 1341.38,
+          "delta": -2.1,
+          "expected": 0.1049,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198068133931",
+          "name": "econchump",
+          "before": 1555.16,
+          "after": 1557.26,
+          "delta": 2.1,
+          "expected": 0.8951,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1654.28,
+        "t2_thug_mean": 1814.97,
+        "diff": -160.7,
         "lambda": 1.0
       },
       "performance": {

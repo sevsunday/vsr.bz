@@ -29674,6 +29674,202 @@
       },
       "winner_side": 2,
       "source": "feed"
+    },
+    {
+      "id": "f9-1483",
+      "row": 1483,
+      "date": "2026-12-04",
+      "map_title": "Remnant",
+      "map_key": "vsrremnant",
+      "size": "3v3",
+      "duration_sec": 651,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "faction": "i"
+        },
+        "2": {
+          "name": "econchump",
+          "steam64": "76561198068133931",
+          "faction": "i"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ],
+        "2": [
+          {
+            "name": "sponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "source": "feed"
+    },
+    {
+      "id": "f9-1484",
+      "row": 1484,
+      "date": "2026-12-04",
+      "map_title": "Strategy Arena",
+      "map_key": "starena",
+      "size": "4v4",
+      "duration_sec": 411,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "faction": "i"
+        },
+        "2": {
+          "name": "econchump",
+          "steam64": "76561198068133931",
+          "faction": "i"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "Cyber",
+            "steam64": "76561198824607769"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "sponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "source": "feed"
+    },
+    {
+      "id": "f9-1485",
+      "row": 1485,
+      "date": "2026-12-04",
+      "map_title": "Red Slope",
+      "map_key": "stredslopevsr",
+      "size": "4v4",
+      "duration_sec": 411,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "faction": "i"
+        },
+        "2": {
+          "name": "econchump",
+          "steam64": "76561198068133931",
+          "faction": "i"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "sponge",
+            "steam64": "76561198163015714"
+          },
+          {
+            "name": "Cyber",
+            "steam64": "76561198824607769"
+          },
+          {
+            "name": "judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ]
+      },
+      "winner_side": 1,
+      "source": "feed"
+    },
+    {
+      "id": "f9-1486",
+      "row": 1486,
+      "date": "2026-12-04",
+      "map_title": "Phoenix",
+      "map_key": "stphoenixvsr",
+      "size": "3v3",
+      "duration_sec": 463,
+      "commanders": {
+        "1": {
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "faction": "i"
+        },
+        "2": {
+          "name": "econchump",
+          "steam64": "76561198068133931",
+          "faction": "i"
+        }
+      },
+      "thugs": {
+        "1": [
+          {
+            "name": "F9bomber",
+            "steam64": "76561198026325621"
+          },
+          {
+            "name": "Darkvale",
+            "steam64": "76561198136459671"
+          }
+        ],
+        "2": [
+          {
+            "name": "VTrider",
+            "steam64": "76561197974548434"
+          },
+          {
+            "name": "judgeguns",
+            "steam64": "76561198058690608"
+          }
+        ]
+      },
+      "winner_side": 2,
+      "source": "feed"
     }
   ],
   "matched": {

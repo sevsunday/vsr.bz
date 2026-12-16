@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T01:48:26Z",
+  "generated_at": "2026-12-16T07:08:51Z",
   "maps": {
     "beyond": {
       "avg_duration_sec": 0.0,
@@ -3091,7 +3091,7 @@
     },
     "starena": {
       "avg_duration_sec": 1241.7,
-      "community_games": 10,
+      "community_games": 11,
       "first_played": "2026-04-24T02:25:09.182707+00:00",
       "insights": {
         "best_commanders": [
@@ -3103,10 +3103,10 @@
             "wins": 5
           },
           {
-            "decided": 3,
+            "decided": 4,
             "name": "DraconisMarch",
             "steam64": "76561198048896649",
-            "win_rate": 0.667,
+            "win_rate": 0.5,
             "wins": 2
           },
           {
@@ -3166,12 +3166,12 @@
             "1": {
               "e": 6,
               "f": 2,
-              "i": 11
+              "i": 12
             },
             "2": {
               "e": 4,
               "f": 5,
-              "i": 10
+              "i": 11
             }
           },
           "win_rate": {
@@ -3184,8 +3184,8 @@
               "wins": 2
             },
             "i": {
-              "decided": 20,
-              "wins": 10
+              "decided": 22,
+              "wins": 11
             }
           }
         },
@@ -3195,7 +3195,7 @@
             "players": 6
           },
           {
-            "matches": 3,
+            "matches": 4,
             "players": 8
           },
           {
@@ -3237,9 +3237,29 @@
       "last_played": "2026-11-18T05:00:15.098788+00:00",
       "map_file": "starena",
       "match_count": 9,
-      "play_count": 19,
+      "play_count": 20,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Econchump",
+              "s64": "76561198068133931"
+            }
+          },
+          "date": "2026-12-04T00:00:00+00:00",
+          "duration_sec": 411,
+          "f9_row": 1484,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -3405,24 +3425,6 @@
           "player_count": 6,
           "winner_decided_by": "attested",
           "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "dd",
-              "s64": "76561198088036138"
-            },
-            "2": {
-              "name": "Totokomo",
-              "s64": "76561198058222745"
-            }
-          },
-          "date": "2026-04-26T22:56:31.428948+00:00",
-          "duration_sec": 738.7,
-          "id": "2026-04-26T22-56-31",
-          "player_count": 10,
-          "winner_decided_by": "adjudicated",
-          "winner_team": 1
         }
       ],
       "top_commanders": [
@@ -3443,11 +3445,11 @@
           "wins": 2
         },
         {
-          "losses": 1,
-          "matches_commanded": 3,
+          "losses": 2,
+          "matches_commanded": 4,
           "name": "DraconisMarch",
           "steam64": "76561198048896649",
-          "win_rate": 0.667,
+          "win_rate": 0.5,
           "wins": 2
         },
         {
@@ -3485,6 +3487,14 @@
         {
           "losses": 0,
           "matches_commanded": 1,
+          "name": "Econchump",
+          "steam64": "76561198068133931",
+          "win_rate": 1.0,
+          "wins": 1
+        },
+        {
+          "losses": 0,
+          "matches_commanded": 1,
           "name": "Herp McDerperson",
           "steam64": "76561197962996353",
           "win_rate": 1.0,
@@ -3495,14 +3505,6 @@
           "matches_commanded": 1,
           "name": "Vivify",
           "steam64": "76561198345909972",
-          "win_rate": 1.0,
-          "wins": 1
-        },
-        {
-          "losses": 0,
-          "matches_commanded": 1,
-          "name": "Zack",
-          "steam64": "76561198045619216",
           "win_rate": 1.0,
           "wins": 1
         }
@@ -6143,7 +6145,7 @@
     },
     "stphoenixvsr": {
       "avg_duration_sec": 996.1,
-      "community_games": 1,
+      "community_games": 2,
       "first_played": "2026-05-15T01:42:45.810753+00:00",
       "insights": {
         "best_commanders": [],
@@ -6153,12 +6155,12 @@
             "1": {
               "e": 0,
               "f": 0,
-              "i": 3
+              "i": 4
             },
             "2": {
               "e": 0,
               "f": 0,
-              "i": 3
+              "i": 4
             }
           },
           "win_rate": {
@@ -6171,12 +6173,16 @@
               "wins": 0
             },
             "i": {
-              "decided": 4,
-              "wins": 2
+              "decided": 6,
+              "wins": 3
             }
           }
         },
         "player_counts": [
+          {
+            "matches": 1,
+            "players": 6
+          },
           {
             "matches": 2,
             "players": 8
@@ -6220,9 +6226,29 @@
       "last_played": "2026-10-17T03:09:08.833972+00:00",
       "map_file": "stphoenixvsr",
       "match_count": 2,
-      "play_count": 3,
+      "play_count": 4,
       "popular": false,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Econchump",
+              "s64": "76561198068133931"
+            }
+          },
+          "date": "2026-12-04T00:00:00+00:00",
+          "duration_sec": 463,
+          "f9_row": 1486,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -6290,6 +6316,22 @@
           "wins": 2
         },
         {
+          "losses": 0,
+          "matches_commanded": 2,
+          "name": "Econchump",
+          "steam64": "76561198068133931",
+          "win_rate": 1.0,
+          "wins": 1
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 1,
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        {
           "losses": 1,
           "matches_commanded": 1,
           "name": "F9bomber",
@@ -6303,14 +6345,6 @@
           "name": "M.S",
           "steam64": "76561198820311491",
           "win_rate": 0.0,
-          "wins": 0
-        },
-        {
-          "losses": 0,
-          "matches_commanded": 1,
-          "name": "econchump",
-          "steam64": "76561198068133931",
-          "win_rate": null,
           "wins": 0
         },
         {
@@ -6858,7 +6892,7 @@
     },
     "stredslopevsr": {
       "avg_duration_sec": 981.1,
-      "community_games": 29,
+      "community_games": 30,
       "first_played": "2026-04-16T01:49:33.009901+00:00",
       "insights": {
         "best_commanders": [
@@ -6892,8 +6926,8 @@
           },
           {
             "decided": 3,
-            "name": "Monkey",
-            "steam64": "76561199732480793",
+            "name": "Econchump",
+            "steam64": "76561198068133931",
             "win_rate": 0.667,
             "wins": 2
           }
@@ -6940,12 +6974,12 @@
             "1": {
               "e": 8,
               "f": 9,
-              "i": 23
+              "i": 24
             },
             "2": {
               "e": 8,
               "f": 10,
-              "i": 22
+              "i": 23
             }
           },
           "win_rate": {
@@ -6958,8 +6992,8 @@
               "wins": 9
             },
             "i": {
-              "decided": 42,
-              "wins": 19
+              "decided": 44,
+              "wins": 20
             }
           }
         },
@@ -6981,7 +7015,7 @@
             "players": 6
           },
           {
-            "matches": 16,
+            "matches": 17,
             "players": 8
           },
           {
@@ -7023,9 +7057,29 @@
       "last_played": "2026-10-09T01:20:18.462555+00:00",
       "map_file": "stredslopevsr",
       "match_count": 11,
-      "play_count": 40,
+      "play_count": 41,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Econchump",
+              "s64": "76561198068133931"
+            }
+          },
+          "date": "2026-12-04T00:00:00+00:00",
+          "duration_sec": 411,
+          "f9_row": 1485,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
         {
           "commanders": {
             "1": {
@@ -7195,24 +7249,6 @@
           "player_count": 8,
           "winner_decided_by": "clean_win",
           "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "M.S",
-              "s64": "76561198820311491"
-            },
-            "2": {
-              "name": "tom",
-              "s64": "76561198079394192"
-            }
-          },
-          "date": "2026-05-16T21:25:56.479975+00:00",
-          "duration_sec": 846.6,
-          "id": "2026-05-16T21-25-56",
-          "player_count": 4,
-          "winner_decided_by": "unclear",
-          "winner_team": null
         }
       ],
       "top_commanders": [
@@ -7250,18 +7286,18 @@
         },
         {
           "losses": 0,
-          "matches_commanded": 3,
-          "name": "econchump",
-          "steam64": "76561198068133931",
-          "win_rate": 1.0,
-          "wins": 2
-        },
-        {
-          "losses": 0,
           "matches_commanded": 2,
           "name": "Cyber",
           "steam64": "76561198824607769",
           "win_rate": 1.0,
+          "wins": 2
+        },
+        {
+          "losses": 1,
+          "matches_commanded": 4,
+          "name": "Econchump",
+          "steam64": "76561198068133931",
+          "win_rate": 0.667,
           "wins": 2
         },
         {
@@ -7283,16 +7319,16 @@
         {
           "losses": 0,
           "matches_commanded": 1,
-          "name": "Infinity",
-          "steam64": "76561198123805650",
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
           "win_rate": 1.0,
           "wins": 1
         },
         {
           "losses": 0,
           "matches_commanded": 1,
-          "name": "Scorpion",
-          "steam64": "",
+          "name": "Infinity",
+          "steam64": "76561198123805650",
           "win_rate": 1.0,
           "wins": 1
         }
@@ -25190,7 +25226,7 @@
     },
     "vsrremnant": {
       "avg_duration_sec": 1377.4,
-      "community_games": 28,
+      "community_games": 29,
       "first_played": "2026-04-16T02:11:20.651789+00:00",
       "insights": {
         "best_commanders": [
@@ -25202,11 +25238,11 @@
             "wins": 4
           },
           {
-            "decided": 3,
+            "decided": 4,
             "name": "Econchump",
             "steam64": "76561198068133931",
             "win_rate": 1.0,
-            "wins": 3
+            "wins": 4
           },
           {
             "decided": 3,
@@ -25272,12 +25308,12 @@
             "1": {
               "e": 10,
               "f": 9,
-              "i": 28
+              "i": 29
             },
             "2": {
               "e": 6,
               "f": 12,
-              "i": 29
+              "i": 30
             }
           },
           "win_rate": {
@@ -25290,8 +25326,8 @@
               "wins": 12
             },
             "i": {
-              "decided": 55,
-              "wins": 28
+              "decided": 57,
+              "wins": 29
             }
           }
         },
@@ -25309,7 +25345,7 @@
             "players": 4
           },
           {
-            "matches": 8,
+            "matches": 9,
             "players": 6
           },
           {
@@ -25355,9 +25391,29 @@
       "last_played": "2026-11-11T04:22:07.001491+00:00",
       "map_file": "vsrremnant",
       "match_count": 19,
-      "play_count": 47,
+      "play_count": 48,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            },
+            "2": {
+              "name": "Econchump",
+              "s64": "76561198068133931"
+            }
+          },
+          "date": "2026-12-04T00:00:00+00:00",
+          "duration_sec": 651,
+          "f9_row": 1483,
+          "id": "",
+          "player_count": 6,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -25523,26 +25579,6 @@
           "player_count": 10,
           "winner_decided_by": "attested",
           "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Cyber",
-              "s64": "76561198824607769"
-            },
-            "2": {
-              "name": "Vivify",
-              "s64": "76561198345909972"
-            }
-          },
-          "date": "2026-10-16T00:00:00+00:00",
-          "duration_sec": 807,
-          "f9_row": 1380,
-          "id": "",
-          "player_count": 10,
-          "source": "f9",
-          "winner_decided_by": "f9",
-          "winner_team": 1
         }
       ],
       "top_commanders": [
@@ -25572,11 +25608,11 @@
         },
         {
           "losses": 0,
-          "matches_commanded": 3,
+          "matches_commanded": 4,
           "name": "Econchump",
           "steam64": "76561198068133931",
           "win_rate": 1.0,
-          "wins": 3
+          "wins": 4
         },
         {
           "losses": 0,
@@ -29779,7 +29815,7 @@
       "total_duration_sec": 2527.2
     },
     "vsrvegan": {
-      "avg_duration_sec": 1762.5,
+      "avg_duration_sec": 1762.6,
       "community_games": 18,
       "first_played": "2026-04-17T04:09:54.937274+00:00",
       "insights": {

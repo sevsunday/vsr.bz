@@ -5,8 +5,8 @@
     "page": "https://bz2stats.us/pages/vsr.html",
     "section": "vsr"
   },
-  "sha256": "7b70ac315d014e8cb7db012e43b1b26456af60eaaaed64010d9143d59136e8d7",
-  "game_count": 1481,
+  "sha256": "a722d6021dd779c12a5d340dd27151a8fbdcbc99fe8314527cb0c2d3cd34f3f2",
+  "game_count": 1487,
   "games": [
     {
       "key": "3.20.24/Aztec",
@@ -34566,6 +34566,148 @@
       "team_two": [
         "MAX",
         "DD"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "12.04.26/Remnant",
+      "date": "12.04.26",
+      "map": "Remnant",
+      "commanders": "DraconisMarch vs Econchump",
+      "factions": "[I.S.D.F, I.S.D.F]",
+      "winner": "Econchump",
+      "winning_faction": "I.S.D.F",
+      "time": "10:51",
+      "team_one": [
+        "F9bomber",
+        "Judgeguns"
+      ],
+      "team_two": [
+        "SaggiSponge",
+        "Darkvale"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "12.04.26/Strategy Arena",
+      "date": "12.04.26",
+      "map": "Strategy Arena",
+      "commanders": "DraconisMarch vs Econchump",
+      "factions": "[I.S.D.F, I.S.D.F]",
+      "winner": "Econchump",
+      "winning_faction": "I.S.D.F",
+      "time": "6:51",
+      "team_one": [
+        "Cyber",
+        "F9bomber",
+        "Darkvale"
+      ],
+      "team_two": [
+        "SaggiSponge",
+        "VTrider",
+        "Judgeguns"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "12.04.26/Red Slope",
+      "date": "12.04.26",
+      "map": "Red Slope",
+      "commanders": "DraconisMarch vs Econchump",
+      "factions": "[I.S.D.F, I.S.D.F]",
+      "winner": "DraconisMarch",
+      "winning_faction": "I.S.D.F",
+      "time": "6:51",
+      "team_one": [
+        "VTrider",
+        "F9bomber",
+        "Darkvale"
+      ],
+      "team_two": [
+        "SaggiSponge",
+        "Cyber",
+        "Judgeguns"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "12.04.26/Phoenix",
+      "date": "12.04.26",
+      "map": "Phoenix",
+      "commanders": "DraconisMarch vs Econchump",
+      "factions": "[I.S.D.F, I.S.D.F]",
+      "winner": "Econchump",
+      "winning_faction": "I.S.D.F",
+      "time": "7:43",
+      "team_one": [
+        "F9bomber",
+        "Darkvale"
+      ],
+      "team_two": [
+        "VTrider",
+        "Judgeguns"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [
+        "SaggiSponge"
+      ],
+      "comment": null
+    },
+    {
+      "key": "12.10.26/Egypt",
+      "date": "12.10.26",
+      "map": "Egypt",
+      "commanders": "SaggiSponge vs Muerte",
+      "factions": "[Scion, Hadean]",
+      "winner": "Muerte",
+      "winning_faction": "Hadean",
+      "time": "11:59",
+      "team_one": [
+        "DraconisMarch",
+        "Darkvale"
+      ],
+      "team_two": [
+        "F9bomber"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "12.10.26/Giza",
+      "date": "12.10.26",
+      "map": "Giza",
+      "commanders": "SaggiSponge vs Muerte",
+      "factions": "[Scion, Hadean]",
+      "winner": "Muerte",
+      "winning_faction": "Hadean",
+      "time": "1:43:13",
+      "team_one": [
+        "DraconisMarch",
+        "Darkvale"
+      ],
+      "team_two": [
+        "F9bomber"
       ],
       "team_one_straggler": [],
       "team_two_straggler": [],

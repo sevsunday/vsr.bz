@@ -30627,6 +30627,278 @@
       },
       "chain": "18966c6f0f2d22b51ff5",
       "complete": true
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1483,
+      "date": "2026-12-04",
+      "block": "2026Q4",
+      "outcome": "team2",
+      "expected": 0.124743,
+      "damage_rows": 0,
+      "teams": {
+        "1": {
+          "commander": {
+            "steam64": "76561198048896649",
+            "name": "DraconisMarch",
+            "c_before": -0.196295,
+            "c_after": -0.205421,
+            "f_before": -3.426839,
+            "f_after": -3.429136
+          },
+          "thugs": [
+            {
+              "steam64": "76561198026325621",
+              "name": "F9bomber",
+              "f_before": 1.69564,
+              "f_after": 1.6917
+            },
+            {
+              "steam64": "76561198058690608",
+              "name": "Judgeguns",
+              "f_before": -1.927864,
+              "f_after": -1.93078
+            }
+          ]
+        },
+        "2": {
+          "commander": {
+            "steam64": "76561198068133931",
+            "name": "econchump",
+            "c_before": 0.651245,
+            "c_after": 0.66362,
+            "f_before": 0.34979,
+            "f_after": 0.353973
+          },
+          "thugs": [
+            {
+              "steam64": "76561198163015714",
+              "name": "SaggiSponge",
+              "f_before": -0.676818,
+              "f_after": -0.661787
+            },
+            {
+              "steam64": "76561198136459671",
+              "name": "Darkvale",
+              "f_before": -0.029866,
+              "f_after": -0.027807
+            }
+          ]
+        }
+      },
+      "chain": "8d9b555f161b3d7a874a",
+      "complete": true
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1484,
+      "date": "2026-12-04",
+      "block": "2026Q4",
+      "outcome": "team2",
+      "expected": 0.265834,
+      "damage_rows": 0,
+      "teams": {
+        "1": {
+          "commander": {
+            "steam64": "76561198048896649",
+            "name": "DraconisMarch",
+            "c_before": -0.205421,
+            "c_after": -0.225359,
+            "f_before": -3.429136,
+            "f_after": -3.429628
+          },
+          "thugs": [
+            {
+              "steam64": "76561198824607769",
+              "name": "Cyber",
+              "f_before": 3.199014,
+              "f_after": 3.174824
+            },
+            {
+              "steam64": "76561198026325621",
+              "name": "F9bomber",
+              "f_before": 1.6917,
+              "f_after": 1.686384
+            },
+            {
+              "steam64": "76561198136459671",
+              "name": "Darkvale",
+              "f_before": -0.027807,
+              "f_after": -0.031516
+            }
+          ]
+        },
+        "2": {
+          "commander": {
+            "steam64": "76561198068133931",
+            "name": "econchump",
+            "c_before": 0.66362,
+            "c_after": 0.689242,
+            "f_before": 0.353973,
+            "f_after": 0.359805
+          },
+          "thugs": [
+            {
+              "steam64": "76561198163015714",
+              "name": "SaggiSponge",
+              "f_before": -0.661787,
+              "f_after": -0.638363
+            },
+            {
+              "steam64": "76561197974548434",
+              "name": "VTrider",
+              "f_before": 4.259659,
+              "f_after": 4.26636
+            },
+            {
+              "steam64": "76561198058690608",
+              "name": "Judgeguns",
+              "f_before": -1.93078,
+              "f_after": -1.925043
+            }
+          ]
+        }
+      },
+      "chain": "c34d03206cc4fc7bddf5",
+      "complete": true
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1485,
+      "date": "2026-12-04",
+      "block": "2026Q4",
+      "outcome": "team1",
+      "expected": 0.369466,
+      "damage_rows": 0,
+      "teams": {
+        "1": {
+          "commander": {
+            "steam64": "76561198048896649",
+            "name": "DraconisMarch",
+            "c_before": -0.225359,
+            "c_after": -0.181524,
+            "f_before": -3.429628,
+            "f_after": -3.422721
+          },
+          "thugs": [
+            {
+              "steam64": "76561197974548434",
+              "name": "VTrider",
+              "f_before": 4.26636,
+              "f_after": 4.278726
+            },
+            {
+              "steam64": "76561198026325621",
+              "name": "F9bomber",
+              "f_before": 1.686384,
+              "f_after": 1.702583
+            },
+            {
+              "steam64": "76561198136459671",
+              "name": "Darkvale",
+              "f_before": -0.031516,
+              "f_after": -0.018072
+            }
+          ]
+        },
+        "2": {
+          "commander": {
+            "steam64": "76561198068133931",
+            "name": "econchump",
+            "c_before": 0.689242,
+            "c_after": 0.630828,
+            "f_before": 0.359805,
+            "f_after": 0.350535
+          },
+          "thugs": [
+            {
+              "steam64": "76561198163015714",
+              "name": "SaggiSponge",
+              "f_before": -0.638363,
+              "f_after": -0.689043
+            },
+            {
+              "steam64": "76561198824607769",
+              "name": "Cyber",
+              "f_before": 3.174824,
+              "f_after": 3.111842
+            },
+            {
+              "steam64": "76561198058690608",
+              "name": "Judgeguns",
+              "f_before": -1.925043,
+              "f_after": -1.932758
+            }
+          ]
+        }
+      },
+      "chain": "93be4f80fe8dbb01521b",
+      "complete": true
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1486,
+      "date": "2026-12-04",
+      "block": "2026Q4",
+      "outcome": "team2",
+      "expected": 0.091905,
+      "damage_rows": 0,
+      "teams": {
+        "1": {
+          "commander": {
+            "steam64": "76561198048896649",
+            "name": "DraconisMarch",
+            "c_before": -0.181524,
+            "c_after": -0.187943,
+            "f_before": -3.422721,
+            "f_after": -3.423818
+          },
+          "thugs": [
+            {
+              "steam64": "76561198026325621",
+              "name": "F9bomber",
+              "f_before": 1.702583,
+              "f_after": 1.700129
+            },
+            {
+              "steam64": "76561198136459671",
+              "name": "Darkvale",
+              "f_before": -0.018072,
+              "f_after": -0.019825
+            }
+          ]
+        },
+        "2": {
+          "commander": {
+            "steam64": "76561198068133931",
+            "name": "econchump",
+            "c_before": 0.630828,
+            "c_after": 0.639102,
+            "f_before": 0.350535,
+            "f_after": 0.353812
+          },
+          "thugs": [
+            {
+              "steam64": "76561197974548434",
+              "name": "VTrider",
+              "f_before": 4.278726,
+              "f_after": 4.281538
+            },
+            {
+              "steam64": "76561198058690608",
+              "name": "Judgeguns",
+              "f_before": -1.932758,
+              "f_after": -1.930453
+            }
+          ]
+        }
+      },
+      "chain": "97bafe3a2eb17dfe54e7",
+      "complete": true
     }
   ]
 }

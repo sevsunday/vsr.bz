@@ -8,22 +8,22 @@
     "section": "vsr"
   },
   "feed": {
-    "sha256": "7b70ac315d014e8cb7db012e43b1b26456af60eaaaed64010d9143d59136e8d7",
-    "game_count": 1481,
+    "sha256": "a722d6021dd779c12a5d340dd27151a8fbdcbc99fe8314527cb0c2d3cd34f3f2",
+    "game_count": 1487,
     "sheet_era": 1309,
-    "feed_era": 172,
+    "feed_era": 178,
     "sheet_rows_absent": []
   },
   "funnel": {
-    "FINAL": 37,
-    "g6_pre_overlap": 148,
+    "FINAL": 41,
+    "g6_pre_overlap": 152,
     "g7_overlap": 111,
-    "rows_total": 172,
+    "rows_total": 178,
     "x_late_joiner": 1,
     "x_no_rosters": 4,
     "x_nodur": 1,
     "x_size": 6,
-    "x_uneven": 12,
+    "x_uneven": 14,
     "note_cmdr_in_thugs": 2
   },
   "reasons": {
@@ -2126,6 +2126,68 @@
       "winner": "F9bomber",
       "duration_sec": 4163,
       "fate": "rated"
+    },
+    {
+      "row": 1483,
+      "key": "12.04.26/Remnant",
+      "date": "12.04.26",
+      "map": "Remnant",
+      "commanders": "DraconisMarch vs Econchump",
+      "winner": "Econchump",
+      "duration_sec": 651,
+      "fate": "rated"
+    },
+    {
+      "row": 1484,
+      "key": "12.04.26/Strategy Arena",
+      "date": "12.04.26",
+      "map": "Strategy Arena",
+      "commanders": "DraconisMarch vs Econchump",
+      "winner": "Econchump",
+      "duration_sec": 411,
+      "fate": "rated"
+    },
+    {
+      "row": 1485,
+      "key": "12.04.26/Red Slope",
+      "date": "12.04.26",
+      "map": "Red Slope",
+      "commanders": "DraconisMarch vs Econchump",
+      "winner": "DraconisMarch",
+      "duration_sec": 411,
+      "fate": "rated"
+    },
+    {
+      "row": 1486,
+      "key": "12.04.26/Phoenix",
+      "date": "12.04.26",
+      "map": "Phoenix",
+      "commanders": "DraconisMarch vs Econchump",
+      "winner": "Econchump",
+      "duration_sec": 463,
+      "fate": "rated"
+    },
+    {
+      "row": 1487,
+      "key": "12.10.26/Egypt",
+      "date": "12.10.26",
+      "map": "Egypt",
+      "commanders": "SaggiSponge vs Muerte",
+      "winner": "Muerte",
+      "duration_sec": 719,
+      "fate": "excluded",
+      "reason": "x_uneven"
+    },
+    {
+      "row": 1488,
+      "key": "12.10.26/Giza",
+      "date": "12.10.26",
+      "map": "Giza",
+      "commanders": "SaggiSponge vs Muerte",
+      "winner": "Muerte",
+      "duration_sec": 6193,
+      "fate": "excluded",
+      "reason": "x_uneven"
     }
   ],
   "edits_ignored": [
@@ -2368,5 +2430,5 @@
     ]
   },
   "recordings_labelled": 216,
-  "games_listed": 545
+  "games_listed": 549
 }

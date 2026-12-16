@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T02:04:05Z",
+  "generated_at": "2026-12-16T07:08:57Z",
   "latest": {
-    "generated_at": "2026-11-30T02:04:05Z",
+    "generated_at": "2026-12-16T07:08:57Z",
     "elo_schema_version": 22,
     "rated_match_count": 292,
     "players_total": 48,
@@ -19,9 +19,9 @@
     "clean_win_accuracy_hard_max": 0.5601374570446735,
     "clean_win_accuracy_softmax": 0.5670103092783505,
     "log_loss_mean": 0.6658371707556838,
-    "vtsr_c_n": 837,
-    "vtsr_c_accuracy": 0.6397849462365591,
-    "vtsr_c_log_loss": 0.6237472321954585,
+    "vtsr_c_n": 841,
+    "vtsr_c_accuracy": 0.6403091557669441,
+    "vtsr_c_log_loss": 0.6224353644995425,
     "clean_win_accuracy_recent": {
       "window_n": 30,
       "n": 30,
@@ -185,20 +185,20 @@
             ]
           },
           "commander_edge": {
-            "n": 171,
-            "favored_wins": 110,
-            "favored_win_rate": 0.6432748538011696,
+            "n": 174,
+            "favored_wins": 112,
+            "favored_win_rate": 0.6436781609195402,
             "favored_win_ci": [
-              0.5690504675197365,
-              0.7112032020874965
+              0.5701187295463592,
+              0.7110303379384137
             ],
             "vs_stronger_thugs": {
-              "n": 108,
-              "favored_wins": 72,
-              "favored_win_rate": 0.6666666666666666,
+              "n": 110,
+              "favored_wins": 73,
+              "favored_win_rate": 0.6636363636363637,
               "favored_win_ci": [
-                0.5733874039358369,
-                0.7484964031627739
+                0.5711478504963664,
+                0.7450810148744648
               ]
             }
           },
@@ -221,78 +221,78 @@
             ]
           },
           "both": {
-            "n": 121,
-            "favored_wins": 97,
-            "favored_win_rate": 0.8016528925619835,
+            "n": 122,
+            "favored_wins": 98,
+            "favored_win_rate": 0.8032786885245902,
             "favored_win_ci": [
-              0.7218081191012656,
-              0.8629328646733735
+              0.7239511941763339,
+              0.8640896444652599
             ]
           }
         }
       },
-      "n_duels": 837,
-      "n_scored": 837,
+      "n_duels": 841,
+      "n_scored": 841,
       "n_draws": 0,
       "lambda_canonical": 1.0,
-      "accuracy": 0.6397849462365591,
+      "accuracy": 0.6403091557669441,
       "accuracy_ci": [
-        0.6072977184828742,
-        0.6721841720420475
+        0.6066999483341382,
+        0.6714587029443972
       ],
-      "log_loss": 0.6237472321954585,
+      "log_loss": 0.6224353644995425,
       "replay_max_abs_diff": 0.0054,
       "per_lambda": [
         {
           "lambda": 0.0,
           "canonical": false,
-          "n": 837,
+          "n": 841,
           "n_draws": 0,
-          "accuracy": 0.6314217443249701,
+          "accuracy": 0.6319857312722948,
           "accuracy_ci": [
-            0.5976022618239402,
-            0.6628510744524762
+            0.5994625232194973,
+            0.6644922820363045
           ],
-          "log_loss": 0.6350911663112367,
+          "log_loss": 0.6348583838023139,
           "replay_max_abs_diff": null
         },
         {
           "lambda": 0.5,
           "canonical": false,
-          "n": 837,
+          "n": 841,
           "n_draws": 0,
-          "accuracy": 0.6481481481481481,
+          "accuracy": 0.6486325802615933,
           "accuracy_ci": [
-            0.6145784183453978,
-            0.6791748878659029
+            0.6163618682744133,
+            0.6807352443677671
           ],
-          "log_loss": 0.6242131315312383,
+          "log_loss": 0.6233984859606695,
           "replay_max_abs_diff": null
         },
         {
           "lambda": 1.0,
           "canonical": true,
-          "n": 837,
+          "n": 841,
           "n_draws": 0,
-          "accuracy": 0.6397849462365591,
+          "accuracy": 0.6403091557669441,
           "accuracy_ci": [
-            0.6072977184828742,
-            0.6721841720420475
+            0.6066999483341382,
+            0.6714587029443972
           ],
-          "log_loss": 0.6237472321954585,
+          "log_loss": 0.6224353644995425,
           "replay_max_abs_diff": 0.0054
         },
         {
           "lambda": 1.5,
           "canonical": false,
-          "n": 837,
+          "n": 841,
           "n_draws": 0,
-          "accuracy": 0.6350059737156512,
+          "accuracy": 0.6367419738406659,
           "accuracy_ci": [
-            0.6024482677808338,
-            0.6675193456198354
+            0.6042866208898594,
+            0.6691374150477649
           ],
-          "log_loss": 0.6324870035538834,
+          "log_loss": 0.6307506951410884,
           "replay_max_abs_diff": null
         }
       ]
@@ -408,7 +408,7 @@
       },
       "alpha_ablation": {
         "available": true,
-        "n_duels": 837,
+        "n_duels": 841,
         "n_telemetry_duels": 205,
         "n_telemetry_scored": 205,
         "replay_max_abs_diff": 0.0054,
@@ -869,7 +869,7 @@
         },
         "confirmation_ablation": {
           "available": true,
-          "n_duels": 837,
+          "n_duels": 841,
           "n_telemetry_duels": 205,
           "n_telemetry_scored": 67,
           "replay_max_abs_diff": 0.0054,
@@ -2449,13 +2449,13 @@
       "model": {
         "available": true,
         "config_hash": "6b38185d5538c351",
-        "games": 837,
+        "games": 841,
         "recorded_games": 292,
         "damage_rows": 2465,
         "parameters": 1107,
         "current_block": "2026Q4",
         "players": 86,
-        "computed_at": "2026-11-30T02:03:57Z"
+        "computed_at": "2026-12-16T07:08:50Z"
       },
       "agreement": {
         "available": true,
@@ -8911,7 +8911,7 @@
       "vtsr_2v2_accuracy": 0.6785714285714286
     },
     {
-      "generated_at": "2026-11-30T02:04:05Z",
+      "generated_at": "2026-12-16T07:08:57Z",
       "elo_schema_version": 22,
       "rated_match_count": 292,
       "players_total": 48,
@@ -8928,9 +8928,9 @@
       "clean_win_accuracy_hard_max": 0.5601374570446735,
       "clean_win_accuracy_softmax": 0.5670103092783505,
       "log_loss_mean": 0.6658371707556838,
-      "vtsr_c_n": 837,
-      "vtsr_c_accuracy": 0.6397849462365591,
-      "vtsr_c_log_loss": 0.6237472321954585,
+      "vtsr_c_n": 841,
+      "vtsr_c_accuracy": 0.6403091557669441,
+      "vtsr_c_log_loss": 0.6224353644995425,
       "clean_win_accuracy_recent": {
         "window_n": 30,
         "n": 30,
