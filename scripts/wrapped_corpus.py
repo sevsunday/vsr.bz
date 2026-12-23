@@ -145,7 +145,21 @@ class ShipNames:
         return out
 
 
-PAIR_SLOTS = ("CANN", "GUN", "ROCK")   # the hardpoint types a weapon pairing is read from
+PAIR_SLOTS = ("CANN", "GUN", "ROCK", "MORT")   # the hardpoint types a weapon combo is read from
+
+
+def weapon_slot_map(odf_db: dict) -> dict[str, frozenset]:
+    """Weapon display name -> the hardpoint types it mounts on, from
+    data/odf.min.json with the mount rule in scripts/odf_fit.py."""
+    import odf_fit
+    fit = odf_fit.HardpointFit(odf_db)
+    slots: dict[str, set] = defaultdict(set)
+    for w, entry in fit.buckets.get("Weapon", {}).items():
+        wc = odf_fit.sections(entry).get("weaponclass", {})
+        name, cat = str(wc.get("wpnname") or "").strip(), fit.weapons[w]["cat"]
+        if name and cat:
+            slots[name].add(cat)
+    return {k: frozenset(v) for k, v in slots.items()}
 
 
 def hardpoint_slots(odf_path: Path, ships: "ShipNames") -> tuple[dict[str, frozenset], dict[str, frozenset]]:
@@ -154,16 +168,11 @@ def hardpoint_slots(odf_path: Path, ships: "ShipNames") -> tuple[dict[str, froze
     mount rule in scripts/odf_fit.py. Call it after the games are loaded,
     when `ships.stems` knows every hull that was driven."""
     import odf_fit
-    fit = odf_fit.HardpointFit(_load(odf_path))
-    weapon_slots: dict[str, set] = defaultdict(set)
-    for w, entry in fit.buckets.get("Weapon", {}).items():
-        wc = odf_fit.sections(entry).get("weaponclass", {})
-        name, cat = str(wc.get("wpnname") or "").strip(), fit.weapons[w]["cat"]
-        if name and cat:
-            weapon_slots[name].add(cat)
+    odf_db = _load(odf_path)
+    fit = odf_fit.HardpointFit(odf_db)
     ship_slots = {key: frozenset(hp["cat"] for s in stems for hp in fit.ship(s)["hps"] if hp["cat"])
                   for key, stems in ships.stems.items()}
-    return {k: frozenset(v) for k, v in weapon_slots.items()}, ship_slots
+    return weapon_slot_map(odf_db), ship_slots
 
 
 def weapon_family(name: str) -> str:
@@ -285,7 +294,7 @@ def _order_within_night(games: list[dict]) -> None:
 
 
 def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
-                   topup: dict | None = None) -> dict:
+                   topup: dict | None = None, loadouts: dict | None = None) -> dict:
     m = d["match"]
     start = datetime.fromisoformat(m["date"])
     n1, n2 = match_format.side_counts(d)
@@ -412,8 +421,17 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
             for fam, n in extra["by_weapon"].items():
                 if fam in weapons:
                     weapons[fam]["hits_est"] = min(weapons[fam]["shots"], weapons[fam]["hits_est"] + n)
+        # Weapons the recording shows mounted together on one ship
+        # (scripts/wrapped_loadouts.py): (ship family, a, b, seconds, a's
+        # damage, b's damage), the damage being what each did in that span.
+        combos = []
+        for c in ((loadouts or {}).get(entry["id"]) or {}).get(str(row.get("steam64") or "")) or []:
+            fam = ships.family(c["ship"])
+            if fam:
+                combos.append((fam, c["a"], c["b"], c["sec"], c["dmg"][0], c["dmg"][1]))
         dist = ((row.get("personal") or {}).get("distance_buckets") or {}).get("pvp") or {}
         r = {
+            "combos": combos,
             "id": pid, "name": row["name"], "side": side,
             "cmd": bool(row.get("is_commander")),
             "campod": campod, "low": low, "zero": zero,
@@ -603,6 +621,11 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
         log("  no hit_topup.json: accuracy before 2026-10-17 will read about a point low "
             "(run scripts/wrapped_hits.py)")
 
+    loadout_file = processed / "wrapped" / str(year) / "loadouts.json"
+    loadouts = (_load(loadout_file) if loadout_file.exists() else {}).get("matches")
+    if loadouts is None:
+        log("  no loadouts.json: no weapon combo is counted (run scripts/wrapped_loadouts.py)")
+
     games: list[dict] = []
     seen_names: dict[str, Counter] = defaultdict(Counter)
     first_seen: dict[str, str] = {}
@@ -613,7 +636,7 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
 
     for entry in manifest:
         d = _load(processed / entry["file"])
-        g = _recorded_game(entry, d, contributions.get(entry["file"]), ships, topup)
+        g = _recorded_game(entry, d, contributions.get(entry["file"]), ships, topup, loadouts)
         for r in g["rows"]:
             if not r["campod"]:
                 note_first(r["id"], g["night"])

@@ -4154,7 +4154,7 @@ Scope: boards and ratings count even 3v3, 4v4 and 5v5 games; general totals (gam
 | `pairs{}`, `pair_boards[]` | Stats whose rows name two players (`p` is a pair), and the boards over them (`pairs` names the stat). |
 | `records[]` | Single-game records: `{id, label, v, fmt, game, night, map, map_title, src}`. |
 | `ratings` | `vsr_c[]` rows carry numbers (`rating`, `start`, `end`, `peak`, `low`, `w`, `l`, `duels`, `place`). `vsr_t[]` rows carry a band only (`band`, `band_index`), in ladder order: no VSR-T number is written anywhere in these files. `season` holds the same for the current season. |
-| `maps[]`, `factions`, `ships{}`, `gear`, `weapons{}`, `weapon_pairs{}` | Community tables for the map, faction, ship and weapon cards. A weapon pair is two weapons one ship can carry together (different hardpoint types among cannon, gun and rocket, on a hull the player drove that game) that the same player did heavy damage with in the same game. |
+| `maps[]`, `factions`, `ships{}`, `gear`, `weapons{}`, `weapon_pairs{}` | Community tables for the map, faction, ship and weapon cards. A weapon pair is a combo the raw recordings prove (§22.6): `{games, players, users, ship, minutes}`, where `games` and `players` count every player-game with the combo, `users` is the board's pool, `ship` is the hull it was run in most and `minutes` the time both were provably mounted. |
 | `playbook{}`, `playbook_top` | Commanders' most-used opening build order and how often they repeat it. |
 | `awards` | Match highlight awards given in the year (`given{}`, `labels{}`, `total`). |
 | `axes_median{}` | Median of each performance axis, by role, for the personal radar. |
@@ -4175,3 +4175,7 @@ Written by hand with `scripts/wrapped_hits.py`, not by the pipeline. Recordings 
 ### 22.5 `wrapped/terrain/<map>.json`
 
 Contour lines of a map's heightmap as SVG path data, for card backdrops: `{map, title, view, min_m, max_m, levels[]}`, each level `{d, h}` (path data and the level's height in metres) drawn in a `view` x `view` box. Written for every map with a map card or that is some player's most-played map.
+
+### 22.6 `wrapped/<year>/loadouts.json`
+
+Written by hand with `scripts/wrapped_loadouts.py`, not by the pipeline, and not published (the page never reads it). `matches{<match id>: {<steam64>: [{ship, a, b, sec, dmg: [a, b], stints}]}}`: for one player in one recording, two weapons the raw events show on one ship at once. `ship` is the ODF stem, `sec` the seconds between the later first shot and the earlier last shot summed over `stints` stays in that ship, and `dmg` each weapon's damage inside those spans (scaled by the match's `event_calibration.damage_scale`). Top level: `rule`, `slots` (the hardpoint types read), `recordings`, `recordings_without_raw[]`, and `total_damage_off_by` (the scan's per-weapon damage against the match files, as a share). `wrapped_stats.weapon_cuts` applies the hull check and the per-game damage floor.

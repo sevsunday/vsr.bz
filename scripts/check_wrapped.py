@@ -59,7 +59,7 @@ PROCESSED = ROOT / "data" / "processed"
 EVEN = (3, 4, 5)
 # The marked places of a link page, in page order (generate_wrapped_pages.stub_template).
 STUB_MARKS = ["NAME", "NAME", "PAGE", "NAME", "NAME", "PAGE", "KEY"]
-PAIR_SLOTS = {"CANN", "GUN", "ROCK"}
+PAIR_SLOTS = {"CANN", "GUN", "ROCK", "MORT"}
 # Phrases the page's copy must not use, and what to say instead.
 WORDING = [
     (re.compile(r"\bchair\b", re.I), 'say "commanding" or "as commander", not "chair"'),
@@ -186,7 +186,7 @@ def bands_only(year: int, community: dict, problems: list[str]) -> None:
 
 def publishable(year: int, problems: list[str]) -> None:
     out = PROCESSED / "wrapped"
-    written = [p for p in (out / str(year)).rglob("*.json") if p.name != "hit_topup.json"]
+    written = [p for p in (out / str(year)).rglob("*.json") if p.name not in ("hit_topup.json", "loadouts.json")]
     written += list((out / "terrain").glob("*.json"))
     written += [p for p in (ROOT / "wrapped" / str(year)).glob("*/index.html")]
     off = [p.relative_to(ROOT).as_posix() for p in written if not ci_uploads.on_output_list(p.relative_to(ROOT).as_posix())]

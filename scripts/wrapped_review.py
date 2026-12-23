@@ -55,7 +55,7 @@ BASIS = {
     "decided": "decided games", "ebase_foot_sec": "seconds on foot in enemy bases",
     "sec_in_ship": "seconds in the ship", "games_on_faction": "games on the faction",
     "res_games_on_faction": "commanded games with economy data on the faction",
-    "shots_with_weapon": "shots with the weapon", "games_with_both": "games dealing 5,000+ damage with each",
+    "shots_with_weapon": "shots with the weapon", "games_with_both": "games with both weapons proven on one ship",
     "decided_together": "decided games together", "games_against": "games against each other",
     "decided_duels": "decided duels",
 }

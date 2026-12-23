@@ -60,7 +60,7 @@ export const ALL = {
     line: 'One hero and one passenger per faction.' },
   armoury: { label: 'The Armoury', q: 'Who is the best shot with each gun? The worst?',
     line: '{n} guns have a board. Here are the {shown} most fired, best shot and worst.' },
-  loadouts: { label: 'Loadouts', q: 'Which two guns go together, and who runs them best?',
+  loadouts: { label: 'Loadouts', q: 'Which weapon combos get run the most, and who hits hardest with them?',
     line: '{pair}: {games} games. The house favourite.' },
 
   most_commanded: { line: '{name} commanded {v} of the year’s {games} team games.' },

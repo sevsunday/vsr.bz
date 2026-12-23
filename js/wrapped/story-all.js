@@ -327,22 +327,22 @@ export function buildCommunity(ctx) {
     }
   }
   {
-    const all = Object.keys(D.weapon_pairs).map((name) => ({ name, meta: D.weapon_pairs[name], dmg: V(`pair_${name}_dmg`), kd: V(`pair_${name}_kd`) }))
+    const all = Object.keys(D.weapon_pairs).map((name) => ({ name, meta: D.weapon_pairs[name], dmg: V(`pair_${name}_dmg`), most: V(`pair_${name}_games`) }))
       .filter((p) => p.dmg).sort((a, b) => b.meta.games - a.meta.games);
     // The eight most used, and the rarest one on file.
     const shown = all.length > 9 ? [...all.slice(0, 8), all[all.length - 1]] : all;
     const cell = (view) => { if (!view) return ''; const f = view.rows[0]; return { text: nameOf(f.p), sub: view.show(f.v), you: f.p === youId }; };
     if (shown.length) {
       add('loadouts', 'hangar', 'mid', ALL.loadouts.label, '3v3s and up', (i) => ledgerCard(ctx, {
-        layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up · same player, same game', q: ALL.loadouts.q, label: ALL.loadouts.label, number: i,
+        layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up · read off the recordings', q: ALL.loadouts.q, label: ALL.loadouts.label, number: i,
         quip: line('loadouts', { pair: all[0].name, games: fmt.int(all[0].meta.games) }),
-        note: 'A loadout is two weapons that fit one ship together (different hardpoints) and that one player did heavy damage with in the same game. Games are counted once per player.',
-        cols: [{ label: 'Loadout', head: true, w: 'minmax(0,1.6fr)' }, { label: 'Games', num: true }, { label: 'Players', num: true, wide: true },
-          { label: 'Most damage a game' }, { label: 'Best trader', wide: true }],
+        note: `A combo is two weapons on different hardpoints of one ship. A game counts when the recording shows both doing damage from that ship in the same stretch, ${fmt.int(D.minimums.loadout_damage)} or more each. Damage is what the two did in those stretches. Games are counted once per player.`,
+        cols: [{ label: 'Combo', head: true, w: 'minmax(0,1.6fr)' }, { label: 'Games', num: true }, { label: 'Players', num: true, wide: true },
+          { label: 'Most damage a game' }, { label: 'Runs it most', wide: true }],
         rows: shown.map((p, n) => ({ hot: n === 0, cells: [
-          all.length > 9 && n === shown.length - 1 ? { text: p.name, sub: 'the rarest on file' } : p.name,
-          fmt.int(p.meta.games), fmt.int(p.meta.users), cell(p.dmg), cell(p.kd)] })),
-        more: more(`pair_${all[0].name}_dmg`, 'Every loadout has its own boards'),
+          { text: p.name, sub: all.length > 9 && n === shown.length - 1 ? `${p.meta.ship} · the rarest on file` : p.meta.ship },
+          fmt.int(p.meta.games), fmt.int(p.meta.players), cell(p.dmg), cell(p.most)] })),
+        more: more(`pair_${all[0].name}_dmg`, 'Every combo has its own boards'),
       }));
     }
   }

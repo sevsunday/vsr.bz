@@ -52,12 +52,10 @@ MIN_ACC_SHOTS = 500       # shots in one game, for a single-game accuracy record
 WEAPON_FLOOR_MAX = 2000   # shots with a weapon, for a per-weapon board ...
 WEAPON_FLOOR_MIN = 150    # ... scaled down for slow-firing weapons
 WEAPON_FLOOR_SHARE = 0.005
-PAIR_DAMAGE_FLOOR = 5000  # damage with each weapon of a pairing, in one game
-MIN_LOADOUT_GAMES = 5     # games running a pairing, for a pairing board
-MIN_LOADOUT_POOL = 3      # a pairing is a narrow thing; three players make a board
+COMBO_DAMAGE_FLOOR = 2000  # damage with each weapon of a combo while both were on the ship, in one game
+MIN_LOADOUT_GAMES = 5     # games running a combo, for a combo board
+MIN_LOADOUT_POOL = 3      # a combo is a narrow thing; three players make a board
 TOP_PAIRINGS = 12
-# Pairings Sev asked for by name: kept whenever they clear the floor.
-NAMED_PAIR_WEAPONS = ("Dragon Blast", "Shell Gun")
 SHIP_VARIETY_SEC = 30
 
 ROLES = (("t", "thug"), ("c", "commander"))
@@ -854,15 +852,14 @@ def faction_cuts(C: Corpus, Y) -> dict:
     return stats
 
 
-def can_pair(a: frozenset | None, b: frozenset | None, hulls: list[frozenset]) -> bool:
-    """Whether two weapons make a loadout one ship can carry: they mount
-    on different hardpoint types (no ship holds two different weapons of
-    one type), and a hull the player drove that game has both types. Only
-    cannons, guns and rockets count, the groups the Weapons Lab's weapon
-    switch plans with; mortars, specials and hand weapons stay out."""
+def can_pair(a: frozenset | None, b: frozenset | None, hull: frozenset | None) -> bool:
+    """Whether a hull can carry two weapons at once: they mount on
+    different hardpoint types (no ship holds two different weapons of one
+    type) and the hull has both. Cannons, guns, rockets and mortars count;
+    specials and hand weapons stay out."""
     for x in (a or ()):
         for y in (b or ()):
-            if x != y and x in PAIR_SLOTS and y in PAIR_SLOTS and any(x in h and y in h for h in hulls):
+            if x != y and x in PAIR_SLOTS and y in PAIR_SLOTS and x in (hull or ()) and y in (hull or ()):
                 return True
     return False
 
@@ -871,13 +868,17 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
     W: dict[tuple[str, str], Counter] = defaultdict(Counter)
     total: Counter = Counter()
     total_dmg: Counter = Counter()
+    # A combo is read off the raw recording, never off the game's totals:
+    # both weapons doing damage from one ship in the same stretch
+    # (scripts/wrapped_loadouts.py). A game counts when each did
+    # COMBO_DAMAGE_FLOOR or more in those stretches.
     PR: dict[tuple[str, tuple], Counter] = defaultdict(Counter)
+    PR_ships: dict[tuple[str, tuple], Counter] = defaultdict(Counter)
     for g in C.recorded_even:
         bh = g["flags"].get("has_bullet_hit_data", True)
         for r in g["rows"]:
             if not r["perf"]:
                 continue
-            big = []
             for w, c in r["weapons"].items():
                 a = W[(r["id"], w)]
                 a["dealt"] += c.get("dealt") or 0
@@ -887,20 +888,23 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
                     a["shots"] += c.get("shots") or 0
                     a["hits"] += c.get("hits_est") or 0
                     total[w] += c.get("shots") or 0
-                if (c.get("dealt") or 0) >= PAIR_DAMAGE_FLOOR:
-                    big.append(w)
-            big.sort()
-            hulls = [C.ship_slots.get(fam[0], frozenset()) for fam, sec in r["ships"].items()
-                     if sec >= SHIP_VARIETY_SEC]
-            for i, x in enumerate(big):
-                for y in big[i + 1:]:
-                    if not can_pair(C.weapon_slots.get(x), C.weapon_slots.get(y), hulls):
-                        continue
-                    a = PR[(r["id"], (x, y))]
-                    a["games"] += 1
-                    a["dealt"] += r["weapons"][x]["dealt"] + r["weapons"][y]["dealt"]
-                    a["kills"] += r["p"].get("pvp_kills") or 0
-                    a["deaths"] += r["p"].get("pvp_deaths") or 0
+            game: dict[tuple, list] = {}
+            for fam, x, y, sec, dx, dy in r["combos"]:
+                if not can_pair(C.weapon_slots.get(x), C.weapon_slots.get(y), C.ship_slots.get(fam[0])):
+                    continue        # a shot still in the air after a ship change
+                c = game.setdefault((x, y), [0.0, 0.0, 0.0, Counter()])
+                c[0] += dx
+                c[1] += dy
+                c[2] += sec
+                c[3][fam[1]] += sec
+            for pair, (dx, dy, sec, fams) in game.items():
+                if min(dx, dy) < COMBO_DAMAGE_FLOOR:
+                    continue
+                a = PR[(r["id"], pair)]
+                a["games"] += 1
+                a["dealt"] += dx + dy
+                a["sec"] += sec
+                PR_ships[(r["id"], pair)].update(fams)
     stats, meta = {}, {"weapons": {}, "pairs": {}}
     by_w = defaultdict(list)
     for (pid, w), a in W.items():
@@ -925,18 +929,26 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
             stats[f"wpn:{w}:{sid}"] = make_stat(
                 [{"p": pid, "v": _r(fn(a), 4), "n": int(a["shots"])} for pid, a, _ in plist],
                 fmt=fmt, better="high", layer="recorded", role="any", minimum=mn)
-    by_p = defaultdict(list)
+    by_p, every = defaultdict(list), defaultdict(list)
     for (pid, pair), a in PR.items():
+        a["ship"] = PR_ships[(pid, pair)].most_common(1)[0][0]
+        every[pair].append((pid, a))
         if a["games"] >= MIN_LOADOUT_GAMES:
             by_p[pair].append((pid, a))
-    ranked = sorted(((len(v), sum(a["games"] for _, a in v), pair) for pair, v in by_p.items()
+    ranked = sorted(((len(v), sum(a["games"] for _, a in every[pair]), pair) for pair, v in by_p.items()
                      if len(v) >= MIN_LOADOUT_POOL), reverse=True)
     keep = {pair for _, _, pair in ranked[:TOP_PAIRINGS]}
-    keep |= {pair for _, _, pair in ranked if all(w in NAMED_PAIR_WEAPONS for w in pair)}
     for pair in sorted(keep):
         plist = by_p[pair]
         key = " + ".join(pair)
-        meta["pairs"][key] = {"users": len(plist), "games": sum(a["games"] for _, a in plist)}
+        hulls: Counter = Counter()
+        for pid, _ in every[pair]:
+            hulls.update(PR_ships[(pid, pair)])
+        # games and players count everyone who ran it; users is the board's pool.
+        meta["pairs"][key] = {"users": len(plist), "players": len(every[pair]),
+                              "games": sum(a["games"] for _, a in every[pair]),
+                              "ship": hulls.most_common(1)[0][0],
+                              "minutes": _r(sum(a["sec"] for _, a in every[pair]) / 60, 0)}
         mn = {"basis": "games_with_both", "n": MIN_LOADOUT_GAMES}
         stats[f"pair:{key}:dmg_pg"] = make_stat(
             [{"p": pid, "v": _r(a["dealt"] / a["games"], 1), "n": int(a["games"])} for pid, a in plist],
@@ -944,9 +956,6 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
         stats[f"pair:{key}:games"] = make_stat(
             [{"p": pid, "v": int(a["games"]), "n": int(a["games"])} for pid, a in plist],
             fmt="int", better="high", layer="recorded", role="any", minimum=mn)
-        stats[f"pair:{key}:kd"] = make_stat(
-            [{"p": pid, "v": _r(a["kills"] / max(1, a["deaths"]), 3), "n": int(a["games"])} for pid, a in plist],
-            fmt="d2", better="high", layer="recorded", role="any", minimum=mn)
     return stats, {"meta": meta, "W": W, "PR": PR}
 
 

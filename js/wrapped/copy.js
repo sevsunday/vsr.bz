@@ -239,7 +239,7 @@ export const SPECIAL = {
     lines: ['{top} did the talking.', '{dmg} damage with the {top}.', 'Mostly the {top}.'] },
   barndoor: { ch: 'rides', label: 'Barn Door', q: 'Which weapon can {you} not hit with?',
     lines: ['{You} and the {wpn} need to see other people.', '{v} with the {wpn}. {place} of {pool} who fire it.', 'The {wpn} deserves better.'] },
-  loadout: { ch: 'rides', label: 'Signature Loadout', q: 'What is {your} weapon pairing?',
+  loadout: { ch: 'rides', label: 'Signature Loadout', q: 'What is {your} weapon combo?',
     lines: ['{pair}. {games} games together.', '{games} games with {pair}.', 'Same two guns, {games} times.'] },
   truecolours: { ch: 'rides', label: 'True Colours', q: 'Which faction {do} {you} fight best in?',
     lines: ['Best as {top}.', 'The numbers say {top}.', '{top} suits {you}.'] },

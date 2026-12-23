@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 5
+WRAPPED_SCHEMA_VERSION = 6
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -383,10 +383,10 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[d
     built by pattern so the list follows whatever clears the floors."""
     out = []
 
-    def add(bid, stat, end, label, q, group, pool=ws.MIN_CUT_POOL):
+    def add(bid, stat, end, label, q, group, pool=ws.MIN_CUT_POOL, counts=None):
         if stat in stats and stats[stat]["pool"] >= pool:
             out.append({"chapter": "cuts", "group": group, "id": bid, "stat": stat, "end": end,
-                        "label": label, "q": q})
+                        "label": label, "q": q, **({"counts": counts} if counts else {})})
 
     for key, meta in sorted(ship_labels.items(), key=lambda kv: -kv[1]["hours"]):
         name = meta["label"]
@@ -412,10 +412,13 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[d
         add(f"wpn_{w}_dmg", f"wpn:{w}:dmg", "top", f"{w}: total damage", f"Who did the most damage with the {w}?", w)
     for c in crates:
         add(f"crate_{c['key']}", f"crate:{c['key']}:n", "top", f"{c['name']} crates", f"Who picked up the most {c['name']} crates?", "Crates")
-    for key, meta in sorted(weapon_meta["pairs"].items(), key=lambda kv: -kv[1]["users"]):
-        add(f"pair_{key}_dmg", f"pair:{key}:dmg_pg", "top", f"{key}: damage per game", f"Who gets the most out of {key}?", key, ws.MIN_LOADOUT_POOL)
-        add(f"pair_{key}_kd", f"pair:{key}:kd", "top", f"{key}: kills per death", f"Who trades best running {key}?", key, ws.MIN_LOADOUT_POOL)
-        add(f"pair_{key}_games", f"pair:{key}:games", "top", f"{key}: most games", f"Who runs {key} the most?", key, ws.MIN_LOADOUT_POOL)
+    combo = (f"A game counts when the recording shows both weapons doing damage from the same ship in the same "
+             f"stretch, {ws.COMBO_DAMAGE_FLOOR:,} or more each.")
+    for key, meta in sorted(weapon_meta["pairs"].items(), key=lambda kv: -kv[1]["games"]):
+        add(f"pair_{key}_dmg", f"pair:{key}:dmg_pg", "top", f"{key}: damage per game", f"Who does the most damage with {key}?",
+            key, ws.MIN_LOADOUT_POOL, combo + " Damage is what the two did in those stretches, on anything.")
+        add(f"pair_{key}_games", f"pair:{key}:games", "top", f"{key}: most games", f"Who runs {key} the most?",
+            key, ws.MIN_LOADOUT_POOL, combo)
     return out
 
 
@@ -651,10 +654,9 @@ def build_player(pid, C, Y, X) -> dict:
         ranked = sorted((w for w in weapons if "acc_place" in w and w["acc_pool"] > 1),
                         key=lambda w: (w["acc_place"] - 1) / (w["acc_pool"] - 1))
         pairs = sorted(({"pair": " + ".join(pair), "games": int(s["games"]),
-                         "dmg_pg": _r(s["dealt"] / s["games"], 0),
-                         "kd": _r(s["kills"] / max(1, s["deaths"]), 2)}
+                         "dmg_pg": _r(s["dealt"] / s["games"], 0), "ship": s["ship"]}
                         for (q, pair), s in X["weapon_x"]["PR"].items() if q == pid),
-                       key=lambda x: -x["games"])
+                       key=lambda x: (-x["games"], -x["dmg_pg"]))
         out["weapons"] = {"used": weapons[:10], "best": ranked[0] if ranked else None,
                           "barn_door": ranked[-1] if len(ranked) > 1 else None,
                           "signature": pairs[0] if pairs else None, "pairs": pairs[:5]}
@@ -786,7 +788,7 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
                      "decided": ws.MIN_DECIDED, "pair_games": ws.MIN_PAIR_GAMES,
                      "ship_sec": ws.MIN_SHIP_SEC, "faction_games": ws.MIN_FACTION_GAMES,
                      "cut_pool": ws.MIN_CUT_POOL, "loadout_games": ws.MIN_LOADOUT_GAMES,
-                     "loadout_pool": ws.MIN_LOADOUT_POOL, "acc_games": ws.MIN_ACC_GAMES},
+                     "loadout_pool": ws.MIN_LOADOUT_POOL, "loadout_damage": ws.COMBO_DAMAGE_FLOOR, "acc_games": ws.MIN_ACC_GAMES},
         "counters": tally,
         "calendar": {"nights": dict(sorted(Y["nights"].items())), "starts": sorted(Y["starts"])},
         "sizes": {str(k): v for k, v in sorted(Y["sizes"].items())},

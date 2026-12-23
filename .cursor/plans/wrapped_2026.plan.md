@@ -673,6 +673,34 @@ Sev, 2026-12-23 18:02 UTC: game-ending kills get their own card, defined as kill
 
 `WRAPPED_SCHEMA_VERSION` 5. Claude's choices, to confirm with Sev: the 60 second window; a kill by an AI unit ends the game but credits no player; the Last Word ranks by share of games, with the year's count beside it.
 
+## Revision 6: weapon combos from the recordings only
+
+Sev, 2026-12-23 18:38 UTC: "lets make the definitions/rules stricter. we want to focus on weapon combos used by players based only on real data. never assume. a blast+minigun mention means someone likely had an isdf tank with blast and minigun equipped and the data shows them using both together to do damage." He named the combos he expects (Dragon Blast + Burst Gun on the Xares, Dragon Blast + Shell Gun, Chain Gun + MDM on the Tank, Arc + Gauss on the Warrior, Laser + Shadower on the ISDF Scout) and asked that the data show which combos are most common and who does the most damage with each.
+
+Before: a pair counted when one player did 5,000 damage with each weapon anywhere in the same game and had driven a hull with both hardpoint types for 30 seconds. That put a Scout's Minigun and a Tank's Blast on one ship that never existed.
+
+Now (`scripts/wrapped_loadouts.py`, a one-shot over the raw recordings like `wrapped_hits.py`): the recorder samples every player's ship 20 times a second and stamps every shot and damage event with a tick. A weapon is known to be on a ship from its first shot to its last in one unbroken stay in that ship. Two weapons on different hardpoint types whose spans overlap were mounted together, and the combo's damage is what each did inside the overlap. A game counts when each did 2,000 or more there. Mortars now count as a hardpoint, so Chain Gun + MDM can show.
+
+| Combo | Ship | Player-games | Players |
+|---|---|---|---|
+| FAF Msl + Minigun (the stock Scout) | ISDF Scout | 205 | 28 |
+| Blast + Chain Gun | ISDF Tank | 202 | 30 |
+| Blast + MDM Mortar | ISDF Tank | 120 | 25 |
+| Chain Gun + MDM Mortar | ISDF Tank | 113 | 27 |
+| Laser + Shadower Msl | ISDF Scout | 113 | 21 |
+| Arc Cannon + Gauss Gun | Warrior | 92 | 23 |
+| Burst Gun + Dragon Blast | Xares | 88 | 17 |
+| Dragon Beam + Shell Gun | Hedoux | 58 | 19 |
+| Chain Gun + Shadower Msl | ISDF Scout | 39 | 14 |
+| Combat Laser + Particle Gun | Xares | 35 | 10 |
+| Dragon Blast + Shell Gun | Xares | 34 | 7 |
+
+The three pairs Sev questioned: Minigun + Shadower went from 232 player-games to 6, Blast + Minigun from 145 to 0, Gauss + Plasma Stream from 60 to 0. None has a board now.
+
+What the recordings cannot show: nothing logs what is mounted, so a weapon that never fires is invisible and the counts are lower bounds. The kill feed does not name a weapon, so the kills-per-death board per combo is gone rather than guessed from whole-game kills. Each combo keeps two boards, damage per game and most games. 311 boards, `WRAPPED_SCHEMA_VERSION` 6. The scan's per-weapon damage totals match the match files within 0.2%.
+
+Claude's choices, to confirm with Sev: the 2,000 damage floor; stock combos such as FAF Msl + Minigun are listed like any other; a combo names two weapons even when the Tank carried three.
+
 ## Phase 5: what the finish built
 
 Written 2026-12-23.

@@ -4236,6 +4236,7 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 | `scripts/wrapped_terrain.py` | Contour plates for the maps played, from `data/render/<map>.3d.json`. |
 | `scripts/generate_wrapped_pages.py` | The link pages. |
 | `scripts/wrapped_hits.py` | Accuracy top-up (below). Manual, about 90 s. |
+| `scripts/wrapped_loadouts.py` | Weapon combos proven on one ship (Loadouts, below). Manual, about 150 s, needs `data/sessions/`. |
 | `scripts/build_wrapped_og.mjs` | Draws `og.png` from `scripts/wrapped_og.html`. Manual, needs Playwright. |
 
 **Accuracy** is shots that hit anything over shots fired. Recordings before 2026-10-17 log only hits on players, so `wrapped_hits.py` learns, on the later recordings that log every hit, how many hits each silent ordnance lands unseen, and tops up the older ones into `hit_topup.json`. It is a calibration, not part of a pipeline run: rerun it by hand if the hit model changes. The top-up is Wrapped-only; the rest of the site still shows the pipeline's own estimate.
@@ -4262,7 +4263,13 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 
 **The opening.** Nearly every commander opens with scavs, a constructor and an upgrade, so the boards rank small differences: scavs built before anything else (`lead_scavs`), time to the first extractor (`pool1_avg`, First Plant), time to three pools (`pools3_avg`), time to the first upgrade (`upg_avg`) and loose scrap collected in the first four minutes (`open_loose`, the site's `ECON_OPENING_WINDOW_SEC`). Times replaced a count of extractors by 4:00: measured over 2026, that count ran from 2.5 to 3.7 across commanders and a longer window squeezed it further (3.0 to 3.9 by 6:00), while time to the first extractor (1:08 to 1:35) and to three pools (2:56 to 4:52) separate commanders more reliably. Time to four pools is not ranked: only 69% of commander games get there.
 
-**Loadouts** are weapon pairings one ship can carry. Two weapons pair only when they mount on different hardpoint types, both among cannon, gun and rocket, and a hull the player drove for `SHIP_VARIETY_SEC` in that game has both (`wrapped_corpus.hardpoint_slots`, `wrapped_stats.can_pair`, from `data/odf.min.json` with the mount rule in `scripts/odf_fit.py`). Mortars, specials and hand weapons are left out.
+**Loadouts** are weapon combos read off the raw recordings, never off a game's totals. A match file has damage per weapon per player for the whole game and cannot say which ship a weapon was on, so `scripts/wrapped_loadouts.py` reads `data/sessions/` and writes `loadouts.json`:
+
+- A stint is one unbroken stay in one ship. It ends when the player's ship ODF changes in the update ticks (20 a second), when the player dies, or after a 5 second gap in the samples.
+- Inside a stint a weapon is known to be mounted from its first shot to its last (`bullet_init`; first to last damage event for a weapon with no logged shots).
+- Two weapons on different hardpoint types whose spans overlap were mounted together for the overlap. The combo's damage is what each did inside it.
+
+`wrapped_stats.weapon_cuts` then keeps a stint only when the hull has both hardpoint types (`can_pair`, from `data/odf.min.json` with the mount rule in `scripts/odf_fit.py`; this drops a shot still in the air after a ship change), and counts a game when each weapon did `COMBO_DAMAGE_FLOOR` (2,000) or more in the overlaps. Cannon, gun, rocket and mortar hardpoints count (`PAIR_SLOTS`); specials and hand weapons do not. A combo gets boards (damage per game, most games) when `MIN_LOADOUT_POOL` players ran it in `MIN_LOADOUT_GAMES` games, the `TOP_PAIRINGS` widest kept. Limits to state rather than paper over: a weapon that never fires is invisible, so mounted time and games are lower bounds, and there is no kills-per-death board because the kill feed does not name the weapon. The scan checks itself by comparing its per-weapon damage totals with the match files (`total_damage_off_by`, 0.2% for 2026).
 
 **Map records** carry three win-loss records per player and map: all games, as commander, as a thug.
 
@@ -4297,7 +4304,7 @@ Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, 
 ### 20.6 A new year
 
 1. Copy `wrapped/<year>/` to the new year without the link pages and change the year in `index.html` (title, description, canonical, `og:` tags, `<body data-year>`, the home link text).
-2. Run `python scripts/wrapped_hits.py --year N` if older recordings need the top-up, then `python scripts/build_wrapped.py --year N --all`.
+2. Run `python scripts/wrapped_hits.py --year N` if older recordings need the top-up and `python scripts/wrapped_loadouts.py --year N` for the weapon combos, then `python scripts/build_wrapped.py --year N --all`.
 3. Run `node scripts/build_wrapped_og.mjs --year N`.
 4. Point `wrapped/index.html` at the new year.
 5. Run `python scripts/check_wrapped.py --year N`.

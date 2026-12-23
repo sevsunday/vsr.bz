@@ -377,9 +377,9 @@ export function buildStory(ctx) {
       const cut = (k) => (P.cuts || {})[`pair:${sg.pair}:${k}`];
       special('loadout', 0.45, 'mid', 'Signature Loadout', (n) => gridCard(ctx, {
         layout: 'grid', ...base('loadout', 'file', { pair: sg.pair, games: sg.games }, S.loadout.lines), scope: '3v3s and up', number: n,
-        heroTag: 'Most used pairing', hero: sg.pair,
-        cells: [['Games together', String(sg.games), place(cut('games'))], ['Damage per match', fmt.int(sg.dmg_pg), place(cut('dmg_pg'))], ['Kills per death', fmt.dec(sg.kd, 2), place(cut('kd'))]],
-        note: 'A pairing is two weapons on different hardpoints of one ship, each doing 5,000 damage or more in the same game.',
+        heroTag: 'Most used combo', hero: sg.pair,
+        cells: [['Games together', String(sg.games), place(cut('games'))], ['Damage per match', fmt.int(sg.dmg_pg), place(cut('dmg_pg'))], ['Run in', sg.ship, '']],
+        note: `A game counts when the recording shows both weapons doing damage from the same ship in the same stretch, ${fmt.int(D.minimums.loadout_damage)} or more each. Damage is what the two did in those stretches.`,
       }));
     }
 
