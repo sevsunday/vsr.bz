@@ -7,6 +7,7 @@ import { animate, h, fmt, tracker, REDUCED } from './kit.js';
 import { allBoards, viewOf, familyOf, FAMILIES } from './boards.js';
 import { ladderRail } from './card-rail.js';
 import { PAIR_WORDS } from './copy-all.js';
+import { toneSig } from './signal.js';
 
 const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -96,6 +97,7 @@ export function boardsCard(ctx, o = {}) {
     const len = b.name.length;
     const unit = view.pairs ? (PAIR_WORDS[view.board.pairs] || {}).unit : view.unit;
     ladder = view.pairs ? null : ladderRail(view, { you: youId, nameOf: ctx.nameOf, max: 22 });
+    main.dataset.sig = toneSig(view.tone, b.board.id);   // loserboards warm, the rest cool
     main.replaceChildren(
       h('header', { class: 'wr-bm-head' },
         back,

@@ -3,8 +3,6 @@
  *
  * Sound is the interface: a card changing, a counter rolling, a stamp
  * landing, a menu opening. Every noise is made with Web Audio, no files.
- * SETS holds the candidate sets; the one in use is `vt.wrapped.sfx`
- * (default DEFAULT_SET).
  *
  * Music is the game's soundtrack, quiet under the cards: the files in
  * data/audio/music/, softened with a low-pass filter, one track cross-fading
@@ -13,9 +11,7 @@
  * Every call is a no-op while its switch is off or the browser has no Web
  * Audio. */
 const KEY = 'vt.wrapped.sound';
-const SET_KEY = 'vt.wrapped.sfx';
 const MUSIC_KEY = 'vt.wrapped.music';
-const DEFAULT_SET = 'glass';
 const Ctx = window.AudioContext || window.webkitAudioContext || null;
 
 const stored = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
@@ -25,7 +21,7 @@ const store = (key, value) => { try { localStorage.setItem(key, value); } catch 
 /* Synthesis. A bus is one context's output chain: `dry` straight out,
  * `wet` through a short generated reverb for the sense of a large room. */
 
-export function makeBus(c, level = 0.6) {
+function makeBus(c, level = 0.6) {
   const dry = c.createGain();
   dry.gain.value = level;
   // Stacked sounds (a roll over a shutter) must never clip.
@@ -88,25 +84,6 @@ function tone(bus, at, o) {
   osc.start(at);
   osc.stop(at + o.len + 0.03);
 }
-/* A two-operator FM voice, for bell and glass tones: { f, to, ratio, index, len, peak, wet }. */
-function bell(bus, at, o) {
-  const { c } = bus;
-  const car = c.createOscillator();
-  const mod = c.createOscillator();
-  const depth = c.createGain();
-  car.frequency.setValueAtTime(o.f, at);
-  mod.frequency.setValueAtTime(o.f * o.ratio, at);
-  if (o.to) {
-    car.frequency.exponentialRampToValueAtTime(o.to, at + o.len);
-    mod.frequency.exponentialRampToValueAtTime(o.to * o.ratio, at + o.len);
-  }
-  depth.gain.setValueAtTime(o.f * o.index, at);
-  depth.gain.exponentialRampToValueAtTime(Math.max(1, o.f * 0.02), at + o.len);
-  mod.connect(depth).connect(car.frequency);
-  send(bus, car.connect(envelope(c, at, o.len, o.peak, o.attack)), o.wet);
-  car.start(at); mod.start(at);
-  car.stop(at + o.len + 0.03); mod.stop(at + o.len + 0.03);
-}
 /* Filtered noise: { len, type, f, to, q, peak, attack, wet }. */
 function air(bus, at, o) {
   const { c } = bus;
@@ -123,86 +100,40 @@ function air(bus, at, o) {
   src.stop(at + o.len + 0.03);
 }
 
-/* Each set answers the same five cues:
+/* The cues, the "Glass" set Sev picked by ear from three (2026-12-23):
+ * soft sine chimes with a long tail and a breath of air.
  *   move(bus, at, forward)  one card to the next, or back
  *   tick(bus, at, p)        one step of a rolling counter; p runs 0 to 1
  *   select(bus, at)         a menu opening, a choice made
  *   stamp(bus, at)          a stamp landing
  *   hello(bus, at)          sound switched on */
-export const SETS = {
-  /* Soft sine chimes with a long tail and a breath of air. */
-  glass: {
-    name: 'Glass',
-    move(bus, at, forward) {
-      const [a, b] = forward ? [659.25, 987.77] : [987.77, 659.25];
-      tone(bus, at, { f: a, len: 0.16, peak: 0.2, wet: 0.5 });
-      tone(bus, at + 0.07, { f: b, len: 0.24, peak: 0.18, wet: 0.7 });
-      tone(bus, at + 0.07, { type: 'triangle', f: b * 2, len: 0.1, peak: 0.03, wet: 0.7 });
-      air(bus, at, { f: forward ? 1200 : 4200, to: forward ? 4200 : 1200, len: 0.28, peak: 0.045, attack: 0.1, wet: 0.3 });
-    },
-    tick(bus, at, p) { tone(bus, at, { f: 1500 - 500 * p, len: 0.03, peak: 0.09 - 0.04 * p, wet: 0.2 }); },
-    select(bus, at) {
-      tone(bus, at, { f: 1318.5, len: 0.07, peak: 0.15, wet: 0.4 });
-      tone(bus, at + 0.035, { f: 1760, len: 0.11, peak: 0.1, wet: 0.6 });
-    },
-    stamp(bus, at) {
-      tone(bus, at, { f: 95, to: 42, len: 0.26, peak: 0.8, attack: 0.005 });
-      air(bus, at, { type: 'lowpass', f: 900, len: 0.07, peak: 0.25 });
-      tone(bus, at + 0.01, { f: 392, len: 0.5, peak: 0.09, wet: 0.8 });
-      tone(bus, at + 0.03, { f: 587.33, len: 0.6, peak: 0.07, wet: 0.8 });
-    },
-    hello(bus, at) { [523.25, 783.99, 1046.5].forEach((f, i) => tone(bus, at + i * 0.08, { f, len: 0.2, peak: 0.14, wet: 0.6 })); },
+const CUES = {
+  move(bus, at, forward) {
+    const [a, b] = forward ? [659.25, 987.77] : [987.77, 659.25];
+    tone(bus, at, { f: a, len: 0.16, peak: 0.2, wet: 0.5 });
+    tone(bus, at + 0.07, { f: b, len: 0.24, peak: 0.18, wet: 0.7 });
+    tone(bus, at + 0.07, { type: 'triangle', f: b * 2, len: 0.1, peak: 0.03, wet: 0.7 });
+    air(bus, at, { f: forward ? 1200 : 4200, to: forward ? 4200 : 1200, len: 0.28, peak: 0.045, attack: 0.1, wet: 0.3 });
   },
-  /* Glassy FM bells that bend in pitch, like a hologram switching. */
-  holo: {
-    name: 'Holo',
-    move(bus, at, forward) {
-      const [a, b] = forward ? [420, 630] : [630, 420];
-      bell(bus, at, { f: a, to: b, ratio: 2.01, index: 2.2, len: 0.32, peak: 0.19, attack: 0.012, wet: 0.6 });
-      tone(bus, at + 0.12, { f: b * 2, len: 0.2, peak: 0.045, wet: 0.8 });
-      air(bus, at, { type: 'highpass', f: forward ? 3000 : 7000, to: forward ? 7000 : 3000, len: 0.3, peak: 0.03, attack: 0.14, wet: 0.4 });
-    },
-    tick(bus, at, p) { bell(bus, at, { f: 980 - 240 * p, ratio: 3.01, index: 1.2, len: 0.035, peak: 0.08 - 0.03 * p, wet: 0.25 }); },
-    select(bus, at) {
-      bell(bus, at, { f: 880, ratio: 1.5, index: 1.5, len: 0.09, peak: 0.14, wet: 0.5 });
-      bell(bus, at + 0.05, { f: 1320, ratio: 1.5, index: 1.2, len: 0.13, peak: 0.1, wet: 0.6 });
-    },
-    stamp(bus, at) {
-      tone(bus, at, { f: 60, to: 38, len: 0.3, peak: 0.7, attack: 0.005 });
-      bell(bus, at, { f: 82, ratio: 1.41, index: 3, len: 0.7, peak: 0.45, wet: 0.5 });
-      air(bus, at, { f: 1800, len: 0.05, peak: 0.2 });
-    },
-    hello(bus, at) { [440, 660, 880].forEach((f, i) => bell(bus, at + i * 0.09, { f, ratio: 2.01, index: 1.4, len: 0.22, peak: 0.13, wet: 0.6 })); },
+  tick(bus, at, p) { tone(bus, at, { f: 1500 - 500 * p, len: 0.03, peak: 0.09 - 0.04 * p, wet: 0.2 }); },
+  select(bus, at) {
+    tone(bus, at, { f: 1318.5, len: 0.07, peak: 0.15, wet: 0.4 });
+    tone(bus, at + 0.035, { f: 1760, len: 0.11, peak: 0.1, wet: 0.6 });
   },
-  /* Short, dry computer chirps: a ship's terminal. */
-  console: {
-    name: 'Console',
-    move(bus, at, forward) {
-      const notes = [880, 1174.66, 1760];
-      if (!forward) notes.reverse();
-      notes.forEach((f, i) => tone(bus, at + i * 0.05, { type: 'square', f, len: 0.045, peak: 0.09, lp: 3200, wet: 0.15 }));
-      tone(bus, at, { f: 110, to: 70, len: 0.09, peak: 0.16 });
-    },
-    tick(bus, at, p) { tone(bus, at, { type: 'square', f: 2093 - 500 * p, len: 0.014, peak: 0.075 - 0.025 * p, lp: 4500 }); },
-    select(bus, at) {
-      tone(bus, at, { type: 'square', f: 1318.5, len: 0.03, peak: 0.1, lp: 4000, wet: 0.1 });
-      tone(bus, at + 0.04, { type: 'square', f: 1975.5, len: 0.045, peak: 0.09, lp: 4000, wet: 0.15 });
-    },
-    stamp(bus, at) {
-      tone(bus, at, { type: 'sawtooth', f: 73, to: 40, len: 0.2, peak: 0.5, lp: 420 });
-      air(bus, at, { type: 'highpass', f: 2500, len: 0.02, peak: 0.3 });
-      tone(bus, at + 0.12, { type: 'square', f: 659.25, len: 0.05, peak: 0.055, lp: 3500, wet: 0.15 });
-      tone(bus, at + 0.19, { type: 'square', f: 987.77, len: 0.08, peak: 0.055, lp: 3500, wet: 0.2 });
-    },
-    hello(bus, at) { [880, 1174.66, 1760].forEach((f, i) => tone(bus, at + i * 0.06, { type: 'square', f, len: 0.05, peak: 0.1, lp: 3500, wet: 0.15 })); },
+  stamp(bus, at) {
+    tone(bus, at, { f: 95, to: 42, len: 0.26, peak: 0.8, attack: 0.005 });
+    air(bus, at, { type: 'lowpass', f: 900, len: 0.07, peak: 0.25 });
+    tone(bus, at + 0.01, { f: 392, len: 0.5, peak: 0.09, wet: 0.8 });
+    tone(bus, at + 0.03, { f: 587.33, len: 0.6, peak: 0.07, wet: 0.8 });
   },
+  hello(bus, at) { [523.25, 783.99, 1046.5].forEach((f, i) => tone(bus, at + i * 0.08, { f, len: 0.2, peak: 0.14, wet: 0.6 })); },
+
 };
 
 /* ------------------------------------------------------------------ */
 /* The page's own context, shared by sound and music. */
 
 let on = !!Ctx && stored(KEY) === '1';
-let setName = SETS[stored(SET_KEY)] ? stored(SET_KEY) : DEFAULT_SET;
 let ctx = null;
 let bus = null;
 let rollUntil = 0;
@@ -223,13 +154,10 @@ function clock() {
   if (c.state !== 'running') { c.resume().catch(() => {}); return null; }
   return c;
 }
-const kit = () => SETS[setName];
 
 export const sound = {
   available: !!Ctx,
   get on() { return on; },
-  get current() { return setName; },
-  sets: Object.keys(SETS).map((id) => ({ id, name: SETS[id].name })),
 
   /* Called from the button's click, so the browser lets the context start. */
   set(value) {
@@ -237,32 +165,25 @@ export const sound = {
     store(KEY, on ? '1' : '0');
     if (!on) return;
     const c = boot();
-    c.resume().then(() => kit().hello(bus, c.currentTime + 0.02)).catch(() => {});
-  },
-
-  /* Switch to another set of noises, and keep the choice. */
-  use(id) {
-    if (!SETS[id]) return;
-    setName = id;
-    store(SET_KEY, id);
+    c.resume().then(() => CUES.hello(bus, c.currentTime + 0.02)).catch(() => {});
   },
 
   /* One card to the next. */
   shutter(forward = true) {
     const c = clock();
-    if (c) kit().move(bus, c.currentTime + 0.01, forward);
+    if (c) CUES.move(bus, c.currentTime + 0.01, forward);
   },
 
   /* A card change with no shutter (reduced motion). */
   tick() {
     const c = clock();
-    if (c) kit().tick(bus, c.currentTime + 0.01, 0);
+    if (c) CUES.tick(bus, c.currentTime + 0.01, 0);
   },
 
   /* A menu opening, a choice made. */
   select() {
     const c = clock();
-    if (c) kit().select(bus, c.currentTime + 0.01);
+    if (c) CUES.select(bus, c.currentTime + 0.01);
   },
 
   /* A counter rolling to a stop: ticks that slow down. Counters that roll
@@ -277,14 +198,14 @@ export const sound = {
     const n = 14;
     for (let i = 0; i < n; i++) {
       const p = i / (n - 1);
-      kit().tick(bus, start + len * (1 - (1 - p) ** 2.4) * 0.96, p);
+      CUES.tick(bus, start + len * (1 - (1 - p) ** 2.4) * 0.96, p);
     }
   },
 
   /* A stamp landing. */
   stamp(delayMs = 0) {
     const c = clock();
-    if (c) kit().stamp(bus, c.currentTime + delayMs / 1000);
+    if (c) CUES.stamp(bus, c.currentTime + delayMs / 1000);
   },
 };
 

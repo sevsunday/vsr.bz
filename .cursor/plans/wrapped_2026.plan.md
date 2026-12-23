@@ -590,7 +590,7 @@ Open points, each with the default that will be built unless Sev says otherwise:
 |---|---|
 | Does the freeze cover community-sheet games too? | Answered by Sev: no. Sheet games count until 31 December, then FINAL. |
 | Mortar pairings | Left out. |
-| Meaning colours replace the faction skin | Yes, faction shown by logo. |
+| Meaning colours replace the faction skin | Yes, faction shown by logo. Sev then asked for colour on every card; see Revision 2. |
 | Game soundtrack on the public site | Yes, off until switched on. |
 | “Desk Job” and “Front-Line Boss” | Kept. |
 
@@ -608,10 +608,24 @@ Built 2026-12-23 on PR 59, all ten sections.
 - **Colour.** Three new inks (mint, violet, amber). Highlights cool, lowlights warm, the shutter matches.
 - **Loadouts.** Thirteen pairings, each one a ship can carry. The gate checks every pairing against the hardpoint data.
 - **Models and logos.** The bz2stats.us faction logos as flat paths. Bare cards and the cover take a model from a rota; the ISDF Scout only appears where it is the subject.
-- **Sound.** Three synthesized sets (Glass, Holo, Console) behind one switch, Glass in use until Sev picks on the audition page.
+- **Sound.** Three synthesized sets (Glass, Holo, Console) went on an audition page. Sev picked Glass; the other two are deleted.
 - **Music.** The 11 tracks in `data/audio/music/` (OGG plus MP3), its own switch, off by default, next track at a new chapter.
 
-Waiting on Sev: which sound set to keep (the other two are then deleted), whether the music level is right, and his notes on the community story. The open defaults in section 10 stand until he says otherwise. Not checked by ear, on a real phone, in Safari or in Firefox.
+Waiting on Sev: whether the music level is right, and his notes on the community story. The open defaults in section 10 stand until he says otherwise. Not checked by ear, on a real phone, in Safari or in Firefox.
+
+## Revision 2: colour on every card
+
+Sev, 2026-12-23, after the Revision 1 preview: the warm and cool change had "removed a lot of color". About half the cards had gone bone (12 of 25 in his story, 15 of 39 in the community story). His rule: no card is colourless, a mix of cool colours on every neutral card, warm only on lowlights, and more cool colours than the first few are welcome.
+
+Built the same day:
+
+- Seven cool inks: ISDF blue, Scion lime, purple, teal, green, violet, mint. Teal, green and purple are new. Two warm inks: red-orange and amber.
+- A lowlight is warm. Every other card is cool, highlight or not; a highlight is marked by its tag and stamp.
+- Colours are dealt in story order, so no card repeats its neighbour's. 1,200 cards across the 64 link pages and the community story were checked for that.
+- The Xares file and Faction Wars are no longer red. Inside charts the factions keep their own colours.
+- The cover and the saved poster keep the player's faction colour (Sev's choice on the card). That is the one place a Hadean player sees red on a neutral card.
+- The title, the picker, board mode and the end card have a colour. In board mode loserboards are warm and the rest cool.
+- The gate fails if any card is given bone as its colour.
 
 ## Phase 5: what the finish built
 

@@ -139,10 +139,11 @@ async function boot() {
       ];
     },
   });
-  const shared = () => ({ data, year, terrain, href, nameOf, onYearPage, who: viewerId ? { id: viewerId } : null });
+  const TITLE_SIG = 'teal';   // no faction's colour, so the cover after it never matches
+  const shared = () => ({ data, year, terrain, href, nameOf, onYearPage, titleSig: TITLE_SIG, who: viewerId ? { id: viewerId } : null });
 
   /* The title card is the first card of both decks on the year's page. */
-  const titleDef = () => ({ id: 'title', name: 'Title', chapter: 'Debrief', sig: 'bone', serial: `${data.counters.games} games on record`,
+  const titleDef = () => ({ id: 'title', name: 'Title', chapter: 'Debrief', sig: TITLE_SIG, serial: `${data.counters.games} games on record`,
     build: () => titleCard({ ...shared(), topTerrain, buttons: [
       { text: viewerId ? `Your ${year}, ${nameOf(viewerId)}` : `Your ${year}`, go: () => jump('cover') },
       { text: 'The whole community', line: true, go: () => jump('c-roll') },
@@ -160,7 +161,7 @@ async function boot() {
       const mine = viewerId === subjectId;
       const ctx = {
         // sig is the colour of the card being built (story-you.js sets it); facSig is the player's faction ink.
-        ...shared(), player, fac, sig: 'bone', facSig: sigOf(fac), mine, hasCommunity: onYearPage,
+        ...shared(), player, fac, sig: sigOf(fac), facSig: sigOf(fac), mine, hasCommunity: onYearPage,
         subject: { id: subjectId, key: entry.key, name: entry.name, page: entry.page, slug: entry.slug },
         w: words(entry.name, mine),
         next: () => stage.next(),
@@ -172,7 +173,7 @@ async function boot() {
       pin = { name: entry.name, fac };
       document.title = onYearPage ? `${year} Wrapped · VSR` : `${entry.name}: ${year} Wrapped · VSR`;
     } else if (onYearPage) {
-      cards.push({ id: 'pick', name: 'Who are you?', chapter: 'Your year', sig: 'bone', serial: 'pick a player',
+      cards.push({ id: 'pick', name: 'Who are you?', chapter: 'Your year', sig: 'violet', serial: 'pick a player',
         build: () => pickerCard({ year }, {
           players: index.players, current: viewerId,
           onSkip: () => jump('c-roll'),

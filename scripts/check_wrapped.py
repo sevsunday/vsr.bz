@@ -34,6 +34,8 @@ What it checks:
 9. Wording. The page's copy keeps to the words the community uses:
    players, commanding and thugging, "3v3s and up", no Preliminary stamp
    (WORDING below; comments are not read).
+10. Colour. No card is given the plain bone ink as its colour, and every
+   colour js/wrapped/signal.js can deal is an ink in css/wrapped.css.
 """
 from __future__ import annotations
 
@@ -276,6 +278,33 @@ def wording(year: int, community: dict, problems: list[str]) -> None:
                 problems.append(f"wording: {where}: {fix}")
 
 
+def colours(problems: list[str]) -> None:
+    css = (ROOT / "css" / "wrapped.css").read_text(encoding="utf-8")
+    signal = (ROOT / "js" / "wrapped" / "signal.js").read_text(encoding="utf-8")
+    dealt: list[str] = []
+    for name in ("COOL", "WARM"):
+        found = re.search(rf"export const {name} = \[([^\]]*)\]", signal)
+        if not found:
+            problems.append(f"colour: js/wrapped/signal.js has no {name} list")
+            continue
+        dealt += re.findall(r"'([a-z]+)'", found.group(1))
+    for sig in dealt:
+        ink = "--" + sig
+        if not re.search(rf"^\s*{ink}:\s*#", css, re.M):
+            problems.append(f"colour: css/wrapped.css has no {ink} ink")
+        if f'[data-sig="{sig}"]' not in css:
+            problems.append(f'colour: css/wrapped.css has no [data-sig="{sig}"] rule')
+    if "bone" in dealt or '[data-sig="bone"]' in css:
+        problems.append("colour: bone is not a card colour")
+    for path in sorted((ROOT / "js" / "wrapped").glob("*.js")):
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            bare = line.strip()
+            if bare.startswith(("/*", "*", "//")):
+                continue
+            if re.search(r"\bsig\w*\s*[:=]\s*'bone'|dataset\.sig\s*=\s*'bone'|'c?-?[\w-]+', '\w+', 'bone'", line):
+                problems.append(f"colour: {path.relative_to(ROOT).as_posix()}:{n}: a card with no colour; give it a tone and let signal.js deal one")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--year", type=int, required=True)
@@ -294,6 +323,7 @@ def main() -> int:
     preview(args.year, problems)
     loadouts(community, problems)
     wording(args.year, community, problems)
+    colours(problems)
     skipped = models(community, problems)
 
     if problems:

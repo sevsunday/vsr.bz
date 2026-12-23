@@ -14,7 +14,7 @@ import { propStem } from './prop.js';
 import { posterCard } from './card-poster.js';
 import { scopeOf, noteOf } from './boards.js';
 import { factionMark } from './marks.js';
-import { toneSig, decorRota } from './signal.js';
+import { dealer, decorRota } from './signal.js';
 
 const TARGET = 24;
 const SPINE = ['cover', 'clocked', 'calendar', 'turf', 'role', 'record', 'ride', 'weapon', 'nemesis', 'climb', 'shape', 'verdict', 'poster'];
@@ -99,7 +99,7 @@ export function buildStory(ctx) {
 
   const out = [];   // { id, ch, order, score, mood, sig, make(number) }
   const add = (id, ch, score, mood, label, make, serial, decor) => out.push({ id, ch, score, mood, label, make, serial, decor: !!decor,
-    sig: toneSig(mood, id), order: out.length });
+    sig: null, order: out.length });
   // Models that only dress a card are handed out once the story is picked, so no two cards in it share one.
   const dressed = new Map();
   const dress = (id) => (dressed.has(id) ? { prop: dressed.get(id).stem, propName: dressed.get(id).name } : {});
@@ -582,8 +582,16 @@ export function buildStory(ctx) {
   const rota = decorRota(D, ctx.fac, taken);
   chosen.filter((c) => c.decor).forEach((c, i) => { if (rota.length) dressed.set(c.id, rota[i % rota.length]); });
 
+  // Colours, dealt in story order (signal.js). The cover and the poster wear the faction colour; no card repeats its neighbour's.
+  const FIXED = new Set(['cover', 'poster']);
+  const deal = dealer(ctx.subject.id);
+  chosen.forEach((c, i) => {
+    const next = chosen[i + 1];
+    c.sig = FIXED.has(c.id) ? deal.fixed(ctx.facSig) : deal(c.mood, next && FIXED.has(next.id) ? ctx.facSig : '');
+  });
+
   return {
-    // ctx.sig is the colour of the card being built: cool for a highlight, warm for a lowlight, bone otherwise.
+    // ctx.sig is the colour of the card being built: warm for a lowlight, cool for everything else.
     cards: chosen.map((c) => ({ id: c.id, name: c.label, chapter: CHAPTERS[c.ch], sig: c.sig, serial: c.serial, mood: c.mood,
       build: (i) => { ctx.sig = c.sig; return c.make(i + 1); } })),
     all: out.map((c) => ({ id: c.id, label: c.label, ch: c.ch, mood: c.mood, score: c.score })),

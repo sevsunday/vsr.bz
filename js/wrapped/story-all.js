@@ -17,7 +17,7 @@ import { rideCard } from './card-ride.js';
 import { duoCard, tugCard } from './cards-you.js';
 import { podiumCard, rollCard, yearCard, tallyCard, factionsCard, ledgerCard, platesCard, bandsCard, endCard } from './cards-all.js';
 import { propStem } from './prop.js';
-import { toneSig, decorRota } from './signal.js';
+import { dealer, decorRota } from './signal.js';
 
 const SIG = { i: 'isdf', f: 'scion', e: 'hadean' };
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -31,8 +31,15 @@ export function buildCommunity(ctx) {
   const C = D.counters;
   const youId = ctx.who && ctx.who.id;
   const cards = [];
-  const inkOf = (sig, id) => (sig === 'hi' || sig === 'lo' ? toneSig(sig, id) : sig);
-  const add = (id, chapter, sig, name, serial, build) => cards.push({ id: `c-${id}`, name, chapter: CH[chapter], sig: inkOf(sig, id), serial, build });
+  /* Colours are dealt as the cards are added, which is story order (signal.js): 'lo' is a lowlight and takes a
+   * warm colour, 'hi' and 'mid' take the next cool one. A card that has already drawn its colour passes it in. */
+  const deal = dealer('all', ctx.titleSig || '');
+  const TONES = new Set(['hi', 'lo', 'mid']);
+  const inkOf = (sig) => (TONES.has(sig) ? deal(sig) : sig);
+  const add = (id, chapter, sig, name, serial, build) => {
+    const ink = inkOf(sig);
+    cards.push({ id: `c-${id}`, name, chapter: CH[chapter], sig: ink, serial, build: (i) => { ctx.sig = ink; return build(i, ink); } });
+  };
   const V = (id) => { const b = findBoard(D, id); return b ? viewOf(D, b) : null; };
   const line = (key, tokens, variant = 'line') => say(ALL[key][variant], { year, ...tokens });
   const more = (id, text) => ({ text, go: () => ctx.openBoard(id) });
@@ -72,7 +79,7 @@ export function buildCommunity(ctx) {
     if (!view) return;
     const first = view.rows[0];
     const extra = typeof tokens === 'function' ? tokens(first) : tokens;
-    const ink = inkOf(sig, id);
+    const ink = inkOf(sig);
     const beside = typeof side === 'function' ? side(first.p) : side;
     add(id, chapter, ink, view.label, view.scope, (i) => podiumCard(ctx, { view, sig: ink, number: i,
       quip: worded(key, { ...tokensOf(view), ...extra }), side: beside }));
@@ -81,7 +88,7 @@ export function buildCommunity(ctx) {
     const view = V(id);
     if (!view) return;
     const first = view.rows[0];
-    const ink = toneSig('lo', id);
+    const ink = deal('lo');
     const beside = typeof side === 'function' ? side(first, view) : side;
     add(id, chapter, ink, view.label, view.scope, () => shameCard(ctx, { view, sig: ink, stamp,
       quip: line(id, tokensOf(view), variant && first.tied > 1 ? variant : 'line'),
@@ -94,7 +101,7 @@ export function buildCommunity(ctx) {
       .sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
     const names = entries.map((p, i) => ({ name: p.name, tier: i < entries.length / 8 ? 1 : i < entries.length / 2 ? 2 : 3,
       you: p.id === youId, isNew: p.new, fac: p.fac, page: ctx.href.page(p.page) }));
-    add('roll', 'year', 'bone', ALL.roll.label, `${fmt.int(C.players)} players`, (i) => rollCard(ctx, {
+    add('roll', 'year', 'mid', ALL.roll.label, `${fmt.int(C.players)} players`, (i) => rollCard(ctx, {
       layout: 'roll', tone: 'file', kind: 'Roll call', scope: 'Every game of the year', q: ALL.roll.q, label: ALL.roll.label, number: i,
       quip: line('roll', { players: fmt.int(C.players), fresh: C.new_players.length }),
       counts: [['Players', fmt.int(C.players)], ['New this year', fmt.int(C.new_players.length)],
@@ -110,7 +117,7 @@ export function buildCommunity(ctx) {
     const at = (pick, list) => list.reduce((best, m, i) => (pick(m.games, list[best].games) ? i : best), 0);
     const peak = at((a, b) => a > b, months);
     const quiet = at((a, b) => a < b, months.slice(0, Math.max(1, ended)));
-    add('calendar', 'year', 'bone', ALL.calendar.label, `${fmt.int(C.nights)} game nights`, (i) => yearCard(ctx, {
+    add('calendar', 'year', 'mid', ALL.calendar.label, `${fmt.int(C.nights)} game nights`, (i) => yearCard(ctx, {
       layout: 'cal', tone: 'file', kind: 'The year', scope: 'Every game of the year', q: ALL.calendar.q, label: ALL.calendar.label, number: i,
       quip: line('calendar', { nights: fmt.int(C.nights), quiet: MONTH_NAMES[quiet], quietGames: fmt.int(months[quiet].games) }),
       months, starts: D.calendar.starts,
@@ -121,12 +128,12 @@ export function buildCommunity(ctx) {
       ],
     }));
   }
-  add('tally', 'year', 'bone', ALL.tally.label, `${fmt.int(C.recorded_games)} recorded games`, (i) => tallyCard(ctx, {
+  add('tally', 'year', 'mid', ALL.tally.label, `${fmt.int(C.recorded_games)} recorded games`, (i, sig) => tallyCard(ctx, {
     layout: 'grid', tone: 'file', kind: 'The year', scope: `The ${fmt.int(C.recorded_games)} recorded games`, q: ALL.tally.q, label: ALL.tally.label, number: i,
     quip: line('tally', { perKill: fmt.int(C.shots_per_kill) }),
     note: `Counted in recorded games. The other ${fmt.int(C.sheet_games)} games of the year have no telemetry.`,
     hero: fmt.int(C.shots), heroTag: 'Shots fired',
-    sig: 'bone', prop: { stem: propStem('pod', 'i'), name: 'Ammo pod' },
+    sig, prop: { stem: propStem('pod', 'i'), name: 'Ammo pod' },
     cells: [
       ['Kills', fmt.int(C.kills), `${fmt.int(C.player_kills)} of them on other players`],
       ['Deaths', fmt.int(C.deaths), ''],
@@ -166,7 +173,7 @@ export function buildCommunity(ctx) {
   {
     const ships = D.gear.ships.slice(0, 8);
     const top = ships[0];
-    const sig = SIG[top.key[0]] || 'isdf';
+    const sig = deal('mid');   // the rows keep their faction colours
     const clear = ships[1] && top.hours >= ships[1].hours * 1.5;
     add('rides', 'hangar', sig, ALL.rides.label, 'recorded games', (i) => ledgerCard(ctx, {
       layout: 'ledger', tone: 'file', kind: 'The hangar', scope: 'Every recorded game', q: ALL.rides.q, label: ALL.rides.label, number: i,
@@ -184,7 +191,7 @@ export function buildCommunity(ctx) {
     const model = D.ship_models[key];
     const b = { ace: V(`ship_${key}_ace`), menace: V(`ship_${key}_menace`), kd: V(`ship_${key}_kd`), coffin: V(`ship_${key}_coffin`), hours: V(`ship_${key}_hours`) };
     if (!gear || !model || !b.ace || !b.menace) return;
-    const sig = SIG[key[0]] || 'isdf';
+    const sig = deal('mid');
     const who = (view) => nameOf(view.rows[0].p);
     const val = (view) => view.show(view.rows[0].v);
     add(`ship-${key.replace(':', '-').toLowerCase()}`, 'hangar', sig, gear.label, b.ace.scope, () => rideCard(ctx, {
@@ -210,7 +217,7 @@ export function buildCommunity(ctx) {
     const byWin = [...keys].sort((a, b) => picks[b].win - picks[a].win);
     const best = byWin[0];
     const worst = byWin[byWin.length - 1];
-    add('factions', 'hangar', SIG[best], ALL.factions.label, '3v3s and up', (i) => factionsCard(ctx, {
+    add('factions', 'hangar', 'mid', ALL.factions.label, '3v3s and up', (i) => factionsCard(ctx, {
       layout: 'facs', tone: 'file', kind: 'The hangar', scope: '3v3s and up', q: say(ALL.factions.q, { year }), label: ALL.factions.label, number: i,
       quip: line('factions', { top: picks[best].name, win: fmt.pct(picks[best].win, 0), bottom: picks[worst].name, low: fmt.pct(picks[worst].win, 0) }),
       factions: keys.map((k) => ({ key: k, ...picks[k], top: k === best })),
@@ -224,7 +231,7 @@ export function buildCommunity(ctx) {
       const f = view.rows[0];
       return { text: nameOf(f.p), sub: `${view.show(f.v)}${unit}`, you: f.p === youId, low };
     };
-    add('colours', 'hangar', 'bone', ALL.colours.label, '3v3s and up', (i) => ledgerCard(ctx, {
+    add('colours', 'hangar', 'mid', ALL.colours.label, '3v3s and up', (i) => ledgerCard(ctx, {
       layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up', q: ALL.colours.q, label: ALL.colours.label, number: i,
       quip: line('colours', {}),
       note: `Net damage is damage dealt minus damage taken, per match, for thugs with ${D.minimums.faction_games} or more games on the faction.`,
@@ -240,7 +247,7 @@ export function buildCommunity(ctx) {
     const shown = guns.slice(0, 9);
     const cell = (view, low) => { const f = view.rows[0]; return { text: nameOf(f.p), sub: view.show(f.v), you: f.p === youId, low }; };
     if (shown.length) {
-      add('armoury', 'hangar', 'bone', ALL.armoury.label, '3v3s and up', (i) => ledgerCard(ctx, {
+      add('armoury', 'hangar', 'mid', ALL.armoury.label, '3v3s and up', (i) => ledgerCard(ctx, {
         layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up', q: ALL.armoury.q, label: ALL.armoury.label, number: i,
         quip: line('armoury', { n: guns.length, shown: shown.length }),
         note: 'Share of shots that hit anything. Each gun ranks the players with enough shots through it.',
@@ -257,7 +264,7 @@ export function buildCommunity(ctx) {
     const shown = all.length > 9 ? [...all.slice(0, 8), all[all.length - 1]] : all;
     const cell = (view) => { if (!view) return ''; const f = view.rows[0]; return { text: nameOf(f.p), sub: view.show(f.v), you: f.p === youId }; };
     if (shown.length) {
-      add('loadouts', 'hangar', 'bone', ALL.loadouts.label, '3v3s and up', (i) => ledgerCard(ctx, {
+      add('loadouts', 'hangar', 'mid', ALL.loadouts.label, '3v3s and up', (i) => ledgerCard(ctx, {
         layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up · same player, same game', q: ALL.loadouts.q, label: ALL.loadouts.label, number: i,
         quip: line('loadouts', { pair: all[0].name, games: fmt.int(all[0].meta.games) }),
         note: 'A loadout is two weapons that fit one ship together (different hardpoints) and that one player did heavy damage with in the same game. Games are counted once per player.',
@@ -272,7 +279,7 @@ export function buildCommunity(ctx) {
   }
 
   /* ---------- Commanding ---------- */
-  podium('most_commanded', 'cmd', 'bone', (pid) => stock('recycler', pid, 'Recycler'), 'most_commanded', { games: fmt.int(C.even_games) });
+  podium('most_commanded', 'cmd', 'mid', (pid) => stock('recycler', pid, 'Recycler'), 'most_commanded', { games: fmt.int(C.even_games) });
   {
     const lad = D.ratings.vsr_c || [];
     if (lad.length >= 3) {
@@ -291,7 +298,7 @@ export function buildCommunity(ctx) {
     if (view && view.rows.length) {
       const [r, ...rest] = view.rows;
       const [a, b] = r.p.map(nameOf);
-      add('owns', 'cmd', 'bone', view.label, view.scope, (i) => tugCard(ctx, {
+      add('owns', 'cmd', 'mid', view.label, view.scope, (i) => tugCard(ctx, {
         layout: 'tug', tone: 'file', kind: 'Commanding', scope: view.scope, q: view.q, label: view.label, number: i,
         quip: line('who_owns_whom', { a, b, w: r.w, g: r.g }), note: view.note,
         versus: [a, b],
@@ -309,7 +316,7 @@ export function buildCommunity(ctx) {
     const top = D.playbook_top;
     const lead = (id, unit) => { const view = V(id); if (!view) return null; const f = view.rows[0]; return [view.label, nameOf(f.p), `${view.show(f.v)} ${unit}`]; };
     if (book.length && top) {
-      add('opening', 'cmd', 'bone', ALL.opening.label, '3v3s and up', (i) => ledgerCard(ctx, {
+      add('opening', 'cmd', 'mid', ALL.opening.label, '3v3s and up', (i) => ledgerCard(ctx, {
         layout: 'ledger', tone: 'file', kind: 'Opening book', scope: '3v3s and up · as commander', q: ALL.opening.q, label: ALL.opening.label, number: i,
         quip: line('opening', { same: top.commanders, n: top.of }),
         note: `An opening is the first builds of a game, in order. Commanders with ${D.minimums.data_games} or more games with build data.`,
@@ -331,7 +338,7 @@ export function buildCommunity(ctx) {
       const [r, ...rest] = view.rows;
       const [a, b] = r.p.map(nameOf);
       const lm = lunch && lunch.rows[0];
-      add('frenemies', 'rivals', 'bone', view.label, view.scope, (i) => tugCard(ctx, {
+      add('frenemies', 'rivals', 'mid', view.label, view.scope, (i) => tugCard(ctx, {
         layout: 'tug', tone: 'file', kind: 'Rivals', scope: view.scope, q: view.q, label: view.label, number: i,
         quip: line('frenemies', { total: fmt.int(r.v) }), note: `${view.note} Damage the two did to each other, both ways.`,
         versus: [a, b],
@@ -353,7 +360,7 @@ export function buildCommunity(ctx) {
       const pane = (view, sour) => { const r = view.rows[0]; return { tag: view.label, sour, value: fmt.pct(r.v, 0),
         title: `${nameOf(r.p[0])} + ${nameOf(r.p[1])}`, lines: [`${r.w} wins, ${r.l} losses on the same team`], pips: [r.w, r.l] }; };
       const h0 = hip && hip.rows[0];
-      add('duos', 'rivals', 'bone', ALL.duos.label, hi.scope, (i) => duoCard(ctx, {
+      add('duos', 'rivals', 'mid', ALL.duos.label, hi.scope, (i) => duoCard(ctx, {
         layout: 'duo', tone: 'file', kind: 'Rivals', scope: hi.scope, q: ALL.duos.q, label: ALL.duos.label, number: i,
         quip: line('duos', { hi: fmt.pct(hi.rows[0].v, 0), lo: fmt.pct(lo.rows[0].v, 0) }), note: hi.note,
         panes: [pane(hi, false), pane(lo, true)],
@@ -367,7 +374,7 @@ export function buildCommunity(ctx) {
     const maps = D.maps.slice(0, 8);
     const rec = (x, low) => (x ? { text: nameOf(x.p), sub: `${x.w} wins, ${x.l} losses`, you: x.p === youId, low } : '');
     if (maps.length) {
-      add('maps', 'records', 'bone', ALL.maps.label, '3v3s and up', (i) => ledgerCard(ctx, {
+      add('maps', 'records', 'mid', ALL.maps.label, '3v3s and up', (i) => ledgerCard(ctx, {
         layout: 'ledger', tone: 'file', kind: 'Records', scope: '3v3s and up', q: ALL.maps.q, label: ALL.maps.label, number: i,
         quip: line('maps', { games: fmt.int(maps[0].games), map: maps[0].title }),
         note: `${D.maps.length} maps saw a game. Master and Doormat: the best and worst win record on the map.`,
@@ -429,8 +436,8 @@ export function buildCommunity(ctx) {
   }
 
   /* ---------- Every board, and out ---------- */
-  cards.push({ id: 'boards', name: 'Every board', chapter: CH.boards, sig: 'bone', serial: 'board mode', build: () => ctx.boards() });
-  add('end', 'boards', 'bone', 'Debrief ends', `${fmt.int(C.games)} games on record`, () => endCard(ctx, {
+  cards.push({ id: 'boards', name: 'Every board', chapter: CH.boards, sig: deal('mid'), serial: 'board mode', build: () => ctx.boards() });
+  add('end', 'boards', 'mid', 'Debrief ends', `${fmt.int(C.games)} games on record`, () => endCard(ctx, {
     title: ['That was', ''], stamp: 'Filed', stampSub: `${fmt.int(C.games)} games`, scope: `vsr.bz · ${year}`,
     quip: line('end', {}),
     extras: [['Games', fmt.int(C.games), ''], ['Hours', fmt.int(C.hours), ''], ['Players', fmt.int(C.players), ''], ['Game nights', fmt.int(C.nights), '']],

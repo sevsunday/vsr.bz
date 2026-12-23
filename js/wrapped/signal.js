@@ -1,21 +1,48 @@
 /* What colour a card wears, and which game models dress the cards that
  * have nothing else to show.
  *
- * Colour follows meaning, not faction: a highlight is cool (blue, green,
- * violet), a lowlight is warm (red-orange, amber), and a card that is
- * neither stays bone. The stage's shutter takes the incoming card's
- * colour, so a lowlight arrives in red or amber. The three faction inks
- * are kept for charts that set the factions against each other. */
+ * Every card has a colour. A lowlight is warm (red-orange, amber) and
+ * nothing else is: highlights and plain cards share seven cool colours
+ * (blue, lime, purple, teal, green, violet, mint). The stage's shutter takes the
+ * incoming card's colour, so a lowlight arrives in red or amber. Inside
+ * a chart the three faction inks still mean the factions. The cover and
+ * the poster wear the player's faction colour, whichever it is. */
 import { hash } from './kit.js';
 
-const COOL = ['isdf', 'mint', 'violet'];
-const WARM = ['hadean', 'amber'];
+/* In an order that keeps look-alikes apart: purple is never next to
+ * violet, teal never next to blue or mint, green never next to lime. */
+export const COOL = ['isdf', 'scion', 'purple', 'teal', 'green', 'violet', 'mint'];
+export const WARM = ['hadean', 'amber'];
 
-/* `tone` is 'hi', 'lo' or anything else; `id` spreads the cards of one
- * tone across its colours, the same way on every visit. */
+/* A colour for one thing on its own (a board in board mode): `tone` 'lo'
+ * is warm, anything else cool, and `id` picks which, the same on every
+ * visit. */
 export function toneSig(tone, id = '') {
-  const pick = (list) => list[hash(String(id)) % list.length];
-  return tone === 'hi' ? pick(COOL) : tone === 'lo' ? pick(WARM) : 'bone';
+  const list = tone === 'lo' ? WARM : COOL;
+  return list[hash(String(id)) % list.length];
+}
+
+/* Colours for a run of cards. Call the result once per card, in story
+ * order, with the card's tone: each tone walks its own list, and a card
+ * never repeats the colour of the card before it. `seed` picks where the
+ * walk starts, `after` is the colour of whatever comes before the first
+ * card, and `avoid` (per call) is a colour the next card is already
+ * known to wear. `fixed` gives a card a colour chosen elsewhere. */
+export function dealer(seed = '', after = '') {
+  const at = { cool: hash(`${seed}c`) % COOL.length, warm: hash(`${seed}w`) % WARM.length };
+  let last = after;
+  const deal = (tone, avoid = '') => {
+    const key = tone === 'lo' ? 'warm' : 'cool';
+    const list = key === 'warm' ? WARM : COOL;
+    let i = at[key];
+    for (let n = 0; n < list.length && (list[i % list.length] === last || list[i % list.length] === avoid); n++) i++;
+    if (list[i % list.length] === last) i++;   // nothing clears both: the card before wins
+    at[key] = i + 1;
+    last = list[i % list.length];
+    return last;
+  };
+  deal.fixed = (sig) => { last = sig; return sig; };
+  return deal;
 }
 
 /* Ships and buildings worth looking at, a faction at a time. The ISDF

@@ -39,9 +39,13 @@
   --isdf: #4da3ff;
   --scion: #d6e33a;
   --hadean: #ff5a36;
-  /* Meaning inks. A highlight wears a cool one (ISDF blue, mint, violet), a
-     lowlight a warm one (Hadean red-orange, amber); js/wrapped/signal.js picks. */
+  /* Every card wears a colour. A lowlight takes a warm one (Hadean
+     red-orange, amber); every other card a cool one (ISDF blue, Scion lime,
+     purple, teal, green, violet, mint). js/wrapped/signal.js deals them. */
   --mint: #3ddc97;
+  --teal: #38d6e8;
+  --green: #5ddb5a;
+  --purple: #cf7dff;
   --violet: #b192ff;
   --amber: #ffab2e;
   --sig: var(--bone);
@@ -76,9 +80,11 @@ body {
 [data-sig="scion"] { --sig: var(--scion); }
 [data-sig="hadean"] { --sig: var(--hadean); }
 [data-sig="mint"] { --sig: var(--mint); }
+[data-sig="teal"] { --sig: var(--teal); }
+[data-sig="green"] { --sig: var(--green); }
+[data-sig="purple"] { --sig: var(--purple); }
 [data-sig="violet"] { --sig: var(--violet); }
 [data-sig="amber"] { --sig: var(--amber); }
-[data-sig="bone"] { --sig: var(--bone); }
 
 .wr {
   position: fixed;

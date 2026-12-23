@@ -158,7 +158,7 @@ export function tallyCard(ctx, o) {
   const cells = o.cells.map((cell, i) => h('li', null,
     h('span', { class: 'lb', text: cell[0] }), h('span', { class: 'wr-num' }, odos[i].el), h('span', { class: 'pl', text: cell[2] || '' })));
   const grid = h('ul', { class: 'wr-specs is-grid wr-tally-grid' }, cells);
-  const bay = o.prop ? modelBay(o.prop.stem, o.sig, { name: o.prop.name }) : null;
+  const bay = o.prop ? modelBay(o.prop.stem, o.sig || ctx.sig, { name: o.prop.name }) : null;
   const heroOdo = odometer(o.hero);
   const hero = h('p', { class: 'wr-grid-hero wr-num' }, heroOdo.el);
   const body = h('div', { class: 'wr-pc-body wr-gridbody' },
@@ -241,7 +241,7 @@ export function ledgerCard(ctx, o) {
   const rows = o.rows.map((r) => h('li', { class: [r.hot ? 'is-hot' : '', r.you ? 'is-you' : '', r.extra ? 'is-extra' : ''].join(' ').trim() || null,
     data: r.sig ? { sig: r.sig } : null }, r.cells.map((cell, i) => cellOf(cell, cols[i]))));
   const table = h('ol', { class: `wr-ledger${o.rows.length > 9 ? ' is-dense' : ''}`, style: `--tpl:${tpl};--tpl-n:${narrowTpl}` }, headRow, rows);
-  const bay = o.prop ? modelBay(o.prop.stem, o.sig, { name: o.prop.name, cls: 'wr-ledger-bay' }) : null;
+  const bay = o.prop ? modelBay(o.prop.stem, o.sig || ctx.sig, { name: o.prop.name, cls: 'wr-ledger-bay' }) : null;
   const plateHost = o.plate ? h('div', { class: 'wr-turf-plate', 'aria-hidden': 'true' }) : null;
   const specs = specList(o.extras);
   const body = h('div', { class: `wr-pc-body wr-ledgerbody${bay ? ' has-bay' : ''}` }, bay ? bay.el : null, table, specs,
