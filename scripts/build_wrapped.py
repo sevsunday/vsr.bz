@@ -2,6 +2,7 @@
 """VSR Wrapped: build the year-in-review JSON.
 
     python scripts/build_wrapped.py --year 2026
+    python scripts/build_wrapped.py --year 2026 --all
     python scripts/build_wrapped.py --year 2026 --review review.txt --player <steam64>
 
 Reads data/processed (match JSON, the community sheet games, the rating
@@ -15,7 +16,15 @@ files) and writes data/processed/wrapped/<year>/:
     index.json            who has a Wrapped, for the picker and links
 
 The browser renders these files and computes nothing. `--review` also
-writes the same numbers as plain-text tables for a read-through.
+writes the same numbers as plain-text tables for a read-through. `--all`
+also refreshes the terrain plates (wrapped_terrain.py) and the link
+pages (generate_wrapped_pages.py).
+
+scripts/process_stats.py calls run() after its own page stubs, so the
+year in progress follows every publish. A year stays open through 7
+January of the next (late uploads of December games still count), then
+only a run by hand with --year changes it. The pipeline never deletes a
+Wrapped file: the publishing workflow may add and change files only.
 
 Match sets (see wrapped_corpus): general activity counts every recorded
 match and every sheet game; every ranking uses exactly even 3v3, 4v4
@@ -29,6 +38,7 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from datetime import date, datetime, timezone
 from pathlib import Path
 from statistics import median
 
@@ -618,14 +628,16 @@ def build_player(pid, C, Y, X) -> dict:
 # Build
 # ----------------------------------------------------------------------
 
-def ship_models(C) -> dict[str, str]:
-    """Model stem (data/models/geometry/<stem>.glb) for each ship family,
-    for the schematic card. The models index maps every ODF to its model;
-    a family takes the model most of its ODFs point at."""
+def ship_models(C, previous: dict | None = None) -> dict[str, str]:
+    """Model stem (the geometry file's name) for each ship family, for the
+    schematic card. The models index maps every ODF to its model; a family
+    takes the model most of its ODFs point at. The publishing workflow
+    checks out no models folder, so there the answer already on file is
+    carried forward."""
     try:
         index = json.loads((wrapped_corpus.DATA_DIR / "models" / "index.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {}
+        return dict(previous or {})
     by_odf = index.get("odf_index") or {}
     out = {}
     for key in sorted(C.ships.stems):
@@ -636,7 +648,7 @@ def ship_models(C) -> dict[str, str]:
     return out
 
 
-def compute(year: int, log=print) -> dict:
+def compute(year: int, log=print, today: date | None = None) -> dict:
     C = wrapped_corpus.load(year, log=log)
     Y = ws.year_layer(C)
     A, best_worst = ws.accumulate(C)
@@ -657,7 +669,11 @@ def compute(year: int, log=print) -> dict:
         rec["label"] = RECORD_LABELS.get(rec["id"], rec["id"])
         rec["map_title"] = C.map_title(rec["map"])
 
-    models = ship_models(C)
+    try:
+        on_file = json.loads((PROCESSED / "wrapped" / str(year) / "community.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        on_file = {}
+    models = ship_models(C, on_file.get("ship_models"))
 
     boards = [{"chapter": ch, "id": bid, "stat": stat, "end": end, "label": label, "q": q}
               for ch, bid, stat, end, label, q in BOARDS]
@@ -692,6 +708,8 @@ def compute(year: int, log=print) -> dict:
     tally["shots_per_kill"] = round(tally["shots"] / tally["kills"]) if tally["kills"] else None
     community = {
         "schema_version": WRAPPED_SCHEMA_VERSION, "year": year,
+        # The year is over: the page stops saying it is still filling up.
+        "final": (today or utc_today()) > date(year, 12, 31),
         "corpus_latest": max(g["night"] for g in C.games),
         "recorded_latest": max(g["start"] for g in C.recorded).date().isoformat(),
         "minimums": {"games": ws.MIN_GAMES, "commanded": ws.MIN_CMD_GAMES, "data_games": ws.MIN_DATA_GAMES,
@@ -739,7 +757,7 @@ def compute(year: int, log=print) -> dict:
     return {"corpus": C, "community": community, "players": players, "index": index}
 
 
-def write(result: dict, out_dir: Path, log=print) -> None:
+def write(result: dict, out_dir: Path, log=print, prune: bool = True) -> None:
     def dump(path: Path, obj) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
@@ -752,22 +770,67 @@ def write(result: dict, out_dir: Path, log=print) -> None:
     for p in result["players"].values():
         dump(out_dir / "players" / f"{p['key']}.json", p)
         keep.add(f"{p['key']}.json")
-    for old in (out_dir / "players").glob("*.json"):
+    for old in (out_dir / "players").glob("*.json") if prune else ():
         if old.name not in keep:
             old.unlink()
     size = sum(f.stat().st_size for f in out_dir.rglob("*.json"))
     log(f"  wrote {len(keep) + 2} files, {size / 1024:.0f} KB, to {out_dir}")
 
 
+GRACE_DAYS = 7      # a year stays open this far into January
+
+
+def utc_today() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def open_years(today: date | None = None) -> list[int]:
+    """Years that have a page (wrapped/<year>/index.html) and are still
+    being added to."""
+    today = today or utc_today()
+    root = wrapped_corpus.PROJECT_ROOT / "wrapped"
+    years = []
+    for d in sorted(root.iterdir()) if root.is_dir() else ():
+        if d.is_dir() and re.fullmatch(r"\d{4}", d.name) and (d / "index.html").is_file():
+            y = int(d.name)
+            if date(y, 1, 1) <= today <= date(y + 1, 1, GRACE_DAYS):
+                years.append(y)
+    return years
+
+
+def refresh(year: int, prune: bool, log=print, today: date | None = None) -> dict:
+    """The numbers, the terrain plates and the link pages for one year."""
+    import generate_wrapped_pages
+    import wrapped_terrain
+    result = compute(year, log=log, today=today)
+    write(result, PROCESSED / "wrapped" / str(year), log=log, prune=prune)
+    plates = wrapped_terrain.run(year, log=log)
+    pages = generate_wrapped_pages.run(year, prune=prune)
+    log(f"  link pages: {pages['pages']} ({pages['written']} written, {pages['removed']} removed)")
+    return {"year": year, "players": len(result["players"]), "games": result["community"]["counters"]["games"],
+            "plates": plates["written"], "pages_written": pages["written"]}
+
+
+def run(today: date | None = None, log=print) -> list[dict]:
+    """The pipeline's entry: refresh every open year, deleting nothing."""
+    return [refresh(year, prune=False, log=log, today=today) for year in open_years(today)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--year", type=int, required=True)
+    ap.add_argument("--all", action="store_true", help="also refresh the terrain plates and the link pages")
     ap.add_argument("--out", type=Path, default=None, help="output folder (default data/processed/wrapped/<year>)")
     ap.add_argument("--review", type=Path, default=None, help="also write the numbers as plain-text tables")
     ap.add_argument("--player", default=None, help="steam64 whose cards the review lists in full")
     args = ap.parse_args()
 
     print(f"Wrapped {args.year}")
+    if args.all:
+        if args.out or args.review:
+            ap.error("--all writes in place: use it without --out and --review")
+        refresh(args.year, prune=True)
+        return
     result = compute(args.year)
     write(result, args.out or PROCESSED / "wrapped" / str(args.year))
     if args.review:

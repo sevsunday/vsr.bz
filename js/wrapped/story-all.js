@@ -413,7 +413,7 @@ export function buildCommunity(ctx) {
       { text: 'Every board', line: true, go: () => ctx.goId('boards') },
       { text: 'Back to vsr.bz', line: true, href: ctx.href.site() },
     ],
-    note: `On file through ${fmt.day(D.corpus_latest)} ${year}. The file closes on 1 January.`,
+    note: `On file through ${fmt.day(D.corpus_latest)} ${year}. ${D.final ? 'The file is closed.' : 'The file closes on 1 January.'}`,
   }));
 
   return cards;

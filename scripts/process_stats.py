@@ -13223,6 +13223,20 @@ def main():
     except Exception as e:
         print(f"WARN: failed to generate map pages ({e}); skipping.")
 
+    # ----- Wrapped (year in review) -----
+    # Rebuilds data/processed/wrapped/<year>/ and the wrapped/<year>/<name>/
+    # link pages for the year in progress, from the files written above.
+    # A closed year is left alone (build_wrapped.open_years). Post-processing
+    # like the page stubs: NOT cache-invalidating, deletes nothing, and
+    # soft-fails so Wrapped can never hold up a publish.
+    try:
+        import build_wrapped
+        for _w in build_wrapped.run(log=lambda *_a: None):
+            print(f"Wrapped {_w['year']}: {_w['players']} players · {_w['games']} games · "
+                  f"{_w['pages_written']} link page(s) written")
+    except (Exception, SystemExit) as e:
+        print(f"WARN: failed to build Wrapped ({e}); skipping.")
+
     # Drop a stale seen-players.json from previous pipeline runs (the
     # PIPELINE_VERSION 5 -> 6 bump shipped a `seen-players.json` emit
     # that fed the now-removed [VSR] chip in the active-game modal).

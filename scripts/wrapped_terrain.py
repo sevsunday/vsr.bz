@@ -195,17 +195,16 @@ def contours(stem: str) -> dict | None:
             "min_m": round(min(flat), 1), "max_m": round(max(flat), 1), "levels": out}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--year", type=int, required=True)
-    args = ap.parse_args()
-    community = json.loads((WRAPPED_DIR / str(args.year) / "community.json").read_text(encoding="utf-8"))
+def run(year: int, log=print) -> dict:
+    """Write the plates one year's cards use. A plate whose map has no
+    heightmap in this checkout is left as it is."""
+    community = json.loads((WRAPPED_DIR / str(year) / "community.json").read_text(encoding="utf-8"))
     out_dir = WRAPPED_DIR / "terrain"
     out_dir.mkdir(parents=True, exist_ok=True)
     # A player's home-turf card draws their own most-played map, however
     # few games the map had overall.
     home = set()
-    for path in sorted((WRAPPED_DIR / str(args.year) / "players").glob("*.json")):
+    for path in sorted((WRAPPED_DIR / str(year) / "players").glob("*.json")):
         played = (json.loads(path.read_text(encoding="utf-8")).get("maps") or {}).get("played") or []
         if played:
             home.add(played[0].get("key"))
@@ -221,8 +220,15 @@ def main() -> None:
         (out_dir / f"{m['key']}.json").write_text(
             json.dumps(plate, separators=(",", ":"), sort_keys=True), encoding="utf-8")
         done += 1
-    print(f"terrain plates: {done} written to {out_dir.relative_to(ROOT)}"
-          + (f", {len(missing)} maps without a heightmap: {', '.join(missing)}" if missing else ""))
+    log(f"terrain plates: {done} written to {out_dir.relative_to(ROOT)}"
+        + (f", {len(missing)} maps without a heightmap: {', '.join(missing)}" if missing else ""))
+    return {"written": done, "missing": missing}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--year", type=int, required=True)
+    run(ap.parse_args().year)
 
 
 if __name__ == "__main__":
