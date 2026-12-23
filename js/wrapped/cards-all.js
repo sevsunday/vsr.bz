@@ -40,7 +40,7 @@ function podiumSide(o, view, first) {
       live.add(animate(t.shots, { opacity: [0, 1], duration: 1, delay: stagger(14, { start: d }) }));
     } };
   }
-  if (side.kind === 'tally') return tally(Math.round(first.v), { cap: 60, perRow: 4 });
+  if (side.kind === 'tally') return tally(Math.round(side.n != null ? side.n : first.v), { cap: 60, perRow: 4 });
   return null;
 }
 export function podiumCard(ctx, o) {
@@ -96,14 +96,14 @@ export function podiumCard(ctx, o) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Roll call: every pilot of the year on one wall, sized by games played. */
+/* Roll call: every player of the year on one wall, sized by games played. */
 export function rollCard(ctx, o) {
   const odos = o.counts.map(([, v]) => odometer(v));
   const counts = h('ul', { class: 'wr-cover-counts' }, o.counts.map(([lb], i) => h('li', null,
     h('span', { class: 'wr-num' }, odos[i].el), h('span', { class: 'lb', text: lb }))));
   const tags = o.names.map((p) => h('li', { class: [`is-t${p.tier}`, p.you ? 'is-you' : '', p.isNew ? 'is-new' : ''].join(' ').trim(), data: { sig: SIG[p.fac] || 'isdf' } },
     p.page ? h('a', { href: p.page, text: p.name }) : p.name));
-  const wall = h('ol', { class: 'wr-roll-wall', 'aria-label': 'Every pilot of the year' }, tags);
+  const wall = h('ol', { class: 'wr-roll-wall', 'aria-label': 'Every player of the year' }, tags);
   const formats = o.formats && o.formats.length ? h('ul', { class: 'wr-roll-formats' }, o.formats.map(([lb, v]) => h('li', null,
     h('b', { class: 'wr-num', text: v }), h('span', { text: lb })))) : null;
   const body = h('div', { class: 'wr-pc-body wr-roll' }, counts, wall,
@@ -299,13 +299,13 @@ export function platesCard(ctx, o) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Bands: the VSR-T ladder as shelves, one per band, pilots in ladder
+/* Bands: the VSR-T ladder as shelves, one per band, players in ladder
  * order. A band and a place only; the rating itself is never printed. */
 export function bandsCard(ctx, o) {
   const youId = ctx.who && ctx.who.id;
   const names = [];
   const shelves = o.bands.map((band) => {
-    const chips = band.pilots.map((p) => {
+    const chips = band.players.map((p) => {
       const chip = h('li', { class: p.id === youId ? 'is-you' : null, data: { sig: SIG[p.fac] || 'isdf' } },
         h('small', { text: String(p.place).padStart(2, '0') }), p.name);
       names.push(chip);

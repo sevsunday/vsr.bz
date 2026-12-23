@@ -66,10 +66,10 @@ export function statCard(ctx, o) {
       t.shots.forEach((n) => { n.style.opacity = 0; });
       live.add(animate(t.shots, { opacity: [0, 1], duration: 1, delay: stagger(14, { start: d }) }));
     } };
-  } else if (o.viz === 'tally') side = tally(Math.round(o.rec.v), { cap: 60, perRow: 4 });
+  } else if (o.viz === 'tally') side = tally(Math.round(o.tallyN != null ? o.tallyN : o.rec.v), { cap: 60, perRow: 4 });
   else if (o.viz === 'gauge') side = null;
   else if (o.prop) side = modelBay(o.prop, ctx.sig, { name: o.propName });
-  const gauge = o.viz === 'gauge' ? scrapGauge(o.rec.v, o.stat.median) : null;
+  const gauge = o.viz === 'gauge' ? scrapGauge(o.rec.v, o.stat.median, { who: ctx.mine ? 'YOU' : ctx.subject.name.toUpperCase() }) : null;
   const specs = specList(o.extras);
   const placeEl = h('p', { class: 'wr-stat-place' },
     h('b', { text: fmt.ord(o.rec.place) }), h('span', { text: ` of ${o.rec.pool}${o.poolNoun ? ' ' + o.poolNoun : ''}` }),
@@ -218,19 +218,31 @@ export function calendarCard(ctx, o) {
 
 /* ------------------------------------------------------------------ */
 /* Home turf: the most-played map as a contour plate, and the record on
- * each of the player's regular maps. */
+ * each of the player's regular maps: overall, as commander and as a thug,
+ * under a header that says so. Map names are never cut short. */
 export function turfCard(ctx, o) {
   const plateHost = h('div', { class: 'wr-turf-plate', 'aria-hidden': 'true' });
-  const rows = o.maps.map((m, i) => h('li', { class: i === 0 ? 'is-hot' : null },
+  const wl = (r) => (r && r.w + r.l > 0 ? `${r.w}–${r.l}` : '—');
+  const said = (r) => (r && r.w + r.l > 0 ? `${r.w} wins, ${r.l} losses` : 'no decided games');
+  const head = h('li', { class: 'is-head', 'aria-hidden': 'true' },
+    h('span', { class: 'nm', text: 'Map' }), h('span', { class: 'pp' }),
+    h('span', { class: 'vl', text: 'W/L' }),
+    h('span', { class: 'rl' }, h('span', { class: 'lg', text: 'W/L as commander' }), h('span', { class: 'sm', text: 'Cmd' })),
+    h('span', { class: 'rl' }, h('span', { class: 'lg', text: 'W/L as a thug' }), h('span', { class: 'sm', text: 'Thug' })),
+    h('span', { class: 'nt', text: 'Games' }));
+  const rows = o.maps.map((m, i) => h('li', { class: i === 0 ? 'is-hot' : null,
+    'aria-label': `${m.title}: ${m.g} games, ${said(m)} overall, ${said(m.cmd)} as commander, ${said(m.thug)} as a thug` },
     h('span', { class: 'nm', text: m.title }),
-    pips(m.w, m.l, 24),
-    h('span', { class: 'vl wr-num', text: `${m.w}–${m.l}` }),
-    h('span', { class: 'nt', text: `${m.g} games` })));
-  const list = h('ol', { class: 'wr-turf-rows' }, rows);
+    h('span', { class: 'pp' }, pips(m.w, m.l, 24)),
+    h('span', { class: 'vl wr-num', text: wl(m) }),
+    h('span', { class: 'rl wr-num', text: wl(m.cmd) }),
+    h('span', { class: 'rl wr-num', text: wl(m.thug) }),
+    h('span', { class: 'nt wr-num', text: String(m.g) })));
+  const list = h('ol', { class: 'wr-turf-rows' }, head, rows);
   const specs = specList(o.extras);
   const body = h('div', { class: 'wr-pc-body wr-turf' }, list, specs);
   const c = shell(o, body, plateHost);
-  hideAll(rows);
+  hideAll([head, ...rows]);
   let plate = null;
   let gone = false;
   return {
@@ -244,7 +256,7 @@ export function turfCard(ctx, o) {
         plate.enter(c.live, 0);
       });
       if (REDUCED) return;
-      c.live.add(animate(rows, { opacity: [0, 1], x: [18, 0], duration: T.snap, delay: stagger(90, { start: 450 }), ease: 'outExpo' }));
+      c.live.add(animate([head, ...rows], { opacity: [0, 1], x: [18, 0], duration: T.snap, delay: stagger(90, { start: 450 }), ease: 'outExpo' }));
       showAll(c.live, specs ? [...specs.children] : [], 500 + rows.length * 90);
     },
     exit() { gone = true; c.live.stop(); },
@@ -261,7 +273,7 @@ export function scopeCard(ctx, o) {
   ], 'is-stack');
   const body = h('div', { class: 'wr-pc-body wr-scopebody' }, sc.el,
     h('div', { class: 'wr-scope-side' }, specs,
-      h('p', { class: 'wr-note', text: 'Solid: this pilot. Dashed: the pool median. Further out is more.' })));
+      h('p', { class: 'wr-note', text: `Solid: ${ctx.mine ? 'you' : ctx.subject.name}. Dashed: the pool median. Further out is more.` })));
   const c = shell(o, body);
   hideAll([...specs.children]);
   return {

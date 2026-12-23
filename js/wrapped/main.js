@@ -13,7 +13,7 @@
  * cards start with "c-"; "boards/<board id>" opens one board in board mode. */
 import { createStage } from './stage.js';
 import { h } from './kit.js';
-import { sound } from './sound.js';
+import { sound, music } from './sound.js';
 import { words } from './copy.js';
 import { titleCard } from './card-title.js';
 import { pickerCard } from './card-picker.js';
@@ -28,17 +28,20 @@ const pageKey = document.body.dataset.player || null;
 const onYearPage = !pageKey;
 const root = document.getElementById('wr');
 
-/* The sound switch in the footer: hidden where the browser has no Web Audio. */
-const soundBtn = root.querySelector('.wr-sound');
-if (soundBtn && sound.available) {
+/* The two switches in the footer, each hidden where the browser cannot play it:
+ * Sound (interface noises) and Music (the game's soundtrack, quiet under the cards). */
+function wireSwitch(btn, player, word) {
+  if (!btn || !player.available) return;
   const paint = () => {
-    soundBtn.setAttribute('aria-pressed', String(sound.on));
-    soundBtn.textContent = sound.on ? 'Sound on' : 'Sound off';
+    btn.setAttribute('aria-pressed', String(player.on));
+    btn.textContent = `${word} ${player.on ? 'on' : 'off'}`;
   };
-  soundBtn.hidden = false;
-  soundBtn.addEventListener('click', () => { sound.set(!sound.on); paint(); });
+  btn.hidden = false;
+  btn.addEventListener('click', () => { player.set(!player.on); paint(); });
   paint();
 }
+wireSwitch(root.querySelector('.wr-sound:not(.wr-music)'), sound, 'Sound');
+wireSwitch(root.querySelector('.wr-music'), music, 'Music');
 const base = `processed/wrapped/${year}/`;
 const siteRoot = new URL('../../', import.meta.url);
 
@@ -99,9 +102,42 @@ async function boot() {
   let deck = null;          // 'you' or 'all'
   let boardsApi = null;     // the board mode card, while it is on screen
   let wantBoard = null;     // the board to open when board mode comes up
+  let pin = null;           // whose story the deck on screen tells, for the top bar
+  let lastCard = null;      // the last card seen outside board mode, to go back to
+  const subjectName = () => (onYearPage ? (viewerId ? nameOf(viewerId) : null) : nameOf(pageId));
   const stage = createStage(root, {
     serial: `VSR-WR${String(year).slice(2)}`,
-    onChange: (card) => { if (card.id !== 'boards') boardsApi = null; setHash(card.id); },
+    onChange: (card) => {
+      setHash(card.id);
+      stage.setWho(card.id === 'title' || card.id === 'pick' ? null : pin);
+      if (card.id === 'boards') {
+        // Board mode is a side room: say how to get back to the card the reader left.
+        const to = lastCard && lastCard.id !== 'title' ? lastCard : { id: 'c-roll', name: 'the community story' };
+        stage.setBack({ text: `Back to ${to.name}`, go: () => jump(to.id) });
+        return;
+      }
+      boardsApi = null;
+      lastCard = { id: card.id, name: card.name };
+      stage.setBack(null);
+    },
+    // The other places to go, for the Contents panel.
+    places: () => {
+      const here = stage.card ? stage.card.id : '';
+      const name = subjectName();
+      if (!onYearPage) {
+        return [
+          { text: `${name}’s ${year}`, on: true, go: () => stage.goId('cover') },
+          { text: `The whole ${year}`, href: href.year() },
+          { text: 'Back to vsr.bz', href: href.site() },
+        ];
+      }
+      return [
+        { text: name ? `Your ${year} · ${name}` : `Your ${year}`, on: deck === 'you' && here !== 'title', go: () => jump('cover') },
+        { text: 'The whole community', on: deck === 'all' && here !== 'boards' && here !== 'title', go: () => jump('c-roll') },
+        { text: 'Every board', on: here === 'boards', go: () => jump('boards') },
+        { text: 'Back to vsr.bz', href: href.site() },
+      ];
+    },
   });
   const shared = () => ({ data, year, terrain, href, nameOf, onYearPage, who: viewerId ? { id: viewerId } : null });
 
@@ -123,7 +159,8 @@ async function boot() {
       const fac = mainFaction(player);
       const mine = viewerId === subjectId;
       const ctx = {
-        ...shared(), player, fac, sig: sigOf(fac), mine, hasCommunity: onYearPage,
+        // sig is the colour of the card being built (story-you.js sets it); facSig is the player's faction ink.
+        ...shared(), player, fac, sig: 'bone', facSig: sigOf(fac), mine, hasCommunity: onYearPage,
         subject: { id: subjectId, key: entry.key, name: entry.name, page: entry.page, slug: entry.slug },
         w: words(entry.name, mine),
         next: () => stage.next(),
@@ -132,9 +169,10 @@ async function boot() {
       };
       ctx.href = { ...href, share: (card) => href.page(entry.page, card) };
       cards.push(...buildStory(ctx).cards);
+      pin = { name: entry.name, fac };
       document.title = onYearPage ? `${year} Wrapped · VSR` : `${entry.name}: ${year} Wrapped · VSR`;
     } else if (onYearPage) {
-      cards.push({ id: 'pick', name: 'Who are you?', chapter: 'Your year', sig: 'bone', serial: 'pick a pilot',
+      cards.push({ id: 'pick', name: 'Who are you?', chapter: 'Your year', sig: 'bone', serial: 'pick a player',
         build: () => pickerCard({ year }, {
           players: index.players, current: viewerId,
           onSkip: () => jump('c-roll'),
@@ -147,6 +185,7 @@ async function boot() {
         }) });
     }
 
+    if (!player || opts.pick) pin = null;
     const has = (id) => cards.some((c) => c.id === id);
     // A link to "your" cover with nobody followed lands on the picker.
     const want = has(startId) ? startId : (startId && has('pick') && startId !== 'title' ? 'pick' : cards[0].id);
@@ -174,6 +213,7 @@ async function boot() {
     };
     const cards = [titleDef(), ...buildCommunity(ctx)];
     deck = 'all';
+    pin = { name: 'The whole community' };
     document.title = `${year} Wrapped · VSR`;
     stage.load(cards, cards.some((c) => c.id === startId) ? startId : 'c-roll');
   }

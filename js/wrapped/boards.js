@@ -8,11 +8,13 @@
 import { fmt } from './kit.js';
 import { statWords } from './copy.js';
 
-const LAYER = { activity: 'Every game of the year', year: 'Even 3v3 to 5v5', recorded: 'Recorded 3v3 to 5v5' };
+/* "3v3s and up" is every even game of three a side or more. Boards built on recorded
+ * matches say so in their note (the entry bar), not in the scope line. */
+const LAYER = { activity: 'Every game of the year', year: '3v3s and up', recorded: '3v3s and up' };
 
 export function scopeOf(stat) {
   const layer = LAYER[stat.layer] || LAYER.recorded;
-  return stat.role === 'thug' ? `${layer} · as a thug` : stat.role === 'commander' ? `${layer} · in the chair` : layer;
+  return stat.role === 'thug' ? `${layer} · as a thug` : stat.role === 'commander' ? `${layer} · as commander` : layer;
 }
 
 /* The entry bar for a board, in words. */
@@ -43,9 +45,10 @@ const BASIS = {
 };
 
 export function noteOf(stat, noun) {
-  const who = noun || (stat.role === 'thug' ? 'thugs' : stat.role === 'commander' ? 'commanders' : 'pilots');
+  const who = noun || (stat.role === 'thug' ? 'thugs' : stat.role === 'commander' ? 'commanders' : 'players');
   const bar = stat.min && stat.min.n > 1 ? (BASIS[stat.min.basis] || BASIS.games)(stat.min.n) : null;
-  return bar ? `Ranked among the ${stat.pool} ${who} with ${bar}.` : `Ranked among all ${stat.pool} ${who} on record.`;
+  const from = stat.layer === 'recorded' ? ' From recorded matches.' : '';
+  return (bar ? `Ranked among the ${stat.pool} ${who} with ${bar}.` : `Ranked among all ${stat.pool} ${who} on record.`) + from;
 }
 
 /* What a row's `n` counts, when it is worth printing beside a name. */
@@ -59,7 +62,7 @@ export function countOf(stat, row) {
   return `${fmt.int(row.n)} game${row.n === 1 ? '' : 's'}`;
 }
 
-const TITLE = { leaders: 'Leaderboard', losers: 'Loserboard', specialists: 'Specialist', commanders: 'The chair',
+const TITLE = { leaders: 'Leaderboard', losers: 'Loserboard', specialists: 'Specialist', commanders: 'Commanding',
   opening: 'Opening book', awards: 'Awards night', cuts: 'Cut', pairs: 'Pairs' };
 
 /* Which family a board belongs to, for board mode's filters. */
@@ -70,7 +73,7 @@ export function familyOf(board) {
   return id.startsWith('ship_') ? 'ships' : id.startsWith('wpn_') ? 'weapons' : id.startsWith('pair_') ? 'loadouts' : 'factions';
 }
 export const FAMILIES = [
-  ['leaders', 'Leaders'], ['losers', 'Losers'], ['specialists', 'Specialists'], ['commanders', 'The chair'],
+  ['leaders', 'Leaders'], ['losers', 'Losers'], ['specialists', 'Specialists'], ['commanders', 'Commanding'],
   ['opening', 'Opening book'], ['ships', 'Ships'], ['factions', 'Factions'], ['weapons', 'Weapons'],
   ['loadouts', 'Loadouts'], ['pairs', 'Pairs'], ['awards', 'Awards'],
 ];

@@ -1197,6 +1197,7 @@ The ODF Browser is a read-only reference for the BZ2 Object Definition File (ODF
 | `js/odf-browser.js` | The single `ODFBrowser` class. Reads `../data/odf.min.json`, then `../data/odf-guide.json` once the browser is idle, and plays `../data/audio/<file>.wav`. The compare tray, builder modal and compare view are its Compare section. Exposes `window.browser` for inline `onclick` handlers. |
 | `css/odf-browser.css` | Structural rules, the scoped `.vt-odf-*` classes, the 3-column property-card layout, and the `.vt-odf-cmp-*` compare matrix, phone reflow and builder modal. |
 | `data/audio/*.wav` | Vendored clips for `.wav`-valued ODF properties, loaded on demand. The Weapons Lab shooting range and the Game Explorer play them too (`js/fx/odf-audio.js`). `scripts/build_fx_assets.py` and `scripts/build_explorer_hud_assets.py` add missing clips. |
+| `data/audio/music/cdaudiotrack<N>.{ogg,mp3}` | The game's soundtrack, 11 tracks, each as the original OGG and an MP3 copy. Only the Wrapped page plays them, and only after the visitor turns Music on (§20.5). |
 
 ### Features
 
@@ -4214,11 +4215,18 @@ A year in review: one story for the player this browser follows ("Your 2026"), o
 
 The page loads `css/wrapped.css`, `js/data-root.js` and `js/wrapped/main.js`, and nothing else from the site. The hash is the card id. Community card ids start with `c-`, and `#boards/<board id>` opens a board. Moving card to card replaces the hash; jumping between decks or into board mode adds a history entry, so Back returns.
 
+**The frame** (`js/wrapped/stage.js`) is everything around the card:
+
+- Next and Previous buttons on the screen's edges (bottom corners on a phone), in the card's colour. Taps, swipes, the wheel and the arrow keys still work.
+- A pin in the top bar that says whose story is on screen: the player's name and faction logo, or "The whole community".
+- A Contents button. Its panel lists the other places to go (the other story, every board, the site) and every card of the current story by chapter. Escape closes it.
+- In board mode the pin becomes "Back to <card>", the card the reader left. Opened from a link, it goes to the start of the community story.
+
 The browser does no arithmetic. Every total, median, rank and ratio is in the JSON; `js/wrapped/boards.js` only turns a stat's rows into places (ties share a place).
 
 ### 20.2 Numbers
 
-Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, except general totals such as hours and games played, which use every recorded match. The year is 1 January to 31 December UTC. Games, roles and wins come from recorded matches plus the F9bomber sheet; combat numbers come from recorded matches only. Void matches are left out.
+Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, except general totals such as hours and games played, which use every recorded match. The page calls that scope "3v3s and up". The year is 1 January to 31 December UTC. Games, roles and wins come from recorded matches plus the F9bomber sheet; combat numbers come from recorded matches only. Void matches are left out.
 
 | Script | Does |
 |---|---|
@@ -4234,6 +4242,12 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 
 **VSR-T** appears as a band and a ladder place only, as everywhere else (§13.8).
 
+**Rates first.** Where a count grows with games played (kills, shots, snipes, steals, pods, awards), the board with the plain id ranks the rate (`grim_reaper` is kills per match) and the total is a second board named "…, all year" (`grim_reaper_total`). Cards lead with the rate and print the total beside it.
+
+**Loadouts** are weapon pairings one ship can carry. Two weapons pair only when they mount on different hardpoint types, both among cannon, gun and rocket, and a hull the player drove for `SHIP_VARIETY_SEC` in that game has both (`wrapped_corpus.hardpoint_slots`, `wrapped_stats.can_pair`, from `data/odf.min.json` with the mount rule in `scripts/odf_fit.py`). Mortars, specials and hand weapons are left out.
+
+**Map records** carry three win-loss records per player and map: all games, as commander, as a thug.
+
 ### 20.3 Pipeline, freeze and publishing
 
 `process_stats.py` calls `build_wrapped.run()` near the end of every run. It rebuilds every open year: a year with a `wrapped/<year>/index.html` whose date window, 1 January of that year to 7 January of the next (UTC), holds today. After that the files are left alone. That is the freeze. `community.json` carries `final: true` once the year has ended. To change a frozen year, run `python scripts/build_wrapped.py --year N --all` by hand.
@@ -4244,13 +4258,19 @@ The step is post-processing: it reads processed files only, does not touch the p
 
 ### 20.4 Gate
 
-`python scripts/check_wrapped.py --year 2026` (about 12 s, needs `data/`). Run it after touching any file in §20.2, the year page, or the Wrapped entries in `ci_uploads.py`. It recounts a few headline numbers straight from the processed files, checks the committed files are what the builder writes today, that every board and link page is whole, that no VSR-T number is written, that every pipeline-written file would pass the publish checks, that every game model a card asks for exists, and that the link preview tags and picture are in place.
+`python scripts/check_wrapped.py --year 2026` (about 12 s, needs `data/`). Run it after touching any file in §20.2, the year page, or the Wrapped entries in `ci_uploads.py`. It recounts a few headline numbers straight from the processed files, checks the committed files are what the builder writes today, that every board and link page is whole, that no VSR-T number is written, that every pipeline-written file would pass the publish checks, that every game model a card asks for exists, that the link preview tags and picture are in place, that every loadout on file fits a ship, and that the copy keeps to the wording rules (`WORDING` in the script; `.cursor/rules/styling.mdc` has the list).
 
 ### 20.5 Look, motion and sound
 
 Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, with the timings named in `js/wrapped/kit.js`; `prefers-reduced-motion` cuts every card to its final frame. Game models are plotted as line drawings by `js/wrapped/ship-plate.js` (three.js) from `data/models/geometry/<stem>.glb`.
 
-Sound is off until the visitor presses the footer's Sound button (`localStorage` `vt.wrapped.sound`). `js/wrapped/sound.js` makes three noises with Web Audio and no files: a shutter on a card change, slowing ticks while a counter rolls, a thud when a stamp lands. No audio context exists while sound is off.
+**Colour follows meaning** (`js/wrapped/signal.js`). A highlight wears a cool ink (ISDF blue, mint, violet), a lowlight a warm one (Hadean red-orange, amber), and a card that is neither stays bone. The shutter between cards takes the incoming card's ink. The three faction inks are kept for cards about a faction or a faction's ship. In a personal story `ctx.sig` is the ink of the card being built and `ctx.facSig` the player's faction ink (cover, poster).
+
+**Models and logos.** A card whose subject is a ship shows that ship. A card with nothing of its own to show is dressed from `decorRota()` in `signal.js`, which hands out a different ship or building to each card, the three factions in turn. The ISDF Scout is left out of the rota because most players drive it most. Faction logos are flat paths in `js/wrapped/logos.js` (`factionMark`, `factionLogo` in `marks.js`).
+
+**Sound** is off until the visitor presses the footer's Sound button (`localStorage` `vt.wrapped.sound`). `js/wrapped/sound.js` synthesizes every interface noise with Web Audio and no files: a card change, a counter's ticks, a stamp, a menu choice. `SETS` holds the sets on offer and `vt.wrapped.sfx` names the one in use. No audio context exists while sound and music are both off.
+
+**Music** has its own footer button (`vt.wrapped.music`, off by default). It plays the game's soundtrack from `data/audio/music/` (11 tracks, OGG with an MP3 copy for browsers without Ogg Vorbis), low-passed and quiet. The stage reports each card's chapter; a new chapter cross-fades to the next track, at most every three cards, and a long chapter changes it after eight. It pauses while the tab is hidden. The audio elements set `crossOrigin` because the files come from the data host (§9.1).
 
 ### 20.6 A new year
 

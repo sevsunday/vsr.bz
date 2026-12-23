@@ -28,7 +28,7 @@ from collections import Counter, defaultdict
 from statistics import median
 
 import vtsr_bands
-from wrapped_corpus import (EXTRACTOR_STEMS, FACTION_NAMES, PROCESSED, SCAV_STEMS,
+from wrapped_corpus import (PAIR_SLOTS, EXTRACTOR_STEMS, FACTION_NAMES, PROCESSED, SCAV_STEMS,
                             Corpus, canon_id)
 
 # Minimums. A rate needs enough games behind it; a total needs none.
@@ -239,6 +239,7 @@ ROLE_SPECS = (
     ("kd_pvp", "d2", "high", lambda a: a["pvp_kills"] / max(1, a["pvp_deaths"]), "games", MIN_GAMES),
     ("acc", "pct", "high", _per("hits_est_bh", "shots_bh"), "bh_games", MIN_GAMES),
     ("shots_pm", "d1", None, _per("shots_fired", "minutes"), "games", MIN_GAMES),
+    ("shots_pg", "int", None, _per("shots_fired"), "games", MIN_GAMES),
     ("taken_pg", "int", "low", _per("pvp_received"), "games", MIN_GAMES),
     ("deaths_pg", "d1", "low", _per("deaths"), "games", MIN_GAMES),
     ("min_per_death", "d1", "high", lambda a: a["minutes"] / max(1, a["deaths"]), "games", MIN_GAMES),
@@ -288,6 +289,16 @@ ALL_SPECS = (
     ("ebase_share", "pct", "high", _per("ebase_sec", "pos_sec"), "pos_games", MIN_GAMES),
     ("pickups_pg", "d1", "high", _per("pickups", "pk_games"), "pk_games", MIN_GAMES),
     ("awards_pg", "d2", "high", _per("awards"), "games", MIN_GAMES),
+    # Per-match versions of the counts, so a player with twice the games
+    # does not lead a board on volume alone.
+    ("snipes_pg", "d2", "high", _per("snipes", "snipe_games"), "snipe_games", MIN_GAMES),
+    ("sniped_pg", "d2", "low", _per("sniped", "snipe_games"), "snipe_games", MIN_GAMES),
+    ("steals_pg", "d2", "high", _per("steals", "pos_games"), "pos_games", MIN_GAMES),
+    ("pilot_kills_pg", "d2", "high", _per("pilot_kills"), "games", MIN_GAMES),
+    ("pods_denied_pg", "d2", "high", _per("pods_denied", "pk_games"), "pk_games", MIN_GAMES),
+    ("self_kills_pg", "d2", "low", _per("self_kills"), "games", MIN_GAMES),
+    ("closer_pg", "pct", "high", _per("closer"), "games", MIN_GAMES),
+    ("first_bloods_pg", "pct", "high", _per("first_bloods"), "games", MIN_GAMES),
 )
 
 # Totals over every perf row, both seats. No minimum.
@@ -394,7 +405,8 @@ def year_layer(C: Corpus):
         "games": 0, "hours": 0.0, "nights": Counter(), "starts": [],
         "fmt": Counter(), "even_games": 0, "cmd": 0, "thug": 0, "size": Counter(),
         "w": 0, "l": 0, "cw": 0, "cl": 0, "tw": 0, "tl": 0, "seq": [],
-        "maps": defaultdict(lambda: [0, 0, 0]),     # games, wins, losses
+        # games, wins, losses, then wins and losses as commander and as thug
+        "maps": defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0]),
         "fac": defaultdict(lambda: [0, 0, 0]),      # commanded: games, wins, losses
         "boss": defaultdict(lambda: [0, 0, 0]),     # thug under commander
         "longest": None, "shortest": None, "rec_games": 0, "sheet_games": 0,
@@ -480,6 +492,7 @@ def year_layer(C: Corpus):
                 p[("c" if r["cmd"] else "t") + ("w" if won else "l")] += 1
                 p["seq"].append((g["seq"], won, g["night"]))
                 m[1 if won else 2] += 1
+                m[(3 if r["cmd"] else 5) + (0 if won else 1)] += 1
             if r["cmd"]:
                 f = g["faction"].get(r["side"])
                 if f in FACTION_NAMES:
@@ -808,6 +821,19 @@ def faction_cuts(C: Corpus, Y) -> dict:
     return stats
 
 
+def can_pair(a: frozenset | None, b: frozenset | None, hulls: list[frozenset]) -> bool:
+    """Whether two weapons make a loadout one ship can carry: they mount
+    on different hardpoint types (no ship holds two different weapons of
+    one type), and a hull the player drove that game has both types. Only
+    cannons, guns and rockets count, the groups the Weapons Lab's weapon
+    switch plans with; mortars, specials and hand weapons stay out."""
+    for x in (a or ()):
+        for y in (b or ()):
+            if x != y and x in PAIR_SLOTS and y in PAIR_SLOTS and any(x in h and y in h for h in hulls):
+                return True
+    return False
+
+
 def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
     W: dict[tuple[str, str], Counter] = defaultdict(Counter)
     total: Counter = Counter()
@@ -831,8 +857,12 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
                 if (c.get("dealt") or 0) >= PAIR_DAMAGE_FLOOR:
                     big.append(w)
             big.sort()
+            hulls = [C.ship_slots.get(fam[0], frozenset()) for fam, sec in r["ships"].items()
+                     if sec >= SHIP_VARIETY_SEC]
             for i, x in enumerate(big):
                 for y in big[i + 1:]:
+                    if not can_pair(C.weapon_slots.get(x), C.weapon_slots.get(y), hulls):
+                        continue
                     a = PR[(r["id"], (x, y))]
                     a["games"] += 1
                     a["dealt"] += r["weapons"][x]["dealt"] + r["weapons"][y]["dealt"]

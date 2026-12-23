@@ -19,7 +19,7 @@ todos:
     status: completed
   - id: revision-1
     content: Apply Sev's review of the first preview (wording, final stamp, navigation, rates first, colour by meaning, valid pairings, models and logos, new sound and music)
-    status: pending
+    status: completed
 isProject: false
 ---
 
@@ -457,7 +457,7 @@ Each phase ends with something Sev can look at, and each is its own pull request
 
 ## Revision 1: Sev’s review of the first preview
 
-Written 2026-12-23, after Sev walked the preview: the first screens and Your 2026. His notes on the community story come later. Nothing in this section is built yet. Where a note names one card, the same rule is applied to every card and board it fits, as he asked.
+Written 2026-12-23, after Sev walked the preview: the first screens and Your 2026. His notes on the community story come later. Sev approved the build the same day with one change (section 2: sheet games still count until 31 December), and it is built; “Revision 1: what was built” below says what landed and what still waits on him. Where a note names one card, the same rule is applied to every card and board it fits, as he asked.
 
 ### 1. Wording rules
 
@@ -492,9 +492,11 @@ Kept unless Sev says otherwise: the board names “Desk Job” and “Front-Line
 
 ### 2. Final, not preliminary
 
-- The PRELIMINARY stamp and “Freezes 01 Jan 2027” go. A FINAL stamp takes their place, with “On file through 4 Dec 2026”, the date of the newest game counted. The end card and the saved poster say the same.
-- The numbers freeze as they are today. `build_wrapped.py` lists 2026 as closed, `community.json` says `final`, and the pipeline step stops rebuilding the year. This replaces “updates until Dec 31”: community-sheet games entered after today are not added. Recorded games stopped on 20 November, so sheet rows were the only thing that could still have moved a number. Reopening the year is a one-line change.
-- The gate stops comparing a closed year with a fresh build; its other checks stay.
+Sev’s choice (2026-12-23): build it, and keep counting community-sheet games until 31 December. So the year is not frozen early.
+
+- The PRELIMINARY stamp and “Freezes 01 Jan 2027” go. Until the year ends the title card, the end card and the saved poster say “On file through 4 Dec 2026”, the date of the newest game counted, with no stamp.
+- From 1 January the builder marks the year `final` and the same places carry a FINAL stamp. The page reads `final` and `corpus_latest` from `community.json`, not the browser’s clock.
+- The pipeline keeps rebuilding 2026 until 7 January as before, so sheet games entered late still land. Recorded games stopped on 20 November.
 
 ### 3. Finding your way
 
@@ -570,7 +572,7 @@ The community story’s podium cards follow the same rule. The total boards stay
 - **New effects, space-menu style:** soft tonal blips for next and previous, a rising two-note for a highlight card and a falling one for a lowlight, a low confirm under a stamp, light ticks under a rolling counter, an airy sweep at a chapter change. Quiet, with a short tail.
 - **Audition first.** Claude cannot hear its own output, and the first set missed. So two or three candidate sets go on a private audition page with a play button per sound, Sev picks one by ear, and only that set ships. The game’s own menu sounds can be one candidate if Sev opens `bz2r_res\audio` the way he opened the music folder.
 - **Music.** The folder holds 11 tracks of 1:56 to 2:56, 22.6 MB in all (`cdaudiotrack2` to `13`; track 11 is a one-second stub). They go to `data/audio/music/`, beside the 847 game sounds the site already serves. Music has its own switch next to Sound and stays off until the visitor turns it on; nothing downloads before that. It plays low, changes track at each chapter (every five to seven cards) with a two-second crossfade, runs in a fixed order per story, and pauses when the tab is hidden.
-- Two notes. The soundtrack belongs to the game’s publisher; the site already serves the game’s models and sounds, so this is the same kind of use, and it is Sev’s call. Older iPhones may not play OGG; that gets tested, with AAC copies added if needed.
+- Two notes. The soundtrack belongs to the game’s publisher; the site already serves the game’s models and sounds, so this is the same kind of use, and it is Sev’s call. Browsers without Ogg Vorbis get an MP3 copy of each track.
 
 ### 10. Order of work and open points
 
@@ -586,13 +588,30 @@ Open points, each with the default that will be built unless Sev says otherwise:
 
 | Point | Default |
 |---|---|
-| Does the freeze cover community-sheet games too? | Yes, everything is frozen as of today. |
+| Does the freeze cover community-sheet games too? | Answered by Sev: no. Sheet games count until 31 December, then FINAL. |
 | Mortar pairings | Left out. |
 | Meaning colours replace the faction skin | Yes, faction shown by logo. |
 | Game soundtrack on the public site | Yes, off until switched on. |
 | “Desk Job” and “Front-Line Boss” | Kept. |
 
 Sev’s notes on the community story are applied when they arrive. The rules above are applied there now.
+
+## Revision 1: what was built
+
+Built 2026-12-23 on PR 59, all ten sections.
+
+- **Wording.** Both stories, board mode, the picker, the poster, the link preview picture and the docs. `scripts/check_wrapped.py` now fails on the banned phrases.
+- **Dates.** “On file through …” until the builder marks the year final, then FINAL (section 2 as amended).
+- **Frame.** Next and Previous on the edges, a Contents panel, the player’s name and faction logo pinned in the top bar, “Back to <card>” in board mode.
+- **Cards.** Home Turf is a table with W/L overall, as commander and as a thug, and no cut-off names. The Record shows both roles and the two together. The ride card lists the second and third most-driven ships. Big Spender is a scrap bank with two named markers and “lower is better”.
+- **Rates first.** Per-match boards hold the plain ids, totals are “…, all year”. 301 boards in all.
+- **Colour.** Three new inks (mint, violet, amber). Highlights cool, lowlights warm, the shutter matches.
+- **Loadouts.** Thirteen pairings, each one a ship can carry. The gate checks every pairing against the hardpoint data.
+- **Models and logos.** The bz2stats.us faction logos as flat paths. Bare cards and the cover take a model from a rota; the ISDF Scout only appears where it is the subject.
+- **Sound.** Three synthesized sets (Glass, Holo, Console) behind one switch, Glass in use until Sev picks on the audition page.
+- **Music.** The 11 tracks in `data/audio/music/` (OGG plus MP3), its own switch, off by default, next track at a new chapter.
+
+Waiting on Sev: which sound set to keep (the other two are then deleted), whether the music level is right, and his notes on the community story. The open defaults in section 10 stand until he says otherwise. Not checked by ear, on a real phone, in Safari or in Firefox.
 
 ## Phase 5: what the finish built
 

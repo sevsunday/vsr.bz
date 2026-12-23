@@ -1,6 +1,6 @@
 /* Ride card: one ship as a turning line schematic, with callouts pinned
  * to the model's real hardpoints. story-you.js decides which ship (the one
- * flown most, the one the player ranks best in, the one that went worst)
+ * driven most, the one the player ranks best in, the one that went worst)
  * and passes the words and numbers in. */
 import { animate, stagger, h, s, fmt, odometer, tracker, REDUCED, T } from './kit.js';
 import { numClass } from './cards-you.js';
@@ -10,7 +10,8 @@ function inkOf(name) {
 }
 
 /* spec: { sig, model, label, kind, scope, q, quip, note, tone,
- *         calls: [[anchor, label, value]], specs: [[label, value, place]] }
+ *         calls: [[anchor, label, value]], specs: [[label, value, place]],
+ *         others: [[label, ship, time]] the ships driven next most }
  * Anchors are seat, gun and hull; each callout is pinned to that part of
  * the model. */
 export function rideCard(ctx, spec) {
@@ -35,6 +36,8 @@ export function rideCard(ctx, spec) {
       h('p', { class: 'wr-quip', text: spec.quip }),
       specs.length ? h('ul', { class: 'wr-ride-specs' }, specs.map(([lb, v, pl]) => h('li', null,
         h('span', { class: 'lb', text: lb }), h('span', { class: numClass(v), text: v }), h('span', { class: 'pl', text: pl })))) : null,
+      spec.others && spec.others.length ? h('ul', { class: 'wr-ride-specs is-others' }, spec.others.map(([lb, v, pl]) => h('li', null,
+        h('span', { class: 'lb', text: lb }), h('span', { class: 'wr-num is-word', text: v }), h('span', { class: 'pl', text: pl })))) : null,
       spec.note ? h('p', { class: 'wr-note', text: spec.note }) : null),
     bay);
 

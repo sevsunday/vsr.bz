@@ -4,10 +4,15 @@
  * number on the card and nothing else. It never judges a ship, a faction, a
  * weapon or a way of playing, because that is where a joke can be wrong.
  *
+ * Words: people are "players" ("pilot" is only the unit on foot). A player
+ * "commands" or "thugs", as "commander" or "a thug". Ships are "driven".
+ * A card about skill or habit leads with the per-match number and keeps
+ * the year's total as a supporting line.
+ *
  * Lines are templates. {You} {you} {Your} {your} {are} {were} {have} {do}
  * {s} {es} switch between "you" on your own story and the player's name on
- * someone else's. {v} is the card's value, {place} "3rd", {pool} the number
- * ranked. Each card carries three lines per mood and one is picked by a
+ * someone else's. {v} is the card's value, {total} the year's count behind
+ * a per-match number, {place} "3rd", {pool} the number ranked. Each card carries three lines per mood and one is picked by a
  * fixed seed, so a card always reads the same for the same player. */
 
 export function words(name, mine) {
@@ -16,14 +21,20 @@ export function words(name, mine) {
     : { you: name, You: name, your: `${name}’s`, Your: `${name}’s`, are: 'is', were: 'was', have: 'has', do: 'does', s: 's', es: 'es', name };
 }
 
+/* Tokens filled in, nothing else changed: for units and other small print. */
+export function fill(tpl, tokens) {
+  return String(tpl).replace(/\{(\w+)\}/g, (m, k) => (tokens[k] != null ? tokens[k] : m));
+}
+
+/* A full line: tokens filled in and the first letter raised. */
 export function say(tpl, tokens) {
-  const out = String(tpl).replace(/\{(\w+)\}/g, (m, k) => (tokens[k] != null ? tokens[k] : m));
+  const out = fill(tpl, tokens);
   return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
 export const CHAPTERS = {
   up: 'Showing up', role: 'The role', fight: 'The fight', rides: 'Rides and guns',
-  people: 'Friends and enemies', chair: 'The chair', verdict: 'The verdict',
+  people: 'Friends and enemies', cmd: 'Commanding', verdict: 'The verdict',
 };
 
 /* Lines for a card that lands in the middle of its pool. */
@@ -36,13 +47,15 @@ export const MID_LINES = [
 /* Ranked cards. `stat` is the builder's stat id; `seat: true` means the card
  * uses the thug number (":t") when the player has one, else the commander
  * one. `label` is [name when it is good or neutral, name when it is bad].
- * `flip` marks a stat with no good end where the high end is the story. */
+ * `flip` marks a stat with no good end where the high end is the story.
+ * `only` keeps the card for one mood. `total` names the stat whose count
+ * fills {total} and the tally marks. */
 export const RANKED = [
   // ---- Showing up
   { id: 'clocked', ch: 'up', stat: 'hours_all', label: ['Clocked In'], unit: 'hours played, every game of the year', suffix: 'h',
-    q: 'How much of {year} did {you} spend in a cockpit?',
-    hi: ['{v} hours. That is {days} full days of this.', '{v} hours in a cockpit. Outside is still there.', '{place} of {pool} for time served. Parole is not coming.'],
-    lo: ['{v} hours. A cameo.', 'Showed up for {v} hours, then vanished.', '{place} of {pool} for hours. Barely a visitor.'],
+    q: 'How much did {you} play in {year}?',
+    hi: ['{v} hours. That is {days} full days of this.', '{v} hours played. {Your} visa is stamped and certified.', '{place} of {pool} for hours played. {Your} visa is stamped and certified.'],
+    lo: ['{v} hours. A cameo.', 'Showed up for {v} hours, then vanished.', '{place} of {pool} for hours played. {Your} visa is about to expire.'],
     mid: ['{v} hours. A healthy amount, which is rare here.', '{v} hours. Enough to know better.', '{place} of {pool} for hours played.'] },
 
   // ---- The fight
@@ -54,10 +67,10 @@ export const RANKED = [
     q: '{Do} {you} give more than {you} take?',
     hi: ['Gave more than {you} got. Every damn match.', '{v} a match to the good. Profitable.', '{place} of {pool} at coming out ahead.'],
     lo: ['Took more than {you} gave. A lot more.', '{v} a match. That is a loss-making business.', '{place} of {pool}. The books do not balance.'] },
-  { id: 'reaper', ch: 'fight', stat: 'kills_total', label: ['The Grim Reaper'], unit: 'kills in recorded games',
-    q: 'How many kills did {you} rack up?',
-    hi: ['{v} kills. Somebody call a priest.', '{v} bodies. {place} of {pool}.', 'Death took the year off. {You} covered.'],
-    lo: ['{v} kills all year. Harmless.', '{place} of {pool}. The Reaper sent an intern.', '{v} kills. The enemy sends its thanks.'] },
+  { id: 'reaper', ch: 'fight', stat: 'kills_pg', seat: true, label: ['The Grim Reaper', 'Mostly Harmless'], unit: 'kills per match',
+    q: 'How many kills {do} {you} get in a match?',
+    hi: ['{v} kills a match. Somebody call a priest.', '{v} bodies a match. {place} of {pool}.', 'Death took the year off. {You} covered.'],
+    lo: ['{v} kills a match. Harmless.', '{place} of {pool}. The Reaper sent an intern.', '{v} kills a match. The enemy sends its thanks.'] },
   { id: 'hustler', ch: 'fight', stat: 'kd_pvp', seat: true, label: ['The Hustler', 'Free Kill'], unit: 'player kills per death to a player',
     q: '{Do} {your} trades pay off?',
     hi: ['{v} kills for every death. Good trades.', 'Killed more than {you} died. By a lot.', '{place} of {pool} at winning the exchange.'],
@@ -66,10 +79,10 @@ export const RANKED = [
     q: 'Can {you} hit what {you} aim at?',
     hi: ['Laser. The rest can take notes.', '{v} of shots landed. Show-off.', '{place} of {pool}. Rarely misses.'],
     lo: ['Couldn’t shoot shit in {year}.', '{v}. The sky took the rest.', '{place} of {pool}. Aim is a suggestion, apparently.'] },
-  { id: 'gunner', ch: 'fight', stat: 'shots_total', flip: true, label: ['Gunner', 'Quiet Guns'], unit: 'shots fired in recorded games',
-    q: 'How many rounds did {you} send?',
-    hi: ['{v} rounds. Somebody pays for those.', 'Held the trigger all year. {v} shots.', '{place} of {pool} at pulling the trigger.'],
-    lo: ['{v} shots all year. Shy.', '{place} of {pool} for rounds fired.', '{v} rounds. The guns barely warmed up.'] },
+  { id: 'gunner', ch: 'fight', stat: 'shots_pm', seat: true, flip: true, label: ['Gunner', 'Quiet Guns'], unit: 'shots fired per minute', prop: 'decor',
+    q: 'How many shots did {you} fire?',
+    hi: ['{v} shots a minute. Somebody pays for those.', 'Held the trigger all year. {v} shots a minute.', '{place} of {pool} at pulling the trigger.'],
+    lo: ['{v} shots a minute. Shy.', '{place} of {pool} for shots fired per minute.', '{v} shots a minute. The guns barely warmed up.'] },
   { id: 'sponge', ch: 'fight', stat: 'taken_pg', seat: true, label: ['Hard Target', 'Bullet Sponge'], unit: 'damage taken, per match',
     q: 'How much punishment did {you} take?',
     hi: ['{v} a match. Barely a scratch.', '{place} of {pool} at not getting hit.', 'The lobby aimed elsewhere. Or missed.'],
@@ -79,7 +92,7 @@ export const RANKED = [
     hi: ['{v} deaths a match. Hard to kill.', '{place} of {pool} at staying alive.', 'Refused to die. Rude.'],
     lo: ['Blew up {v} times a match. On average.', '{v} deaths a match. Every match.', '{place} of {pool}. The respawn timer knows the name.'] },
   { id: 'fumes', ch: 'fight', stat: 'lowhp_pct', seat: true, label: ['Clean Living', 'Running on Fumes'], unit: 'share of time at low health',
-    q: 'How long {do} {you} fly on a sliver of health?',
+    q: 'How much of a match {do} {you} spend on a sliver of health?',
     hi: ['{v} of the time near death. Almost never.', '{place} of {pool} at staying out of the red.', 'Rarely one hit from dead. Careful.'],
     lo: ['One hit from dead, {v} of the time.', '{place} of {pool}. Lives on a sliver.', '{v} of the year in the red. Thrilling, probably.'] },
   { id: 'ff', ch: 'fight', stat: 'ff_pg', seat: true, label: ['Team Player', 'Friendly Fire'], unit: 'damage to own team, per match',
@@ -94,23 +107,23 @@ export const RANKED = [
     q: '{Do} {you} go for the base?',
     hi: ['{v} a match into their base. Wrecker.', '{place} of {pool}. Buildings hate to see it.', 'Left their base worse than {you} found it.'],
     lo: ['{v} a match. Their base says hi.', '{place} of {pool}. The buildings were safe.', 'Looked at their base. Did not touch it.'] },
-  { id: 'closer', ch: 'fight', stat: 'closer_total', label: ['The Closer'], unit: 'game-deciding kills', viz: 'tally', only: 'hi',
-    q: 'Did {you} land the blow that ended it?',
-    hi: ['{v} games ended on {your} trigger.', 'Last shot, {v} times. Closer.', '{place} of {pool} at ending it.'] },
+  { id: 'closer', ch: 'fight', stat: 'closer_pg', total: 'closer_total', label: ['The Closer'], unit: 'of {your} matches ended on {your} kill', viz: 'tally', only: 'hi',
+    q: 'How often {do} {you} land the blow that ends it?',
+    hi: ['{total} games ended on {your} trigger.', 'Last shot, {total} times. Closer.', '{place} of {pool} at ending it.'] },
 
   // ---- Rides and guns
-  { id: 'polymath', ch: 'rides', stat: 'variety', seat: true, label: ['The Polymath', 'One-Trick'], unit: 'different ships flown, per match',
+  { id: 'polymath', ch: 'rides', stat: 'variety', seat: true, label: ['The Polymath', 'One-Trick'], unit: 'different ships driven, per match',
     q: 'How many ships {do} {you} actually use?',
-    hi: ['{v} ships a match. Can’t sit still.', 'Flew everything. {place} of {pool}.', 'Kept the hangar busy. {v} a match.'],
+    hi: ['{v} ships a match. Can’t sit still.', 'Drove everything. {place} of {pool}.', 'Kept the hangar busy. {v} a match.'],
     lo: ['{v} ships a match. Found one and stayed.', '{place} of {pool} for variety.', '{v} ships a match. Loyal.'] },
   { id: 'reach', ch: 'rides', stat: 'reach', seat: true, flip: true, label: ['Long Arm', 'Close Quarters'], unit: 'share of damage dealt from long range',
     q: '{Do} {you} fight from range or up close?',
     hi: ['{v} of the damage from long range.', '{place} of {pool} for fighting from far away.', 'Does it from across the map.'],
     lo: ['{v} from long range. The rest up close.', '{place} of {pool} for range. Prefers it personal.', 'Close enough to read the paint.'] },
-  { id: 'roadrunner', ch: 'rides', stat: 'km_total', flip: true, label: ['Roadrunner', 'Parked'], unit: 'kilometres covered in recorded games', suffix: 'km',
-    q: 'How much ground did {you} cover?',
-    hi: ['{v} km. That is {marathons} marathons, sitting down.', '{v} km and never left the chair.', '{place} of {pool} for distance.'],
-    lo: ['{v} km all year.', '{place} of {pool} for distance. Parked.', '{v} km. The odometer is bored.'] },
+  { id: 'roadrunner', ch: 'rides', stat: 'path_pm', seat: true, total: 'km_total', label: ['Roadrunner', 'Parked'], unit: 'metres covered per minute', suffix: 'm',
+    q: 'How much ground {do} {you} cover?',
+    hi: ['{v} metres a minute. {total} km on the year.', '{total} km on the year. That is {marathons} marathons, sitting down.', '{place} of {pool} for ground covered per minute.'],
+    lo: ['{v} metres a minute. Parked.', '{place} of {pool} for ground covered per minute.', '{v} metres a minute. The odometer is bored.'] },
   { id: 'locksmith', ch: 'rides', stat: 'lock_pct', seat: true, flip: true, label: ['The Locksmith', 'Freehand'], unit: 'share of time with a target locked',
     q: 'How welded {are} {you} to the target key?',
     hi: ['Locked on {v} of the time.', '{place} of {pool} at holding a lock.', 'Always locked on to somebody.'],
@@ -127,50 +140,50 @@ export const RANKED = [
     q: 'How long {were} {you} out of a ship?',
     hi: ['{v} of the year on foot.', 'On foot {v} of the time. {place} of {pool}.', 'Walked more than almost anyone.'],
     lo: ['{v} on foot. Stays in the ship.', '{place} of {pool} for time on foot.', 'Barely touched the ground.'] },
-  { id: 'gth', ch: 'rides', stat: 'steals_total', label: ['Grand Theft Hovertank'], unit: 'enemy ships stolen', viz: 'tally', prop: 'pilot', only: 'hi',
-    q: 'How many ships did {you} steal?',
-    hi: ['{v} ships taken. None returned.', 'Walked in, drove out. {v} times.', '{place} of {pool}. Lock the doors.'] },
-  { id: 'kyle', ch: 'rides', stat: 'snipes_total', label: ['Chris Kyle'], unit: 'pilots sniped out of their ships', viz: 'tally', only: 'hi',
-    q: 'How many pilots did {you} snipe?',
-    hi: ['{v} pilots sniped. One round each.', '{v} snipes. {place} of {pool}.', '{v} ships changed hands the hard way.'] },
-  { id: 'duck', ch: 'rides', stat: 'sniped_total', flip: true, label: ['Sitting Duck'], unit: 'times sniped out of a ship', viz: 'tally', only: 'hi', sour: true,
-    q: 'How often {were} {you} sniped?',
-    hi: ['Sniped {v} times. That is a lot of walking.', 'Out of the ship {v} times, uninvited.', '{place} of {pool} at catching sniper rounds.'] },
-  { id: 'goblin', ch: 'rides', stat: 'pickups_total', label: ['Pod Goblin', 'Pod Sceptic'], unit: 'pods picked up', prop: 'pod',
-    q: 'How many pods did {you} grab?',
-    hi: ['{v} pods. Left none for anyone.', 'If it was on the ground, it was {your} pod.', '{place} of {pool} at grabbing pods.'],
-    lo: ['{v} pods all year.', '{place} of {pool}. Left them for the others.', '{v} pods. Generous, or blind.'] },
+  { id: 'gth', ch: 'rides', stat: 'steals_pg', total: 'steals_total', label: ['Grand Theft Hovertank'], unit: 'enemy ships stolen, per match', viz: 'tally', prop: 'pilot', only: 'hi',
+    q: 'How many ships {do} {you} steal?',
+    hi: ['{total} ships taken. None returned.', 'Walked in, drove out. {total} times.', '{place} of {pool}. Lock the doors.'] },
+  { id: 'kyle', ch: 'rides', stat: 'snipes_pg', total: 'snipes_total', label: ['Chris Kyle'], unit: 'snipes per match', viz: 'tally', only: 'hi',
+    q: 'How many players {do} {you} snipe?',
+    hi: ['{total} players sniped. One shot each.', '{total} snipes. {place} of {pool} per match.', 'One shot, one empty ship. {total} times.'] },
+  { id: 'duck', ch: 'rides', stat: 'sniped_pg', total: 'sniped_total', label: ['Sitting Duck', 'Sitting Duck'], unit: 'times sniped out of a ship, per match', viz: 'tally', only: 'lo',
+    q: 'How often {do} {you} get sniped?',
+    lo: ['Sniped {total} times. Watch {your} head.', 'Out of the ship {total} times, uninvited. Watch {your} head.', '{place} of {pool} at keeping {your} head down.'] },
+  { id: 'goblin', ch: 'rides', stat: 'pickups_pg', total: 'pickups_total', label: ['Pod Goblin', 'Pod Sceptic'], unit: 'pods picked up, per match', prop: 'pod',
+    q: 'How many pods {do} {you} grab?',
+    hi: ['{v} pods a match. Left none for anyone.', 'If it was on the ground, it was {your} pod.', '{place} of {pool} at grabbing pods.'],
+    lo: ['{v} pods a match.', '{place} of {pool}. Left them for the others.', '{v} pods a match. Generous, or blind.'] },
 
-  // ---- The chair
-  { id: 'musk', ch: 'chair', stat: 'income_pm', cmd: true, label: ['Elon Musk', 'Tight Budget'], unit: 'scrap income per minute', prop: 'extractor',
+  // ---- Commanding
+  { id: 'musk', ch: 'cmd', stat: 'income_pm', cmd: true, label: ['Elon Musk', 'Tight Budget'], unit: 'scrap income per minute', prop: 'extractor',
     q: 'How fast {do} {you} make scrap?',
     hi: ['{v} scrap a minute. Printing money.', '{place} of {pool} at getting paid.', 'The economy is fine. For {you}.'],
     lo: ['{v} a minute. Broke.', '{place} of {pool} for income.', 'The scrap came slowly, when it came.'] },
-  { id: 'loose', ch: 'chair', stat: 'loose_pg', cmd: true, label: ['Loose Collector', 'Left It Lying'], unit: 'loose collected, per match', prop: 'scrap',
+  { id: 'loose', ch: 'cmd', stat: 'loose_pg', cmd: true, label: ['Loose Collector', 'Left It Lying'], unit: 'loose collected, per match', prop: 'scrap',
     q: 'How much loose did {you} hoover up?',
     hi: ['{v} loose a match. Hoovered.', '{place} of {pool} at picking it up.', 'Not a scrap left on the floor.'],
     lo: ['{v} loose a match. The rest stayed there.', '{place} of {pool} for loose collected.', 'Free scrap, left on the ground.'] },
-  { id: 'conveyor', ch: 'chair', stat: 'ships_pg', cmd: true, label: ['Conveyor Belt', 'Short Run'], unit: 'ships built, per match', prop: 'factory',
+  { id: 'conveyor', ch: 'cmd', stat: 'ships_pg', cmd: true, label: ['Conveyor Belt', 'Short Run'], unit: 'ships built, per match', prop: 'factory',
     q: 'How many ships came off {your} line?',
     hi: ['{v} ships a match off the line.', '{place} of {pool}. The factory never slept.', 'Built an army. Every match.'],
     lo: ['{v} ships a match.', '{place} of {pool}. The factory got bored.', 'A short production run.'] },
-  { id: 'upgrade', ch: 'chair', stat: 'upg_avg', cmd: true, label: ['First Upgrade', 'Late Bloomer'], unit: 'average time to the first upgrade', prop: 'extractor',
+  { id: 'upgrade', ch: 'cmd', stat: 'upg_avg', cmd: true, label: ['First Upgrade', 'Late Bloomer'], unit: 'average time to the first upgrade', prop: 'extractor',
     q: 'How fast {do} {you} upgrade?',
     hi: ['First upgrade at {v}. Fast hands.', '{place} of {pool} to the first upgrade.', 'Upgraded before most had started.'],
     lo: ['{v} to the first upgrade. No rush.', '{place} of {pool}. Upgrades, eventually.', 'First upgrade at {v}. Fashionably late.'] },
-  { id: 'poolshark', ch: 'chair', stat: 'pools3_avg', cmd: true, label: ['Pool Shark', 'Slow Starter'], unit: 'average time to three pools', prop: 'scav',
+  { id: 'poolshark', ch: 'cmd', stat: 'pools3_avg', cmd: true, label: ['Pool Shark', 'Slow Starter'], unit: 'average time to three pools', prop: 'scav',
     q: 'How quickly {do} {you} take pools?',
     hi: ['Three pools by {v}.', '{place} of {pool} to three pools. Shark.', 'On three pools while others had one.'],
     lo: ['Three pools at {v}.', '{place} of {pool} to three pools.', 'The pools waited. And waited.'] },
-  { id: 'hoarder', ch: 'chair', stat: 'float_avg', cmd: true, label: ['Big Spender', 'The Hoarder'], unit: 'average share of the scrap bar left idle', viz: 'gauge',
-    q: 'How much scrap sits unspent?',
-    hi: ['{v} idle. Spent it as it came.', '{place} of {pool} at spending.', 'Scrap never sat still.'],
-    lo: ['{v} of the bar sat idle. Just sitting there.', '{place} of {pool}. A dragon on a pile of scrap.', 'Saving up for what, exactly?'] },
-  { id: 'second', ch: 'chair', stat: 'cancels_pg', cmd: true, label: ['Decisive', 'Second Thoughts'], unit: 'cancelled builds, per match',
+  { id: 'hoarder', ch: 'cmd', stat: 'float_avg', cmd: true, label: ['Big Spender', 'The Hoarder'], unit: 'of {your} scrap capacity sat unspent, on average', viz: 'gauge',
+    q: 'How much scrap {do} {you} leave unspent?',
+    hi: ['{v} unspent. Spent it as it came.', '{place} of {pool} at spending it.', 'Scrap never sat still.'],
+    lo: ['{v} of the bank sat unspent. Just sitting there.', '{place} of {pool}. A dragon on a pile of scrap.', 'Saving up for what, exactly?'] },
+  { id: 'second', ch: 'cmd', stat: 'cancels_pg', cmd: true, label: ['Decisive', 'Second Thoughts'], unit: 'cancelled builds, per match',
     q: 'How often {do} {you} cancel builds?',
     hi: ['{v} cancels a match. Decisive.', '{place} of {pool} at sticking with it.', 'Ordered it, built it, done.'],
     lo: ['{v} cancels a match.', '{place} of {pool}. Changed the order again.', 'Order, cancel, repeat. {v} times a match.'] },
-  { id: 'puppeteer', ch: 'chair', stat: 'puppet_pm', cmd: true, label: ['Puppeteer', 'Loose Strings'], unit: 'damage by own AI units, per minute', prop: 'turret',
+  { id: 'puppeteer', ch: 'cmd', stat: 'puppet_pm', cmd: true, label: ['Puppeteer', 'Loose Strings'], unit: 'damage by own AI units, per minute', prop: 'turret',
     q: 'How much did {your} AI units do?',
     hi: ['{v} a minute from the AI. Good puppets.', '{place} of {pool}. The units earned their keep.', 'The AI did the dirty work.'],
     lo: ['{v} a minute from the AI.', '{place} of {pool}. The units mostly watched.', 'The puppets took the year off.'] },
@@ -187,10 +200,10 @@ export const SPECIAL = {
     lines: ['One took {long}. One took {short}.', 'From {short} to {long}.', '{long} at one end, {short} at the other.'] },
   turf: { ch: 'up', label: 'Home Turf', q: 'Which map is {yours}?',
     lines: ['{games} games on {map}. More than anywhere else.', '{map}, {games} times.', '{games} trips to {map}.'] },
-  chair: { ch: 'role', label: 'Chair or Cockpit', q: '{Do} {you} give orders or take them?',
-    cmd: ['Gave the orders in {share} of games.', '{cmd} games in the chair. Bossy.', 'In the chair more often than not.'],
-    thug: ['Took orders in {share} of games.', '{thug} games as a thug. Point and shoot.', 'Somebody else had the chair.'],
-    even: ['Half boss, half thug.', 'Could not pick a seat.', '{cmd} in the chair, {thug} in a cockpit.'] },
+  role: { ch: 'role', label: 'Command or Thug', q: '{Do} {you} command or thug more?',
+    cmd: ['{You} commanded in {share} of {your} games.', '{cmd} games as commander. Bossy.', 'Commanding more often than not.'],
+    thug: ['{You} thugged in {share} of {your} games.', '{thug} games as a thug. Point and shoot.', 'Somebody else did the commanding.'],
+    even: ['Half commander, half thug.', 'Could not pick a role.', '{cmd} games commanding, {thug} thugging.'] },
   record: { ch: 'role', label: 'The Record', q: 'Did {you} win more than {you} lost?',
     hi: ['{w} wins, {l} losses. Winner.', 'Won {pct} of them.', '{w} and {l}. Hard to argue with.'],
     lo: ['{w} wins, {l} losses. Character building.', 'Won {pct} of them. Lost the rest.', '{w} and {l}. It is the taking part.'],
@@ -205,8 +218,8 @@ export const SPECIAL = {
     lines: ['One to frame. One to burn.', 'The same player, somehow.', 'Peak and pit.'] },
   trophies: { ch: 'fight', label: 'Trophy Shelf', q: 'Which awards did {you} take home?',
     lines: ['{total} match awards. Most of them {top}.', '{top}, {n} times.', '{total} trophies on the shelf.'] },
-  ride: { ch: 'rides', label: '{ship}', q: 'What did {you} fly?',
-    lines: ['{hours} hours in one ship.', '{hours} hours, {kills} kills, one seat.', 'Spent {hours} hours in this.'] },
+  ride: { ch: 'rides', label: '{ship}', q: 'What did {you} drive most?',
+    lines: ['{hours} hours in one ship.', '{hours} hours, {kills} kills, one ship.', 'Spent {hours} hours in this.'] },
   ace: { ch: 'rides', label: 'Ace of the Hangar', q: 'Which ship {are} {you} actually good in?',
     lines: ['{ship}: {place} of {pool} for kills per death.', 'Put {you} in the {ship} and stand back.', 'Best work of the year, in the {ship}.'] },
   avoid: { ch: 'rides', label: 'Stay Out of That One', q: 'Which ship went worst for {you}?',
@@ -233,12 +246,12 @@ export const SPECIAL = {
     lines: ['{g} lobbies shared with {them}.', '{them}, {g} times.', 'Could not get rid of {them}.'] },
   bosses: { ch: 'people', label: 'Good Boss, Bad Boss', q: 'Which commander suits {you}?',
     lines: ['Won {gw} of {gg} under {good}. {bw} of {bg} under {bad}.', '{good} gets results. {bad} does not.', 'Pick {good}. Dodge {bad}.'] },
-  duelsheet: { ch: 'chair', label: 'The Duel Sheet', q: 'How did {your} year in the chair go?',
+  duelsheet: { ch: 'cmd', label: 'The Duel Sheet', q: 'How did {your} year as commander go?',
     up: ['Up {delta} on the year. {w} and {l}.', 'Finished {place} of {ladder}. Climbing.', 'Started {start}, finished {end}.'],
     down: ['Down {delta} on the year. {w} and {l}.', 'Finished {place} of {ladder}. Sliding.', 'Started {start}, finished {end}. Ouch.'] },
-  bogey: { ch: 'chair', label: 'Bogey Commander', q: 'Who {do} {you} beat, and who beats {you}?',
+  bogey: { ch: 'cmd', label: 'Bogey Commander', q: 'Who {do} {you} beat, and who beats {you}?',
     lines: ['{bw} and {bl} against {best}. {ww} and {wl} against {worst}.', 'Owns {best}. Owned by {worst}.', '{best} is free. {worst} is a problem.'] },
-  opening: { ch: 'chair', label: 'Opening Book', q: 'How {do} {you} start a game?',
+  opening: { ch: 'cmd', label: 'Opening Book', q: 'How {do} {you} start a game?',
     lines: ['Same opening {used} times in {games}.', '{distinct} different openings in {games} games.', '{lead} scavs first, on average.'] },
   climb: { ch: 'verdict', label: 'The Climb', q: 'Where did {you} start and finish?',
     up: ['Started in {start}. Finished in {end}.', '{place} of {ladder} on the thug ladder.', 'Up the ladder.'],
@@ -256,27 +269,30 @@ export const SPECIAL = {
 
 /* Plain names for stats, used where a list names many of them at once. */
 const STAT_WORDS = {
-  acc: 'accuracy', activity: 'activity score', ammo_out_pg: 'times out of ammo per match', awards_pg: 'awards per game',
+  acc: 'accuracy', activity: 'activity score', ammo_out_pg: 'times out of ammo per match', awards_pg: 'awards per match',
   awards_total: 'match awards', brawl: 'damage from close range', cancels_pg: 'cancelled builds per match', closer_total: 'game-deciding kills',
   commanded: 'games commanded', deaths_pg: 'deaths per match', deaths_total: 'deaths', dmg_pg: 'damage per match',
   ebase_foot_sec_total: 'time on foot in the enemy base', ebase_sec_total: 'time in the enemy base', ebase_share: 'share of time in the enemy base',
   extractors_pg: 'extractors killed per match', extractors_total: 'extractors killed', factory_avg: 'time to first factory',
   ff_pg: 'damage to own team per match', first_bloods_total: 'first bloods', first_unit_avg: 'time to first combat ship',
-  float_avg: 'scrap left idle', foot_sec_total: 'time on foot', foot_share: 'share of time on foot', games_all: 'games played',
+  float_avg: 'scrap left unspent', foot_sec_total: 'time on foot', foot_share: 'share of time on foot', games_all: 'games played',
   home_pct: 'time in own base', hours_all: 'hours played', income_pm: 'scrap income per minute', kd_pvp: 'kills per death',
   kills_pg: 'kills per match', kills_total: 'kills', km_total: 'distance covered', lead_scavs: 'scavs built first',
   lock_pct: 'time with a target locked', longest_gap: 'longest break', loose_pg: 'loose per match', loss_streak: 'losing streak',
   lowhp_pct: 'time at low health', min_per_death: 'minutes per death', net_pg: 'net damage per match', night_streak: 'days played in a row',
   nights_all: 'game nights', open_loose: 'loose in the opening', opener_repeat: 'repeat openings', path_pm: 'distance per minute',
-  pickups_pg: 'pods per game', pickups_total: 'pods picked up', pilot_kills_total: 'pilots killed on foot', pods_denied_total: 'pods destroyed',
+  pickups_pg: 'pods per match', pickups_total: 'pods picked up', pilot_kills_total: 'pilots killed on foot', pods_denied_total: 'pods destroyed',
   pools3_avg: 'time to three pools', pools5_share: 'games reaching five pools', puppet_pm: 'AI damage per minute',
-  pvp_dmg_pg: 'damage to players per match', pvp_kills_total: 'player kills', reach: 'damage from long range', scavs_pg: 'scavs per game',
+  pvp_dmg_pg: 'damage to players per match', pvp_kills_total: 'player kills', reach: 'damage from long range', scavs_pg: 'scavs per match',
   self_dmg_pg: 'self damage per match', self_kills_total: 'self kills', ship_value_pg: 'value of ships built per match', ships_pg: 'ships built per match',
   shots_pm: 'shots per minute', shots_total: 'shots fired', sniped_ph: 'times sniped per hour', sniped_total: 'times sniped',
   snipes_ph: 'snipes per hour', snipes_total: 'snipes', steals_ph: 'ships stolen per hour', steals_total: 'ships stolen',
   struct_pg: 'building damage per match', sunk_pg: 'scrap sunk in cancels', taken_pg: 'damage taken per match', thugged: 'games as a thug',
-  upg_avg: 'time to first upgrade', variety: 'ships flown per match', win_pct: 'win rate', win_pct_cmd: 'win rate in the chair',
+  upg_avg: 'time to first upgrade', variety: 'ships driven per match', win_pct: 'win rate', win_pct_cmd: 'win rate as commander',
   win_pct_thug: 'win rate as a thug', win_streak: 'winning streak', wins: 'wins',
+  shots_pg: 'shots per match', snipes_pg: 'snipes per match', sniped_pg: 'times sniped per match', steals_pg: 'ships stolen per match',
+  pilot_kills_pg: 'pilots killed on foot per match', pods_denied_pg: 'pods destroyed per match', self_kills_pg: 'self kills per match',
+  closer_pg: 'matches ended on their kill', first_bloods_pg: 'matches with first blood',
 };
 const CUT_WORDS = {
   kd: 'kills per death', dpm: 'damage per minute', dph: 'deaths per hour', hours: 'hours', acc: 'accuracy', dmg: 'damage',

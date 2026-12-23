@@ -1,6 +1,6 @@
 /* Redacted loserboard: the wrong end of a ranking, names under bars that
  * slide off one at a time, the worst revealed last. Beside it sits one
- * instrument for the worst pilot's number: a target plate of 100 rounds for
+ * instrument for the worst player's number: a target plate of 100 shots for
  * accuracy, a model from the game, a scrap gauge, tally marks or pips. */
 import { animate, stagger, steps, h, s, fmt, stamp, tracker, rng, hash, REDUCED, T } from './kit.js';
 import { gapOf } from './boards.js';
@@ -35,7 +35,7 @@ export function targetPlate(rate, median, seed) {
     const j = Math.floor(rand() * (i + 1));
     [shots[i], shots[j]] = [shots[j], shots[i]];
   }
-  const svg = s('svg', { viewBox: '0 0 400 400', role: 'img', 'aria-label': `${hits} of ${ROUNDS} rounds hit something` },
+  const svg = s('svg', { viewBox: '0 0 400 400', role: 'img', 'aria-label': `${hits} of ${ROUNDS} shots hit something` },
     s('circle', { class: 'plate', cx: C, cy: C, r: R }),
     [0.25, 0.5, 0.75].map((f) => s('circle', { class: 'ring', cx: C, cy: C, r: R * f })),
     s('path', { class: 'cross', d: `M${C - R} ${C}H${C + R}M${C} ${C - R}V${C + R}` }),
@@ -82,7 +82,7 @@ export function shameCard(ctx, spec) {
     const target = targetPlate(worst.v, stat.median, hash(view.board.id + worst.p));
     sideEl = h('div', { class: 'wr-target' }, target.svg,
       h('div', { class: 'wr-target-cap wr-note' },
-        h('span', null, h('b', { text: `${target.hits} of ${ROUNDS} rounds` }), ' found something.'),
+        h('span', null, h('b', { text: `${target.hits} of ${ROUNDS} shots` }), ' hit something.'),
         h('span', { text: `Dead last’s year, scaled to ${ROUNDS} shots. Pool median: ${Math.round(stat.median * 100)}.` })));
     if (!REDUCED) target.shots.forEach((n) => { n.style.opacity = 0; });
     sideEnter = () => live.add(animate(target.shots, { opacity: [0, 1], duration: 1, delay: stagger(16, { start: 500 }) }));
@@ -93,11 +93,11 @@ export function shameCard(ctx, spec) {
       inner = bay.el;
       sideEnter = () => bay.enter(live, 400);
     } else if (side.kind === 'gauge') {
-      const g = scrapGauge(worst.v, stat.median);
+      const g = scrapGauge(worst.v, stat.median, { who: ctx.nameOf(worst.p).toUpperCase(), caption: false });
       inner = g.el;
       sideEnter = () => g.enter(live, 700);
     } else if (side.kind === 'tally') {
-      const tl = tally(Math.round(worst.v), { cap: 60, perRow: 4 });
+      const tl = tally(Math.round(side.n != null ? side.n : worst.v), { cap: 60, perRow: 4 });
       inner = tl.el;
       sideEnter = () => tl.enter(live, 600);
     } else if (side.kind === 'pips') {

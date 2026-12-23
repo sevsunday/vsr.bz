@@ -10,7 +10,7 @@ export function pickerCard(ctx, o) {
   const players = [...o.players].sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
   const input = h('input', { class: 'wr-pick-input', type: 'search', placeholder: 'Type a name', autocomplete: 'off', spellcheck: 'false',
     'aria-label': 'Filter players by name' });
-  const empty = h('p', { class: 'wr-note wr-pick-empty', text: 'No pilot by that name played this year.', hidden: true });
+  const empty = h('p', { class: 'wr-note wr-pick-empty', text: 'No player by that name played this year.', hidden: true });
   const rows = players.map((p) => {
     const follow = /^\d{17}$/.test(p.id);
     const row = h('li', null, h('button', { type: 'button', class: p.id === o.current ? 'is-on' : null,
@@ -36,7 +36,7 @@ export function pickerCard(ctx, o) {
   });
 
   const head = h('header', { class: 'wr-pc-head' },
-    h('p', { class: 'wr-tag' }, h('b', { text: 'Identify' }), h('span', { text: `${players.length} pilots on file for ${ctx.year}` })),
+    h('p', { class: 'wr-tag' }, h('b', { text: 'Identify' }), h('span', { text: `${players.length} players on file for ${ctx.year}` })),
     h('h2', { class: 'wr-label', data: { len: 'm' }, text: 'Who are you?' }),
     h('p', { class: 'wr-quip', text: 'Pick a name. Get the file.' }),
     input,

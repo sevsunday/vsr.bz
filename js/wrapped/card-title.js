@@ -74,15 +74,15 @@ export function titleCard(ctx) {
     h('span', { text: yy.slice(0, 2) }), h('span', { text: yy.slice(2) }));
   const wrapped = h('p', { class: 'wr-wrapped', 'aria-hidden': 'true' }, [...'WRAPPED'].map((ch) => h('span', { text: ch })));
 
-  const final = new Date() >= new Date(Date.UTC(year + 1, 0, 1));
-  const stampEl = h('div', { class: 'wr-stamp wr-title-stamp' },
-    final ? 'Final' : 'Preliminary',
-    h('small', { text: final ? `Records closed ${year}` : `Freezes 01 Jan ${year + 1}` }));
+  // The builder closes the year (community.json `final`). Until then the card only says how far the file runs.
+  const final = !!data.final;
+  const through = `On file through ${fmt.day(data.corpus_latest)} ${year}`;
+  const stampEl = final ? h('div', { class: 'wr-stamp wr-title-stamp' }, 'Final', h('small', { text: `Records closed ${year}` })) : null;
 
   const rows = [
     ['Games played', c.games, 'is-big'],
-    ['Hours in the fight', Math.round(c.hours), 'is-big'],
-    ['Pilots', c.players, ''],
+    ['Hours played', Math.round(c.hours), 'is-big'],
+    ['Players', c.players, ''],
     ['Game nights', c.nights, ''],
     ['Shots fired', c.shots, ''],
     ['Kills', c.kills, ''],
@@ -113,7 +113,7 @@ export function titleCard(ctx) {
     text: `${fmt.int(c.games)} games. ${fmt.int(Math.round(c.hours))} hours. Zero excuses.` });
 
   const head = h('div', { class: 'wr-title-head' },
-    h('p', { class: 'wr-title-eyebrow', text: 'vsr.bz season debrief' }),
+    h('p', { class: 'wr-title-eyebrow', text: final ? 'vsr.bz season debrief' : `vsr.bz season debrief · ${through}` }),
     h('div', { class: 'wr-year-wrap' }, yearEl, wrapped, stampEl),
     quip);
 
@@ -127,7 +127,7 @@ export function titleCard(ctx) {
     hidden.forEach((n) => { n.style.opacity = 0; });
     yearEl.style.setProperty('--mis', '0.55em');
     yearEl.style.clipPath = 'inset(0 100% 0 0)';
-    stampEl.style.opacity = 0;
+    if (stampEl) stampEl.style.opacity = 0;
   }
 
   return {
@@ -144,7 +144,7 @@ export function titleCard(ctx) {
       odos.forEach((o, i) => live.add(o.roll(1050 + i * 80)));
       live.add(animate(tape.feed, { width: [0, tape.width], duration: 1500, delay: 1500, ease: steps(tape.cols > 60 ? 73 : tape.cols) }));
       live.add(animate([tapeCap, cta], { opacity: [0, 1], duration: 1, delay: stagger(160, { start: 2500 }) }));
-      live.add(stamp(stampEl, 2300, el));
+      if (stampEl) live.add(stamp(stampEl, 2300, el));
     },
     exit() { live.stop(); },
   };

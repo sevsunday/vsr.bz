@@ -227,22 +227,29 @@ export function tally(n, o = {}) {
 export function scrapGauge(frac, median, o = {}) {
   const CELLS = 24;
   const lit = Math.round(frac * CELLS);
+  const pc = (v) => `${Math.round(v * 100)}%`;
   const cells = Array.from({ length: CELLS }, (_, i) => h('i', { class: i < lit ? 'is-lit' : null }));
-  const el = h('div', { class: 'wr-gauge', role: 'img', 'aria-label': o.label || `${Math.round(frac * 100)} percent` },
-    h('div', { class: 'wr-gauge-cells' }, cells, median != null ? h('b', { class: 'med', style: `left:${median * 100}%` }, h('span', { text: `MEDIAN ${Math.round(median * 100)}%` })) : null),
-    h('div', { class: 'wr-gauge-ends wr-note' }, h('span', { text: o.lo || 'SPENT' }), h('span', { text: o.hi || 'BAR FULL' })));
+  // Two named markers on one bank: where this commander sits, and where the typical one does.
+  const mark = (cls, v, text) => h('b', { class: `mk ${cls}${v > 0.6 ? ' is-far' : ''}`, style: `left:${Math.min(1, Math.max(0, v)) * 100}%` }, h('span', { text }));
+  const marks = [mark('is-you', frac, `${o.who || 'YOU'} ${pc(frac)}`), median != null ? mark('is-med', median, `${o.medianWord || 'MEDIAN COMMANDER'} ${pc(median)}`) : null].filter(Boolean);
+  const el = h('div', { class: 'wr-gauge', role: 'img',
+    'aria-label': o.label || `${pc(frac)} of the scrap bank left unspent${median != null ? `, against a median of ${pc(median)}` : ''}` },
+    h('div', { class: 'wr-gauge-cells' }, cells, marks),
+    h('div', { class: 'wr-gauge-ends wr-note' }, h('span', { text: o.lo || 'EMPTY BANK · ALL SPENT' }), h('span', { text: o.hi || 'FULL BANK · NOTHING SPENT' })),
+    o.caption === false ? null : h('p', { class: 'wr-note wr-gauge-cap', text: o.caption || 'Scrap held, as a share of the most the bank could hold. Lower is better: scrap in the bank has built nothing.' }));
   const on = cells.slice(0, lit);
   return {
     el,
     enter(live, delay = 0) {
-      if (REDUCED || !on.length) return;
+      if (REDUCED) return;
+      hide(marks);
+      live.add(animate(marks, { opacity: [0, 1], duration: 1, delay: stagger(260, { start: delay + on.length * 45 + 120 }) }));
       on.forEach((c) => c.classList.remove('is-lit'));
       on.forEach((c, i) => setTimeout(() => c.classList.add('is-lit'), delay + i * 45));
     },
   };
 }
 
-/* ------------------------------------------------------------------ */
 /* Scope: the profile axes on a radar. The pool median is the dashed
  * shape, the player's is inked over it, and a sweep line paints it in. */
 const AXIS_NAMES = {

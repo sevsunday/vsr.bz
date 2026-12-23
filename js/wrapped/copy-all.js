@@ -6,17 +6,21 @@
  * praises the number on the card and nothing else. It never judges a ship,
  * a faction, a weapon or a way of playing.
  *
- * Tokens: {name} the pilot the card is about, {v} their number, {n} the
+ * Words: people are "players"; they "command" or "thug" and "drive" ships.
+ * A board's number is a rate (per match, per minute, a share) wherever the
+ * builder ranks one, so the line reads as a rate too.
+ *
+ * Tokens: {name} the player the card is about, {v} their number, {n} the
  * count behind it, {year}; each card adds its own. */
 
 export const ALL_CHAPTERS = {
   year: 'The year', leaders: 'Leaders', losers: 'Losers', specialists: 'Specialists', hangar: 'The hangar',
-  chair: 'The chair', rivals: 'Rivals', records: 'Records', honours: 'Honours', boards: 'Every board',
+  cmd: 'Commanding', rivals: 'Rivals', records: 'Records', honours: 'Honours', boards: 'Every board',
 };
 
 export const ALL = {
   roll: { label: 'Roll Call', q: 'How many of us showed up?',
-    line: '{players} pilots. {fresh} of them new. Fresh meat.' },
+    line: '{players} players. {fresh} of them new. Fresh meat.' },
   calendar: { label: 'The Calendar', q: 'When did we play?',
     line: '{nights} game nights. {quiet} managed {quietGames} games. All month.' },
   tally: { label: 'The Tally', q: 'What did we do to each other?',
@@ -24,7 +28,7 @@ export const ALL = {
 
   veteran: { line: '{name}: {v} games. Nobody showed up more.' },
   bully: { line: 'Hit everyone. Apologised to no one.' },
-  grim_reaper: { line: '{v} kills. Somebody call a priest.' },
+  grim_reaper: { line: '{v} kills a match. Somebody call a priest.' },
   hustler: { line: '{v} player kills for every death. Nobody trades better.' },
   sharpshooter: { line: '{v} of {name}’s shots hit something. Take notes.' },
   winners_circle: { line: 'Won {v} of {n} decided games. Annoying.' },
@@ -33,14 +37,14 @@ export const ALL = {
   bullet_sponge: { line: 'Everybody shot {name}. {v} damage a match.' },
   scrap_metal: { line: 'Blew up {v} times a match. Every match.' },
   friendly_fire: { line: '{v} damage a match, into their own team.' },
-  cold_spell: { line: '{v} losses in a row. In a row.', tied: '{v} losses in a row. {tied} pilots managed it.' },
+  cold_spell: { line: '{v} losses in a row. In a row.', tied: '{v} losses in a row. {tied} players managed it.' },
 
-  chris_kyle: { line: '{v} snipes. Keep your head down.' },
-  boots: { line: '{v} on foot. That is hours, minutes and seconds.' },
-  gth: { line: '{v} ships stolen. Lock your doors.' },
+  chris_kyle: { line: '{v} snipes a match, {total} all year. Keep your head down.', plain: '{v} snipes a match. Keep your head down.' },
+  boots: { line: '{v} of every game on foot. {total}, all year.', plain: '{v} of every game on foot.' },
+  gth: { line: '{total} ships stolen, {v} a match. Lock your doors.', plain: '{v} ships stolen a match. Lock your doors.' },
 
-  rides: { label: 'Ride of the Year', q: 'What did we fly?',
-    line: '{hours} hours in the {ship}. Nothing else comes close.', close: '{hours} hours in the {ship}. The most flown ship of {year}.' },
+  rides: { label: 'Ride of the Year', q: 'What did we drive?',
+    line: '{hours} hours in the {ship}. Nothing else comes close.', close: '{hours} hours in the {ship}. The most driven ship of {year}.' },
   ship: { q: 'Who owns the {ship}?',
     line: '{ace} does {v} damage a minute in it. {menace} does {low}.' },
   factions: { label: 'Faction Wars', q: 'Which faction won {year}?',
@@ -52,14 +56,14 @@ export const ALL = {
   loadouts: { label: 'Loadouts', q: 'Which two guns go together, and who runs them best?',
     line: '{pair}: {games} games. The house favourite.' },
 
-  chair: { line: '{name} commanded {v} of the year’s {games} team games.' },
+  most_commanded: { line: '{name} commanded {v} of the year’s {games} team games.' },
   vsr_c: { label: 'The Commander Ladder', q: 'How did the VSR-C ladder finish?',
     line: '{name} finished on top. {w} wins, {l} losses.' },
   who_owns_whom: { line: '{a} beat {b} {w} times in {g}. That is not a rivalry.' },
   elon: { line: '{v} scrap a minute. Nobody gets rich faster.' },
   opening: { label: 'The Playbook', q: 'How does each commander open?',
     line: '{same} of {n} commanders share one favourite opening.' },
-  hoarder: { line: '{v} of the scrap bar, left sitting there. All year.' },
+  hoarder: { line: '{v} of the scrap they could hold, left unspent. All year.' },
 
   frenemies: { line: '{total} damage traded between two people. Get a room, or a referee.' },
   duos: { label: 'Dynamic Duo, Cursed Duo', q: 'Which pair wins the most together? Which should stop teaming up?',
@@ -71,7 +75,7 @@ export const ALL = {
     line: 'One game each. Nobody has beaten these.' },
 
   awards: { label: 'Awards Night', q: 'Who won each match award most often?',
-    line: '{given} awards handed out. {name} took {n} of them.' },
+    line: '{given} awards handed out. {name} takes the most: {v} a match.' },
   vsr_t: { label: 'The Thug Ladder', q: 'How did VSR-T finish?',
     line: 'Bands only. The number stays in the vault.' },
 

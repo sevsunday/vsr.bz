@@ -1,12 +1,20 @@
-/* Wrapped stage: one card fills the screen. Tap, swipe, scroll, arrow keys
- * or the chapter bar move between cards. Cards never advance on a timer. A
- * shutter in the next card's signal colour wipes across between cards.
+/* Wrapped stage: one card fills the screen. The Next and Previous buttons
+ * on the screen's edges, a tap, a swipe, the scroll wheel, the arrow keys,
+ * the chapter bar or the Contents panel move between cards. Cards never
+ * advance on a timer. A shutter in the next card's colour wipes across
+ * between cards, so a lowlight arrives in its warm colour and a highlight
+ * in its cool one.
+ *
+ * The stage also owns the frame around the card: whose file this is (pinned
+ * in the top bar), the Contents button and panel, and the way back out of
+ * board mode.
  *
  * A story is a list of card definitions:
  *   { id, name, chapter, sig, serial, build() -> { el, enter(), exit(), resize?() } }
  * Consecutive cards with the same chapter share one segment of the bar. */
 import { animate, stagger, h, s, REDUCED, T } from './kit.js';
-import { sound } from './sound.js';
+import { sound, music } from './sound.js';
+import { factionMark } from './marks.js';
 
 const SLATS = 7;
 
@@ -25,6 +33,38 @@ export function createStage(root, opts = {}) {
   regEl.replaceWith(h('div', { class: 'wr-reg', 'aria-hidden': 'true' },
     ['tl', 'tr', 'bl', 'br'].map((pos) => s('svg', { class: `wr-regm is-${pos}`, viewBox: '0 0 24 24' },
       s('circle', { cx: 12, cy: 12, r: 6 }), s('path', { d: 'M12 0V24M0 12H24' })))));
+
+  const topEl = root.querySelector('.wr-top');
+  const pad = (n) => String(n).padStart(2, '0');
+
+  // Next and Previous, pinned to the edges in the card's colour.
+  const navBtn = (cls, label, word, act) => h('button', { class: `wr-nav ${cls}`, type: 'button', 'aria-label': label,
+    onclick: (ev) => { ev.stopPropagation(); act(); } }, h('i', { 'aria-hidden': 'true' }), h('span', { text: word }));
+  const prevBtn = navBtn('is-prev', 'Previous card', 'Prev', () => prev());
+  const nextBtn = navBtn('is-next', 'Next card', 'Next', () => next());
+  root.append(prevBtn, nextBtn);
+
+  // Whose file this is, or in board mode the way back to the card the reader came from.
+  const whoEl = h('span', { class: 'wr-who', hidden: true });
+  const backBtn = h('button', { class: 'wr-back', type: 'button', hidden: true });
+  let who = null;
+  let back = null;
+  root.querySelector('.wr-home').after(whoEl, backBtn);
+  backBtn.addEventListener('click', (ev) => { ev.stopPropagation(); if (back) back.go(); });
+  function paintWho() {
+    backBtn.hidden = !back;
+    if (back) backBtn.textContent = back.text;
+    whoEl.hidden = !!back || !who;
+    if (who) whoEl.replaceChildren(...(who.fac ? [factionMark(who.fac, 'wr-who-mark')] : []), h('span', { text: who.name }));
+    topEl.classList.toggle('has-pin', !!back || !!who);
+  }
+
+  const menuBtn = h('button', { class: 'wr-menu-btn', type: 'button', 'aria-expanded': 'false', 'aria-haspopup': 'dialog', text: 'Contents',
+    onclick: (ev) => { ev.stopPropagation(); if (menuEl.hidden) openMenu(); else closeMenu(); } });
+  topEl.append(menuBtn);
+  const menuEl = h('div', { class: 'wr-menu', hidden: true, role: 'dialog', 'aria-label': 'Contents', data: { noNav: '' } });
+  root.append(menuEl);
+  menuEl.addEventListener('click', (ev) => { if (ev.target === menuEl) closeMenu(); });
 
   let cards = [];
   let chapters = [];   // { name, first, count, el }
@@ -59,7 +99,8 @@ export function createStage(root, opts = {}) {
       ch.el.classList.toggle('is-done', !on && done > 0);
       if (on) ch.el.setAttribute('aria-current', 'step'); else ch.el.removeAttribute('aria-current');
     }
-    const pad = (n) => String(n).padStart(2, '0');
+    prevBtn.disabled = i <= 0;
+    nextBtn.disabled = i >= cards.length - 1;
     countEl.replaceChildren(h('i', { text: card.chapter }), h('b', { text: pad(i + 1) }), ` / ${pad(cards.length)}`);
     serialEl.textContent = `${opts.serial || 'VSR-WR'} · card ${pad(i + 1)} · ${card.serial || card.name}`;
   }
@@ -73,6 +114,7 @@ export function createStage(root, opts = {}) {
     stageEl.append(live.el);
     paintFrame(i);
     at = i;
+    music.scene(card.chapter);
     if (opts.onChange) opts.onChange(card, i);
   }
 
@@ -126,11 +168,43 @@ export function createStage(root, opts = {}) {
     go(want);
   }
 
+  /* Contents: the other places to go, then every card of this story by chapter. */
+  function closeMenu(refocus = true) {
+    if (menuEl.hidden) return;
+    menuEl.hidden = true;
+    menuBtn.setAttribute('aria-expanded', 'false');
+    if (refocus) menuBtn.focus();
+  }
+  function openMenu() {
+    const places = (opts.places ? opts.places() : []).filter(Boolean);
+    const pick = (go2) => (ev) => { ev.stopPropagation(); closeMenu(false); sound.select(); go2(); };
+    const place = (p) => h('li', null, p.href
+      ? h('a', { href: p.href, text: p.text })
+      : h('button', { type: 'button', class: p.on ? 'is-on' : null, 'aria-current': p.on ? 'true' : null, text: p.text, onclick: pick(p.go) }));
+    const entry = (card, i) => h('li', { data: { sig: card.sig } }, h('button', { type: 'button', class: i === at ? 'is-on' : null,
+      'aria-current': i === at ? 'true' : null, onclick: pick(() => go(i)) },
+      h('span', { class: 'ix', text: pad(i + 1) }), h('span', { class: 'nm', text: card.name })));
+    menuEl.replaceChildren(h('div', { class: 'wr-menu-sheet' },
+      h('div', { class: 'wr-menu-head' },
+        h('p', { class: 'wr-tag' }, h('b', { text: 'Contents' }), h('span', { text: `${cards.length} cards` })),
+        h('button', { class: 'wr-menu-close', type: 'button', text: 'Close', onclick: (ev) => { ev.stopPropagation(); closeMenu(); } })),
+      places.length ? h('ul', { class: 'wr-menu-places' }, places.map(place)) : null,
+      h('div', { class: 'wr-menu-list' }, chapters.map((ch) => h('section', null,
+        h('h3', { text: ch.name }),
+        h('ol', null, cards.slice(ch.first, ch.first + ch.count).map((card, k) => entry(card, ch.first + k))))))));
+    menuEl.hidden = false;
+    menuBtn.setAttribute('aria-expanded', 'true');
+    sound.select();
+    const on = menuEl.querySelector('.wr-menu-list .is-on') || menuEl.querySelector('button');
+    if (on) { on.focus({ preventScroll: true }); on.scrollIntoView({ block: 'center' }); }
+  }
+
   const next = () => go(Math.min(at + 1, cards.length - 1));
   const prev = () => go(Math.max(at - 1, 0));
   const typing = (ev) => ev.target && ev.target.closest && ev.target.closest('input, textarea, select');
 
   window.addEventListener('keydown', (ev) => {
+    if (!menuEl.hidden) { if (ev.key === 'Escape') { ev.preventDefault(); closeMenu(); } return; }
     if (ev.metaKey || ev.ctrlKey || ev.altKey || typing(ev)) return;
     if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === 'PageDown' || ev.key === ' ') {
       if (ev.key === ' ' && ev.target.closest && ev.target.closest('button, a')) return;
@@ -183,6 +257,9 @@ export function createStage(root, opts = {}) {
 
   return {
     load, go, next, prev,
+    /* who: { name, fac? } or null. back: { text, go } or null; while set it takes the pin's place. */
+    setWho(value) { who = value || null; paintWho(); },
+    setBack(value) { back = value || null; paintWho(); },
     goId(id) { const i = cards.findIndex((c) => c.id === id); if (i >= 0) go(i); return i >= 0; },
     has: (id) => cards.some((c) => c.id === id),
     get index() { return at; },

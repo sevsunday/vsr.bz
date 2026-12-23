@@ -12,8 +12,9 @@ What it checks:
 
 1. Recount. A few numbers are counted again straight from
    data/processed, without the Wrapped modules: recorded games, sheet
-   games, and every Steam player's games commanded (the Chair board:
-   even 3v3 to 5v5, rows the pipeline marks low-activity left out).
+   games, and every Steam player's games commanded (the Most Commanded
+   board: even games of three to five a side, rows the pipeline marks
+   low-activity left out).
 2. Fresh. The committed community.json, index.json and player files are
    what scripts/build_wrapped.py writes today (skip with --no-rebuild).
 3. Whole. Every board points at a stat that exists and whose rows are in
@@ -27,6 +28,12 @@ What it checks:
    the models folder is not checked out).
 7. Link preview. The year page names its own address and its preview
    picture, and wrapped/<year>/og.png is a 1200 x 630 PNG.
+8. Loadouts. Every weapon pairing on file is one a ship can carry: two
+   weapons on different hardpoint types (cannon, gun, rocket), read from
+   data/odf.min.json.
+9. Wording. The page's copy keeps to the words the community uses:
+   players, commanding and thugging, "3v3s and up", no Preliminary stamp
+   (WORDING below; comments are not read).
 """
 from __future__ import annotations
 
@@ -34,7 +41,7 @@ import argparse
 import json
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,6 +57,18 @@ PROCESSED = ROOT / "data" / "processed"
 EVEN = (3, 4, 5)
 # The marked places of a link page, in page order (generate_wrapped_pages.stub_template).
 STUB_MARKS = ["NAME", "NAME", "PAGE", "NAME", "NAME", "PAGE", "KEY"]
+PAIR_SLOTS = {"CANN", "GUN", "ROCK"}
+# Phrases the page's copy must not use, and what to say instead.
+WORDING = [
+    (re.compile(r"\bchair\b", re.I), 'say "commanding" or "as commander", not "chair"'),
+    (re.compile(r"\bcockpit\b", re.I), 'say "thugging" or "as a thug", not "cockpit"'),
+    (re.compile(r"\b(giv|tak)(e|es|ing) orders\b", re.I), 'say "commanding" or "thugging"'),
+    (re.compile(r"3v3 to 5v5", re.I), 'say "3v3s and up"'),
+    (re.compile(r"\bpreliminary\b", re.I), "the year carries no Preliminary stamp"),
+    (re.compile(r"in the fight", re.I), 'say "hours played"'),
+    (re.compile(r"\b(this|that|every|each|no|the) pilot\b|pilots (on file|with|managed)|\} pilots\b|pilot’s file", re.I),
+     'people are "players"; "pilot" is only the unit on foot'),
+]
 VSR_T_ALLOWED = {"band", "band_index", "eligible", "games", "ladder", "low_band", "peak_band",
                  "place", "pool", "start_band", "p"}
 
@@ -91,10 +110,10 @@ def recount(year: int, community: dict, problems: list[str]) -> None:
     rows = {r["p"]: r["v"] for r in community["stats"]["commanded"]["rows"]}
     for pid, mine in sorted(commanded.items()):
         if pid in rows and rows[pid] != mine:
-            problems.append(f"recount: {pid} commanded {rows[pid]} games on the Chair board, the processed files say {mine}")
+            problems.append(f"recount: {pid} commanded {rows[pid]} games on the Most Commanded board, the processed files say {mine}")
     missing = [pid for pid in commanded if pid not in rows]
     if missing:
-        problems.append(f"recount: {len(missing)} commander(s) missing from the Chair board: {missing[:5]}")
+        problems.append(f"recount: {len(missing)} commander(s) missing from the Most Commanded board: {missing[:5]}")
 
 
 def fresh(year: int, problems: list[str]) -> None:
@@ -219,6 +238,44 @@ def preview(year: int, problems: list[str]) -> None:
         problems.append(f"preview: og.png is {size}, not a 1200 x 630 PNG")
 
 
+def loadouts(community: dict, problems: list[str]) -> None:
+    odf = ROOT / "data" / "odf.min.json"
+    pairs = community.get("weapon_pairs") or {}
+    if not pairs or not odf.is_file():
+        return
+    import odf_fit
+    fit = odf_fit.HardpointFit(load(odf))
+    slots: dict[str, set] = defaultdict(set)
+    for stem, entry in fit.buckets.get("Weapon", {}).items():
+        name = str(odf_fit.sections(entry).get("weaponclass", {}).get("wpnname") or "").strip()
+        if name and fit.weapons[stem]["cat"]:
+            slots[name].add(fit.weapons[stem]["cat"])
+    for pair in sorted(pairs):
+        a, _, b = pair.partition(" + ")
+        if not any(x != y and x in PAIR_SLOTS and y in PAIR_SLOTS for x in slots.get(a, ()) for y in slots.get(b, ())):
+            problems.append(f"loadouts: no ship can carry {pair} ({a}: {sorted(slots.get(a, ()))}, {b}: {sorted(slots.get(b, ()))})")
+
+
+def wording(year: int, community: dict, problems: list[str]) -> None:
+    texts: list[tuple[str, str]] = []
+    files = sorted((ROOT / "js" / "wrapped").glob("*.js")) + [ROOT / "wrapped" / str(year) / "index.html", ROOT / "scripts" / "wrapped_og.html"]
+    for path in files:
+        if not path.is_file():
+            continue
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            bare = line.strip()
+            # Comments explain the rule; only code and markup carry copy. A model node may be named for a cockpit.
+            if bare.startswith(("/*", "*", "//", "<!--")) or "pick([" in bare:
+                continue
+            texts.append((f"{path.relative_to(ROOT).as_posix()}:{n}", line))
+    for board in community["boards"] + community["cut_boards"] + community["pair_boards"]:
+        texts.append((f"board {board['id']}", f"{board.get('label', '')} {board.get('q', '')}"))
+    for where, text in texts:
+        for pattern, fix in WORDING:
+            if pattern.search(text):
+                problems.append(f"wording: {where}: {fix}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--year", type=int, required=True)
@@ -235,6 +292,8 @@ def main() -> int:
     bands_only(args.year, community, problems)
     publishable(args.year, problems)
     preview(args.year, problems)
+    loadouts(community, problems)
+    wording(args.year, community, problems)
     skipped = models(community, problems)
 
     if problems:

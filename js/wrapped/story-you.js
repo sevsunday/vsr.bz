@@ -6,7 +6,7 @@
  * real lows. Nothing is added up here: values, places and pools all come
  * from scripts/build_wrapped.py. */
 import { fmt, hash } from './kit.js';
-import { RANKED, SPECIAL, CHAPTERS, MID_LINES, say, statWords, factionName } from './copy.js';
+import { RANKED, SPECIAL, CHAPTERS, MID_LINES, say, fill, statWords, factionName } from './copy.js';
 import { statCard, duoCard, tugCard, barsCard, calendarCard, turfCard, scopeCard, ratingCard, listCard, gridCard, coverCard, verdictCard } from './cards-you.js';
 import { rideCard } from './card-ride.js';
 import { axisName } from './instruments.js';
@@ -14,16 +14,19 @@ import { propStem } from './prop.js';
 import { posterCard } from './card-poster.js';
 import { scopeOf, noteOf } from './boards.js';
 import { factionMark } from './marks.js';
+import { toneSig, decorRota } from './signal.js';
 
 const TARGET = 24;
-const SPINE = ['cover', 'clocked', 'calendar', 'turf', 'chair', 'record', 'ride', 'weapon', 'nemesis', 'climb', 'shape', 'verdict', 'poster'];
-const CH_ORDER = ['up', 'role', 'fight', 'rides', 'people', 'chair', 'verdict'];
-const CH_CAP = { up: 2, role: 2, fight: 6, rides: 6, people: 3, chair: 4, verdict: 2 };
+const SPINE = ['cover', 'clocked', 'calendar', 'turf', 'role', 'record', 'ride', 'weapon', 'nemesis', 'climb', 'shape', 'verdict', 'poster'];
+const CH_ORDER = ['up', 'role', 'fight', 'rides', 'people', 'cmd', 'verdict'];
+const CH_CAP = { up: 2, role: 2, fight: 6, rides: 6, people: 3, cmd: 4, verdict: 2 };
 const SIG = { i: 'isdf', f: 'scion', e: 'hadean' };
 
-/* The faction that skins a player's story. The builder picks it: the one
- * they command most when they mostly command, else the one they thug most
- * as, else the faction of the ship they flew most. */
+/* A player's faction, for the logo beside their name and the models that
+ * dress their cards. The builder picks it: the one they command most when
+ * they mostly command, else the one they thug most as, else the faction of
+ * the ship they drove most. A card's colour does not come from it: that
+ * follows what the card says (signal.js). */
 export function mainFaction(player) {
   return player.fac || 'i';
 }
@@ -54,34 +57,35 @@ export function buildStory(ctx) {
   const shown = (id) => (cards[id] && D.stats[id] ? fmt.by(D.stats[id].fmt, cards[id].v) : null);
   const row = (label, id, sub) => (cards[id] && D.stats[id] ? [label, shown(id), sub == null ? place(cards[id]) : sub] : null);
   const first = (list) => (list && list.length ? list[0] : null);
+  const ships0 = P.ships || {};
 
   const EXTRAS = {
     clocked: () => [row('Games played', 'games_all'), ['Game nights', fmt.int(A.nights), ''], ['Recorded', `${A.recorded_games} of ${A.games}`, 'games with a recording']],
     bully: () => [row('All damage, per match', `dmg_pg:${seat}`), row('Kills per match', `kills_pg:${seat}`)],
     networth: () => [row('Dealt per match', `dmg_pg:${seat}`), row('Taken per match', `taken_pg:${seat}`)],
-    reaper: () => [row('Kills per match', `kills_pg:${seat}`), R && R.most_kills_game ? ['Most in one game', fmt.int(R.most_kills_game.v), `${mapTitle(R.most_kills_game.map)}, ${fmt.day(R.most_kills_game.night)}`, matchHref(R.most_kills_game.game)] : null, row('Player kills', 'pvp_kills_total')],
+    reaper: () => [row('Kills, all year', 'kills_total'), R && R.most_kills_game ? ['Most in one game', fmt.int(R.most_kills_game.v), `${mapTitle(R.most_kills_game.map)}, ${fmt.day(R.most_kills_game.night)}`, matchHref(R.most_kills_game.game)] : null, row('Player kills', 'pvp_kills_total')],
     hustler: () => [row('Player kills', 'pvp_kills_total'), row('Deaths', 'deaths_total', '')],
     aim: () => [row('Shots fired', 'shots_total'), P.weapons && P.weapons.best ? ['Sharpest with', P.weapons.best.name, `${fmt.pct(P.weapons.best.acc)} · ${ord(P.weapons.best.acc_place)} of ${P.weapons.best.acc_pool}`] : null],
-    gunner: () => [row('Shots per minute', `shots_pm:${seat}`)],
+    gunner: () => [row('Shots per match', `shots_pg:${seat}`), row('Shots, all year', 'shots_total')],
     sponge: () => [P.people && P.people.tormentor ? ['Most of it from', name(P.people.tormentor.p), `${fmt.short(P.people.tormentor.taken)} damage`] : null, row('Deaths per match', `deaths_pg:${seat}`)],
     scrapmetal: () => [row('Minutes per death', `min_per_death:${seat}`), row('Deaths', 'deaths_total', 'in recorded games')],
     fumes: () => [row('Out of ammo, per match', `ammo_out_pg:${seat}`)],
     ff: () => { const v = R && first(R.ff_victim); return [v ? ['Took the most of it', name(v.p), `${fmt.int(v.v)} damage`] : null]; },
     owngoal: () => [row('Self kills', 'self_kills_total', 'all year')],
     demolition: () => [row('Extractors killed', 'extractors_total'), row('Extractors per match', `extractors_pg:${seat}`)],
-    closer: () => [row('First bloods', 'first_bloods_total')],
-    polymath: () => [P.ships && P.ships.flown ? ['Ships with real seat time', String(P.ships.flown.length), 'of the most flown'] : null],
+    closer: () => [row('Games ended, all year', 'closer_total'), row('First bloods', 'first_bloods_total')],
+    polymath: () => [P.ships && P.ships.flown ? ['Ships driven for a minute or more', String(P.ships.count || P.ships.flown.length), 'all year'] : null],
     reach: () => [row('From close range', `brawl:${seat}`)],
-    roadrunner: () => [row('Activity score', `activity:${seat}`), row('Metres a minute', `path_pm:${seat}`)],
+    roadrunner: () => [row('Kilometres, all year', 'km_total'), row('Activity score', `activity:${seat}`)],
     homebody: () => [row('In the enemy base', 'ebase_share')],
     tourist: () => [row('Time in their base', 'ebase_sec_total'), row('On foot in there', 'ebase_foot_sec_total')],
     boots: () => [row('Time on foot', 'foot_sec_total'), row('Pilots killed on foot', 'pilot_kills_total')],
-    gth: () => [row('Per hour on foot in their base', 'steals_ph')],
-    kyle: () => { const v = R && first(R.snipe_victim); return [v ? ['Favourite victim', name(v.p), `${fmt.int(v.v)} times`] : null, row('Per hour', 'snipes_ph')]; },
-    duck: () => { const v = R && first(R.sniped_by); return [v ? ['Mostly by', name(v.p), `${fmt.int(v.v)} times`] : null]; },
+    gth: () => [row('Ships stolen, all year', 'steals_total'), row('Per hour on foot in their base', 'steals_ph')],
+    kyle: () => { const v = R && first(R.snipe_victim); return [row('Snipes, all year', 'snipes_total'), v ? ['Favourite victim', name(v.p), `${fmt.int(v.v)} times`] : null, row('Per hour', 'snipes_ph')]; },
+    duck: () => { const v = R && first(R.sniped_by); return [row('Times sniped, all year', 'sniped_total'), v ? ['Mostly by', name(v.p), `${fmt.int(v.v)} times`] : null, row('Per hour', 'sniped_ph')]; },
     goblin: () => {
       const pods = R && R.pods ? Object.entries(R.pods).sort((a, b) => b[1] - a[1]) : [];
-      return [pods.length ? ['Favourite pod', pods[0][0], `${fmt.int(pods[0][1])} picked up`] : null, row('Pods destroyed', 'pods_denied_total')];
+      return [row('Pods, all year', 'pickups_total'), pods.length ? ['Favourite pod', pods[0][0], `${fmt.int(pods[0][1])} picked up`] : null, row('Pods destroyed', 'pods_denied_total')];
     },
     musk: () => [row('Loose in the opening', 'open_loose:c')],
     conveyor: () => [row('Scrap value, per match', 'ship_value_pg:c')],
@@ -93,8 +97,12 @@ export function buildStory(ctx) {
     second: () => [row('Scrap sunk, per match', 'sunk_pg:c')],
   };
 
-  const out = [];   // { id, ch, order, score, mood, spine, make(number) }
-  const add = (id, ch, score, mood, label, make, serial) => out.push({ id, ch, score, mood, label, make, serial, order: out.length });
+  const out = [];   // { id, ch, order, score, mood, sig, make(number) }
+  const add = (id, ch, score, mood, label, make, serial, decor) => out.push({ id, ch, score, mood, label, make, serial, decor: !!decor,
+    sig: toneSig(mood, id), order: out.length });
+  // Models that only dress a card are handed out once the story is picked, so no two cards in it share one.
+  const dressed = new Map();
+  const dress = (id) => (dressed.has(id) ? { prop: dressed.get(id).stem, propName: dressed.get(id).name } : {});
 
   /* ---------- Ranked cards ---------- */
   for (const spec of RANKED) {
@@ -105,7 +113,7 @@ export function buildStory(ctx) {
     const stat = D.stats[statId];
     if (!rec || !stat) continue;
     const m = moodOf(rec);
-    if (spec.only === 'hi' && (m.mood !== 'hi' || !(rec.v > 0))) continue;
+    if (spec.only && (m.mood !== spec.only || !(rec.v > 0))) continue;
     // A commander ranked against a pool of mostly thugs looks extreme for
     // the wrong reason, so those boards only count when they are a high.
     if (seat === 'c' && !spec.seat && !spec.cmd && spec.ch !== 'up' && m.mood !== 'hi') continue;
@@ -114,22 +122,25 @@ export function buildStory(ctx) {
     const label = (m.mood === 'lo' && spec.label[1]) || spec.label[0];
     let text = fmt.by(stat.fmt, rec.v);
     if (spec.signed && rec.v > 0) text = '+' + text;
-    const tokens = { v: text, place: ord(rec.place), pool: rec.pool,
-      days: (rec.v / 24).toFixed(1), marathons: fmt.int(rec.v / 42.195) };
+    const sum = spec.total && cards[spec.total] && D.stats[spec.total] ? cards[spec.total].v : null;
+    const tokens = { v: text, place: ord(rec.place), pool: rec.pool, days: (rec.v / 24).toFixed(1),
+      total: sum == null ? text : fmt.by(D.stats[spec.total].fmt, sum), marathons: sum == null ? '' : fmt.int(sum / 42.195) };
     const lines = spec[m.mood] || (m.mood === 'mid' ? MID_LINES : spec.hi);
     const o = {
       layout: 'stat', tone, label, q: ask(spec.q), quip: pickLine(lines, spec.id, tokens),
-      scope: scopeOf(stat), note: noteOf(stat), stat, rec, valueText: text, suffix: spec.suffix, unit: spec.unit,
-      show: (v) => fmt.by(stat.fmt, v), viz: spec.viz, seed: hash(ctx.subject.id + spec.id),
-      prop: spec.prop ? propStem(spec.prop, ctx.fac) : null,
+      scope: scopeOf(stat), note: noteOf(stat), stat, rec, valueText: text, suffix: spec.suffix, unit: fill(spec.unit, tok()),
+      show: (v) => fmt.by(stat.fmt, v), viz: spec.viz, seed: hash(ctx.subject.id + spec.id), tallyN: sum,
+      prop: spec.prop && spec.prop !== 'decor' ? propStem(spec.prop, ctx.fac) : null,
       extras: (EXTRAS[spec.id] ? EXTRAS[spec.id]() : []).filter(Boolean).slice(0, 3),
     };
-    add(spec.id, spec.ch, m.score, judged ? m.mood : (spec.sour ? 'lo' : 'mid'), label, (n) => statCard(ctx, { ...o, number: n }), o.scope);
+    // A card with nothing beside its number gets a model from the game to keep it company.
+    const bare = !o.prop && !spec.viz;
+    add(spec.id, spec.ch, m.score, judged ? m.mood : 'mid', label, (n) => statCard(ctx, { ...o, ...(bare ? dress(spec.id) : {}), number: n }), o.scope, bare);
   }
 
   /* ---------- Special cards ---------- */
   const S = SPECIAL;
-  const special = (id, score, mood, label, make, serial) => add(id, S[id].ch, score, mood, label, make, serial || 'service file');
+  const special = (id, score, mood, label, make, serial, decor) => add(id, S[id].ch, score, mood, label, make, serial || 'service file', decor);
   const base = (id, tone, tokens, lines, extra) => ({
     tone, label: say(S[id].label, tok(tokens)), q: ask(S[id].q, tokens),
     quip: lines ? pickLine(lines, id, tokens) : null, ...extra,
@@ -137,22 +148,20 @@ export function buildStory(ctx) {
 
   // Cover
   {
-    const ride = P.ships && P.ships.ride;
     const cmdMore = P.roles.commanded > P.roles.thugged;
     const o = {
       name: ctx.subject.name, eyebrow: `vsr.bz · ${year} debrief · service file`,
       role: `${cmdMore ? 'Commander' : 'Thug'} · ${factionName(ctx.fac)}`, mark: factionMark(ctx.fac),
-      quip: say('{games} games. Here is what {you} did with them.', tok({ games: fmt.int(A.games) })),
+      quip: say('{games} games. Here’s how they went.', tok({ games: fmt.int(A.games) })),
       counts: [['Games', fmt.int(A.games)], ['Hours', fmt.int(A.hours)], ['Nights', fmt.int(A.nights)]],
       stamp: 'File open', stampSub: `${fmt.day(A.first)} to ${fmt.day(A.last)}`,
-      prop: ride ? (D.ship_models || {})[ride.key] : propStem('pilot', ctx.fac), propName: ride ? ride.label : 'Pilot',
       buttons: [
         { text: 'Open the file', go: () => ctx.next() },
         !ctx.mine ? (ctx.onYearPage ? { text: 'Find yours', line: true, go: () => ctx.openPicker() } : { text: 'See yours', line: true, href: ctx.href.year('cover') }) : null,
         ctx.mine && ctx.onYearPage ? { text: `Not ${ctx.subject.name}?`, line: true, go: () => ctx.openPicker() } : null,
       ].filter(Boolean),
     };
-    special('cover', 1, 'mid', ctx.subject.name, () => coverCard(ctx, o));
+    special('cover', 1, 'mid', 'The Cover', () => coverCard(ctx, { ...o, ...dress('cover') }), null, true);
   }
 
   // Calendar
@@ -169,7 +178,7 @@ export function buildStory(ctx) {
     special('streak', 0.45, 'mid', 'The Streak', (n) => duoCard(ctx, {
       layout: 'duo', ...base('streak', 'file', { run: run.n, gap: gap.days }, S.streak.lines), scope: 'Every game of the year', number: n,
       panes: [
-        { tag: 'Longest run', value: String(run.n), title: 'days in a row', lines: [`${fmt.day(run.from)} to ${fmt.day(run.to)}`, cards.night_streak ? `${place(cards.night_streak)} pilots` : ''] },
+        { tag: 'Longest run', value: String(run.n), title: 'days in a row', lines: [`${fmt.day(run.from)} to ${fmt.day(run.to)}`, cards.night_streak ? `${place(cards.night_streak)} players` : ''] },
         { tag: 'Gone fishing', value: String(gap.days), title: 'days away', lines: [`${fmt.day(gap.from)} to ${fmt.day(gap.to)}`], sour: true },
       ],
     }));
@@ -181,7 +190,7 @@ export function buildStory(ctx) {
       lines: [`${g.size ? `${g.size}v${g.size} · ` : ''}${fmt.day(g.night)} · ${g.won ? 'won' : 'lost'}`], href: matchHref(g.game) });
     special('marathon', 0.4, 'mid', 'Marathon and Blink', (n) => duoCard(ctx, {
       layout: 'duo', ...base('marathon', 'file', { long: fmt.hms(P.record.longest.dur), short: fmt.hms(P.record.shortest.dur) }, S.marathon.lines),
-      scope: 'Even 3v3 to 5v5', number: n, panes: [pane(P.record.longest, 'Longest game'), pane(P.record.shortest, 'Shortest game')],
+      scope: '3v3s and up', number: n, panes: [pane(P.record.longest, 'Longest game'), pane(P.record.shortest, 'Shortest game')],
     }));
   }
 
@@ -191,24 +200,27 @@ export function buildStory(ctx) {
     const best = P.maps.best;
     const worst = P.maps.worst;
     special('turf', 1, 'mid', 'Home Turf', (n) => turfCard(ctx, {
-      layout: 'turf', ...base('turf', 'file', { map: maps[0].title, games: maps[0].g }, S.turf.lines), scope: 'Even 3v3 to 5v5', number: n, maps,
-      extras: [best ? ['Best map', best.title, `${best.w}–${best.l}`] : null, worst && (!best || worst.key !== best.key) ? ['Worst map', worst.title, `${worst.w}–${worst.l}`] : null,
+      layout: 'turf', ...base('turf', 'file', { map: maps[0].title, games: maps[0].g }, S.turf.lines), scope: '3v3s and up', number: n, maps,
+      extras: [best ? ['Best map', best.title, `${best.w}W–${best.l}L`] : null, worst && (!best || worst.key !== best.key) ? ['Worst map', worst.title, `${worst.w}W–${worst.l}L`] : null,
         ['Different maps', String(P.maps.distinct), 'this year']].filter(Boolean),
-      note: best ? 'Best and worst need five or more games on the map.' : null,
+      note: `W/L is wins and losses in decided games.${best ? ' Best and worst need five or more of them on the map.' : ''}`,
     }));
   }
 
-  // Chair or cockpit
+  // Command or thug
+  const wl = (r) => `${r.w}W–${r.l}L`;
+  const won = (r) => (r.w + r.l ? `won ${pct(r.w / (r.w + r.l))}` : 'no decided games');
   {
     const c = P.roles.commanded;
     const t = P.roles.thugged;
     const share = c + t ? c / (c + t) : 0;
-    const lines = share >= 0.6 ? S.chair.cmd : share <= 0.4 ? S.chair.thug : S.chair.even;
+    const lines = share >= 0.6 ? S.role.cmd : share <= 0.4 ? S.role.thug : S.role.even;
     if (c + t > 0) {
-      special('chair', 1, 'mid', 'Chair or Cockpit', (n) => tugCard(ctx, {
-        layout: 'tug', ...base('chair', 'file', { cmd: c, thug: t, share: pct(Math.max(share, 1 - share)) }, lines), scope: 'Even 3v3 to 5v5', number: n,
+      special('role', 1, 'mid', S.role.label, (n) => tugCard(ctx, {
+        layout: 'tug', ...base('role', 'file', { cmd: c, thug: t, share: pct(Math.max(share, 1 - share)) }, lines), scope: '3v3s and up', number: n,
         main: { a: { label: 'Commanded', v: c, sub: cards.commanded ? place(cards.commanded) : '' }, b: { label: 'Thugged', v: t, sub: cards.thugged ? place(cards.thugged) : '' } },
-        extras: [P.record ? ['Record in the chair', `${P.record.cmd.w}–${P.record.cmd.l}`, ''] : null, P.record ? ['Record as a thug', `${P.record.thug.w}–${P.record.thug.l}`, ''] : null].filter(Boolean),
+        extras: P.record ? [['Record as commander', wl(P.record.cmd), won(P.record.cmd)], ['Record as a thug', wl(P.record.thug), won(P.record.thug)],
+          ['Record, both roles', wl(P.record), won(P.record)]] : [],
       }));
     }
   }
@@ -219,11 +231,11 @@ export function buildStory(ctx) {
     const rate = r.w / (r.w + r.l);
     const mood = rate >= 0.55 ? 'hi' : rate <= 0.45 ? 'lo' : 'mid';
     const subs = [];
-    if (r.cmd.w + r.cmd.l > 0) subs.push({ title: 'In the chair', a: { label: 'Won', v: r.cmd.w }, b: { label: 'Lost', v: r.cmd.l } });
-    if (r.thug.w + r.thug.l > 0) subs.push({ title: 'As a thug', a: { label: 'Won', v: r.thug.w }, b: { label: 'Lost', v: r.thug.l } });
+    if (r.cmd.w + r.cmd.l > 0) subs.push({ title: `As commander · ${won(r.cmd)}`, a: { label: 'Won', v: r.cmd.w }, b: { label: 'Lost', v: r.cmd.l } });
+    if (r.thug.w + r.thug.l > 0) subs.push({ title: `As a thug · ${won(r.thug)}`, a: { label: 'Won', v: r.thug.w }, b: { label: 'Lost', v: r.thug.l } });
     special('record', 1, mood, 'The Record', (n) => tugCard(ctx, {
-      layout: 'tug', ...base('record', mood, { w: r.w, l: r.l, pct: pct(rate) }, S.record[mood]), scope: 'Even 3v3 to 5v5 · decided games', number: n,
-      main: { a: { label: 'Wins', v: r.w }, b: { label: 'Losses', v: r.l } }, subs,
+      layout: 'tug', ...base('record', mood, { w: r.w, l: r.l, pct: pct(rate) }, S.record[mood]), scope: '3v3s and up · decided games', number: n,
+      main: { a: { label: 'Wins', v: r.w }, b: { label: 'Losses', v: r.l }, caption: `Commanding and thugging together · ${won(r)}` }, subs,
       extras: [cards.win_pct ? ['Win rate', pct(rate), place(cards.win_pct)] : ['Win rate', pct(rate), ''], cards.wins ? ['Wins', fmt.int(r.w), place(cards.wins)] : null].filter(Boolean),
     }));
   }
@@ -234,7 +246,7 @@ export function buildStory(ctx) {
     const ls = P.record.loss_streak;
     const span = (x) => (x.from === x.to ? fmt.day(x.from) : `${fmt.day(x.from)} to ${fmt.day(x.to)}`);
     special('streaks', 0.5, 'mid', 'Hot and Cold', (n) => duoCard(ctx, {
-      layout: 'duo', ...base('streaks', 'file', { win: ws.n, loss: ls.n }, S.streaks.lines), scope: 'Even 3v3 to 5v5 · decided games', number: n,
+      layout: 'duo', ...base('streaks', 'file', { win: ws.n, loss: ls.n }, S.streaks.lines), scope: '3v3s and up · decided games', number: n,
       panes: [{ tag: 'Streak King', value: String(ws.n), title: 'wins in a row', lines: [span(ws), cards.win_streak ? place(cards.win_streak) : ''] },
         { tag: 'Cold Spell', value: String(ls.n), title: 'losses in a row', lines: [span(ls), cards.loss_streak ? place(cards.loss_streak) : ''], sour: true }],
     }));
@@ -247,7 +259,7 @@ export function buildStory(ctx) {
     if (total >= 5) {
       special('colours', 0.5, 'mid', 'Colours', (n) => barsCard(ctx, {
         layout: 'bars', ...base('colours', 'file', { top: factionName(fs[0][0]), share: pct(fs[0][1].g / total), games: fs[0][1].g }, S.colours.lines),
-        scope: 'Even 3v3 to 5v5 · in the chair', number: n,
+        scope: '3v3s and up · as commander', number: n,
         rows: fs.map(([f, v], i) => ({ label: factionName(f), v: v.g, show: String(v.g), sig: SIG[f], hot: i === 0,
           note: v.w + v.l ? `${v.w}–${v.l} · won ${pct(v.w / (v.w + v.l))}` : 'no decided games', pips: [v.w, v.l] })),
       }));
@@ -273,7 +285,7 @@ export function buildStory(ctx) {
       const pane = (g, tag, sour) => ({ tag, value: fmt.int(g.dealt), title: mapTitle(g.map), sour,
         lines: ['damage dealt', `${g.kills} kills, ${g.deaths} deaths`, `${g.z > 0 ? '+' : '−'}${Math.abs(g.z).toFixed(1)} against the lobby · ${fmt.day(g.night)}`], href: matchHref(g.game) });
       special('nights', 0.6, 'mid', 'Best Night, Worst Night', (n) => duoCard(ctx, {
-        layout: 'duo', ...base('nights', 'file', {}, S.nights.lines), scope: 'Recorded 3v3 to 5v5', number: n,
+        layout: 'duo', ...base('nights', 'file', {}, S.nights.lines), scope: '3v3s and up', number: n,
         panes: [pane(R.best_game, 'Best game'), pane(R.worst_game, 'Worst game', true)],
         note: 'Judged against the average of each game’s own lobby.',
       }));
@@ -286,7 +298,7 @@ export function buildStory(ctx) {
       const total = won.reduce((n, [, v]) => n + v, 0);
       if (won.length >= 3) {
         special('trophies', 0.55, 'hi', 'Trophy Shelf', (n) => barsCard(ctx, {
-          layout: 'bars', ...base('trophies', 'hi', { total, top: D.awards.labels[won[0][0]], n: won[0][1] }, S.trophies.lines), scope: 'Recorded 3v3 to 5v5', number: n,
+          layout: 'bars', ...base('trophies', 'hi', { total, top: D.awards.labels[won[0][0]], n: won[0][1] }, S.trophies.lines), scope: '3v3s and up', number: n,
           rows: won.slice(0, 8).map(([k, v], i) => ({ label: D.awards.labels[k] || k, v, show: String(v), hot: i === 0, note: cards[`award:${k}`] ? place(cards[`award:${k}`]) : '' })),
           extras: [cards.awards_total ? ['All awards', fmt.int(total), place(cards.awards_total)] : null, never.length ? ['Never won', never.slice(0, 2).join(', '), never.length > 2 ? `and ${never.length - 2} more` : ''] : null].filter(Boolean),
         }));
@@ -300,27 +312,30 @@ export function buildStory(ctx) {
       const rk = (x) => (x ? `${ord(x.place)} of ${x.pool}` : '');
       const t = { ship: ship.label, hours, kills: fmt.int(ship.kills), place: ship.kd ? ord(ship.kd.place) : '', pool: ship.kd ? ship.kd.pool : '', ...tokens };
       return {
-        sig: ctx.sig, tone, model: (D.ship_models || {})[ship.key], ship: ship.label,
+        tone, model: (D.ship_models || {})[ship.key], ship: ship.label,
         label: id === 'ride' ? ship.label : say(S[id].label, tok(t)), kind: tone === 'lo' ? 'Lowlight' : tone === 'hi' ? 'Highlight' : say('{Your} ride', tok()),
-        scope: id === 'ride' ? 'Recorded 3v3 to 5v5' : `${ship.label} · recorded 3v3 to 5v5`, q: ask(S[id].q, t), quip: pickLine(S[id].lines, id, t),
-        calls: [['seat', 'Seat time', fmt.hms(ship.sec)], ['gun', 'Kills in it', fmt.int(ship.kills)], ['hull', 'Deaths in it', fmt.int(ship.deaths)]],
+        scope: id === 'ride' ? '3v3s and up' : `${ship.label} · 3v3s and up`, q: ask(S[id].q, t), quip: pickLine(S[id].lines, id, t),
+        calls: [['seat', 'Time in it', fmt.hms(ship.sec)], ['gun', 'Kills in it', fmt.int(ship.kills)], ['hull', 'Deaths in it', fmt.int(ship.deaths)]],
         specs: [ship.kd ? ['Kills per death', fmt.dec(ship.kd.v, 2), rk(ship.kd)] : null, ship.dpm ? ['Damage a minute', fmt.int(ship.dpm.v), rk(ship.dpm)] : null,
           ship.dph ? ['Deaths an hour', fmt.dec(ship.dph.v, 1), rk(ship.dph)] : null].filter(Boolean),
-        note: ship.kd ? `Ranked against the ${ship.kd.pool} pilots with an hour or more in this ship.${extra || ''}` : null,
+        note: ship.kd ? `Ranked against the ${ship.kd.pool} players with an hour or more in this ship.${extra || ''}` : null,
       };
     };
     if (ships.ride) {
       const same = ships.ace && ships.ace.key === ships.ride.key;
-      const o = rideSpec(ships.ride, 'ride', 'file', {}, same ? ' It is also the ship this pilot ranks best in.' : '');
-      special('ride', 1, 'mid', ships.ride.label, () => rideCard(ctx, o), 'recorded matches');
+      const o = rideSpec(ships.ride, 'ride', 'file', {}, same ? say(' This is also the ship {you} rank{s} best in.', tok()).replace(/^ t/, ' T') : '');
+      // The two ships driven next most. Time on foot is not a ship and never appears here.
+      o.others = (ships.flown || []).filter((x) => x.key !== ships.ride.key).slice(0, 2)
+        .map((x, i) => [i ? 'Third most driven' : 'Second most driven', x.label, fmt.hms(x.sec)]);
+      special('ride', 1, 'mid', ships.ride.label, () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }
     if (ships.ace && ships.ride && ships.ace.key !== ships.ride.key && ships.ace.kd) {
       const o = rideSpec(ships.ace, 'ace', 'hi', {});
-      special('ace', 0.3 + 0.6 * (ships.ace.standing || 0), 'hi', 'Ace of the Hangar', () => rideCard(ctx, o), 'recorded matches');
+      special('ace', 0.3 + 0.6 * (ships.ace.standing || 0), 'hi', 'Ace of the Hangar', () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }
     if (ships.avoid && ships.ride && ships.avoid.key !== ships.ride.key && (!ships.ace || ships.avoid.key !== ships.ace.key) && ships.avoid.kd && ships.avoid.standing < 0.4) {
       const o = rideSpec(ships.avoid, 'avoid', 'lo', {});
-      special('avoid', 0.3 + 0.6 * (1 - ships.avoid.standing), 'lo', 'Stay Out of That One', () => rideCard(ctx, o), 'recorded matches');
+      special('avoid', 0.3 + 0.6 * (1 - ships.avoid.standing), 'lo', 'Stay Out of That One', () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }
 
     // Weapons
@@ -329,12 +344,12 @@ export function buildStory(ctx) {
       const used = W.used.filter((x) => x.dealt > 0).slice(0, 6);
       if (used.length) {
         special('weapon', 1, 'mid', 'Weapon of Choice', (n) => barsCard(ctx, {
-          layout: 'bars', ...base('weapon', 'file', { top: used[0].name, dmg: fmt.short(used[0].dealt) }, S.weapon.lines), scope: 'Recorded 3v3 to 5v5 · damage dealt', number: n,
+          layout: 'bars', ...base('weapon', 'file', { top: used[0].name, dmg: fmt.short(used[0].dealt) }, S.weapon.lines), scope: '3v3s and up · damage dealt', number: n,
           rows: used.map((x, i) => ({ label: x.name, v: x.dealt, show: fmt.short(x.dealt), hot: i === 0,
             note: `${fmt.pct(x.acc, 0)} hit${x.acc_place ? ` · ${ord(x.acc_place)} of ${x.acc_pool}` : ''}` })),
           extras: [W.best ? ['Sharpest with', W.best.name, `${fmt.pct(W.best.acc)} · ${ord(W.best.acc_place)} of ${W.best.acc_pool}`] : null,
             W.signature ? ['Usual pairing', W.signature.pair, `${W.signature.games} games`] : null].filter(Boolean),
-          note: 'Hit rate counts shots that hit anything. Places are among pilots who fire the same weapon.',
+          note: 'Hit rate counts shots that hit anything. Places are among players who fire the same weapon.',
         }));
       }
     }
@@ -346,7 +361,7 @@ export function buildStory(ctx) {
       if (m.mood === 'lo') {
         const text = fmt.pct(b.acc);
         const o = { layout: 'stat', ...base('barndoor', 'lo', { wpn: b.name, v: text, place: ord(b.acc_place), pool: b.acc_pool }, S.barndoor.lines),
-          scope: `${b.name} · recorded 3v3 to 5v5`, note: noteOf(stat), stat, rec, valueText: text, unit: `hit rate with the ${b.name}`, show: (v) => fmt.pct(v),
+          scope: `${b.name} · 3v3s and up`, note: noteOf(stat), stat, rec, valueText: text, unit: `hit rate with the ${b.name}`, show: (v) => fmt.pct(v),
           extras: [['Shots with it', fmt.int(b.shots), ''], ['Damage with it', fmt.short(b.dealt), '']] };
         special('barndoor', m.score * 0.9, 'lo', 'Barn Door', (n) => statCard(ctx, { ...o, number: n }));
       }
@@ -355,10 +370,10 @@ export function buildStory(ctx) {
       const sg = W.signature;
       const cut = (k) => (P.cuts || {})[`pair:${sg.pair}:${k}`];
       special('loadout', 0.45, 'mid', 'Signature Loadout', (n) => gridCard(ctx, {
-        layout: 'grid', ...base('loadout', 'file', { pair: sg.pair, games: sg.games }, S.loadout.lines), scope: 'Recorded 3v3 to 5v5', number: n,
-        heroTag: 'Fired together most', hero: sg.pair,
+        layout: 'grid', ...base('loadout', 'file', { pair: sg.pair, games: sg.games }, S.loadout.lines), scope: '3v3s and up', number: n,
+        heroTag: 'Most used pairing', hero: sg.pair,
         cells: [['Games together', String(sg.games), place(cut('games'))], ['Damage per match', fmt.int(sg.dmg_pg), place(cut('dmg_pg'))], ['Kills per death', fmt.dec(sg.kd, 2), place(cut('kd'))]],
-        note: 'A pairing is two weapons that each did 5,000 damage or more in the same game.',
+        note: 'A pairing is two weapons on different hardpoints of one ship, each doing 5,000 damage or more in the same game.',
       }));
     }
 
@@ -377,7 +392,7 @@ export function buildStory(ctx) {
           if (c('win')) cells.push([`${factionName(f)} · win rate`, pct(c('win').v), place(c('win'))]);
         }
         special('truecolours', 0.4, 'mid', 'True Colours', (n) => gridCard(ctx, {
-          layout: 'grid', ...base('truecolours', 'file', { top: factionName(top) }, S.truecolours.lines), scope: 'Recorded 3v3 to 5v5 · as a thug', number: n,
+          layout: 'grid', ...base('truecolours', 'file', { top: factionName(top) }, S.truecolours.lines), scope: '3v3s and up · as a thug', number: n,
           heroTag: 'Fights best as', hero: factionName(top), cells, note: 'Each faction needs ten or more thug games.',
         }));
       }
@@ -388,7 +403,7 @@ export function buildStory(ctx) {
     const versus = (them) => [ctx.subject.name, name(them)];
     const rival = (id, x, tone, score, mood) => special(id, score, mood, S[id].label, (n) => tugCard(ctx, {
       layout: 'tug', ...base(id, tone, { them: name(x.p), taken: fmt.short(x.taken), dealt: fmt.short(x.dealt), deaths: x.deaths, kills: x.kills, total: fmt.short(x.dealt + x.taken) }, S[id].lines),
-      scope: 'Recorded 3v3 to 5v5 · on opposite sides', number: n, versus: versus(x.p),
+      scope: '3v3s and up · on opposite sides', number: n, versus: versus(x.p),
       main: { a: { label: 'Damage dealt', v: x.dealt, show: fmt.short(x.dealt) }, b: { label: 'Damage taken', v: x.taken, show: fmt.short(x.taken) } },
       subs: [{ title: 'Kills on each other', a: { label: 'Kills', v: x.kills }, b: { label: 'Deaths', v: x.deaths } }],
       extras: [['Games against', String(x.g), ''], x.w + x.l ? ['Record against', `${x.w}–${x.l}`, ''] : null].filter(Boolean),
@@ -398,7 +413,7 @@ export function buildStory(ctx) {
     if (Q.favourite_target && !seen.has(Q.favourite_target.p)) { rival('target', Q.favourite_target, 'hi', 0.62, 'hi'); seen.add(Q.favourite_target.p); }
     if (Q.frenemy && !seen.has(Q.frenemy.p)) rival('frenemy', Q.frenemy, 'file', 0.4, 'mid');
     const mate = (id, x, tone, score) => special(id, score, tone, S[id].label, (n) => tugCard(ctx, {
-      layout: 'tug', ...base(id, tone, { them: name(x.p), w: x.w, l: x.l, g: x.g }, S[id].lines), scope: 'Even 3v3 to 5v5 · on the same side', number: n,
+      layout: 'tug', ...base(id, tone, { them: name(x.p), w: x.w, l: x.l, g: x.g }, S[id].lines), scope: '3v3s and up · on the same side', number: n,
       versus: [ctx.subject.name, name(x.p)], main: { a: { label: 'Won together', v: x.w }, b: { label: 'Lost together', v: x.l } },
       extras: [['Games together', String(x.g), ''], ['Win rate together', pct(x.w / Math.max(1, x.w + x.l)), '']],
     }));
@@ -409,7 +424,7 @@ export function buildStory(ctx) {
       const b = Q.bad_boss;
       special('bosses', 0.6, 'mid', 'Good Boss, Bad Boss', (n) => duoCard(ctx, {
         layout: 'duo', ...base('bosses', 'file', { good: name(g.p), bad: name(b.p), gw: g.w, gg: g.w + g.l, bw: b.w, bg: b.w + b.l }, S.bosses.lines),
-        scope: 'Even 3v3 to 5v5 · as a thug', number: n,
+        scope: '3v3s and up · as a thug', number: n,
         panes: [{ tag: 'Good boss', value: `${g.w}–${g.l}`, title: name(g.p), lines: [`${g.g} games under them`], pips: [g.w, g.l] },
           { tag: 'Bad boss', value: `${b.w}–${b.l}`, title: name(b.p), lines: [`${b.g} games under them`], pips: [b.w, b.l], sour: true }],
       }));
@@ -430,7 +445,7 @@ export function buildStory(ctx) {
     }
   }
 
-  // The chair
+  // Commanding
   const RT = P.ratings || {};
   if (P.roles.commanded >= 5) {
     const c = RT.vsr_c;
@@ -441,7 +456,7 @@ export function buildStory(ctx) {
       special('duelsheet', 0.8, up ? 'hi' : 'lo', 'The Duel Sheet', (n) => ratingCard(ctx, {
         layout: 'rating', mode: 'c', r: c, delta, number: n, unit: `VSR-C at the end of ${year}`,
         ...base('duelsheet', up ? 'hi' : 'lo', { delta: Math.abs(Math.round(delta)), w: c.w, l: c.l, place: ord(c.place), ladder: c.ladder, start: fmt.int(c.start), end: fmt.int(c.end) }, up ? S.duelsheet.up : S.duelsheet.down),
-        scope: 'Commander duels · even 3v3 to 5v5',
+        scope: 'Commander duels · 3v3s and up',
         extras: [c.eligible ? ['Ladder place', ord(c.place), `of ${c.ladder} listed`] : ['Ladder', 'Unlisted', 'not enough duels'], ['Duel record', `${c.w}–${c.l}`, `${c.duels} duels`],
           sc ? ['Season 1', ord(sc.place), `of ${sc.pool} · ${sc.w}–${sc.l}`] : null].filter(Boolean),
       }));
@@ -451,7 +466,7 @@ export function buildStory(ctx) {
       const b = Q.duel_best;
       const x = Q.duel_worst;
       special('bogey', 0.6, 'mid', 'Bogey Commander', (n) => duoCard(ctx, {
-        layout: 'duo', ...base('bogey', 'file', { best: name(b.p), worst: name(x.p), bw: b.w, bl: b.l, ww: x.w, wl: x.l }, S.bogey.lines), scope: 'Commander duels · even 3v3 to 5v5', number: n,
+        layout: 'duo', ...base('bogey', 'file', { best: name(b.p), worst: name(x.p), bw: b.w, bl: b.l, ww: x.w, wl: x.l }, S.bogey.lines), scope: 'Commander duels · 3v3s and up', number: n,
         panes: [{ tag: 'Easiest duel', value: `${b.w}–${b.l}`, title: name(b.p), lines: [`${b.g} duels`], pips: [b.w, b.l] },
           { tag: 'Hardest duel', value: `${x.w}–${x.l}`, title: name(x.p), lines: [`${x.g} duels`], pips: [x.w, x.l], sour: true }],
       }));
@@ -461,7 +476,7 @@ export function buildStory(ctx) {
       const cell = (label, id) => (cards[id] && D.stats[id] ? [label, shown(id), place(cards[id])] : null);
       special('opening', 0.7, 'mid', 'Opening Book', (n) => gridCard(ctx, {
         layout: 'grid', ...base('opening', 'file', { used: op.used, games: op.games, distinct: op.distinct, lead: fmt.dec(op.lead_scavs, 1) }, S.opening.lines),
-        scope: 'Recorded 3v3 to 5v5 · in the chair', number: n, heroTag: `Most used opening · ${op.used} of ${op.games} games`, hero: op.opener,
+        scope: '3v3s and up · as commander', number: n, heroTag: `Most used opening · ${op.used} of ${op.games} games`, hero: op.opener,
         prop: propStem('scav', ctx.fac), propName: 'Scavenger',
         cells: [cell('Scavs before anything else', 'lead_scavs:c'), cell('Scavs per game', 'scavs_pg:c'), cell('First factory', 'factory_avg:c'),
           cell('First combat ship', 'first_unit_avg:c'), cell('Three pools', 'pools3_avg:c'), cell('Same opening again', 'opener_repeat:c')].filter(Boolean),
@@ -479,7 +494,7 @@ export function buildStory(ctx) {
     special('climb', 1, mood, 'The Climb', (n) => ratingCard(ctx, {
       layout: 'rating', mode: 't', r: t, number: n, unit: `VSR-T band at the end of ${year}`,
       ...base('climb', mood === 'mid' ? 'file' : mood, { start: t.start_band, end: t.band, place: ord(t.place), ladder: t.ladder }, d > 0 ? S.climb.up : d < 0 ? S.climb.down : S.climb.flat),
-      scope: 'Thug rating · recorded 3v3 to 5v5',
+      scope: 'Thug rating · 3v3s and up',
       extras: [t.eligible === false ? ['Ladder', 'Unlisted', 'not enough games'] : ['Ladder place', ord(t.place), `of ${t.ladder} listed`], ['Rated games', fmt.int(t.games), ''],
         st ? ['Season 1', ord(st.place), `of ${st.pool} · ${st.band}`] : null].filter(Boolean),
       note: 'VSR-T is shown as a band and a ladder place, never as a number.',
@@ -497,7 +512,7 @@ export function buildStory(ctx) {
       const diffs = Object.keys(axes).map((k) => ({ k, d: axes[k] - median[k] })).sort((a, b) => b.d - a.d);
       special('shape', 1, 'mid', say(S.shape.label, tok()), (n) => scopeCard(ctx, {
         layout: 'scope', ...base('shape', 'file', { best: axisName(diffs[0].k).toLowerCase(), worst: axisName(diffs[diffs.length - 1].k).toLowerCase() }, S.shape.lines),
-        scope: `Recorded 3v3 to 5v5 · ${useT ? 'as a thug' : 'in the chair'}`, number: n, axes, median,
+        scope: `3v3s and up · ${useT ? 'as a thug' : 'as commander'}`, number: n, axes, median,
       }));
     }
   }
@@ -508,10 +523,10 @@ export function buildStory(ctx) {
     if (!rows.length) return;
     const tone = id === 'best' ? 'hi' : 'lo';
     special(id, 0.95, tone, S[id].label, (n) => listCard(ctx, {
-      layout: 'list', ...base(id, tone, { n: rows.length }, S[id].lines), scope: 'Against every qualifying pilot', number: n,
+      layout: 'list', ...base(id, tone, { n: rows.length }, S[id].lines), scope: 'Against every qualifying player', number: n,
       rows: rows.slice(0, 7).map((x) => ({ label: statWords(x.stat, D), show: fmt.by(D.stats[x.stat].fmt, x.v), note: `${x.end === 'most' ? 'most' : 'least'} of ${x.pool}` })),
       more: Math.max(0, rows.length - 7), stamp: stampWord, stampSub: `${rows.length} board${rows.length === 1 ? '' : 's'}`,
-      note: 'Only boards with five or more pilots and no tie at the end count.',
+      note: 'Only boards with five or more players and no tie at the end count.',
     }));
   };
   listOf('best', P.best_in_playerbase, 'First');
@@ -527,7 +542,7 @@ export function buildStory(ctx) {
     const why = t.board && t.place ? `${ord(t.place)} of ${t.pool} on the ${t.label} board.` : say('{games} games in {year}. That is the whole story.', tok({ games: fmt.int(A.games) }));
     ctx.headline = { best: hi ? hi.label : null, worst: lo ? lo.label : null };
     special('verdict', 1, 'mid', t.label || 'The Verdict', () => verdictCard(ctx, {
-      title: t.label || 'The Pilot', q: ask(S.verdict.q), why, scope: `${ctx.subject.name} · ${year}`,
+      title: t.label || 'The Player', q: ask(S.verdict.q), why, scope: `${ctx.subject.name} · ${year}`,
       extras: [hi ? ['Best label', hi.label, ''] : null, lo ? ['Worst label', lo.label, ''] : null, ['On the books', `${fmt.int(A.games)} games`, `${fmt.int(A.hours)} hours`]].filter(Boolean),
     }));
   }
@@ -562,8 +577,15 @@ export function buildStory(ctx) {
   pin('verdict', -1);
   pin('poster', -1);
 
+  // Dress the bare cards. The ship on the player's own ride cards is left out, so it is only seen where it is the subject.
+  const taken = new Set([ships0.ride, ships0.ace, ships0.avoid].filter(Boolean).map((x) => x.key));
+  const rota = decorRota(D, ctx.fac, taken);
+  chosen.filter((c) => c.decor).forEach((c, i) => { if (rota.length) dressed.set(c.id, rota[i % rota.length]); });
+
   return {
-    cards: chosen.map((c) => ({ id: c.id, name: c.label, chapter: CHAPTERS[c.ch], sig: ctx.sig, serial: c.serial, mood: c.mood, build: (i) => c.make(i + 1) })),
+    // ctx.sig is the colour of the card being built: cool for a highlight, warm for a lowlight, bone otherwise.
+    cards: chosen.map((c) => ({ id: c.id, name: c.label, chapter: CHAPTERS[c.ch], sig: c.sig, serial: c.serial, mood: c.mood,
+      build: (i) => { ctx.sig = c.sig; return c.make(i + 1); } })),
     all: out.map((c) => ({ id: c.id, label: c.label, ch: c.ch, mood: c.mood, score: c.score })),
   };
 }

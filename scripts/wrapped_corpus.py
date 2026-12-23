@@ -122,6 +122,27 @@ class ShipNames:
         return out
 
 
+PAIR_SLOTS = ("CANN", "GUN", "ROCK")   # the hardpoint types a weapon pairing is read from
+
+
+def hardpoint_slots(odf_path: Path, ships: "ShipNames") -> tuple[dict[str, frozenset], dict[str, frozenset]]:
+    """(weapon name -> hardpoint types it mounts on, ship family key ->
+    hardpoint types the hull has), read from data/odf.min.json with the
+    mount rule in scripts/odf_fit.py. Call it after the games are loaded,
+    when `ships.stems` knows every hull that was driven."""
+    import odf_fit
+    fit = odf_fit.HardpointFit(_load(odf_path))
+    weapon_slots: dict[str, set] = defaultdict(set)
+    for w, entry in fit.buckets.get("Weapon", {}).items():
+        wc = odf_fit.sections(entry).get("weaponclass", {})
+        name, cat = str(wc.get("wpnname") or "").strip(), fit.weapons[w]["cat"]
+        if name and cat:
+            weapon_slots[name].add(cat)
+    ship_slots = {key: frozenset(hp["cat"] for s in stems for hp in fit.ship(s)["hps"] if hp["cat"])
+                  for key, stems in ships.stems.items()}
+    return {k: frozenset(v) for k, v in weapon_slots.items()}, ship_slots
+
+
 def weapon_family(name: str) -> str:
     """`Minigun (minigun_c)` and `Minigun` are one gun mounted on
     different ships. Fold on the display name."""
@@ -574,4 +595,5 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
 
     corpus = Corpus(year, games, names, slugs, first_seen, titles, ships)
     corpus.soft_accuracy = soft_accuracy
+    corpus.weapon_slots, corpus.ship_slots = hardpoint_slots(DATA_DIR / "odf.min.json", ships)
     return corpus

@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 1
+WRAPPED_SCHEMA_VERSION = 2
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -68,25 +68,30 @@ AWARD_LABELS = {
 BOARDS = (
     # -- leaderboards
     ("leaders", "veteran", "games_all", "top", "The Veteran", "Who played the most?"),
-    ("leaders", "clocked_in", "hours_all", "top", "Clocked In", "Who spent the most hours in a cockpit?"),
+    ("leaders", "clocked_in", "hours_all", "top", "Clocked In", "Who played the most hours?"),
     ("leaders", "bully", "pvp_dmg_pg:t", "top", "The Bully", "Who does the most damage to players per match?"),
     ("leaders", "net_worth", "net_pg:t", "top", "Net Worth", "Who gives far more than they take?"),
-    ("leaders", "grim_reaper", "kills_total", "top", "The Grim Reaper", "Who topped the kill feed?"),
-    ("leaders", "grim_reaper_rate", "kills_pg:t", "top", "The Grim Reaper, per match", "Who kills the most per match?"),
+    ("leaders", "grim_reaper", "kills_pg:t", "top", "The Grim Reaper", "Who kills the most per match?"),
+    ("leaders", "grim_reaper_total", "kills_total", "top", "The Grim Reaper, all year", "Who topped the kill feed?"),
     ("leaders", "hustler", "kd_pvp:t", "top", "The Hustler", "Who wins their trades?"),
     ("leaders", "sharpshooter", "acc:t", "top", "Sharpshooter", "Who is the best shot?"),
-    ("leaders", "gunner", "shots_total", "top", "Gunner", "Who never lets go of the trigger?"),
-    ("leaders", "gunner_rate", "shots_pm:t", "top", "Gunner, per minute", "Who fires the most per minute?"),
+    ("leaders", "gunner", "shots_pm:t", "top", "Gunner", "Who fires the most shots per minute?"),
+    ("leaders", "gunner_match", "shots_pg:t", "top", "Gunner, per match", "Who fires the most shots per match?"),
+    ("leaders", "gunner_total", "shots_total", "top", "Gunner, all year", "Who fired the most shots?"),
     ("leaders", "demolition", "struct_pg:t", "top", "Demolition Crew", "Who wrecks the most buildings?"),
     ("leaders", "repo_man", "extractors_pg:t", "top", "Repo Man", "Who hunts extractors?"),
-    ("leaders", "closer", "closer_total", "top", "The Closer", "Who lands the blow that ends games?"),
-    ("leaders", "first_blood", "first_bloods_total", "top", "First Blood", "Who draws first blood?"),
+    ("leaders", "closer", "closer_pg", "top", "The Closer", "Who most often lands the blow that ends the game?"),
+    ("leaders", "closer_total", "closer_total", "top", "The Closer, all year", "Who ended the most games?"),
+    ("leaders", "first_blood", "first_bloods_pg", "top", "First Blood", "Who most often draws first blood?"),
+    ("leaders", "first_blood_total", "first_bloods_total", "top", "First Blood, all year", "Who drew first blood the most?"),
     ("leaders", "cockroach", "min_per_death:t", "top", "The Cockroach", "Who refuses to die?"),
     ("leaders", "roadrunner", "activity:t", "top", "Roadrunner", "Who never sits still?"),
     ("leaders", "roadrunner_dist", "path_pm:t", "top", "Roadrunner, by distance", "Who covers the most ground per minute?"),
     ("leaders", "locksmith", "lock_pct:t", "top", "The Locksmith", "Who lives on the target key?"),
-    ("leaders", "pod_goblin", "pickups_total", "top", "Pod Goblin", "Who grabs every pod?"),
-    ("leaders", "pod_denier", "pods_denied_total", "top", "If I Can't Have It", "Who shoots the pods so nobody gets them?"),
+    ("leaders", "pod_goblin", "pickups_pg", "top", "Pod Goblin", "Who grabs the most pods per match?"),
+    ("leaders", "pod_goblin_total", "pickups_total", "top", "Pod Goblin, all year", "Who grabbed the most pods?"),
+    ("leaders", "pod_denier", "pods_denied_pg", "top", "If I Can't Have It", "Who shoots the most pods per match so nobody gets them?"),
+    ("leaders", "pod_denier_total", "pods_denied_total", "top", "If I Can't Have It, all year", "Who shot the most pods?"),
     ("leaders", "winners_circle", "win_pct", "top", "Winner's Circle", "Who won the most often?"),
     ("leaders", "most_wins", "wins", "top", "Most Wins", "Who won the most games?"),
     ("leaders", "anchor", "win_pct_thug", "top", "The Anchor", "Which thug wins the most?"),
@@ -99,10 +104,12 @@ BOARDS = (
     ("losers", "bullet_sponge", "taken_pg:t", "top", "Bullet Sponge", "Who soaked up the most damage?"),
     ("losers", "scrap_metal", "deaths_pg:t", "top", "Scrap Metal", "Who blew up the most?"),
     ("losers", "friendly_fire", "ff_pg:t", "top", "Friendly Fire", "Who shot their own team the most?"),
-    ("losers", "own_goal", "self_kills_total", "top", "Own Goal", "Who is their own worst enemy?"),
-    ("losers", "own_goal_dmg", "self_dmg_pg:t", "top", "Own Goal, by damage", "Who hurts themselves the most per match?"),
-    ("losers", "sitting_duck", "sniped_total", "top", "Sitting Duck", "Who got sniped the most?"),
-    ("losers", "sitting_duck_rate", "sniped_ph", "top", "Sitting Duck, per hour", "Who gets sniped most often?"),
+    ("losers", "own_goal", "self_dmg_pg:t", "top", "Own Goal", "Who hurts themselves the most per match?"),
+    ("losers", "own_goal_kills", "self_kills_pg", "top", "Own Goal, by self kills", "Who kills themselves most often?"),
+    ("losers", "own_goal_total", "self_kills_total", "top", "Own Goal, all year", "Who killed themselves the most?"),
+    ("losers", "sitting_duck", "sniped_pg", "top", "Sitting Duck", "Who gets sniped the most per match?"),
+    ("losers", "sitting_duck_hour", "sniped_ph", "top", "Sitting Duck, per hour", "Who gets sniped most often?"),
+    ("losers", "sitting_duck_total", "sniped_total", "top", "Sitting Duck, all year", "Who got sniped the most?"),
     ("losers", "fumes", "lowhp_pct:t", "top", "Running on Fumes", "Who is always one hit from death?"),
     ("losers", "click_click", "ammo_out_pg:t", "top", "Click Click", "Who keeps running dry?"),
     ("losers", "parked", "activity:t", "bottom", "Parked", "Who moved the least?"),
@@ -113,21 +120,24 @@ BOARDS = (
     ("losers", "second_thoughts", "cancels_pg:c", "top", "Second Thoughts", "Which commander cancels the most?"),
     ("losers", "late_bloomer", "upg_avg:c", "top", "Late Bloomer", "Who takes the longest to upgrade?"),
     # -- specialists
-    ("specialists", "chris_kyle", "snipes_total", "top", "Chris Kyle", "Who is the sniper of the year?"),
-    ("specialists", "chris_kyle_rate", "snipes_ph", "top", "Chris Kyle, per hour", "Who snipes most often?"),
-    ("specialists", "no_witnesses", "pilot_kills_total", "top", "No Witnesses", "Who finishes off the pilots?"),
-    ("specialists", "boots", "foot_sec_total", "top", "Boots on the Ground", "Who spends the most time on foot?"),
-    ("specialists", "boots_share", "foot_share", "top", "Boots on the Ground, by share", "Who is out of a ship the largest share of the game?"),
-    ("specialists", "tourist", "ebase_sec_total", "top", "Tourist", "Who lives in the enemy base?"),
-    ("specialists", "tourist_share", "ebase_share", "top", "Tourist, by share", "Who spends the largest share of a game in the enemy base?"),
-    ("specialists", "gth", "steals_total", "top", "Grand Theft Hovertank", "Who steals the most ships?"),
-    ("specialists", "gth_rate", "steals_ph", "top", "Grand Theft Hovertank, per hour", "Who steals fastest once on foot in their base?"),
-    ("specialists", "polymath", "variety:t", "top", "The Polymath", "Who flies everything?"),
+    ("specialists", "chris_kyle", "snipes_pg", "top", "Chris Kyle", "Who snipes the most per match?"),
+    ("specialists", "chris_kyle_hour", "snipes_ph", "top", "Chris Kyle, per hour", "Who snipes most often?"),
+    ("specialists", "chris_kyle_total", "snipes_total", "top", "Chris Kyle, all year", "Who sniped the most?"),
+    ("specialists", "no_witnesses", "pilot_kills_pg", "top", "No Witnesses", "Who finishes off the most pilots per match?"),
+    ("specialists", "no_witnesses_total", "pilot_kills_total", "top", "No Witnesses, all year", "Who finished off the most pilots?"),
+    ("specialists", "boots", "foot_share", "top", "Boots on the Ground", "Who is out of a ship the largest share of the game?"),
+    ("specialists", "boots_total", "foot_sec_total", "top", "Boots on the Ground, all year", "Who spent the most time on foot?"),
+    ("specialists", "tourist", "ebase_share", "top", "Tourist", "Who spends the largest share of a game in the enemy base?"),
+    ("specialists", "tourist_total", "ebase_sec_total", "top", "Tourist, all year", "Who spent the most time in the enemy base?"),
+    ("specialists", "gth", "steals_pg", "top", "Grand Theft Hovertank", "Who steals the most ships per match?"),
+    ("specialists", "gth_hour", "steals_ph", "top", "Grand Theft Hovertank, per hour", "Who steals fastest once on foot in their base?"),
+    ("specialists", "gth_total", "steals_total", "top", "Grand Theft Hovertank, all year", "Who stole the most ships?"),
+    ("specialists", "polymath", "variety:t", "top", "The Polymath", "Who drives everything?"),
     ("specialists", "one_trick", "variety:t", "bottom", "One-Trick", "Who never changes ship?"),
     ("specialists", "long_arm", "reach:t", "top", "Long Arm", "Who fights from the furthest away?"),
     ("specialists", "knife_fighter", "brawl:t", "top", "Knife Fighter", "Who fights at point-blank range?"),
     # -- commanders
-    ("commanders", "chair", "commanded", "top", "The Chair", "Who commanded the most?"),
+    ("commanders", "most_commanded", "commanded", "top", "Most Commanded", "Who commanded the most?"),
     ("commanders", "carry", "win_pct_cmd", "top", "The Carry", "Which commander wins the most?"),
     ("commanders", "elon", "income_pm:c", "top", "Elon Musk", "Who makes scrap fastest?"),
     ("commanders", "loose_collector", "loose_pg:c", "top", "Loose Collector", "Who hoovers up the most loose?"),
@@ -150,8 +160,8 @@ BOARDS = (
     ("opening", "by_the_book", "opener_repeat:c", "top", "By the Book", "Who opens the same way every time?"),
     ("opening", "jazz", "opener_repeat:c", "bottom", "Jazz", "Who improvises?"),
     # -- awards
-    ("awards", "trophy_hoarder", "awards_total", "top", "Trophy Hoarder", "Who took home the most awards?"),
-    ("awards", "trophy_rate", "awards_pg", "top", "Trophy Hoarder, per game", "Who wins the most awards per game?"),
+    ("awards", "trophy_hoarder", "awards_pg", "top", "Trophy Hoarder", "Who wins the most awards per match?"),
+    ("awards", "trophy_hoarder_total", "awards_total", "top", "Trophy Hoarder, all year", "Who took home the most awards?"),
 )
 
 # Pair boards: (id, key in pairs, end, label, question).
@@ -267,7 +277,7 @@ def maps_section(C, Y) -> list[dict]:
     for key, m in Y["maps"].items():
         cands = []
         for pid, p in Y["P"].items():
-            g_, w, l = p["maps"].get(key, [0, 0, 0])
+            g_, w, l = p["maps"].get(key, [0, 0, 0])[:3]
             if w + l >= ws.MIN_MAP_GAMES:
                 cands.append((w / (w + l), w + l, pid, w, l))
         cands.sort(key=lambda c: (-c[0], -c[1], c[2]))
@@ -454,7 +464,8 @@ def build_player(pid, C, Y, X) -> dict:
         },
     }
 
-    maps = [{"key": k, "title": C.map_title(k), "g": v[0], "w": v[1], "l": v[2]} for k, v in p["maps"].items()]
+    maps = [{"key": k, "title": C.map_title(k), "g": v[0], "w": v[1], "l": v[2],
+             "cmd": {"w": v[3], "l": v[4]}, "thug": {"w": v[5], "l": v[6]}} for k, v in p["maps"].items()]
     maps.sort(key=lambda m: (-m["g"], m["title"]))
     rated = sorted((m for m in maps if m["w"] + m["l"] >= ws.MIN_MAP_GAMES),
                    key=lambda m: (-m["w"] / (m["w"] + m["l"]), -(m["w"] + m["l"])))
@@ -571,7 +582,7 @@ def build_player(pid, C, Y, X) -> dict:
             ships.append(rec)
         ships.sort(key=lambda s: -s["sec"])
         ranked = sorted((s for s in ships if "standing" in s), key=lambda s: -s["standing"])
-        out["ships"] = {"flown": ships[:8], "ride": ships[0] if ships else None,
+        out["ships"] = {"flown": ships[:8], "count": len(ships), "ride": ships[0] if ships else None,
                         "ace": ranked[0] if ranked else None,
                         "avoid": ranked[-1] if len(ranked) > 1 else None}
 

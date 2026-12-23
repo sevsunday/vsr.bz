@@ -3,7 +3,7 @@
  * uses, plotted once off screen and copied onto the sheet. */
 import { animate, steps, h, fmt, tracker, REDUCED, T } from './kit.js';
 import { factionName } from './copy.js';
-import { factionPaths } from './marks.js';
+import { factionLogo } from './marks.js';
 import { propStem } from './prop.js';
 
 const W = 1080;
@@ -21,7 +21,7 @@ function sheet(cv, ctx, shipImg) {
   const A = P.activity;
   const R = P.record || { w: 0, l: 0 };
   const c = cv.getContext('2d');
-  const K = { k0: ink('--k0'), k2: ink('--k2'), k3: ink('--k3'), dim: ink('--dim'), dust: ink('--dust'), bone: ink('--bone'), sig: ink(`--${ctx.sig}`), red: ink('--hadean') };
+  const K = { k0: ink('--k0'), k2: ink('--k2'), k3: ink('--k3'), dim: ink('--dim'), dust: ink('--dust'), bone: ink('--bone'), sig: ink(`--${ctx.facSig}`), red: ink('--hadean') };
   const mono = (px, wt = 500) => `${wt} ${px}px "Martian Mono", ui-monospace, monospace`;
   const poster = (px) => `900 ${px}px "Big Shoulders", Impact, sans-serif`;
   const stencil = (px) => `900 ${px}px "Big Shoulders Stencil", "Big Shoulders", Impact, sans-serif`;
@@ -45,7 +45,7 @@ function sheet(cv, ctx, shipImg) {
   }
 
   label(`VSR // ${year} DEBRIEF`, M, 96, 20, K.bone);
-  label('SERVICE RECORD', W - M, 96, 20, K.dust, 'right');
+  label(ctx.data.final ? 'SERVICE RECORD' : `SERVICE RECORD · ON FILE THROUGH ${fmt.day(ctx.data.corpus_latest)}`, W - M, 96, 20, K.dust, 'right');
   c.fillStyle = K.sig; c.fillRect(M, 116, W - M * 2, 5);
 
   // Name.
@@ -57,18 +57,20 @@ function sheet(cv, ctx, shipImg) {
 
   // Role line with the faction mark.
   const roleY = nameY + 58;
-  c.save(); c.translate(M, roleY - 30); c.scale(0.95, 0.95); c.fillStyle = K.sig;
-  for (const p of factionPaths(ctx.fac)) c.fill(p);
+  const logo = factionLogo(ctx.fac);
+  const lk = 40 / logo.h;
+  c.save(); c.translate(M, roleY - 32); c.scale(lk, lk); c.fillStyle = K.sig;
+  c.fill(logo.path, 'evenodd');
   c.restore();
   const cmdMore = P.roles.commanded > P.roles.thugged;
-  label(`${cmdMore ? 'Commander' : 'Thug'} · ${factionName(ctx.fac)} · ${fmt.day(A.first)} to ${fmt.day(A.last)}`, M + 52, roleY - 4, 21, K.dust);
+  label(`${cmdMore ? 'Commander' : 'Thug'} · ${factionName(ctx.fac)} · ${fmt.day(A.first)} to ${fmt.day(A.last)}`, M + Math.round(logo.w * lk) + 14, roleY - 4, 21, K.dust);
 
   // Verdict: the label on one line, as large as it fits.
   const t = P.title || {};
   const vy = roleY + 70;
   c.fillStyle = K.sig; c.fillRect(M, vy - 26, 186, 34);
   label('The verdict', M + 12, vy - 2, 18, K.k0);
-  const title = (t.label || 'The Pilot').toUpperCase();
+  const title = (t.label || 'The Player').toUpperCase();
   const tpx = fitText(c, title, stencil, W - M * 2, 150);
   c.font = stencil(tpx); c.fillStyle = K.sig;
   const titleY = vy + 26 + tpx * 0.8;
@@ -83,7 +85,7 @@ function sheet(cv, ctx, shipImg) {
     c.drawImage(shipImg, W - M - bw + 26, Math.min(bandY - 6, gy - 34 - bh), bw, bh);
   }
   const ride = P.ships && P.ships.ride;
-  label(ride ? `${ride.label} · ${fmt.hms(ride.sec)} in the seat` : 'On foot', W - M, gy - 30, 16, K.dim, 'right');
+  label(ride ? `Most driven: ${ride.label} · ${fmt.hms(ride.sec)}` : 'No ship on file', W - M, gy - 30, 16, K.dim, 'right');
   const pair = (lb, v, y, col) => {
     label(lb, M, y, 16, K.dim);
     const text = String(v).toUpperCase();
@@ -141,17 +143,19 @@ function sheet(cv, ctx, shipImg) {
   }
 
   // Stamp.
-  const final = new Date() >= new Date(Date.UTC(year + 1, 0, 1));
-  c.save();
-  c.translate(W - M - 150, 236); c.rotate(-0.12);
-  c.strokeStyle = K.red; c.fillStyle = K.red; c.lineWidth = 6;
-  const sw = final ? 210 : 300;
-  c.strokeRect(-sw / 2, -44, sw, 88);
-  c.font = stencil(50); c.textAlign = 'center'; spaced('0.06em');
-  c.fillText(final ? 'FINAL' : 'PRELIMINARY', 0, 8);
-  spaced('0px');
-  label(final ? `Records closed ${year}` : `Freezes 01 Jan ${year + 1}`, 0, 32, 13, K.red, 'center');
-  c.restore();
+  // FINAL once the builder has closed the year; until then only the date the file runs to.
+  const final = !!ctx.data.final;
+  if (final) {
+    c.save();
+    c.translate(W - M - 150, 236); c.rotate(-0.12);
+    c.strokeStyle = K.red; c.fillStyle = K.red; c.lineWidth = 6;
+    c.strokeRect(-105, -44, 210, 88);
+    c.font = stencil(50); c.textAlign = 'center'; spaced('0.06em');
+    c.fillText('FINAL', 0, 8);
+    spaced('0px');
+    label(`Records closed ${year}`, 0, 32, 13, K.red, 'center');
+    c.restore();
+  }
 
   label(ctx.href.share().replace(/^https?:\/\//, ''), M, H - 68, 17, K.dust);
   label('Recorded with VTrider’s statsgate. Includes games by F9bomber.', M, H - 44, 12, K.dim);
@@ -202,7 +206,7 @@ export function posterCard(ctx) {
     if (!stem) return null;
     const { shipPlate } = await import('./ship-plate.js');
     const plate = await shipPlate(hidden, window.vsrData(`models/geometry/${stem}.glb`), {
-      inks: { base: ink('--k0'), line: ink('--bone'), hatch: ink(`--${ctx.sig}`), dim: ink('--dim') }, fit: 0.66,
+      inks: { base: ink('--k0'), line: ink('--bone'), hatch: ink(`--${ctx.facSig}`), dim: ink('--dim') }, fit: 0.66,
     });
     plate.resize(); plate.setPlot(1); plate.setFill(true); plate.draw();
     // Copy the frame out before the GL buffer is cleared.
