@@ -65,7 +65,6 @@ BOARDS = (
     ("leaders", "grim_reaper_rate", "kills_pg:t", "top", "The Grim Reaper, per match", "Who kills the most per match?"),
     ("leaders", "hustler", "kd_pvp:t", "top", "The Hustler", "Who wins their trades?"),
     ("leaders", "sharpshooter", "acc:t", "top", "Sharpshooter", "Who is the best shot?"),
-    ("leaders", "headhunter", "acc_pvp:t", "top", "Headhunter", "Whose shots find a player most often?"),
     ("leaders", "gunner", "shots_total", "top", "Gunner", "Who never lets go of the trigger?"),
     ("leaders", "gunner_rate", "shots_pm:t", "top", "Gunner, per minute", "Who fires the most per minute?"),
     ("leaders", "demolition", "struct_pg:t", "top", "Demolition Crew", "Who wrecks the most buildings?"),
@@ -85,7 +84,6 @@ BOARDS = (
     ("leaders", "iron_man", "night_streak", "top", "Iron Man", "Who played the most nights in a row?"),
     # -- loserboards
     ("losers", "stormtrooper", "acc:t", "bottom", "Stormtrooper", "Who could not hit a barn?"),
-    ("losers", "tourist_shooter", "acc_pvp:t", "bottom", "Warning Shots", "Whose shots almost never find a player?"),
     ("losers", "in_the_red", "net_pg:t", "bottom", "In the Red", "Who takes nearly as much as they give?"),
     ("losers", "free_kill", "kd_pvp:t", "bottom", "Free Kill", "Who loses their trades?"),
     ("losers", "bullet_sponge", "taken_pg:t", "top", "Bullet Sponge", "Who soaked up the most damage?"),
@@ -179,6 +177,26 @@ def player_key(pid: str) -> str:
     if pid.startswith("name:"):
         return "n-" + (re.sub(r"[^a-z0-9]+", "-", pid[5:].lower()).strip("-") or "unknown")
     return pid
+
+
+def page_slugs(ids: list[str], C) -> dict[str, str]:
+    """Folder name of each player's Wrapped link page: the site slug when
+    the player has one, else a slug made from the name. Always unique."""
+    out, taken = {}, set()
+    for pid in ids:
+        if C.slugs.get(pid):
+            out[pid] = C.slugs[pid]
+            taken.add(out[pid])
+    for pid in ids:
+        if pid in out:
+            continue
+        base = re.sub(r"[^a-z0-9]+", "-", C.name(pid).lower()).strip("-") or "pilot"
+        slug, n = base, 2
+        while slug in taken:
+            slug, n = f"{base}-{n}", n + 1
+        out[pid] = slug
+        taken.add(slug)
+    return out
 
 
 # ----------------------------------------------------------------------
@@ -307,7 +325,6 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict) -> list[dict]:
         add(f"ship_{key}_ace", f"ship:{key}:dpm", "top", f"Ace of the {name}", f"Who does the most damage per minute in the {name}?", name)
         add(f"ship_{key}_menace", f"ship:{key}:dpm", "bottom", f"Menace to the {name}", f"Who gets the least out of the {name}?", name)
         add(f"ship_{key}_kd", f"ship:{key}:kd", "top", f"{name}: kills per death", f"Who trades best in the {name}?", name)
-        add(f"ship_{key}_hit", f"ship:{key}:hit", "top", f"{name}: hits on players", f"Whose shots from the {name} find a player most often?", name)
         add(f"ship_{key}_coffin", f"ship:{key}:dph", "top", f"{name}: deaths per hour", f"Who loses the {name} most often?", name)
         add(f"ship_{key}_hours", f"ship:{key}:hours", "top", f"{name}: most hours", f"Who lives in the {name}?", name)
     for f, name in FACTION_NAMES.items():
@@ -514,7 +531,7 @@ def build_player(pid, C, Y, X) -> dict:
             rec = {"key": fam[0], "label": fam[1], "sec": _r(s["sec"], 0), "kills": int(s["kills"]),
                    "deaths": int(s["deaths"]), "dealt": _r(s["dealt"], 0)}
             places = []
-            for sid in ("dpm", "kd", "hit", "dph"):
+            for sid in ("dpm", "kd", "dph"):
                 stx = index.get(f"ship:{fam[0]}:{sid}", {}).get(pid)
                 if stx and stx["pool"] > 1:
                     places.append(1 - (stx["place"] - 1) / (stx["pool"] - 1))
@@ -639,6 +656,9 @@ def compute(year: int, log=print) -> dict:
 
     ids = sorted(Y["P"], key=lambda pid: C.name(pid).lower())
     players = {pid: build_player(pid, C, Y, X) for pid in ids}
+    pages = page_slugs(ids, C)
+    for pid, p in players.items():
+        p["page"] = pages[pid]
 
     rt = X["ratings"]
     community = {
@@ -653,7 +673,8 @@ def compute(year: int, log=print) -> dict:
         "counters": ws.counters(C, Y),
         "calendar": {"nights": dict(sorted(Y["nights"].items())), "starts": sorted(Y["starts"])},
         "sizes": {str(k): v for k, v in sorted(Y["sizes"].items())},
-        "players": {pid: {"key": player_key(pid), "name": C.name(pid), "slug": C.slugs.get(pid)} for pid in ids},
+        "players": {pid: {"key": player_key(pid), "name": C.name(pid), "slug": C.slugs.get(pid),
+                          "page": pages[pid]} for pid in ids},
         "boards": boards, "cut_boards": cuts,
         "pair_boards": [{"id": bid, "pairs": key, "end": end, "label": label, "q": q}
                         for bid, key, end, label, q in PAIR_BOARDS],
@@ -676,7 +697,7 @@ def compute(year: int, log=print) -> dict:
     }
     index = {"schema_version": WRAPPED_SCHEMA_VERSION, "year": year,
              "players": [{"key": p["key"], "id": pid, "name": p["name"], "slug": p["slug"],
-                          "games": p["activity"]["games"], "hours": p["activity"]["hours"],
+                          "page": p["page"], "games": p["activity"]["games"], "hours": p["activity"]["hours"],
                           "recorded_games": (p.get("recorded") or {}).get("games", 0),
                           "title": p["title"]["label"]}
                          for pid, p in players.items()]}

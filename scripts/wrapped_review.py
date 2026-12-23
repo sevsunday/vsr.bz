@@ -113,8 +113,10 @@ def render(result: dict, focus: str | None = None) -> str:
     out("")
     out("Reading a board: [stat id] set, seat; minimum; pool = players ranked; then the rows,")
     out("with n = the games (or other basis) behind each value. Thug boards use thug games")
-    out("only and commander boards commanded games only. Accuracy counts hits on anything")
-    out("(the site's Sharpshooter figure); Headhunter counts only shots that hit a player.")
+    out("only and commander boards commanded games only. Accuracy is shots that hit")
+    out("anything over shots fired. Recordings before 2026-10-17 logged hits on players only,")
+    out("so hits on everything else are rebuilt from damage events and topped up for the few")
+    out("weapons whose hits deal no damage (scripts/wrapped_hits.py).")
     out("Commander counts per game (scavs, ships, cancels, loose) are medians, so one")
     out("two-hour game does not set the board.")
 

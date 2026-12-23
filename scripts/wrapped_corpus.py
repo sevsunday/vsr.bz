@@ -240,7 +240,8 @@ def _order_within_night(games: list[dict]) -> None:
     games.sort(key=lambda g: g["seq"])
 
 
-def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames) -> dict:
+def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
+                   topup: dict | None = None) -> dict:
     m = d["match"]
     start = datetime.fromisoformat(m["date"])
     n1, n2 = match_format.side_counts(d)
@@ -330,6 +331,14 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames)
             c = weapons[weapon_family(wname)]
             for key in ("dealt", "shots", "hits", "hits_est", "pvp_hits"):
                 c[key] += v.get(key) or 0
+        # Hits the older recordings could not see (scripts/wrapped_hits.py),
+        # so accuracy means "hit anything" in every month of the year.
+        extra = ((topup or {}).get(entry["id"]) or {}).get(str(row.get("steam64") or ""))
+        if extra:
+            personal["shots_hit_est"] = (personal.get("shots_hit_est") or 0) + extra["hits"]
+            for fam, n in extra["by_weapon"].items():
+                if fam in weapons:
+                    weapons[fam]["hits_est"] = min(weapons[fam]["shots"], weapons[fam]["hits_est"] + n)
         dist = ((row.get("personal") or {}).get("distance_buckets") or {}).get("pvp") or {}
         r = {
             "id": pid, "name": row["name"], "side": side,
@@ -502,6 +511,15 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
     slug_file = _load(processed / "player_slugs.json").get("slugs") or {}
     ships = ShipNames((_load(processed / "ship_names.json") or {}).get("names") or {})
     registry = _load(DATA_DIR / "map-registry.json")
+    topup_file = processed / "wrapped" / str(year) / "hit_topup.json"
+    topup_doc = _load(topup_file) if topup_file.exists() else {}
+    topup = topup_doc.get("matches")
+    # Weapons whose older hits are partly filled in at the pool's rate: fine
+    # inside a player's overall accuracy, too soft for a per-weapon ranking.
+    soft_accuracy = sorted({v["weapon"] for v in (topup_doc.get("rates") or {}).values()})
+    if topup is None:
+        log("  no hit_topup.json: accuracy before 2026-10-17 will read about a point low "
+            "(run scripts/wrapped_hits.py)")
 
     games: list[dict] = []
     seen_names: dict[str, Counter] = defaultdict(Counter)
@@ -513,7 +531,7 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
 
     for entry in manifest:
         d = _load(processed / entry["file"])
-        g = _recorded_game(entry, d, contributions.get(entry["file"]), ships)
+        g = _recorded_game(entry, d, contributions.get(entry["file"]), ships, topup)
         for r in g["rows"]:
             if not r["campod"]:
                 note_first(r["id"], g["night"])
@@ -554,4 +572,6 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
         if g.get("map_title") and g["map"] not in titles:
             titles[g["map"]] = g["map_title"]
 
-    return Corpus(year, games, names, slugs, first_seen, titles, ships)
+    corpus = Corpus(year, games, names, slugs, first_seen, titles, ships)
+    corpus.soft_accuracy = soft_accuracy
+    return corpus

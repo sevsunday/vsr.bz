@@ -133,7 +133,6 @@ def accumulate(C: Corpus):
                     a["bh_games"] += 1
                     a["shots_bh"] += p.get("shots_fired") or 0
                     a["hits_est_bh"] += p.get("shots_hit_est") or 0
-                    a["pvp_hits_bh"] += p.get("pvp_shots_hit") or 0
                 if p.get("time_low_health_pct") is not None:
                     a["lowhp_games"] += 1
                     a["lowhp_w"] += p["time_low_health_pct"] * mins
@@ -239,7 +238,6 @@ ROLE_SPECS = (
     ("kills_pg", "d1", "high", _per("kills"), "games", MIN_GAMES),
     ("kd_pvp", "d2", "high", lambda a: a["pvp_kills"] / max(1, a["pvp_deaths"]), "games", MIN_GAMES),
     ("acc", "pct", "high", _per("hits_est_bh", "shots_bh"), "bh_games", MIN_GAMES),
-    ("acc_pvp", "pct", "high", _per("pvp_hits_bh", "shots_bh"), "bh_games", MIN_GAMES),
     ("shots_pm", "d1", None, _per("shots_fired", "minutes"), "games", MIN_GAMES),
     ("taken_pg", "int", "low", _per("pvp_received"), "games", MIN_GAMES),
     ("deaths_pg", "d1", "low", _per("deaths"), "games", MIN_GAMES),
@@ -724,7 +722,6 @@ def ship_cuts(C: Corpus) -> tuple[dict, dict]:
             ("dpm", "int", "high", lambda a: a["dealt"] / (a["sec"] / 60.0)),
             ("kd", "d2", "high", lambda a: a["kills"] / max(1, a["deaths"])),
             ("dph", "d1", "low", lambda a: a["deaths"] / (a["sec"] / 3600.0)),
-            ("hit", "pct", "high", lambda a: _div(a["hits"], a["shots"])),
         )
         for sid, fmt, better, fn in specs:
             rows = [{"p": pid, "v": _r(fn(a), 4), "n": int(a["sec"])} for pid, a in plist
@@ -860,6 +857,8 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
                              ("dmg", "int", lambda a: a["dealt"])):
             if sid == "dmg" and total_dmg[w] <= 0:
                 continue        # EMP and the like: no damage to rank
+            if sid == "acc" and w in getattr(C, "soft_accuracy", ()):
+                continue        # older hits partly filled in: no fair ranking
             stats[f"wpn:{w}:{sid}"] = make_stat(
                 [{"p": pid, "v": _r(fn(a), 4), "n": int(a["shots"])} for pid, a, _ in plist],
                 fmt=fmt, better="high", layer="recorded", role="any", minimum=mn)
