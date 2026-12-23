@@ -42,6 +42,13 @@ MIN_DECIDED = 20          # decided games, for a win rate
 MIN_PAIR_GAMES = 10       # games together / against, for a pair board
 MIN_MAP_GAMES = 5         # decided games on a map, for best / worst map
 MIN_SHIP_SEC = 3600       # an hour in a ship, for a per-ship board
+MIN_SHIP_KD_SEC = 7200    # two hours for kills per death: one long clean game should not top it
+
+# Players whose damage in a ship the recordings cannot see. Sev's ruling,
+# 2026-12-23: Domakus runs the Sonic Wave in the Warrior, which has a real
+# use, deals no damage and logs nothing. Such a player is left out of that
+# ship's damage ranking, and the ship is never named as their worst.
+SHIP_DAMAGE_UNSEEN = {"f:Warrior": frozenset({"76561198006115793"})}
 MIN_FACTION_GAMES = 10    # games on a faction, for a per-faction board
 MIN_CUT_POOL = 5          # players clearing a cut's floor before it shows
 MIN_FOOT_BASE_SEC = 1800  # half an hour on foot in enemy bases, for steal rate
@@ -760,21 +767,23 @@ def ship_cuts(C: Corpus) -> tuple[dict, dict]:
         key, label = fam
         labels[key] = {"label": label, "pilots": len(plist),
                        "hours": _r(sum(a["sec"] for _, a in plist) / 3600.0, 1)}
-        mn = {"basis": "sec_in_ship", "n": MIN_SHIP_SEC}
         specs = (
-            ("hours", "hours", "high", lambda a: a["sec"] / 3600.0),
-            ("dpm", "int", "high", lambda a: a["dealt"] / (a["sec"] / 60.0)),
-            ("kd", "d2", "high", lambda a: a["kills"] / max(1, a["deaths"])),
-            ("dph", "d1", "low", lambda a: a["deaths"] / (a["sec"] / 3600.0)),
+            ("hours", "hours", "high", lambda a: a["sec"] / 3600.0, MIN_SHIP_SEC),
+            ("dpm", "int", "high", lambda a: a["dealt"] / (a["sec"] / 60.0), MIN_SHIP_SEC),
+            ("kd", "d2", "high", lambda a: a["kills"] / max(1, a["deaths"]), MIN_SHIP_KD_SEC),
+            ("dph", "d1", "low", lambda a: a["deaths"] / (a["sec"] / 3600.0), MIN_SHIP_SEC),
         )
-        for sid, fmt, better, fn in specs:
+        for sid, fmt, better, fn, need in specs:
             # A kills-per-death row carries its two counts: with no deaths
             # the value is the kill count, and the page says so.
             both = (lambda a: {"k": int(a["kills"]), "d": int(a["deaths"])}) if sid == "kd" else (lambda a: {})
+            skip = SHIP_DAMAGE_UNSEEN.get(key, frozenset()) if sid == "dpm" else frozenset()
             rows = [{"p": pid, "v": _r(fn(a), 4), "n": int(a["sec"]), **both(a)} for pid, a in plist
-                    if fn(a) is not None]
-            stats[f"ship:{key}:{sid}"] = make_stat(rows, fmt=fmt, better=better, layer="recorded",
-                                                   role="any", minimum=mn)
+                    if a["sec"] >= need and pid not in skip and fn(a) is not None]
+            if len(rows) < MIN_CUT_POOL:
+                continue
+            stats[f"ship:{key}:{sid}"] = make_stat(rows, fmt=fmt, better=better, layer="recorded", role="any",
+                                                   minimum={"basis": "sec_in_ship", "n": need})
     return stats, {"labels": labels, "flown": flown, "sums": S}
 
 

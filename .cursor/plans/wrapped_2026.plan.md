@@ -725,6 +725,16 @@ Sev, 2026-12-23 22:04 UTC: Domakus is probably last on Warrior damage because he
 - **The caveat.** `SHIP_CAVEATS` in `build_wrapped.py` holds one sentence per ship. The Warrior's goes on its damage and kill boards (`counts`), its ship file, and any player's own Warrior card (`gear.ships[].caveat`).
 - **mort's 29.00.** Real, and it is 29 kills against no deaths: three games, 1 hour 35 minutes in a Warrior, 11 of the kills on players. The stat divides kills by at least one death, so no deaths printed as "29.00 kills per death". Ship kills-per-death rows now carry both counts (`k`, `d`); a row with no deaths reads "29 kills, no deaths" on the ship file and the player's card, and every row on the board lists its kills and deaths. The ranking is unchanged. It is the only such row in any ship board.
 
+## Revision 10: ship board minimum, faction names, the Domakus exception, Peacekeeper
+
+Sev, 2026-12-23 22:20 to 22:33 UTC, five short notes.
+
+- **Kills per death needs two hours in the ship** (it was one), on every ship. Sev agreed a run as short as mort's hour and a half should not top the board. Leaders now: Scion Warrior Vivify 18.67 (112 kills, 6 deaths, pool 8), Hadean Hedoux Darkvale 14.56 (it was Vivify, 34.00 on 1.8 hours), ISDF Scout Muffin 3.37, Scion Scout Vivify 1.65; ISDF Tank, Hadean Xares and Hadean Xypos keep their leaders. The Scion Sentry has two players at two hours, so its kills-per-death board is gone (310 boards). Damage a minute, deaths an hour and hours still need one hour.
+- **Faction names everywhere.** Every ship label names its faction, on the ship table, the boards and players' own cards.
+- **The stock Scout combo stays.** Sev first agreed to take FAF Msl + Minigun off the combo board, then said it "can stay in actually. It's the starting combo and worth seeing data for it". Nothing changed.
+- **Domakus and the Warrior.** Sev: omit the Warrior from his "Stay Out of That One" card, and "ignore domakus for the least damage in warrior for community board. Use whoever is next". He is left out of the Warrior's damage-a-minute ranking (both ends, the board says so) and the Warrior can no longer be his worst ship. The lowest spot is now HappyOtter, 1,076 a minute. His next ship down is the ISDF Tank, where he is 4th of 18 on damage, so no ship fits the card and it drops out of his story.
+- **Menace is renamed.** Ace and Menace are the two ends of one ranking, damage a minute in the ship. Sev asked for "Pacifist or something like that"; "The Pacifist" already names a personal card (least damage to players per match), so the board is "Peacekeeper of the <ship>" and asks "Who does the least damage per minute in the <ship>?".
+
 ## Phase 5: what the finish built
 
 Written 2026-12-23.

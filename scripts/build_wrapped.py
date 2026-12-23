@@ -385,7 +385,7 @@ def gear_section(C, ship_x, weapon_x) -> dict:
     return {"weapons": weapons, "ships": ships}
 
 
-def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[dict]) -> list[dict]:
+def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[dict], player_name=str) -> list[dict]:
     """Board entries for the ship, faction, weapon and pairing cuts,
     built by pattern so the list follows whatever clears the floors."""
     out = []
@@ -398,8 +398,13 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[d
     for key, meta in sorted(ship_labels.items(), key=lambda kv: -kv[1]["hours"]):
         name = meta["label"]
         caveat = SHIP_CAVEATS.get(key)
-        add(f"ship_{key}_ace", f"ship:{key}:dpm", "top", f"Ace of the {name}", f"Who does the most damage per minute in the {name}?", name, counts=caveat)
-        add(f"ship_{key}_menace", f"ship:{key}:dpm", "bottom", f"Menace to the {name}", f"Who gets the least out of the {name}?", name, counts=caveat)
+        # The damage boards also say who the ranking leaves out, and why.
+        out_of_it = sorted(player_name(pid) for pid in ws.SHIP_DAMAGE_UNSEEN.get(key, ()))
+        damage = " ".join(x for x in (caveat, out_of_it and (
+            f"{' and '.join(out_of_it)} {'is' if len(out_of_it) == 1 else 'are'} left out of this ranking for that reason.")) if x) or None
+        add(f"ship_{key}_ace", f"ship:{key}:dpm", "top", f"Ace of the {name}", f"Who does the most damage per minute in the {name}?", name, counts=damage)
+        add(f"ship_{key}_peacekeeper", f"ship:{key}:dpm", "bottom", f"Peacekeeper of the {name}",
+            f"Who does the least damage per minute in the {name}?", name, counts=damage)
         add(f"ship_{key}_kd", f"ship:{key}:kd", "top", f"{name}: kills per death", f"Who trades best in the {name}?", name,
             counts=" ".join(x for x in ("Counts every kill and death in the ship, on players and AI units alike.", caveat) if x))
         add(f"ship_{key}_coffin", f"ship:{key}:dph", "top", f"{name}: deaths per hour", f"Who loses the {name} most often?", name)
@@ -644,9 +649,12 @@ def build_player(pid, C, Y, X) -> dict:
             ships.append(rec)
         ships.sort(key=lambda s: -s["sec"])
         ranked = sorted((s for s in ships if "standing" in s), key=lambda s: -s["standing"])
+        # A ship whose damage the recordings cannot see for this player is
+        # never the one that went worst.
+        fair = [s for s in ranked[1:] if pid not in ws.SHIP_DAMAGE_UNSEEN.get(s["key"], ())]
         out["ships"] = {"flown": ships[:8], "count": len(ships), "ride": ships[0] if ships else None,
                         "ace": ranked[0] if ranked else None,
-                        "avoid": ranked[-1] if len(ranked) > 1 else None}
+                        "avoid": fair[-1] if fair else None}
 
         weapons = []
         for (q, w), s in X["weapon_x"]["W"].items():
@@ -760,7 +768,7 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
     missing = [b["id"] for b in boards if b["stat"] not in stats]
     if missing:
         raise SystemExit(f"boards name stats that do not exist: {missing}")
-    cuts = cut_boards(stats, ship_x["labels"], weapon_x["meta"], crate_meta)
+    cuts = cut_boards(stats, ship_x["labels"], weapon_x["meta"], crate_meta, player_name=C.name)
 
     X = {"stats": stats, "below": below, "index": {sid: index_stat(s) for sid, s in stats.items()},
          "A": A, "best_worst": best_worst, "rivalry": rivalry, "ship_x": ship_x,
@@ -795,7 +803,7 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
         "recorded_latest": max(g["start"] for g in C.recorded).date().isoformat(),
         "minimums": {"games": ws.MIN_GAMES, "commanded": ws.MIN_CMD_GAMES, "data_games": ws.MIN_DATA_GAMES,
                      "decided": ws.MIN_DECIDED, "pair_games": ws.MIN_PAIR_GAMES,
-                     "ship_sec": ws.MIN_SHIP_SEC, "faction_games": ws.MIN_FACTION_GAMES,
+                     "ship_sec": ws.MIN_SHIP_SEC, "ship_kd_sec": ws.MIN_SHIP_KD_SEC, "faction_games": ws.MIN_FACTION_GAMES,
                      "cut_pool": ws.MIN_CUT_POOL, "loadout_games": ws.MIN_LOADOUT_GAMES,
                      "loadout_pool": ws.MIN_LOADOUT_POOL, "loadout_damage": ws.COMBO_DAMAGE_FLOOR, "acc_games": ws.MIN_ACC_GAMES},
         "counters": tally,

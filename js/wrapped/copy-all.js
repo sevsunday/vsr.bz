@@ -53,7 +53,7 @@ export const ALL = {
   rides: { label: 'Ride of the Year', q: 'What did we drive?',
     line: '{hours} hours in the {ship}. Nothing else comes close.', close: '{hours} hours in the {ship}. The most driven ship of {year}.' },
   ship: { q: 'Who owns the {ship}?',
-    line: '{ace} does {v} damage a minute in it. {menace} does {low}.' },
+    line: '{ace} does {v} damage a minute in it. {peace} does {low}.' },
   factions: { label: 'Faction Wars', q: 'Which faction won {year}?',
     line: '{top} won {win} of its games. {bottom} won {low}.' },
   colours: { label: 'Hero and Passenger', q: 'Who carries each faction, and who gets carried?',

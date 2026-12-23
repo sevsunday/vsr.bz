@@ -113,9 +113,8 @@ def canon_id(steam64, name) -> str:
 class ShipNames:
     """Hull families. `Empty Scout` is the Scout a commander builds without
     a pilot, and the Hadean loadout variants (`Xares SGS`, `Hedoux LS`)
-    are the same hull, so both fold into the base ship."""
-
-    AMBIGUOUS = {"Scout", "Tank", "Walker", "Turret"}
+    are the same hull, so both fold into the base ship. Every label
+    names its faction: ISDF Tank, Scion Warrior, Hadean Xares."""
 
     def __init__(self, names: dict[str, str]):
         self.names = names
@@ -136,9 +135,7 @@ class ShipNames:
             parts = base.split(" ")
             if fac == "e" and len(parts) > 1 and parts[-1].isupper() and len(parts[-1]) <= 3:
                 base = " ".join(parts[:-1])
-            label = base
-            if base in self.AMBIGUOUS and fac in FACTION_NAMES:
-                label = f"{FACTION_NAMES[fac]} {base}"
+            label = f"{FACTION_NAMES[fac]} {base}" if fac in FACTION_NAMES else base
             out = (f"{fac}:{base}", label)
             self.stems.setdefault(out[0], set()).add(s)
         self._cache[s] = out

@@ -317,7 +317,13 @@ export function buildStory(ctx) {
       const hours = Math.floor(ship.sec / 3600);
       const rk = (x) => (x ? `${ord(x.place)} of ${x.pool}` : '');
       const caveat = ((D.gear.ships.find((sh) => sh.key === ship.key) || {}).caveat) || null;
-      const t = { ship: ship.label, hours, kills: fmt.int(ship.kills), place: ship.kd ? ord(ship.kd.place) : '', pool: ship.kd ? ship.kd.pool : '', ...tokens };
+      // Kills per death needs more time in the ship than the other two, so
+      // a card can stand on damage a minute alone.
+      const lead = ship.kd || ship.dpm;
+      const t = { ship: ship.label, hours, kills: fmt.int(ship.kills), place: lead ? ord(lead.place) : '', pool: lead ? lead.pool : '',
+        what: ship.kd ? 'kills per death' : 'damage a minute', ...tokens };
+      const ranked = ship.dpm ? `Ranked against the ${ship.dpm.pool} players with an hour or more in this ship.`
+        + (ship.kd ? ` Kills per death is ranked among the ${ship.kd.pool} with ${D.minimums.ship_kd_sec / 3600} hours or more.` : '') : null;
       return {
         tone, model: (D.ship_models || {})[ship.key], ship: ship.label,
         label: id === 'ride' ? ship.label : say(S[id].label, tok(t)), kind: tone === 'lo' ? 'Lowlight' : tone === 'hi' ? 'Highlight' : say('{Your} ride', tok()),
@@ -325,7 +331,7 @@ export function buildStory(ctx) {
         calls: [['seat', 'Time in it', fmt.hms(ship.sec)], ['gun', 'Kills in it', fmt.int(ship.kills)], ['hull', 'Deaths in it', fmt.int(ship.deaths)]],
         specs: [ship.kd ? (ship.deaths ? ['Kills per death', fmt.dec(ship.kd.v, 2), rk(ship.kd)] : ['Kills, no deaths', fmt.int(ship.kills), rk(ship.kd)]) : null, ship.dpm ? ['Damage a minute', fmt.int(ship.dpm.v), rk(ship.dpm)] : null,
           ship.dph ? ['Deaths an hour', fmt.dec(ship.dph.v, 1), rk(ship.dph)] : null].filter(Boolean),
-        note: ship.kd ? `Ranked against the ${ship.kd.pool} players with an hour or more in this ship.${extra || ''}${caveat ? ` ${caveat}` : ''}` : caveat,
+        note: ranked ? `${ranked}${extra || ''}${caveat ? ` ${caveat}` : ''}` : caveat,
       };
     };
     if (ships.ride) {
@@ -336,11 +342,11 @@ export function buildStory(ctx) {
         .map((x, i) => [i ? 'Third most driven' : 'Second most driven', x.label, fmt.hms(x.sec)]);
       special('ride', 1, 'mid', ships.ride.label, () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }
-    if (ships.ace && ships.ride && ships.ace.key !== ships.ride.key && ships.ace.kd) {
+    if (ships.ace && ships.ride && ships.ace.key !== ships.ride.key && (ships.ace.kd || ships.ace.dpm)) {
       const o = rideSpec(ships.ace, 'ace', 'hi', {});
       special('ace', 0.3 + 0.6 * (ships.ace.standing || 0), 'hi', 'Ace of the Hangar', () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }
-    if (ships.avoid && ships.ride && ships.avoid.key !== ships.ride.key && (!ships.ace || ships.avoid.key !== ships.ace.key) && ships.avoid.kd && ships.avoid.standing < 0.4) {
+    if (ships.avoid && ships.ride && ships.avoid.key !== ships.ride.key && (!ships.ace || ships.avoid.key !== ships.ace.key) && (ships.avoid.kd || ships.avoid.dpm) && ships.avoid.standing < 0.4) {
       const o = rideSpec(ships.avoid, 'avoid', 'lo', {});
       special('avoid', 0.3 + 0.6 * (1 - ships.avoid.standing), 'lo', 'Stay Out of That One', () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }

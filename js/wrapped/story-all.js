@@ -258,8 +258,8 @@ export function buildCommunity(ctx) {
   function shipFile(key) {
     const gear = D.gear.ships.find((sh) => sh.key === key);
     const model = D.ship_models[key];
-    const b = { ace: V(`ship_${key}_ace`), menace: V(`ship_${key}_menace`), kd: V(`ship_${key}_kd`), coffin: V(`ship_${key}_coffin`), hours: V(`ship_${key}_hours`) };
-    if (!gear || !model || !b.ace || !b.menace) return;
+    const b = { ace: V(`ship_${key}_ace`), peace: V(`ship_${key}_peacekeeper`), kd: V(`ship_${key}_kd`), coffin: V(`ship_${key}_coffin`), hours: V(`ship_${key}_hours`) };
+    if (!gear || !model || !b.ace || !b.peace) return;
     const sig = deal('mid');
     const who = (view) => nameOf(view.rows[0].p);
     const val = (view) => view.show(view.rows[0].v);
@@ -269,12 +269,12 @@ export function buildCommunity(ctx) {
     add(`ship-${key.replace(':', '-').toLowerCase()}`, 'hangar', sig, name, b.ace.scope, () => rideCard(ctx, {
       sig, model, label: name, ship: name, kind: 'Ship file', scope: b.ace.scope, tone: 'file',
       q: say(ALL.ship.q, { ship: name }),
-      quip: line('ship', { ace: who(b.ace), v: val(b.ace), menace: who(b.menace), low: val(b.menace) }),
-      note: `Ship totals from every recorded game. ${b.ace.note}`,
+      quip: line('ship', { ace: who(b.ace), v: val(b.ace), peace: who(b.peace), low: val(b.peace) }),
+      note: `Ship totals from every recorded game. ${b.ace.note}${b.kd ? ` Best trader needs ${D.minimums.ship_kd_sec / 3600} hours in it.` : ''}`,
       calls: [['seat', 'Hours driven', fmt.int(gear.hours)], ['gun', 'Kills', fmt.int(gear.kills)], ['hull', 'Deaths an hour', fmt.dec(gear.deaths_ph, 1)]],
       specs: [
         ['Ace', who(b.ace), `${val(b.ace)} damage a minute`],
-        ['Menace', who(b.menace), `${val(b.menace)} damage a minute`],
+        ['Peacekeeper', who(b.peace), `${val(b.peace)} damage a minute`],
         b.kd ? ['Best trader', who(b.kd), b.kd.rows[0].d === 0 ? tradeOf(b.kd.rows[0]) : `${val(b.kd)} kills per death`] : null,
         b.hours ? ['Lives in it', who(b.hours), `${val(b.hours)} hours`] : null,
         b.coffin ? ['Dies in it most', who(b.coffin), `${val(b.coffin)} deaths an hour`] : null,

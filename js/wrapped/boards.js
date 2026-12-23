@@ -41,7 +41,7 @@ const BASIS = {
   games_on_faction: (n) => `${n} or more games on the faction`,
   res_games_on_faction: (n) => `${n} or more games with economy data on the faction`,
   games_with_both: (n) => `${n} or more games on the combo`,
-  sec_in_ship: (n) => (n === 3600 ? 'an hour or more in the ship' : `${fmt.int(n / 60)} minutes or more in the ship`),
+  sec_in_ship: (n) => (n === 3600 ? 'an hour or more in the ship' : n % 3600 === 0 ? `${n / 3600} hours or more in the ship` : `${fmt.int(n / 60)} minutes or more in the ship`),
   ebase_foot_sec: (n) => `${fmt.int(n / 60)} minutes or more on foot in the enemy base`,
   shots_with_weapon: (n) => `${fmt.int(n)} or more shots with it`,
 };
