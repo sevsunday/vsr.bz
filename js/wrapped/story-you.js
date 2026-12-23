@@ -316,15 +316,16 @@ export function buildStory(ctx) {
     const rideSpec = (ship, id, tone, tokens, extra) => {
       const hours = Math.floor(ship.sec / 3600);
       const rk = (x) => (x ? `${ord(x.place)} of ${x.pool}` : '');
+      const caveat = ((D.gear.ships.find((sh) => sh.key === ship.key) || {}).caveat) || null;
       const t = { ship: ship.label, hours, kills: fmt.int(ship.kills), place: ship.kd ? ord(ship.kd.place) : '', pool: ship.kd ? ship.kd.pool : '', ...tokens };
       return {
         tone, model: (D.ship_models || {})[ship.key], ship: ship.label,
         label: id === 'ride' ? ship.label : say(S[id].label, tok(t)), kind: tone === 'lo' ? 'Lowlight' : tone === 'hi' ? 'Highlight' : say('{Your} ride', tok()),
         scope: id === 'ride' ? '3v3s and up' : `${ship.label} · 3v3s and up`, q: ask(S[id].q, t), quip: pickLine(S[id].lines, id, t),
         calls: [['seat', 'Time in it', fmt.hms(ship.sec)], ['gun', 'Kills in it', fmt.int(ship.kills)], ['hull', 'Deaths in it', fmt.int(ship.deaths)]],
-        specs: [ship.kd ? ['Kills per death', fmt.dec(ship.kd.v, 2), rk(ship.kd)] : null, ship.dpm ? ['Damage a minute', fmt.int(ship.dpm.v), rk(ship.dpm)] : null,
+        specs: [ship.kd ? (ship.deaths ? ['Kills per death', fmt.dec(ship.kd.v, 2), rk(ship.kd)] : ['Kills, no deaths', fmt.int(ship.kills), rk(ship.kd)]) : null, ship.dpm ? ['Damage a minute', fmt.int(ship.dpm.v), rk(ship.dpm)] : null,
           ship.dph ? ['Deaths an hour', fmt.dec(ship.dph.v, 1), rk(ship.dph)] : null].filter(Boolean),
-        note: ship.kd ? `Ranked against the ${ship.kd.pool} players with an hour or more in this ship.${extra || ''}` : null,
+        note: ship.kd ? `Ranked against the ${ship.kd.pool} players with an hour or more in this ship.${extra || ''}${caveat ? ` ${caveat}` : ''}` : caveat,
       };
     };
     if (ships.ride) {

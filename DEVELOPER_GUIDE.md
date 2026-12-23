@@ -4247,6 +4247,10 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 
 **Players or everything.** `kills` and `deaths` on a match row count every target, so The Grim Reaper is kills on players, AI units and buildings together. It has a players-only board (`pkills_pg`) and an AI-only board (`aikills_pg`), and the card prints the player share. Where a board could be read either way, `COUNTS` in `build_wrapped.py` holds one sentence saying what it counts; the page prints it under the board (`board.counts`). Add the sentence with any new board on kills, deaths or damage.
 
+**What the recordings miss.** A weapon with no ordnance leaves no shot and no damage event. The Sonic Wave is one (its other mode, the Sonic Blast, is logged), so a player who uses it does less recorded damage in the Warrior than they did in the game. `SHIP_CAVEATS` in `build_wrapped.py` holds a sentence per affected ship; it is printed on that ship's damage and kill boards, on its ship file and on a player's own card for the ship (`gear.ships[].caveat`).
+
+**Kills per death with no deaths.** A ship's kills-per-death stat divides by at least one death, so a player who never died in the ship gets their kill count as the value. Those rows carry `k` and `d`, and the page prints "29 kills, no deaths" instead of a ratio (`tradeOf()` in `boards.js`).
+
 **Accuracy boards** (Sharpshooter, Stormtrooper) need `MIN_ACC_GAMES` (40) games as a thug, twice the usual floor, so a player's first few weeks do not top the year. Beside each name the card prints `hit_players`, the share of that player's hits that landed on players: a hit rate earned on extractors and one earned on players are different years.
 
 **Seat tables.** Winner's Circle and Boots on the Ground show the combined number with the same number as commander and as thug beside it (`split()` in `story-all.js`). A seat's cell is blank when the player is under that seat's floor.

@@ -53,11 +53,18 @@ export function noteOf(stat, noun) {
   return (bar ? `Ranked among the ${stat.pool} ${who} with ${bar}.` : `Ranked among all ${stat.pool} ${who} on record.`) + from;
 }
 
+/* The two counts behind a kills-per-death row. With no deaths there is
+ * nothing to divide by, so the counts are the honest reading. */
+export function tradeOf(row) {
+  const kills = `${fmt.int(row.k)} kill${row.k === 1 ? '' : 's'}`;
+  return row.d ? `${kills}, ${fmt.int(row.d)} death${row.d === 1 ? '' : 's'}` : `${kills}, no deaths`;
+}
+
 /* What a row's `n` counts, when it is worth printing beside a name. */
 export function countOf(stat, row) {
   const basis = stat.min ? stat.min.basis : 'games';
   if (row.n == null) return null;
-  if (basis === 'sec_in_ship') return `${fmt.dec(row.n / 3600, 1)} h in it`;
+  if (basis === 'sec_in_ship') return `${row.k != null ? `${tradeOf(row)} · ` : ''}${fmt.dec(row.n / 3600, 1)} h in it`;
   if (basis === 'shots_with_weapon') return `${fmt.short(row.n)} shots`;
   if (basis === 'ebase_foot_sec') return `${fmt.int(row.n / 60)} min on foot`;
   if (/duel/.test(basis)) return `${row.n} duel${row.n === 1 ? '' : 's'}`;

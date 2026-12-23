@@ -717,6 +717,14 @@ Sev, 2026-12-23 20:49 UTC: the hangar has a card for the ISDF Tank and the Xares
 
 The two ship files were the two ships Sev named as examples in the first review; nothing in the data kept the Warrior out. The hangar now has one per faction's tank, in order ISDF Tank, Scion Warrior, Hadean Xares, each named with its faction. The deaths line reads "Dies in it most".
 
+## Revision 9: the Sonic Wave caveat, and kills per death with no deaths
+
+Sev, 2026-12-23 22:04 UTC: Domakus is probably last on Warrior damage because he uses the Sonic Wave, "a weapon that does zero damage" and "isn't even trackable in the stats yet". Add a disclaimer to the Warrior that missing data on weapons like it hurts the rankings. Also: "does mort really have 29 kills per death in the warrior? Verify".
+
+- **What the recordings show.** All 390 recordings were scanned. No shot and no damage event names the Sonic Wave: the weapon has no ordnance, so the recorder has nothing to log. The same cannon's other mode, the Sonic Blast, is logged (1,383 shots all year). Domakus fired it in each of his six long Warrior games, 447 shots, the most of anyone, so the recordings do show he had the Sonic Cannon mounted. How much he used the Wave cannot be read.
+- **The caveat.** `SHIP_CAVEATS` in `build_wrapped.py` holds one sentence per ship. The Warrior's goes on its damage and kill boards (`counts`), its ship file, and any player's own Warrior card (`gear.ships[].caveat`).
+- **mort's 29.00.** Real, and it is 29 kills against no deaths: three games, 1 hour 35 minutes in a Warrior, 11 of the kills on players. The stat divides kills by at least one death, so no deaths printed as "29.00 kills per death". Ship kills-per-death rows now carry both counts (`k`, `d`); a row with no deaths reads "29 kills, no deaths" on the ship file and the player's card, and every row on the board lists its kills and deaths. The ranking is unchanged. It is the only such row in any ship board.
+
 ## Phase 5: what the finish built
 
 Written 2026-12-23.

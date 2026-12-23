@@ -10,7 +10,7 @@
 import { fmt } from './kit.js';
 import { say } from './copy.js';
 import { ALL, ALL_CHAPTERS as CH, PAIR_WORDS } from './copy-all.js';
-import { findBoard, viewOf, placed } from './boards.js';
+import { findBoard, viewOf, placed, tradeOf } from './boards.js';
 import { railCard } from './card-rail.js';
 import { shameCard } from './card-shame.js';
 import { rideCard } from './card-ride.js';
@@ -275,7 +275,7 @@ export function buildCommunity(ctx) {
       specs: [
         ['Ace', who(b.ace), `${val(b.ace)} damage a minute`],
         ['Menace', who(b.menace), `${val(b.menace)} damage a minute`],
-        b.kd ? ['Best trader', who(b.kd), `${val(b.kd)} kills per death`] : null,
+        b.kd ? ['Best trader', who(b.kd), b.kd.rows[0].d === 0 ? tradeOf(b.kd.rows[0]) : `${val(b.kd)} kills per death`] : null,
         b.hours ? ['Lives in it', who(b.hours), `${val(b.hours)} hours`] : null,
         b.coffin ? ['Dies in it most', who(b.coffin), `${val(b.coffin)} deaths an hour`] : null,
       ].filter(Boolean),

@@ -768,7 +768,10 @@ def ship_cuts(C: Corpus) -> tuple[dict, dict]:
             ("dph", "d1", "low", lambda a: a["deaths"] / (a["sec"] / 3600.0)),
         )
         for sid, fmt, better, fn in specs:
-            rows = [{"p": pid, "v": _r(fn(a), 4), "n": int(a["sec"])} for pid, a in plist
+            # A kills-per-death row carries its two counts: with no deaths
+            # the value is the kill count, and the page says so.
+            both = (lambda a: {"k": int(a["kills"]), "d": int(a["deaths"])}) if sid == "kd" else (lambda a: {})
+            rows = [{"p": pid, "v": _r(fn(a), 4), "n": int(a["sec"]), **both(a)} for pid, a in plist
                     if fn(a) is not None]
             stats[f"ship:{key}:{sid}"] = make_stat(rows, fmt=fmt, better=better, layer="recorded",
                                                    role="any", minimum=mn)

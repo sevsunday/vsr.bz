@@ -183,6 +183,12 @@ ALL_TARGETS = "Counts every kill: players, AI units and buildings."
 LAST_WORD_COUNTS = ("A game-ending kill is the last enemy kill on a Recycler or Factory, when the game ends within "
                     "a minute of it. {ended} of {games} recorded games had one ({ai} landed by an AI unit). "
                     "The rest ended without one, usually on a forfeit.")
+# What the recordings cannot see about a ship. Printed on that ship's
+# damage and kill boards and on its cards.
+SHIP_CAVEATS = {
+    "f:Warrior": ("Weapons like the Sonic Wave deal no damage and are not in the recordings, "
+                  "so players who use them rank lower here than they should."),
+}
 COUNTS = {
     "grim_reaper": ALL_TARGETS, "grim_reaper_total": ALL_TARGETS,
     "reaper_players": "Counts kills on other players only, in a ship or on foot.",
@@ -372,7 +378,8 @@ def gear_section(C, ship_x, weapon_x) -> dict:
             pilots[fam].add(pid)
     ships = [{"key": fam[0], "label": fam[1], "hours": _r(t["sec"] / 3600.0, 1), "pilots": len(pilots[fam]),
               "kills": int(t["kills"]), "deaths": int(t["deaths"]),
-              "deaths_ph": _r(ws._div(t["deaths"], t["sec"] / 3600.0), 2)}
+              "deaths_ph": _r(ws._div(t["deaths"], t["sec"] / 3600.0), 2),
+              **({"caveat": SHIP_CAVEATS[fam[0]]} if fam[0] in SHIP_CAVEATS else {})}
              for fam, t in st.items() if t["sec"] >= 3600]
     ships.sort(key=lambda x: -x["hours"])
     return {"weapons": weapons, "ships": ships}
@@ -390,9 +397,11 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[d
 
     for key, meta in sorted(ship_labels.items(), key=lambda kv: -kv[1]["hours"]):
         name = meta["label"]
-        add(f"ship_{key}_ace", f"ship:{key}:dpm", "top", f"Ace of the {name}", f"Who does the most damage per minute in the {name}?", name)
-        add(f"ship_{key}_menace", f"ship:{key}:dpm", "bottom", f"Menace to the {name}", f"Who gets the least out of the {name}?", name)
-        add(f"ship_{key}_kd", f"ship:{key}:kd", "top", f"{name}: kills per death", f"Who trades best in the {name}?", name)
+        caveat = SHIP_CAVEATS.get(key)
+        add(f"ship_{key}_ace", f"ship:{key}:dpm", "top", f"Ace of the {name}", f"Who does the most damage per minute in the {name}?", name, counts=caveat)
+        add(f"ship_{key}_menace", f"ship:{key}:dpm", "bottom", f"Menace to the {name}", f"Who gets the least out of the {name}?", name, counts=caveat)
+        add(f"ship_{key}_kd", f"ship:{key}:kd", "top", f"{name}: kills per death", f"Who trades best in the {name}?", name,
+            counts=" ".join(x for x in ("Counts every kill and death in the ship, on players and AI units alike.", caveat) if x))
         add(f"ship_{key}_coffin", f"ship:{key}:dph", "top", f"{name}: deaths per hour", f"Who loses the {name} most often?", name)
         add(f"ship_{key}_hours", f"ship:{key}:hours", "top", f"{name}: most hours", f"Who lives in the {name}?", name)
     for f, name in FACTION_NAMES.items():
