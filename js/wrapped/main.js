@@ -13,6 +13,7 @@
  * cards start with "c-"; "boards/<board id>" opens one board in board mode. */
 import { createStage } from './stage.js';
 import { h } from './kit.js';
+import { sound } from './sound.js';
 import { words } from './copy.js';
 import { titleCard } from './card-title.js';
 import { pickerCard } from './card-picker.js';
@@ -26,6 +27,18 @@ const year = Number(document.body.dataset.year);
 const pageKey = document.body.dataset.player || null;
 const onYearPage = !pageKey;
 const root = document.getElementById('wr');
+
+/* The sound switch in the footer: hidden where the browser has no Web Audio. */
+const soundBtn = root.querySelector('.wr-sound');
+if (soundBtn && sound.available) {
+  const paint = () => {
+    soundBtn.setAttribute('aria-pressed', String(sound.on));
+    soundBtn.textContent = sound.on ? 'Sound on' : 'Sound off';
+  };
+  soundBtn.hidden = false;
+  soundBtn.addEventListener('click', () => { sound.set(!sound.on); paint(); });
+  paint();
+}
 const base = `processed/wrapped/${year}/`;
 const siteRoot = new URL('../../', import.meta.url);
 

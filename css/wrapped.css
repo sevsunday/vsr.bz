@@ -177,6 +177,24 @@ body {
   text-transform: uppercase;
   color: var(--dim);
 }
+.wr-foot-end { display: flex; align-items: center; gap: 1.2rem; }
+.wr-sound {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--dust);
+  background: none;
+  border: 1px solid var(--dim);
+  padding: 0.2em 0.7em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wr-sound { position: relative; }
+/* A larger target than the label, for thumbs. */
+.wr-sound::after { content: ""; position: absolute; inset: -14px -10px; }
+.wr-sound:hover { color: var(--bone); border-color: var(--dust); }
+.wr-sound[aria-pressed="true"] { color: var(--k0); background: var(--bone); border-color: var(--bone); }
+.wr-sound:focus-visible { outline: 2px solid var(--sig); outline-offset: 3px; }
 .wr-keys b {
   display: inline-block;
   min-width: 1.5em;

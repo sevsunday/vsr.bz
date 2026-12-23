@@ -3,6 +3,7 @@
  * goes through anime.js with the timings and eases named here, so the whole
  * thing moves like one machine. */
 import { animate, stagger, steps, svg as animeSvg } from 'animejs';
+import { sound } from './sound.js';
 
 export const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -134,6 +135,7 @@ export function odometer(text, opts = {}) {
     el: root,
     roll(delay = 0) {
       if (REDUCED) { set(1); return null; }
+      sound.roll(delay, T.roll);
       return animate(strips.map((d) => d.strip), {
         translateY: (el, i) => ['0em', `${-strips[i].to}em`],
         duration: T.roll,
@@ -148,6 +150,7 @@ export function odometer(text, opts = {}) {
 export function stamp(el, delay = 0, shake = null) {
   if (REDUCED) { el.style.opacity = 1; return null; }
   el.style.opacity = 0;
+  sound.stamp(delay + T.snap);
   const base = getComputedStyle(el).transform;
   const rot = base && base !== 'none' ? Math.round(Math.atan2(Number(base.split('(')[1].split(',')[1]), Number(base.split('(')[1].split(',')[0])) * 180 / Math.PI) : 0;
   return animate(el, {

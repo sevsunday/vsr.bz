@@ -6,6 +6,7 @@
  *   { id, name, chapter, sig, serial, build() -> { el, enter(), exit(), resize?() } }
  * Consecutive cards with the same chapter share one segment of the bar. */
 import { animate, stagger, h, s, REDUCED, T } from './kit.js';
+import { sound } from './sound.js';
 
 const SLATS = 7;
 
@@ -80,12 +81,14 @@ export function createStage(root, opts = {}) {
     if (busy) { queued = i; return; }
     if (i === at) return;
     if (!live || REDUCED) {
+      if (live) sound.tick();
       mount(i);
       requestAnimationFrame(() => live.enter());
       return;
     }
     busy = true;
     const forward = i > at;
+    sound.shutter(forward);
     shutter.dataset.sig = cards[i].sig;
     slats.forEach((el) => { el.style.transformOrigin = forward ? '0 50%' : '100% 50%'; });
     animate(slats, {
