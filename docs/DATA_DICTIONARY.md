@@ -4132,3 +4132,46 @@ The season walk, one entry per rated match and per duel, in the lifetime histori
 | `vsr_c[].sides{"1","2"}` | `{key, before, after, delta, expected}`, plus `seed` on the commander's first duel of the half. `expected` is that side's expected score. |
 
 In each ladder's first half every seed is 1500, so the season walk equals the lifetime walk there within rounding (gate `_investigation/check_seasons.py`).
+
+## 22. Wrapped Outputs
+
+`data/processed/wrapped/`, written by `scripts/build_wrapped.py` and `scripts/wrapped_terrain.py` and read only by the Wrapped pages (`wrapped/<year>/`, DEVELOPER_GUIDE §20). Post-processing: built from the processed files above, never from raw sessions, and outside the pipeline cache. The pipeline rewrites a year's files until 7 January of the next year (UTC) and then leaves them alone. Each file carries its own `schema_version` (1).
+
+Scope: boards and ratings count even 3v3, 4v4 and 5v5 games; general totals (games, hours, the calendar) count every non-void recorded match plus every F9bomber sheet game without a recording. Players are keyed by Steam64, or by `name:<name>` for a player known only from the sheet (file name `n-<name>.json`).
+
+### 22.1 `wrapped/<year>/community.json`
+
+| Field | Meaning |
+|---|---|
+| `year`, `final` | The year; `final` is true once the build date is past 31 December of it. |
+| `corpus_latest`, `recorded_latest` | Date of the newest game counted, and of the newest recorded match. |
+| `counters` | The year's totals: `games`, `hours`, `players`, `nights`, `recorded_games`, `sheet_games`, `even_games`, `formats{}`, `months{}`, `busiest_night`, and recorded-match sums such as `shots`, `kills`, `km`, `ships_built`. |
+| `calendar.nights{}` | Games per night (`YYYY-MM-DD`). `calendar.starts[]` holds recorded start times (Unix seconds). |
+| `players{}` | Per player key: `name`, `page` (link page folder), `slug` (profile slug, may be empty), `fac` (main faction `i`/`f`/`e`), `games`, `ride` (most-flown ship key), `new`. |
+| `minimums{}` | The game counts a player needs before a rate board lists them (`games`, `commanded`, `data_games`, `ship_sec`, …). |
+| `stats{}` | One entry per measured thing, keyed `<name>` or `<name>:<role>` (`t` thug games, `c` commanded games). `rows[]` is every qualifying player `{p, v, n}` sorted best first by `better` (`high` or `low`); `pool`, `median`, `min{basis, n}`, `fmt` (how the page prints `v`), `layer` (`recorded` or `year`), `role`. |
+| `boards[]`, `cut_boards[]` | A board is one end of a stat: `{id, label, q, stat, end, chapter}` with `end` `top` or `bottom`. `cut_boards` are the per-ship, per-faction, per-weapon and loadout cuts and add `group`. |
+| `pairs{}`, `pair_boards[]` | Stats whose rows name two players (`p` is a pair), and the boards over them (`pairs` names the stat). |
+| `records[]` | Single-game records: `{id, label, v, fmt, game, night, map, map_title, src}`. |
+| `ratings` | `vsr_c[]` rows carry numbers (`rating`, `start`, `end`, `peak`, `low`, `w`, `l`, `duels`, `place`). `vsr_t[]` rows carry a band only (`band`, `band_index`), in ladder order: no VSR-T number is written anywhere in these files. `season` holds the same for the current season. |
+| `maps[]`, `factions`, `ships{}`, `gear`, `weapons{}`, `weapon_pairs{}` | Community tables for the map, faction, ship and weapon cards. A weapon pair is two weapons used by the same player in the same game. |
+| `playbook{}`, `playbook_top` | Commanders' most-used opening build order and how often they repeat it. |
+| `awards` | Match highlight awards given in the year (`given{}`, `labels{}`, `total`). |
+| `axes_median{}` | Median of each performance axis, by role, for the personal radar. |
+| `ship_models{}` | Ship key to model stem under `data/models/geometry/`. |
+
+### 22.2 `wrapped/<year>/index.json`
+
+`players[]`, one per player with a Wrapped: `{id, key, name, page, slug, title, games, hours, recorded_games}`. `key` is the player file name without `.json`; `title` is the player's one-line title for the year. The picker and the link-page generator read it.
+
+### 22.3 `wrapped/<year>/players/<key>.json`
+
+One player's year. `cards{}` holds the player's row in every stat they qualify for: `{v, n, place, pool, tied, hi, lo}`, where `place` counts from the best end, and `hi` / `lo` are the place from the top and from the bottom. `cuts{}` is the same for the cut boards. `best_in_playerbase[]` and `worst_in_playerbase[]` list the boards where the player is first or last. The rest feeds single cards: `activity`, `roles`, `record`, `recorded`, `ships`, `weapons`, `factions`, `maps`, `people` (teammates and opponents), `axes`, `records_held[]`, `title` (`{board, label, place, pool}`, the board the title comes from), and `ratings` (VSR-C with numbers, VSR-T as `band`, `peak_band`, `low_band` and a place).
+
+### 22.4 `wrapped/<year>/hit_topup.json`
+
+Written by hand with `scripts/wrapped_hits.py`, not by the pipeline. Recordings before 2026-10-17 log a hit only when the target is a player, and the pipeline's rebuild from damage events misses hits that deal no damage. This file holds the per-ordnance rates learned on later recordings (`rates{}`), the extra hits per match and player (`matches{}`), and the check on held-out recordings (`held_out_check`). `scripts/wrapped_corpus.py` adds them so accuracy means shots that hit anything over shots fired for the whole year.
+
+### 22.5 `wrapped/terrain/<map>.json`
+
+Contour lines of a map's heightmap as SVG path data, for card backdrops: `{map, title, view, min_m, max_m, levels[]}`, each level `{d, h}` (path data and the level's height in metres) drawn in a `view` x `view` box. Written for every map with a map card or that is some player's most-played map.

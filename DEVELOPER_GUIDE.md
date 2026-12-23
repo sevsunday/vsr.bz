@@ -921,11 +921,14 @@ All browser dependencies are vendored under `vendor/`. No CDN usage, except the 
 | marked (docs page) | 15.0.7 | `vendor/marked/marked.min.js` |
 | protobufjs (light build) | 7.4.0 | `vendor/protobufjs/protobuf.min.js` + generated descriptor `vendor/protobufjs/statsgate.proto.json` and the frozen `statsgate_v1.proto.json` / `statsgate_v2.proto.json` |
 | three.js + addons | r170 | `vendor/three/three.module.js`, `vendor/three/addons/` |
+| anime.js (Wrapped) | 4.5.0 | `vendor/animejs/anime.esm.min.js` |
+| Big Shoulders Stencil, Big Shoulders, Martian Mono (Wrapped; Latin variable fonts, OFL) | — | `vendor/fonts/BigShouldersStencil-latin-VF.woff2`, `BigShoulders-latin-VF.woff2`, `MartianMono-latin-VF.woff2` |
 | drand quicknet client (Tools) | from drand-client 1.4.2 | `vendor/drand/drand-quicknet.js` |
 | Python protobuf | >=4.25.0 | `scripts/requirements.txt` |
 | psutil, Pillow, numpy | >=5.9.0, >=10.0.0, >=1.26 | `scripts/requirements.txt`. numpy serves `scripts/elo_joint.py`, and the pipeline skips that step without it. |
 | grpcio-tools | (dev only) | For `protoc` compilation. Not in `requirements.txt`: install with `pip install grpcio-tools` |
 | protobufjs-cli (dev only) | 1.1.3 | Regenerates the descriptor (command in §8) |
+| Playwright (dev only) | — | Only for `scripts/build_wrapped_og.mjs`, the one-shot that draws a Wrapped year's link preview picture (§20). Not a pipeline dependency. |
 | yt-dlp / opencv-python / easyocr / ffmpeg (**operator-only**) | — | **Not a pipeline dependency.** Needed only by the standalone `scripts/map_match_video.py` YouTube VOD mapper. `ffmpeg` may be on PATH or bundled via `pip install imageio-ffmpeg`. |
 
 `vendor/three/addons/` holds `OrbitControls`, `CSM`, the `DDSLoader`, `GLTFLoader` and `LDrawLoader` loaders, `LDrawConditionalLineMaterial`, `SimplexNoise`, `BufferGeometryUtils`, and the `postprocessing/` passes and `shaders/` behind the Models viewer's Ultra mode. `_map-analysis/render/vendor/three/` (the 3D replay) and `portal/static/vendor/` (the upload portal) carry their own copies.
@@ -3451,7 +3454,7 @@ The player pages run two ways, both driven by `js/player.js`:
 
 `_render_alias_trampolines()` then turns each alias source's stub into a `noindex` redirect to the target's page ([Data Dictionary §10.4](docs/DATA_DICTIONARY.md#104-silent-steam64-identity-aliases)). The generator never deletes a stub.
 
-`PLAYER_TEMPLATE_VERSION` (currently 36) is bumped whenever the stub HTML changes shape, such as a topnav change or a new OG tag. The version sits in every stub's boot script, so a bump rewrites every stub on the next run. The stubs sit downstream of the JSON contract, so no `PIPELINE_VERSION` bump is needed. The template's `<main>` and script block mirror `player/index.html` with paths adjusted (`../` becomes `../../`, `./` becomes `../`). Keep the two in step.
+`PLAYER_TEMPLATE_VERSION` (currently 37) is bumped whenever the stub HTML changes shape, such as a topnav change or a new OG tag. The version sits in every stub's boot script, so a bump rewrites every stub on the next run. The stubs sit downstream of the JSON contract, so no `PIPELINE_VERSION` bump is needed. The template's `<main>` and script block mirror `player/index.html` with paths adjusted (`../` becomes `../../`, `./` becomes `../`). Keep the two in step.
 
 #### History
 
@@ -3669,7 +3672,7 @@ A missing field is left out. With `match_count` 0 the last segment is `"no match
 
 ### 15.5 Pre-gen invariants
 
-- `MAP_TEMPLATE_VERSION` (26, in `scripts/generate_map_pages.py`) changes only when the stub HTML changes. A bump re-renders every stub on the next run. It is independent of `PIPELINE_VERSION`.
+- `MAP_TEMPLATE_VERSION` (27, in `scripts/generate_map_pages.py`) changes only when the stub HTML changes. A bump re-renders every stub on the next run. It is independent of `PIPELINE_VERSION`.
 - A stub is written only when the rendered HTML differs from the file on disk, so a run with no changes writes nothing. Same as `_render_player_stubs()`.
 - `write_map_stats()` compares with `_stable_equals`, which ignores `generated_at`, so a new timestamp alone never rewrites `map_stats.json`.
 - Stubs are never deleted, even when a map leaves the registry. The URL stays valid and the page renders whatever data remains.
@@ -3955,14 +3958,14 @@ The page is `noindex`, has no nav item and sets `data-vt-who-prompt="off"`. The 
 
 ### 16.14 Topnav canon
 
-Every shell and both pre-gen templates (`PLAYER_TEMPLATE_VERSION` 36, `MAP_TEMPLATE_VERSION` 26) carry the same destination cluster, in this order:
+Every shell and both pre-gen templates (`PLAYER_TEMPLATE_VERSION` 37, `MAP_TEMPLATE_VERSION` 27) carry the same destination cluster, in this order:
 
 1. **Upload** (`bi-cloud-arrow-up`): a filled `.vt-nav-icon-btn--primary` link to the session upload portal `https://upload.vsr.bz/`, same tab. It comes first everywhere, ahead of the ODF Browser's View ODF Guide button too. From 768 to 1199 px it shows only its icon and the menu gap drops from 8 to 4 px. The ODF Browser hides its count pill and its Guide / Compare labels up to 1399 px.
 2. **Matches ▾**: Browse matches, Most recent.
 3. **ODF ▾**: ODF Browser, Build Trees, ODF Guide, Weapons.
 4. **Models ▾**: Game Models, LEGO, Game Explorer.
 5. **Maps**.
-6. **Players ▾** (`bi-people`): Players, ELO, Meta. The Players, ELO and Meta pages mark the toggle `active`. The critique at `elo/analysis/` has no nav item.
+6. **Players ▾** (`bi-people`): Players, ELO, Meta, Wrapped (`bi-gift`, `wrapped/`, which forwards to the newest year; §20). The Players, ELO and Meta pages mark the toggle `active`. Wrapped has its own look and carries no topnav. The critique at `elo/analysis/` has no nav item.
 7. **Tools ▾** (`bi-controller`), one flat list with no divider: Live Lobby (the `tools/` page, carrying `data-vt-tools-item`), Game Watch (`bi-broadcast-pin`, `gw/`, a plain link), Discord Time, YouTube (`bi-youtube`, `youtube/`), Discord Invite (`bi-discord`, `discord/`), Record Stats (the `record/` how-to), Beta Versions (`bi-steam`, `beta/`) and Port Forwarding (`bi-router`, `ports/`). Every page in this menu marks the Tools toggle `aria-current`. The dashboard's `#vt-active-game` LIVE pill and GameWatch button are separate and stay dashboard-only.
 8. The palette icon.
 9. The Settings gear: About, the page's own controls, Custom cursor, all left-aligned.
@@ -4193,3 +4196,68 @@ The script fetches `yt-dlp` metadata for inbox URLs only, caching raw JSON in th
 - **Match links.** Confirmation calls `confirm_parsed` in `scripts/process_extvids.py` (same date floor and map-less cap as the scan). A single survivor goes into `match_videos.json` through `map_match_video.py --yes`. The gallery shows **View match data** only once that video id is in the store. Ledger-only hits stay in `f9_video_links.json` with no match link.
 
 Name typos not already in `steamid_to_name.txt` or `f9_name_map.json` go in `data/external/youtube_aliases.json`, not the F9 ledger files. F9bomber remains the only scanned channel.
+
+---
+
+## 20. Wrapped (`wrapped/<year>/`)
+
+A year in review: one story for the player this browser follows ("Your 2026"), one for the whole community, and every board behind them. Plan and decisions: `.cursor/plans/wrapped_2026.plan.md`. Look and copy rules: the "Wrapped exception" in `.cursor/rules/styling.mdc`. File fields: `docs/DATA_DICTIONARY.md` §22.
+
+### 20.1 Pages
+
+| Path | What it is |
+|---|---|
+| `wrapped/index.html` | Forwards to the newest year and keeps any `#card`. Kept by hand. The Players menu links here. |
+| `wrapped/<year>/index.html` | The year page, kept by hand. Two decks behind one title card. |
+| `wrapped/<year>/<name>/index.html` | One link page per player, written by `scripts/generate_wrapped_pages.py` from the year page. Never edit one by hand. |
+| `wrapped/<year>/og.png` | The 1200 x 630 link preview picture, one per year. |
+
+The page loads `css/wrapped.css`, `js/data-root.js` and `js/wrapped/main.js`, and nothing else from the site. The hash is the card id. Community card ids start with `c-`, and `#boards/<board id>` opens a board. Moving card to card replaces the hash; jumping between decks or into board mode adds a history entry, so Back returns.
+
+The browser does no arithmetic. Every total, median, rank and ratio is in the JSON; `js/wrapped/boards.js` only turns a stat's rows into places (ties share a place).
+
+### 20.2 Numbers
+
+Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, except general totals such as hours and games played, which use every recorded match. The year is 1 January to 31 December UTC. Games, roles and wins come from recorded matches plus the F9bomber sheet; combat numbers come from recorded matches only. Void matches are left out.
+
+| Script | Does |
+|---|---|
+| `scripts/wrapped_corpus.py` | Reads the processed files into one list of games and player rows. |
+| `scripts/wrapped_stats.py` | Per-player stats, boards, minimums and the story picks. |
+| `scripts/build_wrapped.py` | Writes `community.json`, `index.json` and `players/<key>.json`. `--year N --all` also runs the next two. |
+| `scripts/wrapped_terrain.py` | Contour plates for the maps played, from `data/render/<map>.3d.json`. |
+| `scripts/generate_wrapped_pages.py` | The link pages. |
+| `scripts/wrapped_hits.py` | Accuracy top-up (below). Manual, about 90 s. |
+| `scripts/build_wrapped_og.mjs` | Draws `og.png` from `scripts/wrapped_og.html`. Manual, needs Playwright. |
+
+**Accuracy** is shots that hit anything over shots fired. Recordings before 2026-10-17 log only hits on players, so `wrapped_hits.py` learns, on the later recordings that log every hit, how many hits each silent ordnance lands unseen, and tops up the older ones into `hit_topup.json`. It is a calibration, not part of a pipeline run: rerun it by hand if the hit model changes. The top-up is Wrapped-only; the rest of the site still shows the pipeline's own estimate.
+
+**VSR-T** appears as a band and a ladder place only, as everywhere else (§13.8).
+
+### 20.3 Pipeline, freeze and publishing
+
+`process_stats.py` calls `build_wrapped.run()` near the end of every run. It rebuilds every open year: a year with a `wrapped/<year>/index.html` whose date window, 1 January of that year to 7 January of the next (UTC), holds today. After that the files are left alone. That is the freeze. `community.json` carries `final: true` once the year has ended. To change a frozen year, run `python scripts/build_wrapped.py --year N --all` by hand.
+
+The step is post-processing: it reads processed files only, does not touch the pipeline cache and needs no `PIPELINE_VERSION` bump. It soft-fails with a `WARN` line. It also runs without `data/models/` (the publishing workflow does not check it out): the ship model names then carry over from the file already on disk.
+
+`scripts/ci_uploads.py` lists the Wrapped outputs in `OUTPUT_PATTERNS` and checks every link page against the year page with its own copy of the stub template (`wrapped_stub_template`). The pipeline run never deletes a Wrapped file, and the publish job would refuse the deletion. `hit_topup.json`, the year page, the forwarder and `og.png` are not pipeline outputs.
+
+### 20.4 Gate
+
+`python scripts/check_wrapped.py --year 2026` (about 12 s, needs `data/`). Run it after touching any file in §20.2, the year page, or the Wrapped entries in `ci_uploads.py`. It recounts a few headline numbers straight from the processed files, checks the committed files are what the builder writes today, that every board and link page is whole, that no VSR-T number is written, that every pipeline-written file would pass the publish checks, that every game model a card asks for exists, and that the link preview tags and picture are in place.
+
+### 20.5 Look, motion and sound
+
+Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, with the timings named in `js/wrapped/kit.js`; `prefers-reduced-motion` cuts every card to its final frame. Game models are plotted as line drawings by `js/wrapped/ship-plate.js` (three.js) from `data/models/geometry/<stem>.glb`.
+
+Sound is off until the visitor presses the footer's Sound button (`localStorage` `vt.wrapped.sound`). `js/wrapped/sound.js` makes three noises with Web Audio and no files: a shutter on a card change, slowing ticks while a counter rolls, a thud when a stamp lands. No audio context exists while sound is off.
+
+### 20.6 A new year
+
+1. Copy `wrapped/<year>/` to the new year without the link pages and change the year in `index.html` (title, description, canonical, `og:` tags, `<body data-year>`, the home link text).
+2. Run `python scripts/wrapped_hits.py --year N` if older recordings need the top-up, then `python scripts/build_wrapped.py --year N --all`.
+3. Run `node scripts/build_wrapped_og.mjs --year N`.
+4. Point `wrapped/index.html` at the new year.
+5. Run `python scripts/check_wrapped.py --year N`.
+
+Card copy lives in `js/wrapped/copy.js` and `js/wrapped/copy-all.js`. A line roasts or praises the number on the card and nothing else.

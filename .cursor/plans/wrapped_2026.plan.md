@@ -13,10 +13,10 @@ todos:
     status: completed
   - id: community-story
     content: The community's 2026, all boards, records and awards, board mode and per-card links
-    status: pending
+    status: completed
   - id: finish
     content: Optional sound, Discord preview image, links from the main site, docs, the gate script, phone and slow-machine pass
-    status: pending
+    status: completed
 isProject: false
 ---
 
@@ -451,6 +451,21 @@ Each phase ends with something Sev can look at, and each is its own pull request
 3. **Story engine and Your 2026.** Navigation, the instruments, the “Who are you?” picker, the faction skins, the personal story, per-player links and the service record.
 4. **The community’s 2026 and board mode.** All boards, records and awards, plus the browsable grid and per-card links.
 5. **Finish.** Optional sound, the Discord preview image, links from the main site, docs, the gate script, and a pass on phones and on slow machines.
+
+## Phase 5: what the finish built
+
+Written 2026-12-23.
+
+- **The stats pipeline keeps Wrapped current.** `process_stats.py` calls `build_wrapped.run()` at the end of every run. It rebuilds the numbers, the terrain plates and the link pages for every open year, and never deletes a file. A year is open from 1 January to 7 January of the next year (UTC); after that its files are frozen and `community.json` says `final`. The seven days of grace are Claude’s choice, so games played on 31 December still land. The end card’s note follows `final`.
+- **Publishing knows the Wrapped files.** `scripts/ci_uploads.py` lists them as pipeline outputs and checks every link page against the year page. The step also runs without the models folder, which the workflow does not check out. Tested with a real local pipeline run; the GitHub workflow itself could not be run from the build session.
+- **`wrapped_hits.py` stays manual.** The accuracy top-up takes about 90 seconds and is a calibration, so the pipeline does not run it. Its file is committed.
+- **Gate.** `python scripts/check_wrapped.py --year 2026` recounts headline numbers straight from the processed files, compares the committed files with a fresh build, and checks boards, link pages, the VSR-T rule, the publish rules, the game models and the link preview.
+- **Link previews.** The year page and every link page carry their own address, title and description. One picture per year, `wrapped/2026/og.png`: the stencil year, the terrain plate and a tank of each faction as line drawings, with no count that could go stale. `scripts/build_wrapped_og.mjs` draws it from `scripts/wrapped_og.html`.
+- **On the site.** Players > Wrapped on every page and both stub templates (`PLAYER_TEMPLATE_VERSION` 37, `MAP_TEMPLATE_VERSION` 27), going to `wrapped/`, which forwards to the newest year. `noindex` is gone. The home page has no banner; that is a design choice left to Sev.
+- **Sound.** A Sound button in the footer, off by default and remembered. Three synthesized noises, no files: a shutter on a card change, slowing ticks under a rolling counter, a thud under a stamp. The effects from the site’s game audio set that this plan mentioned were left out. Levels were measured (peaks near -14 dBFS); nobody has listened to it yet.
+- **Docs.** `DEVELOPER_GUIDE.md` §20, `docs/DATA_DICTIONARY.md` §22, `project-overview.mdc`, `styling.mdc`, `AGENTS.md`.
+- **Checked.** Both stories at 1440 by 900 and 390 by 844, all 64 link pages, all 291 boards and the Back button again after the changes; the menu link from nine kinds of page; the forwarder with and without a card; sound off, on, after a reload and off again.
+- **Still unchecked:** a real phone, Safari and Firefox, the saved PNG, the sound by ear, a link pasted into Discord (it needs the live site), and the publishing workflow on GitHub.
 
 ## Phase 4: what the community story and board mode built
 
