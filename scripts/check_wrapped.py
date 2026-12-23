@@ -25,6 +25,8 @@ What it checks:
    template is the generator's.
 6. Models. Every game model a card can ask for exists (skipped when
    the models folder is not checked out).
+7. Link preview. The year page names its own address and its preview
+   picture, and wrapped/<year>/og.png is a 1200 x 630 PNG.
 """
 from __future__ import annotations
 
@@ -46,6 +48,8 @@ from identity_aliases import STEAM64_ALIASES_STR  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED = ROOT / "data" / "processed"
 EVEN = (3, 4, 5)
+# The marked places of a link page, in page order (generate_wrapped_pages.stub_template).
+STUB_MARKS = ["NAME", "NAME", "PAGE", "NAME", "NAME", "PAGE", "KEY"]
 VSR_T_ALLOWED = {"band", "band_index", "eligible", "games", "ladder", "low_band", "peak_band",
                  "place", "pool", "start_band", "p"}
 
@@ -169,8 +173,8 @@ def publishable(year: int, problems: list[str]) -> None:
     theirs = ci_uploads.wrapped_stub_template(page, year)
     if theirs != generate_wrapped_pages.stub_template(page, year):
         problems.append("publish: ci_uploads.wrapped_stub_template no longer matches generate_wrapped_pages.stub_template")
-    elif re.findall(r"\{\{([A-Z_0-9]+)\}\}", theirs) != ["NAME", "NAME", "KEY"]:
-        problems.append("publish: the link-page template no longer has exactly NAME, NAME, KEY")
+    elif re.findall(r"\{\{([A-Z_0-9]+)\}\}", theirs) != STUB_MARKS:
+        problems.append("publish: the link-page template no longer has exactly " + ", ".join(STUB_MARKS))
     else:
         for stub in sorted((ROOT / "wrapped" / str(year)).glob("*/index.html")):
             why = ci_uploads.stub_ok(stub.read_text(encoding="utf-8"), theirs, "wrapped")
@@ -195,6 +199,26 @@ def models(community: dict, problems: list[str]) -> str | None:
     return None
 
 
+def preview(year: int, problems: list[str]) -> None:
+    page = (ROOT / "wrapped" / str(year) / "index.html").read_text(encoding="utf-8")
+    home = f"{generate_wrapped_pages.SITE}/wrapped/{year}/"
+    for needle, what in ((f'<link rel="canonical" href="{home}">', "canonical address"),
+                         (f'<meta property="og:url" content="{home}">', "og:url"),
+                         (f'<meta property="og:image" content="{home}og.png">', "og:image"),
+                         ('<meta name="twitter:card" content="summary_large_image">', "twitter:card")):
+        if needle not in page:
+            problems.append(f"preview: the year page has no {what} for {home}")
+    picture = ROOT / "wrapped" / str(year) / "og.png"
+    if not picture.is_file():
+        problems.append(f"preview: {picture.relative_to(ROOT).as_posix()} is missing (node scripts/build_wrapped_og.mjs --year {year})")
+        return
+    head = picture.read_bytes()[:24]
+    # PNG signature, then the IHDR chunk: width and height as big-endian 32-bit.
+    size = (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) if head[:8] == b"\x89PNG\r\n\x1a\n" else None
+    if size != (1200, 630):
+        problems.append(f"preview: og.png is {size}, not a 1200 x 630 PNG")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--year", type=int, required=True)
@@ -210,6 +234,7 @@ def main() -> int:
     whole(args.year, community, index, problems)
     bands_only(args.year, community, problems)
     publishable(args.year, problems)
+    preview(args.year, problems)
     skipped = models(community, problems)
 
     if problems:
