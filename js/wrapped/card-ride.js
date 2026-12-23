@@ -1,38 +1,21 @@
-/* Your Ride: the ship a player flew most, as a turning line schematic with
- * callouts pinned to the model's real hardpoints. With nobody followed, the
- * card shows the playerbase's most-flown ship. */
+/* Ride card: one ship as a turning line schematic, with callouts pinned
+ * to the model's real hardpoints. story-you.js decides which ship (the one
+ * flown most, the one the player ranks best in, the one that went worst)
+ * and passes the words and numbers in. */
 import { animate, stagger, h, s, fmt, odometer, tracker, REDUCED, T } from './kit.js';
-
-const RIDE_QUIPS = {
-  'i:Scout': 'It is the starter ship. You know that, right?',
-  'f:Scout': 'Fast, fragile, and you flew it anyway.',
-  'e:Xypos': 'Tiny ship, big mouth.',
-  'i:Tank': 'Slow, heavy, and somehow still your best idea.',
-};
 
 function inkOf(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+/* spec: { sig, model, label, kind, scope, q, quip, note, tone,
+ *         calls: [[anchor, label, value]], specs: [[label, value, place]] }
+ * Anchors are seat, gun and hull; each callout is pinned to that part of
+ * the model. */
 export function rideCard(ctx, spec) {
-  const { data, who, player } = ctx;
   const live = tracker();
-  const mine = player && player.ships && player.ships.ride;
-  const key = mine ? mine.key : Object.entries(data.ships).sort((a, b) => b[1].hours - a[1].hours)[0][0];
-  const meta = data.ships[key] || { label: mine ? mine.label : key };
-  const model = (data.ship_models || {})[key];
-  const label = mine ? mine.label : meta.label;
-  const hours = mine ? mine.sec / 3600 : meta.hours;
-
-  const calls = mine
-    ? [['seat', 'Seat time', fmt.hms(mine.sec)], ['gun', 'Kills in it', fmt.int(mine.kills)], ['hull', 'Deaths in it', fmt.int(mine.deaths)]]
-    : [['seat', 'Hours flown, all pilots', fmt.int(meta.hours)], ['gun', 'Pilots with an hour in it', fmt.int(meta.pilots)]];
-  const rank = (x) => (x ? `${fmt.ord(x.place)} of ${x.pool}` : '');
-  const specs = mine
-    ? [['Kills per death', fmt.dec(mine.kd.v, 2), rank(mine.kd)],
-       ['Hits on players', fmt.pct(mine.hit.v), rank(mine.hit)],
-       ['Damage a minute', fmt.int(mine.dpm.v), rank(mine.dpm)]]
-    : [];
+  const { model, label, calls } = spec;
+  const specs = spec.specs || [];
 
   const odos = calls.map(([, , value]) => odometer(value));
   const callEls = calls.map(([id, lb], i) => h('div', { class: `wr-call is-${id}` },
@@ -40,22 +23,18 @@ export function rideCard(ctx, spec) {
   const canvas = h('canvas', { 'aria-hidden': 'true' });
   const leads = s('svg', { 'aria-hidden': 'true' });
   const idEl = h('p', { class: 'wr-note wr-bay-id' });
-  const bay = h('div', { class: 'wr-bay', role: 'img', 'aria-label': `Line drawing of the ${label}` }, canvas, leads, callEls, idEl);
+  const bay = h('div', { class: 'wr-bay', role: 'img', 'aria-label': `Line drawing of the ${spec.ship || label}` }, canvas, leads, callEls, idEl);
+  const len = label.length;
 
-  const quip = mine
-    ? `${Math.floor(hours)} hours in ${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label}. ${RIDE_QUIPS[key] || 'You two should get a room.'}`
-    : `${fmt.int(hours)} hours in one hull. The people have spoken.`;
-
-  const el = h('section', { class: 'wr-card wr-ride' },
+  const el = h('section', { class: 'wr-card wr-ride', data: { tone: spec.tone || 'file' } },
     h('div', { class: 'wr-ride-head' },
-      h('p', { class: 'wr-tag' }, h('b', { text: mine ? 'Your ride' : 'The people’s ride' }),
-        h('span', { text: mine ? `${who.name} · recorded matches` : 'All pilots · recorded matches' })),
-      h('p', { class: 'wr-q', text: mine ? 'What did you fly?' : 'What does everyone fly?' }),
-      h('h2', { class: 'wr-label', text: label }),
-      h('p', { class: 'wr-quip', text: quip }),
+      h('p', { class: 'wr-tag' }, h('b', { class: spec.tone === 'lo' ? 'is-low' : null, text: spec.kind }), h('span', { text: spec.scope })),
+      h('p', { class: 'wr-q', text: spec.q }),
+      h('h2', { class: 'wr-label', data: { len: len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's' }, text: label }),
+      h('p', { class: 'wr-quip', text: spec.quip }),
       specs.length ? h('ul', { class: 'wr-ride-specs' }, specs.map(([lb, v, pl]) => h('li', null,
         h('span', { class: 'lb', text: lb }), h('span', { class: 'wr-num', text: v }), h('span', { class: 'pl', text: pl })))) : null,
-      h('p', { class: 'wr-note', text: mine ? `Ranked against the ${mine.kd.pool} pilots with an hour or more in this ship.` : 'Pick who you are to see your own ship here.' })),
+      spec.note ? h('p', { class: 'wr-note', text: spec.note }) : null),
     bay);
 
   let plate = null;

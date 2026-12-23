@@ -1,16 +1,16 @@
 ---
 name: 2026 Wrapped
-overview: A /wrapped/2026/ page with a personal story for the followed player and a community story, built on a new pipeline script and its own bespoke front end outside Bootstrap and the theme system. Phase 1 (the numbers) is built and phase 2 (four cards for the look check) is built; both wait on Sev.
+overview: A /wrapped/2026/ page with a personal story for the followed player and a community story, built on a new pipeline script and its own bespoke front end outside Bootstrap and the theme system. Phases 1 to 3 are built (numbers, look, Your 2026 with a link page per player). Sev approved the look on Dec 23. The community story and the finish are next.
 todos:
   - id: numbers
     content: Write scripts/build_wrapped.py and the wrapped JSON files, then give Sev plain tables of every board and his own cards to sanity-check
-    status: in_progress
+    status: completed
   - id: look-check
     content: Build the title screen, a ladder rail, a redacted loserboard and a ship schematic in the Debrief style with real numbers for a yes or a redirect
-    status: in_progress
+    status: completed
   - id: personal-story
     content: Story engine, instruments, the Wrapped picker, faction skins, Your 2026, per-player link stubs and the service record
-    status: pending
+    status: completed
   - id: community-story
     content: The community's 2026, all boards, records and awards, board mode and per-card links
     status: pending
@@ -452,6 +452,25 @@ Each phase ends with something Sev can look at, and each is its own pull request
 4. **The community’s 2026 and board mode.** All boards, records and awards, plus the browsable grid and per-card links.
 5. **Finish.** Optional sound, the Discord preview image, links from the main site, docs, the gate script, and a pass on phones and on slow machines.
 
+## Phase 3: what Your 2026 built
+
+Written 2026-12-23. Sev approved the Debrief look (“Yes, build the rest like this”) and kept weapon pairings as “same player, same game”.
+
+- **Pages.** `wrapped/2026/` is the year: the title, the followed player’s story, then the community cards (two sample cards until phase 4). `wrapped/2026/<name>/` is one player’s story, open to anyone; `scripts/generate_wrapped_pages.py` writes the 64 of them from the year page. The card on screen is the URL hash, so any card can be linked. Opening someone else’s link never changes who the browser follows.
+- **Story engine.** `js/wrapped/story-you.js` resolves about sixty possible cards against a player’s file. A fixed spine always shows (cover, hours, calendar, home turf, chair or cockpit, record, ride, weapons, nemesis or regulars, the climb, the shape, verdict, service record; the duel sheet from 20 commanded games; the opening book for commander-main players). The rest compete on how far from the middle of the pool the player lands, with at least four highs and four lows where the data has them, up to 24 cards. Players with fewer than five recorded games get a short whole-year story (9 to 14 cards).
+- **Commanders are not judged against thug pools.** A commander-main player only gets an any-role board (time on foot, time in the enemy base, kills) when it is a high.
+- **Instruments** (`js/wrapped/instruments.js`): bench rail (the whole pool on one true-scale line), tug of war, clock dial and weekday columns in the visitor’s time zone, tally marks, scrap gauge, the scope, contour plates, win and loss pips. No chart library.
+- **Game models everywhere they fit.** Sev asked for more of them after the look check. `js/wrapped/prop.js` plots any model beside a card: the pilot, scavenger, recycler, factory, extractor, gun tower, turret, pod and scrap for the matching faction, plus the ride, the ace and the worst ship as full schematics, the most-flown ship on the cover and on the service record.
+- **Faction skins.** A story takes the signal colour and mark of the faction the player commands most (or thugs most as, for thugs). The three marks in `js/wrapped/marks.js` are drawn for this page; they are not the game’s logos.
+- **Picker.** `js/wrapped/card-picker.js` is Wrapped’s own “Who are you?” card. It writes the same `vt.who.v1` record as `js/who.js`. Sheet-only players have no Steam id to follow, so picking one opens their link page.
+- **Service record.** `js/wrapped/card-poster.js` draws the year on a 1080 by 1350 canvas and saves it as a PNG.
+- **Copy rule from Sev (Dec 23).** A line roasts or praises the number on the card and nothing else. It never judges a ship, a faction, a weapon or a way of playing. The first draft’s “starter ship” joke on the Scout was removed for this. All lines live in `js/wrapped/copy.js`.
+- **Credit wording from Sev.** “Includes games by F9bomber”, never “game log kept by”: the site’s own recordings are the definitive data and the sheet adds games it missed.
+- **Accuracy means shots that hit anything, all year.** Sev asked for this to be checked. Recordings from Oct 17 log every hit; older ones log hits on players only and the pipeline rebuilds the rest from damage events. On the 111 full recordings the rebuild is exact for most weapons and low for six that register hits without damage (the Pulse family, TAG Cannon, EMP Stream, MDM Mortar). `scripts/wrapped_hits.py` learns those rates and tops up the older recordings (`hit_topup.json`, held-out error about half a point per player). Headhunter and Warning Shots are gone, as are per-ship hit rates and per-weapon accuracy boards for those four weapon families. The top-up is Wrapped-only; the site’s own accuracy is unchanged.
+- **Terrain plates** now also cover every player’s most-played map (45 maps).
+- **Checked.** Every card of all 64 link pages opened in headless Chromium at 1440 by 900 and 390 by 844 with no script errors and nothing outside the frame; the picker, “Not you?”, link pages and card links clicked through; motion on and reduced motion.
+- **Left for later phases:** the community story and board mode (phase 4); sound, the preview image, site links, docs, the gate script, calling `wrapped_hits.py`, the builder, the terrain script and the page generator from the pipeline and CI, and removing `noindex` (phase 5).
+
 ## Phase 2: what the look check built
 
 Written 2026-12-23. `wrapped/2026/index.html` holds four cards for Sev to judge: the title, The Bully as a ladder rail, Stormtrooper as a redacted loserboard, and Your Ride as a schematic. It is not linked from the site and carries `noindex`.
@@ -469,8 +488,8 @@ Written 2026-12-23. `wrapped/2026/index.html` holds four cards for Sev to judge:
 Written 2026-12-23, after the builder ran on the full year.
 
 - **Exact weapon pairings are possible but not built.** Every hit and damage event in the raw recordings names the ship that fired it, and the pipeline already knows which ship a player is in for each shot. A per-ship, per-weapon table would be a new field in the main pipeline, a match schema bump and a reprocess of every session. Pairings stay “same player, same game” unless Sev wants the exact version.
-- **Two accuracy boards.** Sharpshooter uses the site’s figure, hits on anything over shots fired (pool range 58% to 74%). Headhunter counts only shots that hit a player (8% to 30%). They rank people very differently: the top Sharpshooter is last on Headhunter.
-- **Ship hit rates count hits on players only.** The per-ship hit count changed meaning on Oct 17, when recorders began logging hits on buildings and AI units too. Hits on players mean the same thing all year.
+- **Two accuracy boards.** Sharpshooter uses the site’s figure, hits on anything over shots fired (pool range 58% to 74%). Headhunter counts only shots that hit a player (8% to 30%). They rank people very differently: the top Sharpshooter is last on Headhunter. *Superseded in phase 3: one accuracy board, see above.*
+- **Ship hit rates count hits on players only.** The per-ship hit count changed meaning on Oct 17, when recorders began logging hits on buildings and AI units too. Hits on players mean the same thing all year. *Superseded in phase 3: per-ship hit rates are dropped.*
 - **Commander counts per game are medians.** A handful of two-hour games build ten games’ worth of scavs and ships. One of them in twenty commanded games would decide a board by mean.
 - **Per-match combat stats are means.** Players whose games run long gain a little (average game length runs from 15 to 25 minutes across the pool). Per-minute versions would change the middle of the boards, not the ends.
 - **Cut for being dull or wrong:** Nail-Biter (no game has more than two tide turns), damage per shot per weapon, and the first six builds as an opener (six scavs for nearly everyone).

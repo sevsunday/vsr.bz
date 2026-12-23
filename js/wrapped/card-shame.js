@@ -6,7 +6,7 @@ import { animate, stagger, steps, h, s, fmt, stamp, tracker, rng, hash, REDUCED,
 const SHOWN = 5;
 const ROUNDS = 100;
 
-function targetPlate(rate, median, seed) {
+export function targetPlate(rate, median, seed) {
   const rand = rng(seed);
   const gauss = () => (rand() + rand() + rand() + rand() - 2) / 2;
   const C = 200;

@@ -1,9 +1,8 @@
 /* Title card: the year in stencil numerals over a terrain plate of the
  * year's most-played map, a manifest of the year's totals on odometers,
  * and the year's game nights punched into a paper tape. */
-import { animate, stagger, steps, h, s, fmt, odometer, stamp, plot, tracker, REDUCED, T } from './kit.js';
+import { animate, stagger, steps, h, s, fmt, odometer, stamp, plot, tracker, REDUCED, T, MONTHS } from './kit.js';
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const TRACKS = 7;
 
 function terrainPlate(plate, map) {
@@ -17,7 +16,7 @@ function terrainPlate(plate, map) {
 
 /* One column per night (or per week on a narrow screen); holes stack up
  * with the number of games. */
-function punchTape(year, nights, narrow) {
+export function punchTape(year, nights, narrow, clipId = 'wr-tape-clip') {
   const start = Date.UTC(year, 0, 1);
   const days = Math.round((Date.UTC(year + 1, 0, 1) - start) / 864e5);
   const span = narrow ? 7 : 1;
@@ -49,9 +48,8 @@ function punchTape(year, nights, narrow) {
     const d = Math.round((Date.UTC(year, m, 1) - start) / 864e5);
     const x = padX + (d / span) * step;
     marks.append(s('line', { class: 'tick', x1: x, x2: x, y1: H - 11, y2: H }));
-    marks.append(s('text', { class: 'mon', x: x + 2.5, y: H - 2.6, text: MONTHS[m] }));
+    marks.append(s('text', { class: 'mon', x: x + 2.5, y: H - 2.6, text: MONTHS[m].toUpperCase() }));
   }
-  const clipId = 'wr-tape-clip';
   const feed = s('rect', { x: 0, y: -2, width: REDUCED ? W : 0, height: H + 4 });
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
     'aria-label': `Game nights of ${year} as a punched tape` },
@@ -62,7 +60,8 @@ function punchTape(year, nights, narrow) {
 }
 
 export function titleCard(ctx) {
-  const { data, year, who, terrain } = ctx;
+  const { data, year } = ctx;
+  const terrain = ctx.topTerrain;
   const c = data.counters;
   const live = tracker();
   const narrow = window.matchMedia('(max-aspect-ratio: 4/5), (max-width: 720px)').matches;
@@ -106,12 +105,9 @@ export function titleCard(ctx) {
     h('p', { class: 'wr-note', text: `One column per ${tape.span === 7 ? 'week' : 'night'}. One hole per ${tape.per === 1 ? 'game' : tape.per + ' games'}.` }),
     h('p', { class: 'wr-note', text: `Busiest night: ${busiest.games} games on ${busiest.night}. Shots, kills and distance come from the ${fmt.int(c.recorded_games)} recorded matches.` }));
 
-  const name = who && who.name;
-  const cta = h('div', { class: 'wr-cta' },
-    h('button', { class: 'wr-btn', type: 'button', text: name ? `Your ${year}, ${name}` : `Your ${year}`,
-      onclick: (ev) => { ev.stopPropagation(); ctx.goTo('ride'); } }),
-    h('button', { class: 'wr-btn wr-btn--line', type: 'button', text: 'The whole community',
-      onclick: (ev) => { ev.stopPropagation(); ctx.goTo('rail'); } }));
+  const cta = h('div', { class: 'wr-cta' }, ctx.buttons.map((b) => h('button', {
+    class: `wr-btn${b.line ? ' wr-btn--line' : ''}`, type: 'button', text: b.text,
+    onclick: (ev) => { ev.stopPropagation(); b.go(); } })));
 
   const quip = h('p', { class: 'wr-quip wr-title-quip',
     text: `${fmt.int(c.games)} games. ${fmt.int(Math.round(c.hours))} hours. Zero excuses.` });

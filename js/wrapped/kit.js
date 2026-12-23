@@ -39,6 +39,7 @@ export function s(tag, attrs, ...kids) {
   return fill(document.createElementNS(SVG_NS, tag), attrs, kids);
 }
 
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const INT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 export const fmt = {
@@ -56,6 +57,29 @@ export const fmt = {
     if (v >= 1e4) return Math.round(v / 1e3) + 'K';
     if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
     return String(Math.round(v));
+  },
+  /* m:ss for build timings. */
+  clock(sec) {
+    const t = Math.round(sec);
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  },
+  /* "14 Nov" from an ISO night. */
+  day(iso) {
+    const d = new Date(iso + 'T12:00:00Z');
+    return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  },
+  /* A stat value in the unit the builder names for it. */
+  by(kind, v) {
+    switch (kind) {
+      case 'pct': return fmt.pct(v);
+      case 'd1': return fmt.dec(v, 1);
+      case 'd2': return fmt.dec(v, 2);
+      case 'hours': return fmt.dec(v, 1);
+      case 'sec': return fmt.clock(v);
+      case 'hms': return fmt.hms(v);
+      case 'km': return fmt.int(v);
+      default: return fmt.int(v);
+    }
   },
   ord(n) {
     const v = n % 100;

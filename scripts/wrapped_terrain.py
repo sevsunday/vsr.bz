@@ -9,7 +9,8 @@ heightmap itself.
     python scripts/wrapped_terrain.py --year 2026
 
 Output: data/processed/wrapped/terrain/<map>.json for every map in that
-year's community.json with enough games for a map card and a heightmap.
+year's community.json that has a heightmap and either enough games for a
+map card or is some player's most-played map.
 """
 from __future__ import annotations
 
@@ -201,9 +202,16 @@ def main() -> None:
     community = json.loads((WRAPPED_DIR / str(args.year) / "community.json").read_text(encoding="utf-8"))
     out_dir = WRAPPED_DIR / "terrain"
     out_dir.mkdir(parents=True, exist_ok=True)
+    # A player's home-turf card draws their own most-played map, however
+    # few games the map had overall.
+    home = set()
+    for path in sorted((WRAPPED_DIR / str(args.year) / "players").glob("*.json")):
+        played = (json.loads(path.read_text(encoding="utf-8")).get("maps") or {}).get("played") or []
+        if played:
+            home.add(played[0].get("key"))
     done, missing = 0, []
     for m in community.get("maps") or []:
-        if not m.get("key") or (m.get("games") or 0) < MIN_GAMES:
+        if not m.get("key") or ((m.get("games") or 0) < MIN_GAMES and m["key"] not in home):
             continue
         plate = contours(m["key"])
         if plate is None:
