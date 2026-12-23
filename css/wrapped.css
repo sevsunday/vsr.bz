@@ -347,6 +347,33 @@ body {
 .wr-sound:hover { color: var(--bone); border-color: var(--dust); }
 .wr-sound[aria-pressed="true"] { color: var(--k0); background: var(--bone); border-color: var(--bone); }
 .wr-sound:focus-visible { outline: 2px solid var(--sig); outline-offset: 3px; }
+/* The first-visit note: the page has sound. One button. */
+.wr-hush { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.2rem; background: rgb(10 11 9 / 0.84); }
+.wr-hush-sheet {
+  width: min(26rem, 100%);
+  padding: 1.5rem 1.5rem 1.4rem;
+  background: var(--k1);
+  box-shadow: inset 0 4px 0 var(--scion), 0 0 0 1px var(--k3);
+}
+.wr-hush-kicker { margin: 0; font-size: 0.56rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--scion); }
+.wr-hush h2 { margin: 0.5rem 0 0; font-family: var(--f-poster); font-stretch: normal; font-weight: 800; font-size: clamp(2rem, 8vw, 2.7rem); line-height: 0.95; text-transform: uppercase; color: var(--bone); }
+.wr-hush p + p, .wr-hush h2 + p { margin: 0.8rem 0 0; font-size: 0.74rem; line-height: 1.6; color: var(--dust); }
+.wr-hush-ok {
+  margin-top: 1.3rem;
+  min-width: 8rem;
+  min-height: 44px;
+  padding: 0.7em 1.6em 0.62em;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--k0);
+  background: var(--scion);
+  border: 0;
+  cursor: pointer;
+}
+.wr-hush-ok:hover { background: var(--bone); }
+.wr-hush-ok:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
 .wr-reg {
   position: absolute;
   z-index: 19;

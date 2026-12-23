@@ -701,6 +701,16 @@ What the recordings cannot show: nothing logs what is mounted, so a weapon that 
 
 Claude's choices, to confirm with Sev: the 2,000 damage floor; stock combos such as FAF Msl + Minigun are listed like any other; a combo names two weapons even when the Tank carried three.
 
+## Revision 7: sound on by default, the mine stamp, the first-visit note
+
+Sev, 2026-12-23 19:47 UTC: "can we have sounds and music on by default. For our STAMP sound can we use the mine drop/fire sound for the Prox Mine." Then, 19:51 UTC: "add a prompt on first load that simply states the page has sound and that it can be turned off with the small buttons at the bottom. The prompt should only have an OK button to acknowledge which consequently will also allow us to start the sound".
+
+- Sound and music are on unless the visitor has switched them off. The switches still remember their setting.
+- The stamp is `mmine01.wav`, the `fireSound` of the Prox Mine (`gproxminvsr.odf`) in `data/odf.min.json`. The synthesized stamp stays as the fallback while the file loads or if it cannot.
+- A first visit opens on a note: "This page has sound. Sound and music play as you go. The two small buttons at the bottom of the page turn them off." One button, OK, which is also the press the browser needs before it plays anything. Keys, the wheel and swipes do nothing behind the note.
+
+Claude's choices, to confirm with Sev: the note shows once per browser, not on every visit (later visits start sound on the first tap or key); it does not show when both switches were already off; Escape closes it too.
+
 ## Phase 5: what the finish built
 
 Written 2026-12-23.

@@ -92,7 +92,7 @@ All `--vt-*` variables have `[data-mode="light"]` overrides for reduced intensit
 - Lead with a per-match or per-minute rate and print the total beside it. Label a win-loss record ("W/L") and say whether it is as commander, as a thug or both.
 - On a player's own cards, speak to them ("the ship you rank best in"). The frame keeps their name pinned.
 - A ship model is the card's subject or it is decoration. Decoration comes from the rota in `signal.js` so the same ship is not repeated.
-- Sound and music are off until the visitor turns them on (the footer's two buttons, `localStorage` `vt.wrapped.sound` and `vt.wrapped.music`). `js/wrapped/sound.js` synthesizes the interface sounds with Web Audio, no files (the "Glass" set, picked by Sev). Music is the game soundtrack in `data/audio/music/`, quiet and low-passed.
+- Sound and music are on unless the visitor turns them off (the footer's two buttons, `localStorage` `vt.wrapped.sound` and `vt.wrapped.music`). A first visit opens on a one-button note saying so; its OK is the press a browser needs before it plays anything. `js/wrapped/sound.js` synthesizes the interface sounds with Web Audio (the "Glass" set, picked by Sev); the stamp is the Prox Mine's drop sound, `data/audio/mmine01.wav`. Music is the game soundtrack in `data/audio/music/`, quiet and low-passed.
 - `wrapped/<year>/<name>/index.html` are generated from the year page by `scripts/generate_wrapped_pages.py`. Edit `wrapped/<year>/index.html` and rerun it; never edit a link page by hand.
 
 ## Tab Navigation

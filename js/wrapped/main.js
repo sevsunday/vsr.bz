@@ -13,7 +13,7 @@
  * cards start with "c-"; "boards/<board id>" opens one board in board mode. */
 import { createStage } from './stage.js';
 import { h } from './kit.js';
-import { sound, music } from './sound.js';
+import { sound, music, audio } from './sound.js';
 import { words } from './copy.js';
 import { titleCard } from './card-title.js';
 import { pickerCard } from './card-picker.js';
@@ -42,6 +42,48 @@ function wireSwitch(btn, player, word) {
 }
 wireSwitch(root.querySelector('.wr-sound:not(.wr-music)'), sound, 'Sound');
 wireSwitch(root.querySelector('.wr-music'), music, 'Music');
+
+/* A first visit opens on a note: the page has sound, and where to turn it
+ * off. Its OK is also the press a browser needs before it plays anything.
+ * Shown once per browser, and not at all when both switches are off. */
+const NOTE_KEY = 'vt.wrapped.soundnote';
+function soundNote() {
+  let seen = false;
+  try { seen = localStorage.getItem(NOTE_KEY) === '1'; } catch (e) { /* private mode */ }
+  if (seen || !audio.wanted) return;
+  audio.hold();
+  const both = sound.on && music.on;
+  const ok = h('button', { class: 'wr-hush-ok', type: 'button', text: 'OK' });
+  const note = h('div', { class: 'wr-hush', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'wr-hush-title', 'aria-describedby': 'wr-hush-text' },
+    h('div', { class: 'wr-hush-sheet' },
+      h('p', { class: 'wr-hush-kicker', text: 'Before you start' }),
+      h('h2', { id: 'wr-hush-title', text: 'This page has sound' }),
+      h('p', { id: 'wr-hush-text', text: both
+        ? 'Sound and music play as you go. The two small buttons at the bottom of the page turn them off.'
+        : `${sound.on ? 'Sound plays' : 'Music plays'} as you go. The small buttons at the bottom of the page turn it off.` }),
+      ok));
+  // Nothing behind the note moves while it is up.
+  const keys = (ev) => {
+    if (ev.key === 'Tab') { ev.preventDefault(); ok.focus(); }
+    if (ev.key === 'Escape') { ev.preventDefault(); close(false); }
+    ev.stopPropagation();
+  };
+  const still = (ev) => ev.stopPropagation();
+  function close(pressed) {
+    window.removeEventListener('keydown', keys, true);
+    try { localStorage.setItem(NOTE_KEY, '1'); } catch (e) { /* private mode */ }
+    note.remove();
+    if (!pressed) { audio.release(); return; }
+    audio.start();
+    sound.select();
+  }
+  window.addEventListener('keydown', keys, true);
+  ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'click'].forEach((type) => note.addEventListener(type, still));
+  ok.addEventListener('click', () => close(true));
+  root.append(note);
+  ok.focus();
+}
+soundNote();
 const base = `processed/wrapped/${year}/`;
 const siteRoot = new URL('../../', import.meta.url);
 

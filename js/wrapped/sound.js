@@ -1,8 +1,12 @@
-/* Sound and music. Both are off until the visitor turns them on (the two
- * footer buttons), then kept for the next visit.
+/* Sound and music. Both are on unless the visitor has turned them off (the
+ * two footer buttons, kept for the next visit). A browser plays nothing
+ * before the visitor's first tap or key, so both start with that: on a
+ * first visit it is the OK of the note that says the page has sound
+ * (js/wrapped/main.js), afterwards whatever the visitor presses first.
  *
  * Sound is the interface: a card changing, a counter rolling, a stamp
- * landing, a menu opening. Every noise is made with Web Audio, no files.
+ * landing, a menu opening. Every noise is made with Web Audio and no files,
+ * except the stamp, which is the game's Prox Mine being dropped.
  *
  * Music is the game's soundtrack, quiet under the cards: the files in
  * data/audio/music/, softened with a low-pass filter, one track cross-fading
@@ -100,12 +104,39 @@ function air(bus, at, o) {
   src.stop(at + o.len + 0.03);
 }
 
+/* The stamp is the Prox Mine's own drop sound: `fireSound` of
+ * gproxminvsr.odf in data/odf.min.json, the file the ODF browser plays.
+ * Until it has loaded, or if it cannot, the stamp is the synthesized one. */
+const STAMP_FILE = 'audio/mmine01.wav';
+const STAMP_LEVEL = 0.6;
+let stampBuffer = null;
+let stampAsked = false;
+
+function loadStamp(c) {
+  if (stampAsked || typeof fetch !== 'function') return;
+  stampAsked = true;
+  fetch(window.vsrData(STAMP_FILE))
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then((data) => new Promise((done, fail) => c.decodeAudioData(data, done, fail)))
+    .then((buffer) => { stampBuffer = buffer; })
+    .catch((e) => console.warn('[wrapped] stamp sound did not load', e));
+}
+/* A recorded sound: { peak, wet }. */
+function sample(bus, at, buffer, o) {
+  const src = bus.c.createBufferSource();
+  src.buffer = buffer;
+  const g = bus.c.createGain();
+  g.gain.value = o.peak;
+  send(bus, src.connect(g), o.wet);
+  src.start(at);
+}
+
 /* The cues, the "Glass" set Sev picked by ear from three (2026-12-23):
  * soft sine chimes with a long tail and a breath of air.
  *   move(bus, at, forward)  one card to the next, or back
  *   tick(bus, at, p)        one step of a rolling counter; p runs 0 to 1
  *   select(bus, at)         a menu opening, a choice made
- *   stamp(bus, at)          a stamp landing
+ *   stamp(bus, at)          a stamp landing (the Prox Mine drop, Sev's pick)
  *   hello(bus, at)          sound switched on */
 const CUES = {
   move(bus, at, forward) {
@@ -122,6 +153,7 @@ const CUES = {
     tone(bus, at + 0.035, { f: 1760, len: 0.11, peak: 0.1, wet: 0.6 });
   },
   stamp(bus, at) {
+    if (stampBuffer) { sample(bus, at, stampBuffer, { peak: STAMP_LEVEL, wet: 0.25 }); return; }
     tone(bus, at, { f: 95, to: 42, len: 0.26, peak: 0.8, attack: 0.005 });
     air(bus, at, { type: 'lowpass', f: 900, len: 0.07, peak: 0.25 });
     tone(bus, at + 0.01, { f: 392, len: 0.5, peak: 0.09, wet: 0.8 });
@@ -134,26 +166,31 @@ const CUES = {
 /* ------------------------------------------------------------------ */
 /* The page's own context, shared by sound and music. */
 
-let on = !!Ctx && stored(KEY) === '1';
+let on = !!Ctx && stored(KEY) !== '0';
 let ctx = null;
 let bus = null;
 let rollUntil = 0;
+let unlockedAt = 0;   // when the visitor first tapped or pressed a key; 0 before that
+const WAKE_MS = 1500; // how long a context may take to start after that
 
 function boot() {
   if (ctx) return ctx;
   ctx = new Ctx();
   bus = makeBus(ctx);
+  loadStamp(ctx);
   return ctx;
 }
 
-/* The clock to schedule on, or null when nothing should play. A context
- * made before the first tap or key starts suspended: ask it to resume and
- * skip this sound, so nothing piles up and plays late. */
+/* The clock to schedule on, or null when nothing should play. Before the
+ * first tap or key the browser plays nothing, so nothing is scheduled:
+ * it would pile up and play late. The tap that unlocks sound still gets
+ * its own sound, scheduled on the context while it starts. */
 function clock() {
-  if (!on) return null;
+  if (!on || !unlockedAt) return null;
   const c = boot();
-  if (c.state !== 'running') { c.resume().catch(() => {}); return null; }
-  return c;
+  if (c.state === 'running') return c;
+  c.resume().catch(() => {});
+  return performance.now() - unlockedAt < WAKE_MS ? c : null;
 }
 
 export const sound = {
@@ -165,6 +202,7 @@ export const sound = {
     on = !!value && !!Ctx;
     store(KEY, on ? '1' : '0');
     if (!on) return;
+    if (!unlockedAt) unlockedAt = performance.now();
     const c = boot();
     c.resume().then(() => CUES.hello(bus, c.currentTime + 0.02)).catch(() => {});
   },
@@ -231,7 +269,7 @@ const EXT = probe && probe.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : '
 const musicOk = !!Ctx && !!probe && !!(probe.canPlayType('audio/ogg; codecs="vorbis"') || probe.canPlayType('audio/mpeg'));
 const trackUrl = (t) => window.vsrData(`audio/music/${t.file}.${EXT}`);
 
-let musicOn = musicOk && stored(MUSIC_KEY) === '1';
+let musicOn = musicOk && stored(MUSIC_KEY) !== '0';
 let musicBus = null;
 let decks = null;      // two players, so one track can fade in while the other fades out
 let live = -1;         // the deck that is playing
@@ -314,26 +352,49 @@ function stopMusic(seconds = 0.5) {
     deck.stop = setTimeout(() => deck.el.pause(), seconds * 1000 + 100);
   }
 }
-/* A preference kept from the last visit cannot start audio by itself: wait for the first tap or key. */
-function arm() {
-  if (armed || !musicOn) return;
-  armed = true;
-  const go = () => {
-    window.removeEventListener('pointerdown', go, true);
-    window.removeEventListener('keydown', go, true);
-    armed = false;
-    if (musicOn && live < 0) startMusic();
-  };
-  window.addEventListener('pointerdown', go, true);
-  window.addEventListener('keydown', go, true);
+/* Nothing can start audio by itself: wait for the visitor's first tap or
+ * key. A tap counts when the finger lifts, so listen for that, not the
+ * press. A press on one of the two switches is left to the switch. */
+const GESTURES = ['pointerup', 'click', 'keydown'];
+let held = false;   // the first-visit note is up: nothing starts until its OK
+const NOT_A_PRESS = ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab', 'CapsLock'];   // keys a browser does not count
+function onGesture(ev) {
+  if (held || (ev.type === 'keydown' && NOT_A_PRESS.includes(ev.key))) return;
+  const press = ev.type !== 'keydown' || ev.key === 'Enter' || ev.key === ' ';
+  if (press && ev.target && ev.target.closest && ev.target.closest('.wr-sound')) return;
+  unlock();
 }
+function unlock() {
+  if (!armed) return;
+  GESTURES.forEach((type) => window.removeEventListener(type, onGesture, true));
+  armed = false;
+  unlockedAt = performance.now();
+  if (on) boot().resume().catch(() => {});
+  if (musicOn && live < 0) startMusic();
+}
+function arm() {
+  if (armed || !Ctx) return;
+  armed = true;
+  GESTURES.forEach((type) => window.addEventListener(type, onGesture, true));
+}
+
+/* The first-visit note's two ends. */
+export const audio = {
+  /* Whether anything would play: the note has nothing to say otherwise. */
+  get wanted() { return on || musicOn; },
+  hold() { held = true; },
+  /* Called from the OK's click, so the browser lets sound and music start. */
+  start() { held = false; unlock(); },
+  /* The note went away without a press (Escape): the next tap or key starts things. */
+  release() { held = false; },
+};
 if (musicOk) {
   document.addEventListener('visibilitychange', () => {
     if (!musicOn || !decks || live < 0) return;
     if (document.hidden) stopMusic(0.3); else startMusic();
   });
-  arm();
 }
+arm();
 
 export const music = {
   available: musicOk,
