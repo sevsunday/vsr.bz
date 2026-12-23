@@ -1,0 +1,485 @@
+---
+name: 2026 Wrapped
+overview: A /wrapped/2026/ page with a personal story for the followed player and a community story, built on a new pipeline script and its own bespoke front end outside Bootstrap and the theme system. Plan only, no code yet.
+todos:
+  - id: numbers
+    content: Write scripts/build_wrapped.py and the wrapped JSON files, then give Sev plain tables of every board and his own cards to sanity-check
+    status: pending
+  - id: look-check
+    content: Build the title screen, a ladder rail, a redacted loserboard and a ship schematic in the Debrief style with real numbers for a yes or a redirect
+    status: pending
+  - id: personal-story
+    content: Story engine, instruments, the Wrapped picker, faction skins, Your 2026, per-player link stubs and the service record
+    status: pending
+  - id: community-story
+    content: The community's 2026, all boards, records and awards, board mode and per-card links
+    status: pending
+  - id: finish
+    content: Optional sound, Discord preview image, links from the main site, docs, the gate script, phone and slow-machine pass
+    status: pending
+isProject: false
+---
+
+# 2026 Wrapped: plan and highlight list
+
+The plan as it stood on 2026-12-22, committed before any code. This file is the checkpoint to restart from.
+
+## What we are building
+
+`vsr.bz/wrapped/2026/` is one page with two stories. **Your 2026** is a personal story for the player this browser follows (the existing “who are you?” setting). **The community’s 2026** is the same idea for the whole playerbase: leaderboards, loserboards and who led each part of the game.
+
+Each story is a run of full-screen cards. A card asks one question (“Who does the most damage per match?”), then reveals the answer with an animation, a fun label and the real number. After the last card the story opens into a browsable board of every card, so nothing is locked behind tapping through.
+
+The page has its own look. It does not use Bootstrap, the 44-theme system or the shared top bar. It ships its own stylesheet, fonts, icon set and one vendored animation library. The numbers still come from the Python pipeline, as the repo rules require. The browser only draws them.
+
+Nothing is coded yet. This is the plan for Sev’s approval: what the data supports, the look, the full card list, how it is built, and the decisions made so far.
+
+## What the 2026 data can support
+
+2026 has two sources of data and three match sets. Every card names its source in small print.
+
+| Source | What it holds | Size in 2026 |
+| --- | --- | --- |
+| Recorded matches | Full telemetry | 390 matches and 143.5 hours, Apr 16 to Nov 20. Nov 20 is the last good match of 2026, so this side is complete |
+| F9bomber’s community sheet | Date, map, size, length, commanders, thugs and winner | 318 further games with no recording, 125.5 hours, January to Dec 4 so far. All are 3v3, 4v4 or 5v5 |
+
+| Match set | Used for | Size |
+| --- | --- | --- |
+| Everything: all recorded matches plus sheet games | General activity only: total games and hours, the calendar, game nights, the community counters | 708 games, 269 hours |
+| Even 3v3, 4v4 and 5v5, recorded plus sheet | Roles, wins, streaks, maps, factions, teammates, opponents and ratings | 630 games, 238.5 hours |
+| Even 3v3, 4v4 and 5v5, recorded only | Every combat, movement, sniping, pod, economy and build card, and every ranking built on them | 312 matches (157 5v5, 101 4v4, 54 3v3), 113 hours |
+
+“Even” means equal sides of 3, 4 or 5 players, not counting spectators. Uneven games such as 4v3, and all 1v1 and 2v2 games, count toward general activity and nothing else. A player’s own hours and games are general activity too, so they include every recorded match that player was in.
+
+Figures are from the repo as of its Dec 16 commit. The sheet is credited to F9bomber on the page, as it is elsewhere on the site.
+
+Rules the cards follow:
+
+- **Small pool.** 49 players appear in the even recorded set. 26 have 20 or more games in it, and 13 have commanded 20 or more. Ranks read “3rd of 26”, not “top 12%”.
+- **Minimums.** A rate-based board needs a minimum (20 games by default, 20 commanded games for commander boards). Each card prints its minimum and pool size. Totals boards need none.
+- **Roles.** Commanders and thugs play different games. Combat rates compare thug games with thug games, and economy cards are commander-only.
+- **Winners.** Hosts confirm the winner only from Aug 23. Before that about 40% of recorded matches have no clear winner. Win cards use sheet results plus confirmed recordings and say so.
+- **Known holes.** Five matches from Aug 23 and 24, the first batch on the new recorder format, logged 141 snipe events between them: 26, 15, 20, 57 and 23. Every one has a blank shooter and a blank victim. Four of the five run at 0.7 to 1.1 events a minute, against 0.24 a minute for the busiest properly named game, so these are a recording fault, not 141 real snipes. Those five matches count as having no snipe data. The year’s real total is 309 named snipes, 273 of them in the even set.
+- **Ratings.** Only the two team ladders appear, VSR-C and VSR-T. The 1v1 and 2v2 ladders stay out. VSR-C shows as a number. VSR-T shows as a band and a ladder place, never a number, per the site’s copy rule.
+- **No “most improved” card.** The December study found no fair top 5 on either ladder. The page shows rating journeys (start, peak, low, finish) without ranking improvement.
+- **Updates.** The recorded side is final. Sheet games still arrive until Dec 31, so the page rebuilds with each data publish and freezes on Jan 1.
+
+## The experience
+
+**Getting in.** The page opens on a title screen. If this browser follows a player, “Your 2026” is the main button and the community story is second. If not, the page asks “Who are you?” in its own style, saves the answer to the same setting the rest of the site reads, and offers “Just show me the community”.
+
+**Links.** Every player’s story has its own address, `vsr.bz/wrapped/2026/<player>/`, open to anyone, with a Discord preview that names the player. Opening someone else’s link shows their story and a “See yours” button. It does not change who this browser follows.
+
+**Story mode.** One card fills the screen. Tap, swipe, scroll or use the arrow keys to move. A segmented bar on top shows progress and chapter names, and any chapter can be jumped to. Cards do not advance on a timer.
+
+**Board mode.** The last card opens a grid of every card in the story, filterable by chapter and by highlights or lowlights. Each card has its own link, so “look at this one” works in Discord.
+
+**Share card.** The last personal card is a service record in the same style: name, role, faction mark, five headline numbers, best label and worst label. A button saves it as a PNG for Discord.
+
+### The look: “Debrief”
+
+The year is presented as a mission debrief, in the hard-edged style of a modern mech-game interface, and built out of the game’s own material. Sev gave free rein here, so this is one committed direction, not a menu. Three ideas carry it.
+
+1. **Everything on screen comes from our own data and assets.** Ships appear as live technical line drawings made from the site’s 3D models: edges only, slowly turning, with callout lines to the numbers. Backdrops are contour lines of the real map terrain, with real flight trails plotted over them. There is no stock art and no stock icon set.
+2. **Hard edges and loud type.** Flat ink colours on a near-black base, with one signal colour at a time. Oversized stencil-cut numerals. Clipped corners, registration marks, serial numbers and rubber stamps. Layouts are asymmetric and full-bleed, not boxes in a grid.
+3. **Your faction skins your story.** The personal story takes its signal colour, ornaments and icon style from the faction that player commanded or flew most, using each faction’s in-game look. The community story moves through all three, one per chapter.
+
+It leaves out the usual generated-page look: frosted glass panels, purple-to-blue gradients, soft glows, rounded card grids, emoji, default chart styling and generic sans-serif type.
+
+### Charts as instruments
+
+No chart library is used. Each kind of number gets its own hand-built instrument, drawn in the same inks and line weights as everything else.
+
+| Instrument | Used for | How it moves |
+| --- | --- | --- |
+| Odometer | Totals: hours, shots, distance | Mechanical digits roll up and click into place |
+| Ladder rail | Every ranking | Each player is a rung on a vertical rail. Yours lights up, the top 3 get plates |
+| Redacted rail | Loserboards | The same rail upside down, names under black bars that slide off one at a time |
+| Target plate | Accuracy | Shot holes punch into a range target, your grouping against the pool’s |
+| Tug of war | Head-to-heads and rivalries | A bar pulled between two names settles on the result |
+| Punch tape | The calendar | A strip of the year, one punched hole per game night |
+| Clock dial | When you play | A 24-hour dial fills by start hour |
+| Map plate | Where you spend your time | Terrain contours draw in, then your trail density inks over them |
+| Schematic | Your ship | A turning line drawing with callouts for hours, kills and deaths in it |
+| Scope | The ten-axis profile | A radar sweep paints your shape over the pool median |
+| Tally marks | Kills and snipes | Stencilled marks stamp on in rows, the way pilots paint them on a hull |
+| Scrap gauge | Commander economy | The in-game scrap bar, filling and idling |
+
+### Motion and sound
+
+Motion is mechanical: lines plot themselves, digits roll, stamps slam, bars slide. Nothing bounces or fades in softly. Chapters change with a shutter wipe in the next signal colour. With “reduce motion” set in the OS, cards cut instead of animating. Sound is an optional extra, off until the visitor turns it on: stamps, clicks and a few effects from the site’s game audio set.
+
+The vendored parts follow the same rules. three.js draws only line art in the page’s inks, never its default shaded look. anime.js runs every animation on the same small set of mechanical timings.
+
+### Voice
+
+Few words, said like a friend who watched every game and has no mercy. Winners get congratulated with the same bluntness losers get roasted with. Swearing is allowed and mild (shit, damn, hell, ass). The roast targets the stat and the play, never anything outside the game, and never slurs.
+
+| Card | Sample line |
+| --- | --- |
+| Stormtrooper (worst accuracy) | These players couldn’t shoot shit in 2026. |
+| Sharpshooter | Laser. The rest of you, take notes. |
+| Scrap Metal (most deaths) | Spent more time exploding than flying. |
+| Friendly Fire | With teammates like this, who needs an enemy? |
+| Sitting Duck | Sniped 19 times. Maybe move. |
+| Homebody | Never left base. Rent’s due. |
+| The Hoarder | Scrap is for spending, genius. |
+| Late Bloomer | 16:59 to first upgrade. The game ended twice. |
+| Barn Door (personal) | You and the Burst Gun need to see other people. |
+| Worst in the Playerbase (personal) | Dead last. Somebody had to be, and you volunteered. |
+| Best in the Playerbase (personal) | Number one. Nobody else was even close, the bums. |
+| The Bully | Hit everyone, apologised to no one. |
+
+Each card carries three lines and picks one by a fixed seed, so a card always reads the same for the same player. This voice applies to Wrapped only. The rest of the site keeps its plain style.
+
+## Your 2026: the card list
+
+The personal story has about 60 possible cards and shows 20 to 25 of them. A fixed spine of 12 cards appears for everyone. The rest are picked per player: the cards where that player ranks furthest from the middle of the pool, best and worst, so every story has real highlights and real lowlights. All cards stay available in board mode.
+
+Every ranked card shows the player’s value, their place (“3rd of 26”), the leader and the pool median. Labels in *italics* already exist on the site as match awards and are reused. Kind: H is a highlight, L a lowlight, and H/L depends on where the player lands.
+
+### 1. Showing up (whole year)
+
+| Label | Question on the card | What it shows | Kind |
+| --- | --- | --- | --- |
+| Clocked In | How much of 2026 did you spend in a cockpit? | Hours and games played, place by hours, a real-world comparison | H |
+| The Calendar | When did you play? | A strip of the year lit by nights played, with first and last game | H |
+| Regular Hours | What is your game night? | Busiest weekday and hour in the visitor’s local time, most games in one night | H |
+| The Streak / Gone Fishing | How long did you go without missing a night? Without playing? | Longest run of consecutive play days and the longest gap | H/L |
+| Marathon and Blink | What were your longest and shortest games? | Both games, with map, result and a link | H |
+| Home Turf | Which map is yours? | Most-played map, record on it, best and worst map by win rate (5 or more games) | H/L |
+
+### 2. Your role (whole year)
+
+| Label | Question on the card | What it shows | Kind |
+| --- | --- | --- | --- |
+| Chair or Cockpit | Do you give orders or take them? | Times commanded, times thugged, the split and place on each | H |
+| The Record | Did you win more than you lost? | Wins and losses overall, as commander and as thug | H/L |
+| *Streak King* / Cold Spell | What was your best run? Your worst? | Longest winning and losing streaks, with dates | H/L |
+| Colours (*ISDF, Scion or Hadean Loyalist*, *The Diplomat*) | Which faction do you command? | Faction picks and win rate with each | H |
+| Lobby Size | How big do you like your games? | 3v3, 4v4 and 5v5 split, plus 1v1 and 2v2 games played | H |
+
+### 3. Your fight (recorded, thug games compared with thug games)
+
+| Label | Question on the card | What it shows | Kind |
+| --- | --- | --- | --- |
+| *The Bully* | How hard do you hit other players? | Damage to players per match and place | H/L |
+| Net Worth | Do you give more than you take? | Damage dealt minus damage taken, per match | H/L |
+| *The Grim Reaper* | How many kills did you rack up? | Total kills, kills per match, most kills in one game | H |
+| *The Hustler* | Do your trades pay off? | Player kills against player deaths | H/L |
+| *Sharpshooter* / Stormtrooper | Can you hit what you aim at? | Accuracy across all shots, and against players only | H/L |
+| *Gunner* | How many rounds did you send? | Shots fired in total and per minute | H |
+| *Bullet Sponge* | How much punishment did you take? | Damage taken per match, top tormentor | L |
+| Scrap Metal | How often did you blow up? | Deaths per match and minutes survived per death | H/L |
+| Running on Fumes | How long do you fly on a sliver of health? | Share of time at low health, times you ran out of ammo | L |
+| Friendly Fire | Whose side are you on? | Damage dealt to your own team, and the teammate who took most of it | L |
+| Own Goal | How often did you hurt yourself? | Self damage and self kills | L |
+| Demolition Crew | Do you go for the base? | Damage to enemy buildings per match, extractors hunted | H |
+| The Closer | Did you land the blow that ended it? | Game-deciding kills and first bloods | H |
+| Best Night, Worst Night | What were your best and worst games? | The two matches furthest above and below the lobby average, linked | H/L |
+| Trophy Shelf | Which awards did you take home? | Count of each match award won, the one you win most, the ones you never won | H/L |
+
+### 4. Rides, guns and habits (recorded)
+
+| Label | Question on the card | What it shows | Kind |
+| --- | --- | --- | --- |
+| Your Ride | What did you fly? | Most-flown ship as a turning line schematic, hours in it, results in it | H |
+| *The Polymath* / One-Trick | How many ships do you actually use? | Ship variety per match | H/L |
+| Weapon of Choice | What did you do your damage with? | Top weapons by damage, best weapon by accuracy against other users of it | H |
+| Barn Door | Which weapon can you not hit with? | Worst accuracy among weapons you fire often, with place among its users | L |
+| Reach | Do you brawl or snipe from range? | Typical fighting distance against the pool | H |
+| *Roadrunner* / Parked | How much ground did you cover? | Distance travelled all year (with a real-world comparison) and activity score | H/L |
+| *The Locksmith* | How welded are you to the target key? | Share of time with a target locked | H/L |
+| Homebody / Tourist | Where do you spend your time? | Time in your own base and in the enemy base, on a map plate | H/L |
+| Boots on the Ground | How long were you out of a ship? | Time on foot and share of game time | H/L |
+| Grand Theft Hovertank | How many ships did you steal? | Enemy ships stolen and steals per hour on foot in their base | H |
+| *Chris Kyle* | How many pilots did you snipe? | Snipes made and favourite victim | H |
+| Sitting Duck | How often were you sniped? | Times sniped and who did it most | L |
+| *Pod Goblin* | How many pods did you grab? | Pickups, favourite pod, pods destroyed to deny them | H |
+
+Ship, faction and loadout cuts of the personal cards (same floors as the community boards):
+
+| Label | Question on the card | What it shows | Kind |
+| --- | --- | --- | --- |
+| Ace of the Hangar | Which ship are you actually good in? | Your place among everyone who flies each ship you have 1 hour or more in, best one first | H |
+| Stay Out of That One | Which ship should you never touch again? | The ship where you rank lowest among its pilots | L |
+| True Colours | Which faction do you fight best in? | Net damage, accuracy and win rate as a thug for ISDF, Scion and Hadean, with your place in each | H/L |
+| Signature Loadout | What is your weapon pairing? | The two weapons you deal the most damage with together, and your place among players who run the same pair | H/L |
+
+### 5. Friends and enemies (recorded for damage, whole year for records)
+
+| Label | Question on the card | What it shows | Kind |
+| --- | --- | --- | --- |
+| Nemesis | Who had your number? | Player who damaged and killed you most, and your record against them | L |
+| Favourite Target | Who did you pick on? | Player you damaged and killed most | H |
+| *Frenemies* | Who is your best enemy? | The player you traded the most damage with, both ways | H |
+| Wingman | Who do you win with? | Teammate with the best shared record (10 or more games together) | H |
+| Cursed Duo | Who do you lose with? | Teammate with the worst shared record | L |
+| Regulars | Who was always there? | Players you shared the most lobbies with | H |
+| Good Boss, Bad Boss | Which commander suits you? | Win rate under each commander you thugged for | H/L |
+
+### 6. The commander’s desk (shown with 5 or more commanded games)
+
+| Label | Question on the card | What it shows | Kind |
+| --- | --- | --- | --- |
+| The Duel Sheet | How did your year in the chair go? | VSR-C start, peak, low and finish, ladder place, record | H/L |
+| Bogey Commander | Who do you beat, and who beats you? | Best and worst head-to-head against other commanders | H/L |
+| *Elon Musk* | How fast do you make scrap? | Scrap income per minute and place among commanders | H/L |
+| *Loose Collector* | How much loose did you hoover up? | Loose collected in total and per match | H |
+| *Conveyor Belt* | How many ships came off your line? | Ships built and their scrap value | H |
+| *First Upgrade* / Late Bloomer | How fast do you upgrade? | Fastest, typical and slowest first upgrade | H/L |
+| Pool Shark | How quickly do you take pools? | Time to three pools, share of games reaching five | H/L |
+| The Hoarder | How much scrap sits unspent? | Average share of the scrap bar left idle | L |
+| Second Thoughts | How often do you cancel builds? | Cancelled orders and scrap sunk in them | L |
+| *Puppeteer* | How much did your AI units do? | Damage dealt by your units | H |
+| Opening Book | How do you start a game? | Your usual first builds, scavs built per game, time to three pools, first factory and first combat ship, each with your place among commanders | H |
+
+### 7. Ratings and verdict
+
+| Label | Question on the card | What it shows | Kind |
+| --- | --- | --- | --- |
+| The Climb | Where did you start and finish? | VSR-T band and ladder place through the year, Season 1 finish | H/L |
+| The Shape of You | What kind of player are you? | The ten-axis performance radar against the pool median, best and worst axis | H/L |
+| Best in the Playerbase | Where did nobody beat you? | Every stat where the player ranks 1st, checked the way mort’s list was | H |
+| Worst in the Playerbase | Where did everybody beat you? | Every stat where the player ranks last | L |
+| Your Title | So who were you in 2026? | One earned label from a rule table (for example “The Homebody”, “Glass Cannon”) | H |
+| The Poster | (share card) | Name, role, five headline numbers, best label, worst label | H |
+
+Players with under 5 recorded games get a short story from the whole-year cards only.
+
+## The community’s 2026: the card list
+
+The community story has about 75 cards and shows roughly 30 in story mode, with the rest on the board. Boards show a top 5 on a ladder rail, with plates for the top 3. Loserboards name the bottom 3 among players over the minimum. When a player is followed, their own row is added and lit on every board. Labels in *italics* already exist on the site.
+
+### 1. The year in numbers
+
+| Label | Question on the card | What it shows |
+| --- | --- | --- |
+| Roll Call | How many of us showed up? | Players, games and hours for the year, new faces and returning ones |
+| The Calendar | When did we play? | The year as a strip of game nights, busiest month, busiest single night |
+| Prime Time | What time is game time? | Start hours and weekdays in the visitor’s local time |
+| The Tally | What did we do to each other? | Counters for kills (22,209 recorded), shots fired (7.79 million), pods grabbed (21,166), snipes, ships built, scrap earned, distance flown |
+| Lobby Sizes | How big were the games? | 3v3, 4v4, 5v5, 1v1 and 2v2 counts |
+
+### 2. Leaderboards
+
+| Label | Question on the card | Ranked by |
+| --- | --- | --- |
+| *The Veteran* | Who played the most? | Games and hours, whole year |
+| *The Bully* | Who does the most damage to players per match? | Damage to players per match |
+| Net Worth | Who gives far more than they take? | Damage dealt minus taken, per match |
+| *The Grim Reaper* | Who topped the kill feed? | Kills, total and per match |
+| *The Hustler* | Who wins their trades? | Player kills per player death |
+| *Sharpshooter* | Who is the best shot? | Accuracy, pooled over the year |
+| *Gunner* | Who never lets go of the trigger? | Shots fired, total and per minute |
+| Demolition Crew | Who wrecks the most buildings? | Damage to enemy buildings per match |
+| The Closer | Who lands the blow that ends games? | Game-deciding kills |
+| *Roadrunner* | Who never sits still? | Activity score and distance per match |
+| *The Locksmith* | Who lives on the target key? | Share of time locked on |
+| *Pod Goblin* | Who grabs every pod? | Pickups plus pods denied |
+| *The Carry*, *The Anchor*, *The Workhorse* | (existing career cards, kept with their current definitions) | As on the Players hub, limited to 2026 |
+| Winner’s Circle | Who won the most? | Win rate and total wins, with a games minimum |
+
+### 3. Loserboards
+
+| Label | Question on the card | Ranked by |
+| --- | --- | --- |
+| Stormtrooper | Who could not hit a barn? | Lowest accuracy |
+| *Bullet Sponge* | Who soaked up the most damage? | Damage taken per match |
+| Scrap Metal | Who blew up the most? | Deaths per match |
+| Friendly Fire | Who shot their own team the most? | Damage to teammates per match |
+| Own Goal | Who is their own worst enemy? | Self kills and self damage |
+| Sitting Duck | Who got sniped the most? | Times sniped |
+| Running on Fumes | Who is always one hit from death? | Share of time at low health |
+| Parked | Who moved the least? | Lowest activity among thugs |
+| Homebody | Which thug never leaves base? | Time in own base, thugs only |
+| Cold Spell | Who had the longest losing run? | Longest losing streak |
+| The Hoarder | Which commander sits on the most scrap? | Share of the scrap bar left unspent |
+| Second Thoughts | Which commander cancels the most? | Cancelled orders per match |
+| Late Bloomer | Who took the longest to upgrade? | Slowest first upgrades on record |
+
+### 4. Specialists
+
+| Label | Question on the card | Ranked by |
+| --- | --- | --- |
+| *Chris Kyle* | Who is the sniper of the year? | Snipes made, total and per hour, leaving out the five August matches with no snipe data |
+| Boots on the Ground | Who spends the most time on foot? | Time on foot, shown as hr:mm:ss |
+| Tourist | Who lives in the enemy base? | Time inside the enemy base |
+| Grand Theft Hovertank | Who steals the most ships? | Ships stolen, and steals per hour on foot in the enemy base |
+| *The Polymath* | Who flies everything? | Ship variety |
+
+### 4b. By ship, faction and weapon
+
+An overall board hides specialists, so every board that gains from it is also cut by ship, by faction and by weapon. A cut appears only when at least 5 players clear its floor. Each cut has a top board and a loserboard.
+
+| Cut | Covers | Floor | Boards |
+| --- | --- | --- | --- |
+| Per ship | The most-flown ships: ISDF Scout (27 players qualify), ISDF Tank (18), Xypos (18), Scion Scout (16), Warrior (15), Hedoux (10), Xares SGS (8), Sentry (7) | 1 hour in the ship | Accuracy, damage per minute, kills per death, deaths per hour, most hours in it |
+| Per faction, as a thug | ISDF, Scion, Hadean | 10 games on that faction | Net damage per match, accuracy, win rate, most games |
+| Per faction, as commander | ISDF, Scion, Hadean | 10 commanded games | Win rate, VSR-C duel record, scrap income, first upgrade, plus each faction matchup |
+| Per weapon | The most-fired guns: Chain Gun, Particle Gun, Minigun, Burst Gun, Plasma Stream, Slicer, Pulse, Shell Gun, Arc Cannon, Plasma Cannon, and Dragon Blast | 2,000 shots, lower for slow-firing weapons | Accuracy, damage per shot, total damage |
+| Weapon pairings | The most-used pairs, such as Chain Gun with Minigun, Burst Gun with Particle Gun, Arc Cannon with Plasma Stream, and Dragon Blast with Shell Gun | 10 games dealing real damage with both | Damage per minute and kills per death with the pair, most games on it |
+
+Labels follow one pattern so the list stays short: “Ace of the Tank” and “Menace to the Tank” for ships, “Best of ISDF” and “ISDF’s Burden” for factions, “Master of the Chain Gun” and “Danger to Nobody” for weapons.
+
+Ship and weapon numbers already exist per player per match. A pairing is two weapons used by the same player in the same game. Tying each shot to the ship it was fired from needs an addition to the main pipeline, which phase 1 checks against the raw recordings.
+
+### 5. Commanders
+
+| Label | Question on the card | Ranked by |
+| --- | --- | --- |
+| The Chair | Who commanded the most? | Games commanded, whole year |
+| The Ladder | How did the VSR-C ladder finish? | Final VSR-C standings and best duel records |
+| Who Owns Whom | Which commander has whose number? | Head-to-head grid, most one-sided pairs called out |
+| *Elon Musk* | Who makes scrap fastest? | Scrap income per minute |
+| *Loose Collector* | Who hoovers up the most loose? | Loose collected per match |
+| *Conveyor Belt* | Whose factory never stops? | Ships built and their value per match |
+| *First Upgrade* | Who upgrades first? | Typical time to first upgrade, plus the fastest of the year |
+| Pool Shark | Who grabs pools fastest? | Time to three pools |
+| *Puppeteer* | Whose AI units do the most work? | Damage by commander units |
+| *Loyalists* and *The Diplomat* | Who commands what? | Faction picks per commander |
+
+### 5b. Opening book
+
+How each commander starts a game, from the build feed. Commander boards use games with build data and the 20 commanded games minimum.
+
+| Label | Question on the card | Ranked by |
+| --- | --- | --- |
+| Scav Farmer | Who builds the most scavs? | Scavs built per game |
+| Scavs Are Optional | Who builds the fewest? | Fewest scavs per game |
+| Fast Hands / Late Bloomer | Who upgrades fastest on average? Slowest? | Average time to first upgrade, both ends |
+| Pool Shark | Who takes three pools first? | Average time to three pools |
+| Open for Business | Who gets a factory up first? | Average time to first factory |
+| First Off the Line | Who fields a combat ship first? | Average time to first combat ship |
+| Early Bird | Who cleans up the opening loose? | Loose collected in the opening minutes |
+| By the Book / Jazz | Who opens the same way every time? Who improvises? | How often a commander’s first six builds repeat |
+| The Playbook | What does each commander open with? | Each commander’s most common first six builds, side by side |
+
+### 6. Rivalries and duos
+
+| Label | Question on the card | What it shows |
+| --- | --- | --- |
+| *Frenemies* of the Year | Which two players fought each other the most? | The pair with the most damage traded |
+| Lunch Money | Which rivalry was the most one-sided? | The pair with the biggest damage and kill imbalance |
+| Dynamic Duo | Which pair wins the most together? | Best shared win rate, with a games minimum |
+| Cursed Duo | Which pair should stop teaming up? | Worst shared win rate |
+| Joined at the Hip | Who is always in the same lobby? | Most games together |
+
+### 7. Maps, factions and gear
+
+| Label | Question on the card | What it shows |
+| --- | --- | --- |
+| *Map Master* and Map of the Year | Where did we fight? | Most-played maps, and who owns each of the top ones |
+| The Long One | Which map drags on? | Longest and shortest maps by typical game length |
+| Faction Wars | Which faction won 2026? | Pick share and win rate per faction, and each matchup |
+| Gun of the Year | What did we shoot each other with? | Most-used, most damaging, most accurate and least accurate weapons |
+| Ride of the Year | What did we fly? | Most-flown ships and the ones lost most often |
+
+### 8. Records of the year (single games, each linked to its match page)
+
+| Label | What it records |
+| --- | --- |
+| Marathon and Blink | Longest and shortest game |
+| Massacre | Most kills by one player in a game |
+| One-Man Army | Most damage by one player in a game |
+| Dead Eye | Best accuracy in a game, with a shots floor |
+| Bad Day at the Office | Most deaths in a game, worst net damage in a game |
+| Speed Run and Slow Burn | Fastest and slowest first upgrade |
+| Factory Record | Most ships built and most scrap earned in a game |
+| Nail-Biter | Closest game by the storyline’s lead changes |
+
+### 9. Awards night
+
+| Label | Question on the card | What it shows |
+| --- | --- | --- |
+| The 16 Awards | Who won each match award most often? | One board per award, by count and by share of games |
+| Trophy Hoarder | Who took home the most awards? | Total awards per player |
+| The Final Ladder | How did the ratings finish? | VSR-C standings, VSR-T order by band, Season 1 podium |
+
+## How it is built
+
+**The numbers come from a new pipeline script.** `scripts/build_wrapped.py --year 2026` reads the processed match files, F9bomber’s sheet games and the rating files, and writes three kinds of file under `data/processed/wrapped/2026/`:
+
+- `community.json`, every community card
+- `players/<steam64>.json`, one small file per player, so a visitor downloads only their own
+- `index.json`, the player list for the “Who are you?” picker
+
+Each card in those files describes itself: label id, layer, value, unit, place, pool size, minimum, leaders, trailers and any footnote. The browser never adds anything up. The script gets its own `WRAPPED_SCHEMA_VERSION`, runs after the main pipeline in the publish workflow, and marks the year final on Jan 1 so 2026 stops changing.
+
+Three stats exist today only in the December ad hoc scripts: time in the enemy base, ship steals and the best/worst-of-the-playerbase scan. The builder takes them over with the definitions already agreed (stolen ship kept 5 seconds or more, swaps count, mirror games judged by location).
+
+**The page is a new, separate front end.**
+
+| Piece | Path |
+| --- | --- |
+| Year page | `wrapped/2026/index.html` |
+| Forwarder to the newest year | `wrapped/index.html` |
+| Styles | `css/wrapped.css` |
+| Story engine, card layouts, picker, poster | `js/wrapped/*.js` |
+| Labels, questions and joke lines (three variants each, chosen by a fixed seed) | `js/wrapped/copy.js` |
+| Custom icon set, one per label | `wrapped/icons/*.svg` |
+
+A 2027 page later needs only a new folder and a pipeline run.
+
+**Per-player links.** `scripts/generate_wrapped_pages.py` writes one small stub per player at `wrapped/2026/<slug>/index.html`, the same way player profile pages are generated. Each stub carries its own preview title (“Sev’s 2026 Wrapped”) for Discord and loads the same page code. Slugs are the ones player pages already use.
+
+**What it keeps from the main site:** the data location helper (`js/data-root.js`), the followed-player setting (`vt.who.v1` and its change event, so picking yourself here also sets it everywhere else), links to player and match pages, and the credits for VTrider’s statsgate and F9bomber’s ledger.
+
+**What it drops:** Bootstrap, the theme system, the shared top bar and Chart.js. Charts are hand-drawn SVG and canvas so every one can animate. The styling rule (Bootstrap first, theme tokens only) gets a written exception for `wrapped/`, next to the existing one for `elo/analysis/`. The no-CDN rule stays: everything is vendored.
+
+**Vendored additions:**
+
+| What | Why | Licence |
+| --- | --- | --- |
+| anime.js v4 | Timelines, staggered reveals, count-ups, SVG line drawing | MIT |
+| three.js r170 (already in `vendor/`) | Ship schematics and terrain plates, drawn as line art | MIT |
+| One display font and one number font | Stencil-cut numerals and a data face, chosen at the look check | SIL Open Font Licence |
+| Hand-drawn SVG icons | One per label, no icon font | Ours |
+
+GSAP is the other animation candidate. It is free to use but ships under its own licence instead of an open-source one, so anime.js is the default.
+
+**Checks.** A gate script recomputes a sample of cards straight from the processed files and fails on any mismatch. The page is checked in a real browser at phone and desktop sizes, with motion on and off.
+
+**Docs.** The agreed plan is saved as `.cursor/plans/wrapped_2026.plan.md`. The developer guide, data dictionary and project overview each get a Wrapped entry.
+
+## Build phases
+
+Each phase ends with something Sev can look at, and each is its own pull request.
+
+1. **Numbers first.** Write the builder and the JSON files. Sev gets plain tables of every community board and of his own cards to sanity-check before any design work. Cards whose numbers look wrong or dull are cut here. This phase also checks whether the raw recordings can tie each shot to the ship that fired it, for exact weapon pairings.
+2. **Look check.** Three real cards in the Debrief style with real numbers: the title screen, a ladder rail and a redacted loserboard, plus one ship schematic. Sev says yes or redirects before the rest is built.
+3. **Story engine and Your 2026.** Navigation, the instruments, the “Who are you?” picker, the faction skins, the personal story, per-player links and the service record.
+4. **The community’s 2026 and board mode.** All boards, records and awards, plus the browsable grid and per-card links.
+5. **Finish.** Optional sound, the Discord preview image, links from the main site, docs, the gate script, and a pass on phones and on slow machines.
+
+## Decisions and assumptions
+
+Sev decided these on Dec 22:
+
+| Topic | Decision |
+| --- | --- |
+| Year coverage | January to December. The sheet supplies games, roles and wins. Combat cards come from recorded matches, Apr 16 on |
+| Player links | Every player’s Wrapped has its own link, open to anyone |
+| Loserboards | Public, naming the bottom players |
+| Match sets | Even 3v3, 4v4 and 5v5 only, for every stat, ranking and rating. General activity such as total hours uses all recorded matches |
+| End of data | Nov 20 is the last good recorded match of 2026. The page updates until Dec 31, then freezes |
+| Look | Free rein. Modern, gaming, bespoke, away from common generated-page styling. Charts and vendored parts are styled to match |
+| Ship, faction and weapon cuts | Boards and ratings are also cut per ship, per faction and per weapon or weapon pairing wherever that adds something |
+| Opening book | Covers who builds the most and fewest scavs, who upgrades fastest on average, and similar opening habits |
+| Voice | Humorous. Few words, quips, tasteful expletives, and a proper roast for the lowlights |
+| Checkpoint | This plan is committed to main before any code, as the point to restart from |
+
+The plan also assumes the following. Each one stands unless Sev says otherwise.
+
+| # | Assumption |
+| --- | --- |
+| 1 | VSR-C shows as a number. VSR-T shows as a band and ladder place, never a number |
+| 2 | A player’s own hours and games count as general activity, so they include uneven, 1v1 and 2v2 matches. Everything else about a player uses the even sets |
+| 3 | Sheet games count toward general activity and toward roles, wins, maps and teammates, since all of them are 3v3, 4v4 or 5v5 |
+| 4 | Ship steals and enemy-base time move into the pipeline with the December rules, footnoted as inferred |
+| 5 | Minimum for rate boards is 20 games (26 players qualify), and 20 commanded games for commander boards (13 qualify) |
+| 6 | Player links take the form `/wrapped/2026/<slug>/`, and opening one never changes who the browser follows |
+| 7 | anime.js (MIT) is the animation library |
+| 8 | Sound is optional, off by default, and built in the last phase |
+| 9 | The main site links to Wrapped from a home-page banner and a Players menu item, added in the last phase. This touches every page shell and the generated player and map stubs |
+| 10 | The card lists above are the starting set. Phase 1 cuts any card whose numbers turn out wrong or dull |
