@@ -1,10 +1,10 @@
 ---
 name: 2026 Wrapped
-overview: A /wrapped/2026/ page with a personal story for the followed player and a community story, built on a new pipeline script and its own bespoke front end outside Bootstrap and the theme system. Plan only, no code yet.
+overview: A /wrapped/2026/ page with a personal story for the followed player and a community story, built on a new pipeline script and its own bespoke front end outside Bootstrap and the theme system. Phase 1 (the numbers) is built; the page is not started.
 todos:
   - id: numbers
     content: Write scripts/build_wrapped.py and the wrapped JSON files, then give Sev plain tables of every board and his own cards to sanity-check
-    status: pending
+    status: in_progress
   - id: look-check
     content: Build the title screen, a ladder rail, a redacted loserboard and a ship schematic in the Debrief style with real numbers for a yes or a redirect
     status: pending
@@ -22,7 +22,7 @@ isProject: false
 
 # 2026 Wrapped: plan and highlight list
 
-The plan as it stood on 2026-12-22, committed before any code. This file is the checkpoint to restart from.
+The plan as it stood on 2026-12-22, committed before any code as the checkpoint to restart from, then updated on 2026-12-23 with the phase 1 corrections and findings.
 
 ## What we are building
 
@@ -40,14 +40,14 @@ Nothing is coded yet. This is the plan for Sev’s approval: what the data suppo
 
 | Source | What it holds | Size in 2026 |
 | --- | --- | --- |
-| Recorded matches | Full telemetry | 390 matches and 143.5 hours, Apr 16 to Nov 20. Nov 20 is the last good match of 2026, so this side is complete |
+| Recorded matches | Full telemetry | 389 matches and 142.7 hours, Apr 16 to Nov 20, leaving out the one match marked void. Nov 20 is the last good match of 2026, so this side is complete |
 | F9bomber’s community sheet | Date, map, size, length, commanders, thugs and winner | 318 further games with no recording, 125.5 hours, January to Dec 4 so far. All are 3v3, 4v4 or 5v5 |
 
 | Match set | Used for | Size |
 | --- | --- | --- |
-| Everything: all recorded matches plus sheet games | General activity only: total games and hours, the calendar, game nights, the community counters | 708 games, 269 hours |
-| Even 3v3, 4v4 and 5v5, recorded plus sheet | Roles, wins, streaks, maps, factions, teammates, opponents and ratings | 630 games, 238.5 hours |
-| Even 3v3, 4v4 and 5v5, recorded only | Every combat, movement, sniping, pod, economy and build card, and every ranking built on them | 312 matches (157 5v5, 101 4v4, 54 3v3), 113 hours |
+| Everything: all recorded matches plus sheet games | General activity only: total games and hours, the calendar, game nights, the community counters | 707 games, 268.3 hours |
+| Even 3v3, 4v4 and 5v5, recorded plus sheet | Roles, wins, streaks, maps, factions, teammates, opponents and ratings | 629 games, 237.7 hours |
+| Even 3v3, 4v4 and 5v5, recorded only | Every combat, movement, sniping, pod, economy and build card, and every ranking built on them | 311 matches (157 5v5, 101 4v4, 53 3v3), 112.2 hours |
 
 “Even” means equal sides of 3, 4 or 5 players, not counting spectators. Uneven games such as 4v3, and all 1v1 and 2v2 games, count toward general activity and nothing else. A player’s own hours and games are general activity too, so they include every recorded match that player was in.
 
@@ -58,9 +58,9 @@ Rules the cards follow:
 - **Small pool.** 49 players appear in the even recorded set. 26 have 20 or more games in it, and 13 have commanded 20 or more. Ranks read “3rd of 26”, not “top 12%”.
 - **Minimums.** A rate-based board needs a minimum (20 games by default, 20 commanded games for commander boards). Each card prints its minimum and pool size. Totals boards need none.
 - **Roles.** Commanders and thugs play different games. Combat rates compare thug games with thug games, and economy cards are commander-only.
-- **Winners.** Hosts confirm the winner only from Aug 23. Before that about 40% of recorded matches have no clear winner. Win cards use sheet results plus confirmed recordings and say so.
-- **Known holes.** Five matches from Aug 23 and 24, the first batch on the new recorder format, logged 141 snipe events between them: 26, 15, 20, 57 and 23. Every one has a blank shooter and a blank victim. Four of the five run at 0.7 to 1.1 events a minute, against 0.24 a minute for the busiest properly named game, so these are a recording fault, not 141 real snipes. Those five matches count as having no snipe data. The year’s real total is 309 named snipes, 273 of them in the even set.
-- **Ratings.** Only the two team ladders appear, VSR-C and VSR-T. The 1v1 and 2v2 ladders stay out. VSR-C shows as a number. VSR-T shows as a band and a ladder place, never a number, per the site’s copy rule.
+- **Winners.** Hosts confirm the winner only from Aug 23, but adjudication has since settled most earlier matches: 281 of the 311 even recorded matches have a winner, and every sheet game has one. Win cards use both and leave the 30 undecided matches out.
+- **Known holes.** Five matches from Aug 23 and 24, the first batch on the new recorder format, logged 141 snipe events between them: 26, 15, 20, 57 and 23. Every one has a blank shooter and a blank victim. Four of the five run at 0.7 to 1.1 events a minute, against 0.24 a minute for the busiest properly named game, so these are a recording fault, not 141 real snipes. Those five matches count as having no snipe data. The year’s real total is 306 named snipes, 270 of them in the even set.
+- **Ratings.** Only the two team ladders appear, VSR-C and VSR-T, read from the site’s rating files as they stand. Nothing is re-rated on the even set, so a rating also reflects the 13 uneven team games. The 1v1 and 2v2 ladders stay out. VSR-C shows as a number. VSR-T shows as a band and a ladder place, never a number, per the site’s copy rule.
 - **No “most improved” card.** The December study found no fair top 5 on either ladder. The page shows rating journeys (start, peak, low, finish) without ranking improvement.
 - **Updates.** The recorded side is final. Sheet games still arrive until Dec 31, so the page rebuilds with each data publish and freezes on Jan 1.
 
@@ -314,11 +314,11 @@ An overall board hides specialists, so every board that gains from it is also cu
 
 | Cut | Covers | Floor | Boards |
 | --- | --- | --- | --- |
-| Per ship | The most-flown ships: ISDF Scout (27 players qualify), ISDF Tank (18), Xypos (18), Scion Scout (16), Warrior (15), Hedoux (10), Xares SGS (8), Sentry (7) | 1 hour in the ship | Accuracy, damage per minute, kills per death, deaths per hour, most hours in it |
+| Per ship | The most-flown ships: ISDF Scout (32 players qualify), Xypos (23), Scion Scout (21), ISDF Tank (18), Warrior (15), Xares (11), Hedoux (10), Sentry (6). Loadout variants of one hull count as one ship | 1 hour in the ship | Damage per minute, kills per death, hits on players, deaths per hour, most hours in it |
 | Per faction, as a thug | ISDF, Scion, Hadean | 10 games on that faction | Net damage per match, accuracy, win rate, most games |
 | Per faction, as commander | ISDF, Scion, Hadean | 10 commanded games | Win rate, VSR-C duel record, scrap income, first upgrade, plus each faction matchup |
-| Per weapon | The most-fired guns: Chain Gun, Particle Gun, Minigun, Burst Gun, Plasma Stream, Slicer, Pulse, Shell Gun, Arc Cannon, Plasma Cannon, and Dragon Blast | 2,000 shots, lower for slow-firing weapons | Accuracy, damage per shot, total damage |
-| Weapon pairings | The most-used pairs, such as Chain Gun with Minigun, Burst Gun with Particle Gun, Arc Cannon with Plasma Stream, and Dragon Blast with Shell Gun | 10 games dealing real damage with both | Damage per minute and kills per death with the pair, most games on it |
+| Per weapon | Every gun that 5 players clear the floor on (30 in 2026), from Chain Gun and Minigun down to Sniper | 2,000 shots, lower for slow-firing weapons | Accuracy, total damage |
+| Weapon pairings | The most-used pairs, such as Chain Gun with Minigun, Burst Gun with Particle Gun, Arc Cannon with Plasma Stream, and Dragon Blast with Shell Gun | 5 games dealing 5,000 or more damage with each, and 3 players clearing that | Damage per game and kills per death in games on the pair, most games on it |
 
 Labels follow one pattern so the list stays short: “Ace of the Tank” and “Menace to the Tank” for ships, “Best of ISDF” and “ISDF’s Burden” for factions, “Master of the Chain Gun” and “Danger to Nobody” for weapons.
 
@@ -336,7 +336,7 @@ Ship and weapon numbers already exist per player per match. A pairing is two wea
 | *Conveyor Belt* | Whose factory never stops? | Ships built and their value per match |
 | *First Upgrade* | Who upgrades first? | Typical time to first upgrade, plus the fastest of the year |
 | Pool Shark | Who grabs pools fastest? | Time to three pools |
-| *Puppeteer* | Whose AI units do the most work? | Damage by commander units |
+| *Puppeteer* | Whose AI units do the most work? | Damage by commander units per minute |
 | *Loyalists* and *The Diplomat* | Who commands what? | Faction picks per commander |
 
 ### 5b. Opening book
@@ -345,15 +345,16 @@ How each commander starts a game, from the build feed. Commander boards use game
 
 | Label | Question on the card | Ranked by |
 | --- | --- | --- |
-| Scav Farmer | Who builds the most scavs? | Scavs built per game |
-| Scavs Are Optional | Who builds the fewest? | Fewest scavs per game |
+| Scav Farmer | Who builds the most scavs? | Scavs built in a typical game (median) |
+| Scavs Are Optional | Who builds the fewest? | Fewest scavs in a typical game |
+| Greedy Start / Lean Start | Who builds the most scavs before anything else? The fewest? | Scavs built before the first other build |
 | Fast Hands / Late Bloomer | Who upgrades fastest on average? Slowest? | Average time to first upgrade, both ends |
 | Pool Shark | Who takes three pools first? | Average time to three pools |
 | Open for Business | Who gets a factory up first? | Average time to first factory |
 | First Off the Line | Who fields a combat ship first? | Average time to first combat ship |
 | Early Bird | Who cleans up the opening loose? | Loose collected in the opening minutes |
-| By the Book / Jazz | Who opens the same way every time? Who improvises? | How often a commander’s first six builds repeat |
-| The Playbook | What does each commander open with? | Each commander’s most common first six builds, side by side |
+| By the Book / Jazz | Who opens the same way every time? Who improvises? | How often a commander’s opener repeats |
+| The Playbook | What does each commander open with? | Each commander’s most common opener: scavs built first, then the next two builds, service pods skipped |
 
 ### 6. Rivalries and duos
 
@@ -386,7 +387,6 @@ How each commander starts a game, from the build feed. Commander boards use game
 | Bad Day at the Office | Most deaths in a game, worst net damage in a game |
 | Speed Run and Slow Burn | Fastest and slowest first upgrade |
 | Factory Record | Most ships built and most scrap earned in a game |
-| Nail-Biter | Closest game by the storyline’s lead changes |
 
 ### 9. Awards night
 
@@ -400,11 +400,11 @@ How each commander starts a game, from the build feed. Commander boards use game
 
 **The numbers come from a new pipeline script.** `scripts/build_wrapped.py --year 2026` reads the processed match files, F9bomber’s sheet games and the rating files, and writes three kinds of file under `data/processed/wrapped/2026/`:
 
-- `community.json`, every community card
-- `players/<steam64>.json`, one small file per player, so a visitor downloads only their own
+- `community.json`, every stat with its ranked rows, the board list, pair boards, records, maps, factions, gear, awards and final ratings
+- `players/<steam64>.json`, one small file per player, so a visitor downloads only their own. A sheet-only name with no Steam id gets `n-<name>.json`
 - `index.json`, the player list for the “Who are you?” picker
 
-Each card in those files describes itself: label id, layer, value, unit, place, pool size, minimum, leaders, trailers and any footnote. The browser never adds anything up. The script gets its own `WRAPPED_SCHEMA_VERSION`, runs after the main pipeline in the publish workflow, and marks the year final on Jan 1 so 2026 stops changing.
+A stat holds every qualifying player’s value, sorted, with its unit, layer, seat, minimum, pool size and median. A board is one end of a stat with a label and a question. A personal card is one player’s row in a stat. The browser never adds anything up. The work is split across `scripts/wrapped_corpus.py` (loads the match sets), `scripts/wrapped_stats.py` (every number), `scripts/build_wrapped.py` (boards, per-player files, the CLI) and `scripts/wrapped_review.py` (the same numbers as plain-text tables, through `--review`). The script gets its own `WRAPPED_SCHEMA_VERSION`, runs after the main pipeline in the publish workflow, and marks the year final on Jan 1 so 2026 stops changing.
 
 Three stats exist today only in the December ad hoc scripts: time in the enemy base, ship steals and the best/worst-of-the-playerbase scan. The builder takes them over with the definitions already agreed (stolen ship kept 5 seconds or more, swaps count, mirror games judged by location).
 
@@ -451,6 +451,18 @@ Each phase ends with something Sev can look at, and each is its own pull request
 3. **Story engine and Your 2026.** Navigation, the instruments, the “Who are you?” picker, the faction skins, the personal story, per-player links and the service record.
 4. **The community’s 2026 and board mode.** All boards, records and awards, plus the browsable grid and per-card links.
 5. **Finish.** Optional sound, the Discord preview image, links from the main site, docs, the gate script, and a pass on phones and on slow machines.
+
+## Phase 1 findings
+
+Written 2026-12-23, after the builder ran on the full year.
+
+- **Exact weapon pairings are possible but not built.** Every hit and damage event in the raw recordings names the ship that fired it, and the pipeline already knows which ship a player is in for each shot. A per-ship, per-weapon table would be a new field in the main pipeline, a match schema bump and a reprocess of every session. Pairings stay “same player, same game” unless Sev wants the exact version.
+- **Two accuracy boards.** Sharpshooter uses the site’s figure, hits on anything over shots fired (pool range 58% to 74%). Headhunter counts only shots that hit a player (8% to 30%). They rank people very differently: the top Sharpshooter is last on Headhunter.
+- **Ship hit rates count hits on players only.** The per-ship hit count changed meaning on Oct 17, when recorders began logging hits on buildings and AI units too. Hits on players mean the same thing all year.
+- **Commander counts per game are medians.** A handful of two-hour games build ten games’ worth of scavs and ships. One of them in twenty commanded games would decide a board by mean.
+- **Per-match combat stats are means.** Players whose games run long gain a little (average game length runs from 15 to 25 minutes across the pool). Per-minute versions would change the middle of the boards, not the ends.
+- **Cut for being dull or wrong:** Nail-Biter (no game has more than two tide turns), damage per shot per weapon, and the first six builds as an opener (six scavs for nearly everyone).
+- **The void match** (2026-09-25) is left out everywhere. It held one of the 138 steals the December study counted, so the year shows 137.
 
 ## Decisions and assumptions
 
