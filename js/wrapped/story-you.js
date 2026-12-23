@@ -12,6 +12,7 @@ import { rideCard } from './card-ride.js';
 import { axisName } from './instruments.js';
 import { propStem } from './prop.js';
 import { posterCard } from './card-poster.js';
+import { scopeOf, noteOf } from './boards.js';
 import { factionMark } from './marks.js';
 
 const TARGET = 24;
@@ -20,18 +21,11 @@ const CH_ORDER = ['up', 'role', 'fight', 'rides', 'people', 'chair', 'verdict'];
 const CH_CAP = { up: 2, role: 2, fight: 6, rides: 6, people: 3, chair: 4, verdict: 2 };
 const SIG = { i: 'isdf', f: 'scion', e: 'hadean' };
 
-/* The faction that skins a player's story: the one they command most when
- * they mostly command, else the one they thug most as, else the faction of
- * the ship they flew most. */
+/* The faction that skins a player's story. The builder picks it: the one
+ * they command most when they mostly command, else the one they thug most
+ * as, else the faction of the ship they flew most. */
 export function mainFaction(player) {
-  const cmd = Object.entries(player.factions || {}).filter(([, v]) => v.g > 0).sort((a, b) => b[1].g - a[1].g);
-  const thug = ['i', 'f', 'e'].map((f) => [f, ((player.cuts || {})[`fac:${f}:games`] || {}).v || 0]).sort((a, b) => b[1] - a[1]);
-  const ride = player.ships && player.ships.ride ? player.ships.ride.key.split(':')[0] : null;
-  const roles = player.roles || {};
-  if (cmd.length && (roles.commanded || 0) > (roles.thugged || 0)) return cmd[0][0];
-  if (thug[0][1] > 0) return thug[0][0];
-  if (ride) return ride;
-  return cmd.length ? cmd[0][0] : 'i';
+  return player.fac || 'i';
 }
 export const sigOf = (fac) => SIG[fac] || 'isdf';
 
@@ -52,17 +46,6 @@ export function buildStory(ctx) {
   const mapTitle = (key) => { const m = D.maps.find((x) => x.key === key); return m ? m.title : key; };
   const pct = (v) => fmt.pct(v, 0);
 
-  function scopeOf(stat) {
-    const layer = stat.layer === 'activity' ? 'Every game of the year' : stat.layer === 'year' ? 'Even 3v3 to 5v5' : 'Recorded 3v3 to 5v5';
-    return stat.role === 'thug' ? `${layer} · as a thug` : stat.role === 'commander' ? `${layer} · in the chair` : layer;
-  }
-  function noteOf(stat) {
-    const who = stat.role === 'thug' ? 'thugs' : stat.role === 'commander' ? 'commanders' : 'pilots';
-    const basis = { games: 'games', bh_games: 'games with hit data', pos_games: 'games with position data', lowhp_games: 'games',
-      res_games: 'games with economy data', build_games: 'games with build data', decided: 'decided games', sec_in_ship: 'seconds in the ship',
-      shots_with_weapon: 'shots with it' }[stat.min && stat.min.basis] || 'games';
-    return stat.min && stat.min.n > 1 ? `Ranked among the ${stat.pool} ${who} with ${fmt.int(stat.min.n)} or more ${basis}.` : `Ranked among all ${stat.pool} ${who} on record.`;
-  }
   function moodOf(rec) {
     const pos = rec.pool > 1 ? (rec.place - 1) / (rec.pool - 1) : 0.5;
     return { pos, mood: pos <= 0.25 ? 'hi' : pos >= 0.75 ? 'lo' : 'mid', score: Math.abs(pos - 0.5) * 2 * Math.min(1, rec.pool / 8) };

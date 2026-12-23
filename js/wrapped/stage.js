@@ -139,7 +139,8 @@ export function createStage(root, opts = {}) {
 
   // Tap the right three quarters to go on, the left quarter to go back.
   stageEl.addEventListener('click', (ev) => {
-    if (ev.target.closest('a, button, input, [data-no-nav]')) return;
+    // data-no-tap: a pane people click around in. Swipes and keys still turn the card there.
+    if (ev.target.closest('a, button, input, [data-no-nav], [data-no-tap]')) return;
     const x = ev.clientX / window.innerWidth;
     if (x < 0.25) prev(); else next();
   });

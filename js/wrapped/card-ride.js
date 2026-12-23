@@ -3,6 +3,7 @@
  * flown most, the one the player ranks best in, the one that went worst)
  * and passes the words and numbers in. */
 import { animate, stagger, h, s, fmt, odometer, tracker, REDUCED, T } from './kit.js';
+import { numClass } from './cards-you.js';
 
 function inkOf(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -33,7 +34,7 @@ export function rideCard(ctx, spec) {
       h('h2', { class: 'wr-label', data: { len: len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's' }, text: label }),
       h('p', { class: 'wr-quip', text: spec.quip }),
       specs.length ? h('ul', { class: 'wr-ride-specs' }, specs.map(([lb, v, pl]) => h('li', null,
-        h('span', { class: 'lb', text: lb }), h('span', { class: 'wr-num', text: v }), h('span', { class: 'pl', text: pl })))) : null,
+        h('span', { class: 'lb', text: lb }), h('span', { class: numClass(v), text: v }), h('span', { class: 'pl', text: pl })))) : null,
       spec.note ? h('p', { class: 'wr-note', text: spec.note }) : null),
     bay);
 

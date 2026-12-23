@@ -11,7 +11,7 @@ const KIND = { hi: 'Highlight', lo: 'Lowlight', mid: 'On file', file: 'On file' 
 
 /* The frame every personal card shares: tag, question, label, line, note
  * on one side, the instrument on the other. */
-function shell(o, body, extra) {
+export function shell(o, body, extra) {
   const live = tracker();
   const len = o.label.length;
   const head = h('header', { class: 'wr-pc-head' },
@@ -34,16 +34,16 @@ function shell(o, body, extra) {
   };
 }
 
-const hideAll = (nodes) => { if (!REDUCED) nodes.forEach((n) => { if (n) n.style.opacity = 0; }); };
-const showAll = (live, nodes, start, gap = 80) => {
+export const hideAll = (nodes) => { if (!REDUCED) nodes.forEach((n) => { if (n) n.style.opacity = 0; }); };
+export const showAll = (live, nodes, start, gap = 80) => {
   const list = nodes.filter(Boolean);
   if (!REDUCED && list.length) live.add(animate(list, { opacity: [0, 1], y: [10, 0], duration: T.snap, delay: stagger(gap, { start }), ease: 'outExpo' }));
 };
 
 /* Numbers go in stencil; names and other words in the poster face. */
-const numClass = (v) => (/\d/.test(String(v)) && String(v).length <= 12 ? 'wr-num' : 'wr-num is-word');
+export const numClass = (v) => (/^[−+-]?\d/.test(String(v)) && String(v).length <= 12 ? 'wr-num' : 'wr-num is-word');
 
-function specList(rows, cls = '') {
+export function specList(rows, cls = '') {
   if (!rows || !rows.length) return null;
   return h('ul', { class: `wr-specs ${cls}`.trim() }, rows.map((r) => h('li', null,
     h('span', { class: 'lb', text: r[0] }),

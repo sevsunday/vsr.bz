@@ -393,6 +393,26 @@ def _titled(game, C):
     return dict(game, map_title=C.map_title(game["map"])) if game else None
 
 
+def main_faction(p: dict) -> str:
+    """The faction whose colour and mark a player's cards wear: the one they
+    command most when they mostly command, else the one they thug most as,
+    else the faction of the ship they flew most."""
+    cmd = sorted(((f, v.get("g", 0)) for f, v in sorted((p.get("factions") or {}).items())
+                  if v.get("g", 0) > 0), key=lambda fv: -fv[1])
+    cuts = p.get("cuts") or {}
+    thug = sorted(((f, (cuts.get(f"fac:{f}:games") or {}).get("v", 0)) for f in "ife"),
+                  key=lambda fv: -fv[1])
+    ride = ((p.get("ships") or {}).get("ride") or {}).get("key")
+    roles = p.get("roles") or {}
+    if cmd and roles.get("commanded", 0) > roles.get("thugged", 0):
+        return cmd[0][0]
+    if thug[0][1] > 0:
+        return thug[0][0]
+    if ride:
+        return ride.split(":")[0]
+    return cmd[0][0] if cmd else "i"
+
+
 def build_player(pid, C, Y, X) -> dict:
     p = Y["P"][pid]
     stats, index, below = X["stats"], X["index"], X["below"]
@@ -659,8 +679,17 @@ def compute(year: int, log=print) -> dict:
     pages = page_slugs(ids, C)
     for pid, p in players.items():
         p["page"] = pages[pid]
+        p["fac"] = main_faction(p)
 
     rt = X["ratings"]
+    # The community cards read these whole, so the page never has to add up.
+    book = {pid: v for pid, v in playbook.items() if v["games"] >= ws.MIN_DATA_GAMES}
+    openers = Counter(v["opener"] for v in book.values())
+    top_opener = min(openers.items(), key=lambda kv: (-kv[1], kv[0])) if openers else None
+    book_top = {"opener": top_opener[0], "commanders": top_opener[1], "of": len(book)} if top_opener else None
+    ladder_c = [rt["vsr_c"][pid]["rating"] for pid in rt["vsr_c_order"] if pid in rt["vsr_c"]]
+    tally = ws.counters(C, Y)
+    tally["shots_per_kill"] = round(tally["shots"] / tally["kills"]) if tally["kills"] else None
     community = {
         "schema_version": WRAPPED_SCHEMA_VERSION, "year": year,
         "corpus_latest": max(g["night"] for g in C.games),
@@ -670,11 +699,15 @@ def compute(year: int, log=print) -> dict:
                      "ship_sec": ws.MIN_SHIP_SEC, "faction_games": ws.MIN_FACTION_GAMES,
                      "cut_pool": ws.MIN_CUT_POOL, "loadout_games": ws.MIN_LOADOUT_GAMES,
                      "loadout_pool": ws.MIN_LOADOUT_POOL},
-        "counters": ws.counters(C, Y),
+        "counters": tally,
         "calendar": {"nights": dict(sorted(Y["nights"].items())), "starts": sorted(Y["starts"])},
         "sizes": {str(k): v for k, v in sorted(Y["sizes"].items())},
+        # fac and ride let a community card draw a player's mark and ship.
         "players": {pid: {"key": player_key(pid), "name": C.name(pid), "slug": C.slugs.get(pid),
-                          "page": pages[pid]} for pid in ids},
+                          "page": pages[pid], "fac": players[pid]["fac"],
+                          "ride": ((players[pid].get("ships") or {}).get("ride") or {}).get("key"),
+                          "new": players[pid]["new_this_year"],
+                          "games": players[pid]["activity"]["games"]} for pid in ids},
         "boards": boards, "cut_boards": cuts,
         "pair_boards": [{"id": bid, "pairs": key, "end": end, "label": label, "q": q}
                         for bid, key, end, label, q in PAIR_BOARDS],
@@ -684,8 +717,9 @@ def compute(year: int, log=print) -> dict:
         "gear": gear_section(C, ship_x, weapon_x),
         "ships": ship_x["labels"], "ship_models": models, "weapons": weapon_x["meta"]["weapons"],
         "weapon_pairs": weapon_x["meta"]["pairs"],
-        "awards": {"labels": AWARD_LABELS, "given": award_meta["offered"]},
-        "playbook": {pid: v for pid, v in playbook.items() if v["games"] >= ws.MIN_DATA_GAMES},
+        "awards": {"labels": AWARD_LABELS, "given": award_meta["offered"],
+                   "total": sum(award_meta["offered"].values())},
+        "playbook": book, "playbook_top": book_top,
         "axes_median": axes_median,
         "ratings": {
             "vsr_c": [dict(rt["vsr_c"][pid], p=pid) for pid in rt["vsr_c_order"] if pid in rt["vsr_c"]],
@@ -693,6 +727,7 @@ def compute(year: int, log=print) -> dict:
             "vsr_t": [{"p": pid, "band": rt["vsr_t"][pid]["band"], "band_index": rt["vsr_t"][pid]["band_index"]}
                       for pid in rt["vsr_t_order"] if pid in rt["vsr_t"]],
             "season": rt["season"],
+            "vsr_c_median": median(ladder_c) if ladder_c else None,
         },
     }
     index = {"schema_version": WRAPPED_SCHEMA_VERSION, "year": year,

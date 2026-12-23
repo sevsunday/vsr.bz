@@ -1,0 +1,89 @@
+/* Wrapped copy for the community story: one label, one question and one
+ * line per card. Board cards take their label and question from the
+ * builder's board list and only their line from here.
+ *
+ * Same voice as copy.js: few words, blunt, mild swearing. A line roasts or
+ * praises the number on the card and nothing else. It never judges a ship,
+ * a faction, a weapon or a way of playing.
+ *
+ * Tokens: {name} the pilot the card is about, {v} their number, {n} the
+ * count behind it, {year}; each card adds its own. */
+
+export const ALL_CHAPTERS = {
+  year: 'The year', leaders: 'Leaders', losers: 'Losers', specialists: 'Specialists', hangar: 'The hangar',
+  chair: 'The chair', rivals: 'Rivals', records: 'Records', honours: 'Honours', boards: 'Every board',
+};
+
+export const ALL = {
+  roll: { label: 'Roll Call', q: 'How many of us showed up?',
+    line: '{players} pilots. {fresh} of them new. Fresh meat.' },
+  calendar: { label: 'The Calendar', q: 'When did we play?',
+    line: '{nights} game nights. {quiet} managed {quietGames} games. All month.' },
+  tally: { label: 'The Tally', q: 'What did we do to each other?',
+    line: '{perKill} shots for every kill. Nobody is short of ammunition.' },
+
+  veteran: { line: '{name}: {v} games. Nobody showed up more.' },
+  bully: { line: 'Hit everyone. Apologised to no one.' },
+  grim_reaper: { line: '{v} kills. Somebody call a priest.' },
+  hustler: { line: '{v} player kills for every death. Nobody trades better.' },
+  sharpshooter: { line: '{v} of {name}’s shots hit something. Take notes.' },
+  winners_circle: { line: 'Won {v} of {n} decided games. Annoying.' },
+
+  stormtrooper: { line: 'These players couldn’t shoot shit in {year}.' },
+  bullet_sponge: { line: 'Everybody shot {name}. {v} damage a match.' },
+  scrap_metal: { line: 'Blew up {v} times a match. Every match.' },
+  friendly_fire: { line: '{v} damage a match, into their own team.' },
+  cold_spell: { line: '{v} losses in a row. In a row.', tied: '{v} losses in a row. {tied} pilots managed it.' },
+
+  chris_kyle: { line: '{v} snipes. Keep your head down.' },
+  boots: { line: '{v} on foot. That is hours, minutes and seconds.' },
+  gth: { line: '{v} ships stolen. Lock your doors.' },
+
+  rides: { label: 'Ride of the Year', q: 'What did we fly?',
+    line: '{hours} hours in the {ship}. Nothing else comes close.', close: '{hours} hours in the {ship}. The most flown ship of {year}.' },
+  ship: { q: 'Who owns the {ship}?',
+    line: '{ace} does {v} damage a minute in it. {menace} does {low}.' },
+  factions: { label: 'Faction Wars', q: 'Which faction won {year}?',
+    line: '{top} won {win} of its games. {bottom} won {low}.' },
+  colours: { label: 'Hero and Passenger', q: 'Who carries each faction, and who gets carried?',
+    line: 'One hero and one passenger per faction.' },
+  armoury: { label: 'The Armoury', q: 'Who is the best shot with each gun? The worst?',
+    line: '{n} guns have a board. Here are the {shown} most fired, best shot and worst.' },
+  loadouts: { label: 'Loadouts', q: 'Which two guns go together, and who runs them best?',
+    line: '{pair}: {games} games. The house favourite.' },
+
+  chair: { line: '{name} commanded {v} of the year’s {games} team games.' },
+  vsr_c: { label: 'The Commander Ladder', q: 'How did the VSR-C ladder finish?',
+    line: '{name} finished on top. {w} wins, {l} losses.' },
+  who_owns_whom: { line: '{a} beat {b} {w} times in {g}. That is not a rivalry.' },
+  elon: { line: '{v} scrap a minute. Nobody gets rich faster.' },
+  opening: { label: 'The Playbook', q: 'How does each commander open?',
+    line: '{same} of {n} commanders share one favourite opening.' },
+  hoarder: { line: '{v} of the scrap bar, left sitting there. All year.' },
+
+  frenemies: { line: '{total} damage traded between two people. Get a room, or a referee.' },
+  duos: { label: 'Dynamic Duo, Cursed Duo', q: 'Which pair wins the most together? Which should stop teaming up?',
+    line: 'One pair won {hi} together. One pair won {lo}.' },
+
+  maps: { label: 'Map of the Year', q: 'Where did we fight?',
+    line: '{games} games on {map}. More than anywhere else.' },
+  records: { label: 'Records of the Year', q: 'What were the single biggest games anyone had?',
+    line: 'One game each. Nobody has beaten these.' },
+
+  awards: { label: 'Awards Night', q: 'Who won each match award most often?',
+    line: '{given} awards handed out. {name} took {n} of them.' },
+  vsr_t: { label: 'The Thug Ladder', q: 'How did VSR-T finish?',
+    line: 'Bands only. The number stays in the vault.' },
+
+  end: { line: 'That is the file. Same time next year.' },
+};
+
+/* How a pair board reads: the word between the two names, what the number
+ * is, and the small print for a row. */
+export const PAIR_WORDS = {
+  frenemies: { join: ' vs ', unit: 'damage traded between the two', sub: (r) => `${r.kab} kills to ${r.kba}` },
+  lunch_money: { join: ' over ', unit: 'kills on each other, the difference', sub: (r) => `${r.kab} kills to ${r.kba}` },
+  duo_win: { join: ' + ', unit: 'win rate on the same team', sub: (r) => `${r.w} wins, ${r.l} losses` },
+  duo_games: { join: ' + ', unit: 'games on the same team', sub: (r) => `${r.w} wins, ${r.l} losses` },
+  cmd_h2h: { join: ' over ', unit: 'wins minus losses, commander against commander', sub: (r) => `${r.w} wins, ${r.l} losses` },
+};

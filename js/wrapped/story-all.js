@@ -1,0 +1,420 @@
+/* The whole community's year: builds the community deck from
+ * community.json. Every card is one board, or one section of the file, put
+ * on the layout that suits it. Nothing is ranked or added up here: values,
+ * places and pools all come from scripts/build_wrapped.py. */
+import { fmt } from './kit.js';
+import { say } from './copy.js';
+import { ALL, ALL_CHAPTERS as CH, PAIR_WORDS } from './copy-all.js';
+import { findBoard, viewOf, placed } from './boards.js';
+import { railCard } from './card-rail.js';
+import { shameCard } from './card-shame.js';
+import { rideCard } from './card-ride.js';
+import { duoCard, tugCard } from './cards-you.js';
+import { podiumCard, rollCard, yearCard, tallyCard, factionsCard, ledgerCard, platesCard, bandsCard, endCard } from './cards-all.js';
+import { propStem } from './prop.js';
+
+const SIG = { i: 'isdf', f: 'scion', e: 'hadean' };
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const FORMATS = [['5v5', '5v5'], ['4v4', '4v4'], ['3v3', '3v3'], ['2v2', '2v2'], ['1v1', '1v1'], ['uneven', 'Uneven'], ['other', 'Other']];
+const SOUR_RECORDS = new Set(['most_deaths', 'worst_net', 'worst_accuracy', 'slowest_upgrade', 'most_cancels']);
+
+/* ctx: { data, year, terrain, href, nameOf, who, openBoard(id), goYou(),
+ *        goId(id), boards() -> the board mode card } */
+export function buildCommunity(ctx) {
+  const { data: D, year, nameOf } = ctx;
+  const C = D.counters;
+  const youId = ctx.who && ctx.who.id;
+  const cards = [];
+  const add = (id, chapter, sig, name, serial, build) => cards.push({ id: `c-${id}`, name, chapter: CH[chapter], sig, serial, build });
+  const V = (id) => { const b = findBoard(D, id); return b ? viewOf(D, b) : null; };
+  const line = (key, tokens, variant = 'line') => say(ALL[key][variant], { year, ...tokens });
+  const more = (id, text) => ({ text, go: () => ctx.openBoard(id) });
+  const fullBoard = (view) => (view.rows.length > 5 ? more(view.board.id, `All ${view.rows.length} on this board`) : null);
+
+  const shipLabel = Object.fromEntries(D.gear.ships.map((sh) => [sh.key, sh.label]));
+  const facOf = (pid) => (D.players[pid] || {}).fac || 'i';
+  const rideOf = (pid) => {
+    const key = (D.players[pid] || {}).ride;
+    return key && D.ship_models[key] ? { kind: 'prop', stem: D.ship_models[key], name: `${nameOf(pid)}’s ${shipLabel[key] || key.split(':')[1]}` } : null;
+  };
+  const stock = (kind, pid, name) => ({ kind: 'prop', stem: propStem(kind, facOf(pid)), name });
+  const tokensOf = (view) => { const f = view.rows[0]; return { name: nameOf(f.p), v: view.show(f.v), n: f.n, tied: f.tied }; };
+
+  /* Three ways to show a board. */
+  function rail(id, chapter, sig, key = id, tokens) {
+    const view = V(id);
+    if (!view) return;
+    add(id, chapter, sig, view.label, view.scope, (i) => railCard(ctx, { view, number: i,
+      quip: line(key, { ...tokensOf(view), ...tokens }), more: view.rows.length > 24 ? fullBoard(view) : null }));
+  }
+  function podium(id, chapter, sig, side, key = id, tokens) {
+    const view = V(id);
+    if (!view) return;
+    const first = view.rows[0];
+    add(id, chapter, sig, view.label, view.scope, (i) => podiumCard(ctx, { view, sig, number: i,
+      quip: line(key, { ...tokensOf(view), ...tokens }), side: typeof side === 'function' ? side(first.p) : side }));
+  }
+  function shame(id, side, stamp, variant, chapter = 'losers') {
+    const view = V(id);
+    if (!view) return;
+    const first = view.rows[0];
+    add(id, chapter, 'hadean', view.label, view.scope, () => shameCard(ctx, { view, sig: 'hadean', stamp,
+      quip: line(id, tokensOf(view), variant && first.tied > 1 ? variant : 'line'),
+      side: typeof side === 'function' ? side(first, view) : side }));
+  }
+
+  /* ---------- The year ---------- */
+  {
+    const entries = Object.entries(D.players).map(([id, p]) => ({ id, ...p }))
+      .sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
+    const names = entries.map((p, i) => ({ name: p.name, tier: i < entries.length / 8 ? 1 : i < entries.length / 2 ? 2 : 3,
+      you: p.id === youId, isNew: p.new, fac: p.fac, page: ctx.href.page(p.page) }));
+    add('roll', 'year', 'bone', ALL.roll.label, `${fmt.int(C.players)} pilots`, (i) => rollCard(ctx, {
+      layout: 'roll', tone: 'file', kind: 'Roll call', scope: 'Every game of the year', q: ALL.roll.q, label: ALL.roll.label, number: i,
+      quip: line('roll', { players: fmt.int(C.players), fresh: C.new_players.length }),
+      counts: [['Pilots', fmt.int(C.players)], ['New this year', fmt.int(C.new_players.length)],
+        ['Back for more', fmt.int(C.returning_players)], ['Game nights', fmt.int(C.nights)]],
+      names, wallNote: 'Bigger name, more games. Underlined: first seen this year. A name opens that pilot’s file.',
+      formats: FORMATS.filter(([k]) => C.formats[k]).map(([k, lb]) => [lb, fmt.int(C.formats[k])]),
+    }));
+  }
+  {
+    const months = MONTH_NAMES.map((_, m) => C.months[`${year}-${String(m + 1).padStart(2, '0')}`] || { games: 0, hours: 0 });
+    // The month the file ends in is not over yet, so it cannot be the quietest.
+    const ended = Number(D.corpus_latest.slice(0, 4)) === year ? Number(D.corpus_latest.slice(5, 7)) - 1 : 12;
+    const at = (pick, list) => list.reduce((best, m, i) => (pick(m.games, list[best].games) ? i : best), 0);
+    const peak = at((a, b) => a > b, months);
+    const quiet = at((a, b) => a < b, months.slice(0, Math.max(1, ended)));
+    add('calendar', 'year', 'bone', ALL.calendar.label, `${fmt.int(C.nights)} game nights`, (i) => yearCard(ctx, {
+      layout: 'cal', tone: 'file', kind: 'The year', scope: 'Every game of the year', q: ALL.calendar.q, label: ALL.calendar.label, number: i,
+      quip: line('calendar', { nights: fmt.int(C.nights), quiet: MONTH_NAMES[quiet], quietGames: fmt.int(months[quiet].games) }),
+      months, starts: D.calendar.starts,
+      facts: [
+        ['Busiest night', fmt.int(C.busiest_night.games), `games on ${fmt.day(C.busiest_night.night)}`],
+        ['Busiest month', MONTH_NAMES[peak], `${fmt.int(months[peak].games)} games, ${fmt.int(months[peak].hours)} hours`],
+        ['Quietest month', MONTH_NAMES[quiet], `${fmt.int(months[quiet].games)} games`],
+      ],
+    }));
+  }
+  add('tally', 'year', 'bone', ALL.tally.label, `${fmt.int(C.recorded_games)} recorded games`, (i) => tallyCard(ctx, {
+    layout: 'grid', tone: 'file', kind: 'The year', scope: `The ${fmt.int(C.recorded_games)} recorded games`, q: ALL.tally.q, label: ALL.tally.label, number: i,
+    quip: line('tally', { perKill: fmt.int(C.shots_per_kill) }),
+    note: `Counted in recorded games. The other ${fmt.int(C.sheet_games)} games of the year have no telemetry.`,
+    hero: fmt.int(C.shots), heroTag: 'Shots fired',
+    sig: 'bone', prop: { stem: propStem('pod', 'i'), name: 'Ammo pod' },
+    cells: [
+      ['Kills', fmt.int(C.kills), `${fmt.int(C.player_kills)} of them on other players`],
+      ['Deaths', fmt.int(C.deaths), ''],
+      ['Pods picked up', fmt.int(C.pickups), ''],
+      ['Snipes', fmt.int(C.snipes), ''],
+      ['Ships stolen', fmt.int(C.steals), ''],
+      ['Ships built', fmt.int(C.ships_built), ''],
+      ['Scrap collected', fmt.int(C.scrap), ''],
+      ['Kilometres driven', fmt.int(C.km), ''],
+      ['Hours on foot', fmt.int(C.foot_hours), ''],
+    ],
+  }));
+
+  /* ---------- Leaders ---------- */
+  rail('veteran', 'leaders', 'scion');
+  podium('bully', 'leaders', 'scion', rideOf);
+  rail('grim_reaper', 'leaders', 'scion');
+  podium('hustler', 'leaders', 'scion', rideOf);
+  podium('sharpshooter', 'leaders', 'scion', { kind: 'target' });
+  podium('winners_circle', 'leaders', 'scion', rideOf);
+
+  /* ---------- Losers ---------- */
+  shame('stormtrooper', { kind: 'target' }, 'Confirmed');
+  shame('bullet_sponge', (first) => rideOf(first.p) || stock('pilot', first.p, 'Pilot'), 'Perforated');
+  shame('scrap_metal', { kind: 'prop', stem: propStem('scrap', 'i'), name: 'Scrap' }, 'Scrapped');
+  shame('friendly_fire', (first) => stock('pilot', first.p, 'A teammate'), 'Own team');
+  shame('cold_spell', (first, view) => ({ kind: 'pips', w: 0,
+    cap: `${nameOf(first.p)}: ${view.show(first.v)} losses, ${fmt.day(first.from)} to ${fmt.day(first.to)}. Not one win in between.` }), 'Ice cold', 'tied');
+
+  /* ---------- Specialists ---------- */
+  podium('chris_kyle', 'specialists', 'isdf', (pid) => stock('pilot', pid, 'Pilot with a rifle'));
+  rail('boots', 'specialists', 'isdf');
+  podium('gth', 'specialists', 'isdf', { kind: 'tally' });
+
+  /* ---------- The hangar ---------- */
+  {
+    const ships = D.gear.ships.slice(0, 8);
+    const top = ships[0];
+    const sig = SIG[top.key[0]] || 'isdf';
+    const clear = ships[1] && top.hours >= ships[1].hours * 1.5;
+    add('rides', 'hangar', sig, ALL.rides.label, 'recorded games', (i) => ledgerCard(ctx, {
+      layout: 'ledger', tone: 'file', kind: 'The hangar', scope: 'Every recorded game', q: ALL.rides.q, label: ALL.rides.label, number: i,
+      quip: line('rides', { hours: fmt.int(top.hours), ship: top.label }, clear ? 'line' : 'close'),
+      note: 'Hours with a pilot in the seat, added up across everyone.',
+      sig, prop: D.ship_models[top.key] ? { stem: D.ship_models[top.key], name: top.label } : null,
+      cols: [{ label: 'Ship', head: true }, { label: 'Hours', num: true }, { label: 'Pilots', num: true },
+        { label: 'Kills', num: true, wide: true }, { label: 'Deaths an hour', num: true, wide: true }],
+      rows: ships.map((sh, n) => ({ hot: n === 0, sig: SIG[sh.key[0]], cells: [sh.label, fmt.dec(sh.hours, 1), fmt.int(sh.pilots), fmt.int(sh.kills), fmt.dec(sh.deaths_ph, 1)] })),
+      more: more(`ship_${top.key}_ace`, 'Every ship has its own boards'),
+    }));
+  }
+  function shipFile(key) {
+    const gear = D.gear.ships.find((sh) => sh.key === key);
+    const model = D.ship_models[key];
+    const b = { ace: V(`ship_${key}_ace`), menace: V(`ship_${key}_menace`), kd: V(`ship_${key}_kd`), coffin: V(`ship_${key}_coffin`), hours: V(`ship_${key}_hours`) };
+    if (!gear || !model || !b.ace || !b.menace) return;
+    const sig = SIG[key[0]] || 'isdf';
+    const who = (view) => nameOf(view.rows[0].p);
+    const val = (view) => view.show(view.rows[0].v);
+    add(`ship-${key.replace(':', '-').toLowerCase()}`, 'hangar', sig, gear.label, b.ace.scope, () => rideCard(ctx, {
+      sig, model, label: gear.label, ship: gear.label, kind: 'Ship file', scope: b.ace.scope, tone: 'file',
+      q: say(ALL.ship.q, { ship: gear.label }),
+      quip: line('ship', { ace: who(b.ace), v: val(b.ace), menace: who(b.menace), low: val(b.menace) }),
+      note: `Ship totals from every recorded game. ${b.ace.note}`,
+      calls: [['seat', 'Hours flown', fmt.int(gear.hours)], ['gun', 'Kills', fmt.int(gear.kills)], ['hull', 'Deaths an hour', fmt.dec(gear.deaths_ph, 1)]],
+      specs: [
+        ['Ace', who(b.ace), `${val(b.ace)} damage a minute`],
+        ['Menace', who(b.menace), `${val(b.menace)} damage a minute`],
+        b.kd ? ['Best trader', who(b.kd), `${val(b.kd)} kills per death`] : null,
+        b.hours ? ['Lives in it', who(b.hours), `${val(b.hours)} hours`] : null,
+        b.coffin ? ['Blows it up most', who(b.coffin), `${val(b.coffin)} deaths an hour`] : null,
+      ].filter(Boolean),
+    }));
+  }
+  shipFile('i:Tank');
+  shipFile('e:Xares');
+  {
+    const picks = D.factions.picks;
+    const keys = ['i', 'f', 'e'].filter((k) => picks[k]);
+    const byWin = [...keys].sort((a, b) => picks[b].win - picks[a].win);
+    const best = byWin[0];
+    const worst = byWin[byWin.length - 1];
+    add('factions', 'hangar', SIG[best], ALL.factions.label, 'even 3v3 to 5v5', (i) => factionsCard(ctx, {
+      layout: 'facs', tone: 'file', kind: 'The hangar', scope: 'Even 3v3 to 5v5', q: say(ALL.factions.q, { year }), label: ALL.factions.label, number: i,
+      quip: line('factions', { top: picks[best].name, win: fmt.pct(picks[best].win, 0), bottom: picks[worst].name, low: fmt.pct(picks[worst].win, 0) }),
+      factions: keys.map((k) => ({ key: k, ...picks[k], top: k === best })),
+      matchups: D.factions.matchups.map((m) => ({ ...m, aName: picks[m.a].name, bName: picks[m.b].name })),
+      foot: 'A side is one team in one game. The ropes count games between two different factions.',
+    }));
+
+    const cell = (id, unit, low) => {
+      const view = V(id);
+      if (!view) return '';
+      const f = view.rows[0];
+      return { text: nameOf(f.p), sub: `${view.show(f.v)}${unit}`, you: f.p === youId, low };
+    };
+    add('colours', 'hangar', 'bone', ALL.colours.label, 'recorded 3v3 to 5v5', (i) => ledgerCard(ctx, {
+      layout: 'ledger', tone: 'file', kind: 'The hangar', scope: 'Recorded 3v3 to 5v5', q: ALL.colours.q, label: ALL.colours.label, number: i,
+      quip: line('colours', {}),
+      note: `Net damage is damage dealt minus damage taken, per match, for thugs with ${D.minimums.faction_games} or more games on the faction.`,
+      cols: [{ label: 'Faction', head: true }, { label: 'Hero' }, { label: 'Passenger' }, { label: 'Best shot', wide: true }, { label: 'Wins most in the chair', wide: true }],
+      rows: keys.map((k) => ({ sig: SIG[k], cells: [picks[k].name, cell(`fac_${k}_best`, ' net'), cell(`fac_${k}_burden`, ' net', true),
+        cell(`fac_${k}_acc`, ' of shots'), cell(`fcmd_${k}_win`, ' of games')] })),
+      more: more(`fac_${best}_best`, 'Every faction has its own boards'),
+    }));
+  }
+  {
+    const guns = Object.keys(D.weapons).map((name) => ({ name, meta: D.weapons[name], master: V(`wpn_${name}_master`), danger: V(`wpn_${name}_danger`) }))
+      .filter((g) => g.master && g.danger).sort((a, b) => b.meta.shots - a.meta.shots);
+    const shown = guns.slice(0, 9);
+    const cell = (view, low) => { const f = view.rows[0]; return { text: nameOf(f.p), sub: view.show(f.v), you: f.p === youId, low }; };
+    if (shown.length) {
+      add('armoury', 'hangar', 'bone', ALL.armoury.label, 'recorded 3v3 to 5v5', (i) => ledgerCard(ctx, {
+        layout: 'ledger', tone: 'file', kind: 'The hangar', scope: 'Recorded 3v3 to 5v5', q: ALL.armoury.q, label: ALL.armoury.label, number: i,
+        quip: line('armoury', { n: guns.length, shown: shown.length }),
+        note: 'Share of shots that hit anything. Each gun ranks the pilots with enough shots through it.',
+        cols: [{ label: 'Gun', head: true }, { label: 'Shots', num: true, wide: true }, { label: 'Best shot' }, { label: 'Worst shot' }],
+        rows: shown.map((g) => ({ cells: [g.name, fmt.short(g.meta.shots), cell(g.master), cell(g.danger, true)] })),
+        more: more(`wpn_${shown[0].name}_master`, 'Every gun has its own boards'),
+      }));
+    }
+  }
+  {
+    const all = Object.keys(D.weapon_pairs).map((name) => ({ name, meta: D.weapon_pairs[name], dmg: V(`pair_${name}_dmg`), kd: V(`pair_${name}_kd`) }))
+      .filter((p) => p.dmg).sort((a, b) => b.meta.games - a.meta.games);
+    // The eight most used, and the rarest one on file.
+    const shown = all.length > 9 ? [...all.slice(0, 8), all[all.length - 1]] : all;
+    const cell = (view) => { if (!view) return ''; const f = view.rows[0]; return { text: nameOf(f.p), sub: view.show(f.v), you: f.p === youId }; };
+    if (shown.length) {
+      add('loadouts', 'hangar', 'bone', ALL.loadouts.label, 'recorded 3v3 to 5v5', (i) => ledgerCard(ctx, {
+        layout: 'ledger', tone: 'file', kind: 'The hangar', scope: 'Recorded 3v3 to 5v5 · same pilot, same game', q: ALL.loadouts.q, label: ALL.loadouts.label, number: i,
+        quip: line('loadouts', { pair: all[0].name, games: fmt.int(all[0].meta.games) }),
+        note: 'A loadout is two guns one pilot did heavy damage with in the same game. Games are counted once per pilot.',
+        cols: [{ label: 'Loadout', head: true, w: 'minmax(0,1.6fr)' }, { label: 'Games', num: true }, { label: 'Pilots', num: true, wide: true },
+          { label: 'Most damage a game' }, { label: 'Best trader', wide: true }],
+        rows: shown.map((p, n) => ({ hot: n === 0, cells: [
+          all.length > 9 && n === shown.length - 1 ? { text: p.name, sub: 'the rarest on file' } : p.name,
+          fmt.int(p.meta.games), fmt.int(p.meta.users), cell(p.dmg), cell(p.kd)] })),
+        more: more(`pair_${all[0].name}_dmg`, 'Every loadout has its own boards'),
+      }));
+    }
+  }
+
+  /* ---------- The chair ---------- */
+  podium('chair', 'chair', 'bone', (pid) => stock('recycler', pid, 'Recycler'), 'chair', { games: fmt.int(C.even_games) });
+  {
+    const lad = D.ratings.vsr_c || [];
+    if (lad.length >= 3) {
+      const stat = { rows: lad.map((r) => ({ p: r.p, v: r.rating, n: r.duels })), median: D.ratings.vsr_c_median, fmt: 'int',
+        better: 'high', pool: lad.length, min: { basis: 'decided_duels', n: 1 }, layer: 'year', role: 'commander' };
+      const view = { board: { id: 'vsr_c', end: 'top', chapter: 'commanders' }, stat, rows: placed(stat.rows), tone: 'hi', kind: 'VSR-C',
+        pairs: false, label: ALL.vsr_c.label, q: ALL.vsr_c.q, show: (v) => fmt.int(v), unit: 'VSR-C rating', scope: 'Commander duels', note: '' };
+      const first = lad[0];
+      add('ladder', 'chair', 'bone', ALL.vsr_c.label, 'commander duels', (i) => railCard(ctx, { view, number: i,
+        quip: line('vsr_c', { name: nameOf(first.p), w: first.w, l: first.l }),
+        note: `The ${lad.length} commanders with enough duels to hold a place. VSR-C rating after the last duel on file.` }));
+    }
+  }
+  {
+    const view = V('who_owns_whom');
+    if (view && view.rows.length) {
+      const [r, ...rest] = view.rows;
+      const [a, b] = r.p.map(nameOf);
+      add('owns', 'chair', 'bone', view.label, view.scope, (i) => tugCard(ctx, {
+        layout: 'tug', tone: 'file', kind: 'The chair', scope: view.scope, q: view.q, label: view.label, number: i,
+        quip: line('who_owns_whom', { a, b, w: r.w, g: r.g }), note: view.note,
+        versus: [a, b],
+        main: { a: { label: a, v: r.w, sub: 'wins' }, b: { label: b, v: r.l, sub: 'wins' },
+          caption: `${r.g} games as opposing commanders${r.g > r.w + r.l ? `, ${r.g - r.w - r.l} undecided` : ''}` },
+        subs: rest.slice(0, 2).map((x) => ({ title: `${nameOf(x.p[0])} over ${nameOf(x.p[1])}`,
+          a: { label: nameOf(x.p[0]), v: x.w }, b: { label: nameOf(x.p[1]), v: x.l } })),
+        extras: null,
+      }));
+    }
+  }
+  podium('elon', 'chair', 'bone', (pid) => stock('extractor', pid, 'Extractor'));
+  {
+    const book = Object.entries(D.playbook || {}).map(([p, v]) => ({ p, ...v })).sort((a, b) => b.games - a.games || nameOf(a.p).localeCompare(nameOf(b.p)));
+    const top = D.playbook_top;
+    const lead = (id, unit) => { const view = V(id); if (!view) return null; const f = view.rows[0]; return [view.label, nameOf(f.p), `${view.show(f.v)} ${unit}`]; };
+    if (book.length && top) {
+      add('opening', 'chair', 'bone', ALL.opening.label, 'recorded 3v3 to 5v5', (i) => ledgerCard(ctx, {
+        layout: 'ledger', tone: 'file', kind: 'Opening book', scope: 'Recorded 3v3 to 5v5 · in the chair', q: ALL.opening.q, label: ALL.opening.label, number: i,
+        quip: line('opening', { same: top.commanders, n: top.of }),
+        note: `An opening is the first builds of a game, in order. Commanders with ${D.minimums.data_games} or more games with build data.`,
+        cols: [{ label: 'Commander', head: true, w: 'minmax(0,0.9fr)' }, { label: 'Favourite opening', w: 'minmax(0,2fr)' }, { label: 'Used', num: true },
+          { label: 'Scavs first', num: true, wide: true }, { label: 'Openings tried', num: true, wide: true }],
+        rows: book.map((r) => ({ you: r.p === youId, hot: r.opener === top.opener, cells: [nameOf(r.p), r.opener, `${r.used} of ${r.games}`, fmt.dec(r.lead_scavs, 1), fmt.int(r.distinct)] })),
+        extras: [lead('fast_hands', 'to upgrade, on average'), lead('pool_shark', 'to three pools'), lead('open_for_business', 'to a factory')].filter(Boolean),
+        more: more('scav_farmer', 'The whole opening book'),
+      }));
+    }
+  }
+  shame('hoarder', (first) => ({ kind: 'gauge', cap: `The share of the scrap bar ${nameOf(first.p)} leaves unspent, on average.` }), 'Hoarded', null, 'chair');
+
+  /* ---------- Rivals ---------- */
+  {
+    const view = V('frenemies');
+    const lunch = V('lunch_money');
+    if (view && view.rows.length) {
+      const [r, ...rest] = view.rows;
+      const [a, b] = r.p.map(nameOf);
+      const lm = lunch && lunch.rows[0];
+      add('frenemies', 'rivals', 'hadean', view.label, view.scope, (i) => tugCard(ctx, {
+        layout: 'tug', tone: 'file', kind: 'Rivals', scope: view.scope, q: view.q, label: view.label, number: i,
+        quip: line('frenemies', { total: fmt.int(r.v) }), note: `${view.note} Damage the two did to each other, both ways.`,
+        versus: [a, b],
+        main: { a: { label: a, v: r.ab, show: fmt.short(r.ab), sub: 'damage dealt' }, b: { label: b, v: r.ba, show: fmt.short(r.ba), sub: 'damage dealt' },
+          caption: `${r.n} recorded games against each other` },
+        subs: [{ title: 'Kills on each other', a: { label: a, v: r.kab }, b: { label: b, v: r.kba } }],
+        extras: [
+          ...rest.slice(0, 2).map((x, n) => [n ? 'Third' : 'Runner-up', `${nameOf(x.p[0])} vs ${nameOf(x.p[1])}`, `${fmt.short(x.v)} traded`]),
+          lm ? [lunch.label, `${nameOf(lm.p[0])} over ${nameOf(lm.p[1])}`, PAIR_WORDS.lunch_money.sub(lm)] : null,
+        ].filter(Boolean),
+      }));
+    }
+  }
+  {
+    const hi = V('dynamic_duo');
+    const lo = V('cursed_duo');
+    const hip = V('joined_at_hip');
+    if (hi && lo && hi.rows.length) {
+      const pane = (view, sour) => { const r = view.rows[0]; return { tag: view.label, sour, value: fmt.pct(r.v, 0),
+        title: `${nameOf(r.p[0])} + ${nameOf(r.p[1])}`, lines: [`${r.w} wins, ${r.l} losses on the same team`], pips: [r.w, r.l] }; };
+      const h0 = hip && hip.rows[0];
+      add('duos', 'rivals', 'hadean', ALL.duos.label, hi.scope, (i) => duoCard(ctx, {
+        layout: 'duo', tone: 'file', kind: 'Rivals', scope: hi.scope, q: ALL.duos.q, label: ALL.duos.label, number: i,
+        quip: line('duos', { hi: fmt.pct(hi.rows[0].v, 0), lo: fmt.pct(lo.rows[0].v, 0) }), note: hi.note,
+        panes: [pane(hi, false), pane(lo, true)],
+        extras: h0 ? [[hip.label, `${nameOf(h0.p[0])} + ${nameOf(h0.p[1])}`, `${fmt.int(h0.v)} games on the same team`]] : null,
+      }));
+    }
+  }
+
+  /* ---------- Records ---------- */
+  {
+    const maps = D.maps.slice(0, 8);
+    const rec = (x, low) => (x ? { text: nameOf(x.p), sub: `${x.w} wins, ${x.l} losses`, you: x.p === youId, low } : '');
+    if (maps.length) {
+      add('maps', 'records', 'scion', ALL.maps.label, 'even 3v3 to 5v5', (i) => ledgerCard(ctx, {
+        layout: 'ledger', tone: 'file', kind: 'Records', scope: 'Even 3v3 to 5v5', q: ALL.maps.q, label: ALL.maps.label, number: i,
+        quip: line('maps', { games: fmt.int(maps[0].games), map: maps[0].title }),
+        note: `${D.maps.length} maps saw a game. Master and Doormat: the best and worst win record on the map.`,
+        plate: maps[0].key,
+        cols: [{ label: 'Map', head: true }, { label: 'Games', num: true }, { label: 'Typical game', num: true, wide: true }, { label: 'Master' }, { label: 'Doormat' }],
+        rows: maps.map((m, n) => ({ hot: n === 0, cells: [m.title, fmt.int(m.games), fmt.clock(m.median_sec), rec(m.master), rec(m.doormat, true)] })),
+      }));
+    }
+  }
+  if (D.records && D.records.length) {
+    add('records', 'records', 'scion', ALL.records.label, 'single games', (i) => platesCard(ctx, {
+      layout: 'plates', tone: 'file', kind: 'Records', scope: 'One game each', q: ALL.records.q, label: ALL.records.label, number: i,
+      quip: line('records', {}), size: 's', cols: 7,
+      plates: D.records.map((r, n) => ({
+        tag: r.label, value: fmt.by(r.fmt, r.v), title: r.p ? nameOf(r.p) : r.map_title,
+        sub: r.p ? `${r.map_title}, ${fmt.day(r.night)}` : fmt.day(r.night),
+        href: r.src === 'rec' ? ctx.href.match(r.game) : null, linkText: 'Match',
+        you: r.p === youId, sour: SOUR_RECORDS.has(r.id), extra: n >= 12,
+      })),
+    }));
+  }
+
+  /* ---------- Honours ---------- */
+  {
+    const given = D.awards.given || {};
+    const plates = Object.keys(given).map((cat) => {
+      const view = V(`award_${cat}`);
+      if (!view || !view.rows.length) return null;
+      const f = view.rows[0];
+      return { tag: D.awards.labels[cat] || cat, value: fmt.int(f.v), title: nameOf(f.p), sub: `of ${fmt.int(given[cat])} given`, you: f.p === youId, n: given[cat] };
+    }).filter(Boolean).sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag));
+    const hoard = V('trophy_hoarder');
+    if (plates.length && hoard) {
+      const f = hoard.rows[0];
+      add('awards', 'honours', 'isdf', ALL.awards.label, 'recorded 3v3 to 5v5', (i) => platesCard(ctx, {
+        layout: 'plates', tone: 'file', kind: 'Awards night', scope: hoard.scope, q: ALL.awards.q, label: ALL.awards.label, number: i,
+        quip: line('awards', { given: fmt.int(D.awards.total), name: nameOf(f.p), n: fmt.int(f.v) }),
+        size: 'm', cols: 5, plates: plates.map((p, n) => ({ ...p, extra: n >= 12 })),
+        more: more('trophy_hoarder', 'Who took the most, all awards'),
+      }));
+    }
+  }
+  {
+    const lad = D.ratings.vsr_t || [];
+    const bands = [];
+    lad.forEach((r, n) => {
+      let band = bands[bands.length - 1];
+      if (!band || band.label !== r.band) { band = { label: r.band, pilots: [] }; bands.push(band); }
+      band.pilots.push({ id: r.p, name: nameOf(r.p), fac: facOf(r.p), place: n + 1 });
+    });
+    if (bands.length) {
+      add('bands', 'honours', 'isdf', ALL.vsr_t.label, 'thug games', (i) => bandsCard(ctx, {
+        layout: 'shelves', tone: 'file', kind: 'VSR-T', scope: 'Thug games · 3v3 to 5v5', q: ALL.vsr_t.q, label: ALL.vsr_t.label, number: i,
+        quip: line('vsr_t', {}),
+        note: `The ${lad.length} thugs on the ladder at the end of the file, in ladder order.`,
+        bands,
+      }));
+    }
+  }
+
+  /* ---------- Every board, and out ---------- */
+  cards.push({ id: 'boards', name: 'Every board', chapter: CH.boards, sig: 'bone', serial: 'board mode', build: () => ctx.boards() });
+  add('end', 'boards', 'bone', 'Debrief ends', `${fmt.int(C.games)} games on record`, () => endCard(ctx, {
+    title: ['That was', ''], stamp: 'Filed', stampSub: `${fmt.int(C.games)} games`, scope: `vsr.bz · ${year}`,
+    quip: line('end', {}),
+    extras: [['Games', fmt.int(C.games), ''], ['Hours', fmt.int(C.hours), ''], ['Pilots', fmt.int(C.players), ''], ['Game nights', fmt.int(C.nights), '']],
+    buttons: [
+      { text: `Your ${year}`, go: () => ctx.goYou() },
+      { text: 'Every board', line: true, go: () => ctx.goId('boards') },
+      { text: 'Back to vsr.bz', line: true, href: ctx.href.site() },
+    ],
+    note: `On file through ${fmt.day(D.corpus_latest)} ${year}. The file closes on 1 January.`,
+  }));
+
+  return cards;
+}
