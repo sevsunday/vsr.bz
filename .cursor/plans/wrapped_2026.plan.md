@@ -17,6 +17,9 @@ todos:
   - id: finish
     content: Optional sound, Discord preview image, links from the main site, docs, the gate script, phone and slow-machine pass
     status: completed
+  - id: revision-1
+    content: Apply Sev's review of the first preview (wording, final stamp, navigation, rates first, colour by meaning, valid pairings, models and logos, new sound and music)
+    status: pending
 isProject: false
 ---
 
@@ -451,6 +454,145 @@ Each phase ends with something Sev can look at, and each is its own pull request
 3. **Story engine and Your 2026.** Navigation, the instruments, the “Who are you?” picker, the faction skins, the personal story, per-player links and the service record.
 4. **The community’s 2026 and board mode.** All boards, records and awards, plus the browsable grid and per-card links.
 5. **Finish.** Optional sound, the Discord preview image, links from the main site, docs, the gate script, and a pass on phones and on slow machines.
+
+## Revision 1: Sev’s review of the first preview
+
+Written 2026-12-23, after Sev walked the preview: the first screens and Your 2026. His notes on the community story come later. Nothing in this section is built yet. Where a note names one card, the same rule is applied to every card and board it fits, as he asked.
+
+### 1. Wording rules
+
+| Never | Say instead | Where it shows today |
+|---|---|---|
+| pilots, for people | players | Title count, roll call, the picker, “of 24 pilots”, board questions, the poster |
+| the chair, in the chair | command, commanding, as commander | The chapter “The chair”, Chair or Cockpit, The Record, Duel Sheet, the board “The Chair”, the board-mode filter, about 50 lines |
+| cockpit, taking orders | thug, thugging, as a thug | The role card, Clocked In |
+| giving orders | commanding | The role card |
+| hours in the fight | hours played | Title |
+| Recorded 3v3 to 5v5 | 3v3s and up | The scope tag, in 36 places |
+| fly, flew | drive, drove | Ride cards, The Polymath, ship boards |
+| rounds | shots | Gunner, the accuracy loserboard |
+| parole | a visa line | Clocked In |
+
+“Pilot” stays only for the unit on foot (No Witnesses, sniping).
+
+New names and lines:
+
+- Chair or Cockpit becomes **Command or Thug**: “Do you command or thug more?”, “You thugged in 70% of your games.”
+- “Record in the chair” becomes “Record as commander”, beside “Record as a thug”.
+- The chapter “The chair” becomes “Commanding”. The board “The Chair” becomes “Most Commanded”.
+- “Who spent the most hours in a cockpit?” becomes “Who played the most hours?” “How much of 2026 did you spend in a cockpit?” becomes “How much did you play in 2026?”
+- “X games. Here is what you did with them.” becomes “X games. Here’s how they went.”
+- “How many rounds did you send?” becomes “How many shots did you fire?” “What did you fly?” becomes “What did you drive most?”
+- Very active players: “Your visa is stamped and certified.” Rarely seen players: “Your visa is about to expire.”
+- Your own cards speak to you: “This is also the ship you rank best in.” On a link page someone else opens, the line uses the name.
+
+Every line gets re-read against its stat so it is true of the number. Sitting Duck’s “that is a lot of walking” becomes “Watch your head.”
+
+Kept unless Sev says otherwise: the board names “Desk Job” and “Front-Line Boss”. They are labels, not words for the role.
+
+### 2. Final, not preliminary
+
+- The PRELIMINARY stamp and “Freezes 01 Jan 2027” go. A FINAL stamp takes their place, with “On file through 4 Dec 2026”, the date of the newest game counted. The end card and the saved poster say the same.
+- The numbers freeze as they are today. `build_wrapped.py` lists 2026 as closed, `community.json` says `final`, and the pipeline step stops rebuilding the year. This replaces “updates until Dec 31”: community-sheet games entered after today are not added. Recorded games stopped on 20 November, so sheet rows were the only thing that could still have moved a number. Reopening the year is a one-line change.
+- The gate stops comparing a closed year with a fresh build; its other checks stay.
+
+### 3. Finding your way
+
+- **Next and Previous buttons** on the right and left edges, in the card’s colour: an arrow with the word on a desktop, the arrow alone on a phone. Keys, taps and swipes keep working. The “← → or tap” hint goes.
+- **Contents.** A Contents button in the top bar opens the current story as a list by chapter, every card a link, with the other story and “Every board” at the bottom.
+- **The way back from boards.** Board mode gets a pinned “← Back to” button naming the card it was opened from. Opened from a direct link, it leads to the start of the community story.
+- **The player’s name, pinned.** On Your 2026 and on every link page the top bar carries the player’s name and faction logo beside “VSR // 2026 DEBRIEF”. The community story shows “The whole community” there.
+
+### 4. Card by card, Your 2026
+
+| Card | Change |
+|---|---|
+| Title | No Preliminary stamp. “Players”. “Hours played”. |
+| Cover | “X games. Here’s how they went.” |
+| Clocked In | New question, visa lines. |
+| Home Turf | Map names in full: the name column is sized to the longest name and wraps to a second line, never an ellipsis. A “W/L” header. Three records per map: overall, as commander, as thug, with a dash where there are no games. The builder adds the per-role map records. |
+| Command or Thug | Renamed and reworded (section 1). |
+| The Record | Three rows: as commander, as a thug, combined, each with its win rate. |
+| The Grim Reaper, Gunner, Chris Kyle | Lead with the rate (section 5). |
+| Sitting Duck | “Watch your head.” Warm colour. Per match first. |
+| Your ride | “What did you drive most?” The top three ships with hours. Time on foot never counts as a ship, here or on the ride-of-the-year card, The Polymath and the ship boards. |
+| Weapon pairing | Only pairings a ship can carry (section 7). |
+| Big Spender / The Hoarder | Redrawn and reworded, below. |
+| Every card | Scope tag reads “3v3s and up”. |
+
+**What “idle” meant on Big Spender.** The number is the share of your scrap capacity that sat unspent, averaged over each game you commanded (scrap in the bank divided by the most the bank could hold). “Idle” meant unspent. The bar lit F9bomber’s share, about a quarter, and marked the median commander at 36%, so he banks less than most, which is the good end. The end labels “Spent” and “Bar full” made it read like a progress bar. New version: “How much scrap do you leave unspent?”, the unit “of your scrap capacity sat unspent, on average”, a bank bar with two named markers, YOU and MEDIAN COMMANDER, ends marked EMPTY and FULL, and a note that lower is better.
+
+### 5. Rates before totals
+
+Where a card is about skill or habit it leads with the per-match or per-minute number and shows the total beneath, so a player with 200 games does not win on volume. Cards about showing up keep their totals.
+
+| Card | Leads with | Also shows | Number |
+|---|---|---|---|
+| The Grim Reaper | Kills per match | Total kills | On file |
+| Gunner | Shots per minute | Shots per match, total shots | Per match is new |
+| Chris Kyle | Snipes per match | Total, per hour | New |
+| Sitting Duck | Times sniped per match | Total | New |
+| Grand Theft Hovertank | Steals per match | Total | New |
+| The Closer, First Blood | Per match | Total | New |
+| Pod Goblin | Pickups per match | Total | On file |
+| Roadrunner | Distance per minute | Total distance | On file |
+| Trophy Hoarder | Awards per game | Total | On file |
+
+Totals stay the point on Clocked In, The Veteran, Most Commanded, the streaks and Iron Man.
+
+The community story’s podium cards follow the same rule. The total boards stay in board mode. Rate boards keep their 20-game minimum, so three good games cannot top one.
+
+### 6. Colour by meaning
+
+- **Lowlights are warm:** the red-orange already in use, plus a new amber. **Highlights are cool:** the blue already in use, plus a new green and a new violet. Neutral cards (title, calendar, contents, the board list) stay bone.
+- The shutter between cards takes the incoming card’s colour, so a lowlight arrives in orange or red.
+- This replaces the faction skin, which drew every personal card in the player’s faction colour. That is why F9bomber’s Sitting Duck was blue. A player’s faction is shown by its logo and name instead.
+- One exception: charts that set the three factions against each other keep the three faction inks, because there the colour is the faction.
+- Cards that are neither (The Record, Command or Thug) stay bone.
+
+### 7. Weapon pairings that can exist
+
+- Today a pairing is two weapons the same player used in the same game. That gives 13 pairings, and 4 of them cannot be carried together because both weapons take the same hardpoint type: Chain Gun + Minigun (the most common one, 464 games), Burst Gun + Particle Gun, Particle Gun + Slicer, Arc Cannon + Plasma Stream.
+- New rule, the Weapons Lab’s weapon switch: two weapons on different hardpoint types that one ship the player drove in that game can carry together. Hardpoints come from the ship’s ODF, with the mount rule the Lab uses. Combat and assault versions of one weapon count as that weapon, not as a pairing.
+- Mortars stay out of pairings, as in the Lab’s switch planner. Say so if Blast + MDM Mortar should count.
+- Sev’s examples are the test cases: Chain Gun + TAG Cannon, Dragon Blast + Burst Gun, Blast + Chain Gun.
+- The loadout boards and the personal pairing card read the same list. This supersedes the earlier “keep same player, same game” choice.
+
+### 8. Models and faction logos
+
+- A card about a ship shows that ship. A card where the model is decoration takes the next one from a rota for the player’s faction (Assault Tank, Rocket Tank, Mortar Bike, Missile Scout, Walker; Warrior, Lancer, Titan, Mauler, Sentry; Xares, Hedoux, Zeus, Locust, Krahanos; plus buildings), and no model repeats in a story until the rota is used up. The ISDF Scout appears only where it is the subject.
+- Sparse cards such as Gunner get a decorative model.
+- **Faction logos:** the three SVGs Sev pointed to on bz2stats.us, cleaned, reduced to one ink and vendored. Used beside the pinned name, on the cover, the faction cards, the ride cards and the poster. The build session cannot reach bz2stats.us until it is allowed; a card asks for that.
+
+### 9. Sound and music
+
+- The three synthesized noises go.
+- **New effects, space-menu style:** soft tonal blips for next and previous, a rising two-note for a highlight card and a falling one for a lowlight, a low confirm under a stamp, light ticks under a rolling counter, an airy sweep at a chapter change. Quiet, with a short tail.
+- **Audition first.** Claude cannot hear its own output, and the first set missed. So two or three candidate sets go on a private audition page with a play button per sound, Sev picks one by ear, and only that set ships. The game’s own menu sounds can be one candidate if Sev opens `bz2r_res\audio` the way he opened the music folder.
+- **Music.** The folder holds 11 tracks of 1:56 to 2:56, 22.6 MB in all (`cdaudiotrack2` to `13`; track 11 is a one-second stub). They go to `data/audio/music/`, beside the 847 game sounds the site already serves. Music has its own switch next to Sound and stays off until the visitor turns it on; nothing downloads before that. It plays low, changes track at each chapter (every five to seven cards) with a two-second crossfade, runs in a fixed order per story, and pauses when the tab is hidden.
+- Two notes. The soundtrack belongs to the game’s publisher; the site already serves the game’s models and sounds, so this is the same kind of use, and it is Sev’s call. Older iPhones may not play OGG; that gets tested, with AAC copies added if needed.
+
+### 10. Order of work and open points
+
+1. Wording, the Final stamp and the copy pass (no data change).
+2. Builder: the new per-match numbers, map records by role, top three ships without time on foot, the pairing rule, closing the year. Rebuild the files and run the gate.
+3. Colour by meaning and the matching shutter.
+4. Next and Previous, Contents, the way back from boards, the pinned name.
+5. Model rota and faction logos.
+6. The sound audition page, then the chosen effects and the music.
+7. Both stories walked on desktop and phone, all 64 link pages, all 291 boards, the preview refreshed. Everything lands on PR 59, which is still unmerged.
+
+Open points, each with the default that will be built unless Sev says otherwise:
+
+| Point | Default |
+|---|---|
+| Does the freeze cover community-sheet games too? | Yes, everything is frozen as of today. |
+| Mortar pairings | Left out. |
+| Meaning colours replace the faction skin | Yes, faction shown by logo. |
+| Game soundtrack on the public site | Yes, off until switched on. |
+| “Desk Job” and “Front-Line Boss” | Kept. |
+
+Sev’s notes on the community story are applied when they arrive. The rules above are applied there now.
 
 ## Phase 5: what the finish built
 
