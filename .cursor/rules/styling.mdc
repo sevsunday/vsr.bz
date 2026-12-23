@@ -77,6 +77,17 @@ Key `--vt-*` variables: `--vt-glass-blur`, `--vt-glass-opacity`, `--vt-shadow-el
 
 All `--vt-*` variables have `[data-mode="light"]` overrides for reduced intensity. `@media (prefers-reduced-motion: reduce)` zeros animation durations.
 
+## Wrapped exception
+
+`wrapped/` is the one part of the site that stands outside this file's Bootstrap, theme and Geist rules, by Sev's decision (see `.cursor/plans/wrapped_2026.plan.md`, "The look"). It does not load Bootstrap, `theme-boot.js`, the theme CSS or the topnav, and it ignores the 44 themes and light mode.
+
+- Its styles live in `css/wrapped.css` and its scripts in `js/wrapped/`. Nothing else on the site loads them, and Wrapped loads nothing from the rest of the site except `js/data-root.js`.
+- Colours are the fixed inks declared at the top of `css/wrapped.css` (`--k0`…`--bone`, `--isdf`, `--scion`, `--hadean`). One signal colour is live at a time, set with `data-sig` on a card. No hardcoded colours outside that block; three.js reads the inks from the CSS variables.
+- Flat ink only: no blur, glow, soft shadow, fading gradient or rounded card. No chart library; every chart is a hand-built instrument in `js/wrapped/`.
+- Type is Big Shoulders Stencil (numerals), Big Shoulders (labels and lines) and Martian Mono (data), vendored in `vendor/fonts/`.
+- All motion goes through anime.js (`vendor/animejs/`) with the timings and eases named in `js/wrapped/kit.js`. `prefers-reduced-motion` cuts every card to its final frame.
+- The vendoring rule, the "pipeline computes, browser renders" rule and the copy contracts (VSR-T never as a number, credit F9bomber and VTrider's statsgate) still apply.
+
 ## Tab Navigation
 
 Dashboard content is organized into Bootstrap nav-pills tabs with lazy rendering:

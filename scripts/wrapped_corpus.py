@@ -96,6 +96,7 @@ class ShipNames:
 
     def __init__(self, names: dict[str, str]):
         self.names = names
+        self.stems: dict[str, set[str]] = {}   # family key -> ODF stems seen
         self._cache: dict[str, tuple[str, str] | None] = {}
 
     def family(self, odf: str | None) -> tuple[str, str] | None:
@@ -116,6 +117,7 @@ class ShipNames:
             if base in self.AMBIGUOUS and fac in FACTION_NAMES:
                 label = f"{FACTION_NAMES[fac]} {base}"
             out = (f"{fac}:{base}", label)
+            self.stems.setdefault(out[0], set()).add(s)
         self._cache[s] = out
         return out
 

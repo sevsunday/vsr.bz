@@ -581,6 +581,24 @@ def build_player(pid, C, Y, X) -> dict:
 # Build
 # ----------------------------------------------------------------------
 
+def ship_models(C) -> dict[str, str]:
+    """Model stem (data/models/geometry/<stem>.glb) for each ship family,
+    for the schematic card. The models index maps every ODF to its model;
+    a family takes the model most of its ODFs point at."""
+    try:
+        index = json.loads((wrapped_corpus.DATA_DIR / "models" / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    by_odf = index.get("odf_index") or {}
+    out = {}
+    for key in sorted(C.ships.stems):
+        votes = Counter(by_odf.get(f"{s}.odf") for s in sorted(C.ships.stems.get(key, ())))
+        votes.pop(None, None)
+        if votes:
+            out[key] = sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+    return out
+
+
 def compute(year: int, log=print) -> dict:
     C = wrapped_corpus.load(year, log=log)
     Y = ws.year_layer(C)
@@ -601,6 +619,8 @@ def compute(year: int, log=print) -> dict:
     for rec in records:
         rec["label"] = RECORD_LABELS.get(rec["id"], rec["id"])
         rec["map_title"] = C.map_title(rec["map"])
+
+    models = ship_models(C)
 
     boards = [{"chapter": ch, "id": bid, "stat": stat, "end": end, "label": label, "q": q}
               for ch, bid, stat, end, label, q in BOARDS]
@@ -641,7 +661,7 @@ def compute(year: int, log=print) -> dict:
         "records": records,
         "maps": maps_section(C, Y), "factions": factions_section(Y),
         "gear": gear_section(C, ship_x, weapon_x),
-        "ships": ship_x["labels"], "weapons": weapon_x["meta"]["weapons"],
+        "ships": ship_x["labels"], "ship_models": models, "weapons": weapon_x["meta"]["weapons"],
         "weapon_pairs": weapon_x["meta"]["pairs"],
         "awards": {"labels": AWARD_LABELS, "given": award_meta["offered"]},
         "playbook": {pid: v for pid, v in playbook.items() if v["games"] >= ws.MIN_DATA_GAMES},

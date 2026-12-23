@@ -1,13 +1,13 @@
 ---
 name: 2026 Wrapped
-overview: A /wrapped/2026/ page with a personal story for the followed player and a community story, built on a new pipeline script and its own bespoke front end outside Bootstrap and the theme system. Phase 1 (the numbers) is built; the page is not started.
+overview: A /wrapped/2026/ page with a personal story for the followed player and a community story, built on a new pipeline script and its own bespoke front end outside Bootstrap and the theme system. Phase 1 (the numbers) is built and phase 2 (four cards for the look check) is built; both wait on Sev.
 todos:
   - id: numbers
     content: Write scripts/build_wrapped.py and the wrapped JSON files, then give Sev plain tables of every board and his own cards to sanity-check
     status: in_progress
   - id: look-check
     content: Build the title screen, a ladder rail, a redacted loserboard and a ship schematic in the Debrief style with real numbers for a yes or a redirect
-    status: pending
+    status: in_progress
   - id: personal-story
     content: Story engine, instruments, the Wrapped picker, faction skins, Your 2026, per-player link stubs and the service record
     status: pending
@@ -431,9 +431,9 @@ A 2027 page later needs only a new folder and a pipeline run.
 
 | What | Why | Licence |
 | --- | --- | --- |
-| anime.js v4 | Timelines, staggered reveals, count-ups, SVG line drawing | MIT |
-| three.js r170 (already in `vendor/`) | Ship schematics and terrain plates, drawn as line art | MIT |
-| One display font and one number font | Stencil-cut numerals and a data face, chosen at the look check | SIL Open Font Licence |
+| anime.js 4.5.0 | Timelines, staggered reveals, count-ups, SVG line drawing | MIT |
+| three.js r170 (already in `vendor/`), plus its fat-line addon | Ship schematics, drawn as line art | MIT |
+| Big Shoulders Stencil, Big Shoulders, Martian Mono | Stencil-cut numerals, poster labels and a data face | SIL Open Font Licence |
 | Hand-drawn SVG icons | One per label, no icon font | Ours |
 
 GSAP is the other animation candidate. It is free to use but ships under its own licence instead of an open-source one, so anime.js is the default.
@@ -451,6 +451,18 @@ Each phase ends with something Sev can look at, and each is its own pull request
 3. **Story engine and Your 2026.** Navigation, the instruments, the “Who are you?” picker, the faction skins, the personal story, per-player links and the service record.
 4. **The community’s 2026 and board mode.** All boards, records and awards, plus the browsable grid and per-card links.
 5. **Finish.** Optional sound, the Discord preview image, links from the main site, docs, the gate script, and a pass on phones and on slow machines.
+
+## Phase 2: what the look check built
+
+Written 2026-12-23. `wrapped/2026/index.html` holds four cards for Sev to judge: the title, The Bully as a ladder rail, Stormtrooper as a redacted loserboard, and Your Ride as a schematic. It is not linked from the site and carries `noindex`.
+
+- **Type.** Big Shoulders Stencil for numerals, Big Shoulders for labels and lines, Martian Mono for data. All three are OFL and vendored as Latin variable fonts.
+- **Inks.** Near-black base, bone for text, and three signal colours taken from the factions: ISDF blue, Scion yellow-green, Hadean red-orange. These are Wrapped’s own and differ from the faction chip colours on the rest of the site.
+- **anime.js 4.5.0** is vendored, the last release of the v4 line the plan named. Version 5 came out on 2026-12-01 and was passed over as too new.
+- **Terrain plates** are pre-computed by `scripts/wrapped_terrain.py`: nine contour levels per map from the heightmaps in `data/render/`, written as SVG path data to `data/processed/wrapped/terrain/` for the 40 maps with five or more games. The title card uses the year’s most-played map.
+- **The schematic** bakes a model’s triangles into one mesh and draws its hard edges with pen hatching on the faces turned from the light. Callouts are pinned to the model’s own hardpoints (eyepoint, gun, engine). The builder now writes `ship_models`, the model for each ship family.
+- **Two instruments beyond the three asked for** came along because the cards needed them: the punched tape of game nights on the title, and the target plate on the loserboard.
+- **Not built yet:** the story engine beyond next and back, the Wrapped picker (the page only reads the site’s “who are you?” setting), sound, and every other card.
 
 ## Phase 1 findings
 
