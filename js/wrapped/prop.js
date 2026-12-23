@@ -15,6 +15,7 @@ const PROPS = {
   constructor: { i: 'ivcons_skel', f: 'fvconst_skel', e: 'evcon_skel' },
   turret: { i: 'ivturr00', f: 'fvturr_skel', e: 'evturr00' },
   pod: { i: 'apammo00', f: 'apammo00', e: 'apammo00' },
+  crate: { i: 'apgun00', f: 'apgun00', e: 'apgun00' },
   scrap: { i: 'npscr200', f: 'npscr200', e: 'npscr200' },
 };
 export const propStem = (kind, fac) => (PROPS[kind] ? PROPS[kind][fac] || PROPS[kind].i : null);

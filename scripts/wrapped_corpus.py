@@ -61,6 +61,8 @@ EXTRACTOR_STEMS = {"ibscav_vsr", "fbscav_vsr", "ebscav_vsr",
                    "ibscup_vsr", "fbscup_vsr", "ebscup_vsr"}
 SCAV_STEMS = {"ivscav_vsr", "fvscav_vsr", "evscav_vsr"}
 OPENER_BUILDS = 16            # builds kept from the start of each side's feed
+OPENING_SEC = 240.0           # the opening, as process_stats.ECON_OPENING_WINDOW_SEC
+SERVICE_POD_PREFIXES = ("apserv", "apammo", "aprepa")
 
 
 def _load(path: Path):
@@ -71,6 +73,21 @@ def _load(path: Path):
 def stem(odf: str | None) -> str:
     s = (odf or "").lower()
     return s[:-4] if s.endswith(".odf") else s
+
+
+def pickup_kind(odf: str | None) -> str | None:
+    """'pod' for a service pod, 'crate' for a powerup crate, None for
+    anything else the recorder logs as a pickup (an empty ship)."""
+    st = stem(odf)
+    if len(st) < 2 or st[1] != "p":
+        return None
+    return "pod" if st.startswith(SERVICE_POD_PREFIXES) else "crate"
+
+
+def crate_name(name: str | None) -> str:
+    """'Prox Mine (approxvsr) Powerup' -> 'Prox Mine'."""
+    n = (name or "?").replace(" Powerup", "")
+    return n.split(" (")[0].strip() or "?"
 
 
 def is_pilot_odf(odf: str | None) -> bool:
@@ -312,6 +329,9 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
             "victim": name2id.get(k.get("victim")),
             "killer_odf": stem(k.get("killer_odf")), "victim_odf": stem(k.get("victim_odf")),
             "pilot": bool(k.get("is_pilot_victim")),
+            # A shared kill: somebody else did part of the damage, and the
+            # killer landed the last hit.
+            "shared": bool(k.get("assists")),
         })
     g["kills"] = kills
 
@@ -392,12 +412,22 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
     g["snipe_ok"] = not snipes or bool(named)
     g["snipes"] = [(name2id[s["sniper"]], name2id.get(s.get("victim"))) for s in named]
 
-    pk: dict[str, Counter] = defaultdict(Counter)
+    # Pickups split in two: service pods (repair and ammo), and powerup
+    # crates, which hold a weapon or a special. An empty ship boarded off
+    # the ground is logged as a pickup too and is neither.
+    pods: Counter = Counter()
+    crates: dict[str, Counter] = defaultdict(Counter)
     for f in (d.get("pickups") or {}).get("feed") or []:
         pid = name2id.get(f.get("picker"))
-        if pid:
-            pk[pid][(f.get("powerup_name") or "?").replace(" Powerup", "")] += 1
-    g["pickups"] = {k: dict(v) for k, v in pk.items()}
+        kind = pickup_kind(f.get("powerup_odf"))
+        if not pid or not kind:
+            continue
+        if kind == "pod":
+            pods[pid] += 1
+        else:
+            crates[pid][crate_name(f.get("powerup_name"))] += 1
+    g["pods"] = dict(pods)
+    g["crates"] = {k: dict(v) for k, v in crates.items()}
     g["pod_kills"] = {name2id[x["name"]]: x["count"]
                       for x in (d.get("powerup_destructions") or {}).get("by_player") or []
                       if x.get("name") in name2id}
@@ -439,6 +469,13 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
     for s in (1, 2):
         side = g["side"][s]
         side["econ"] = _scal(econ_teams.get(str(s))) if g["flags"].get("has_resource_data") else None
+        if side["econ"] is not None:
+            # Extractors down inside the opening window: the most pools the
+            # side held at any point in it. None when the game ended first.
+            hz = (d.get("economy") or {}).get("sample_rate_hz") or 1
+            series = (econ_teams.get(str(s)) or {}).get("pool_count") or []
+            n = int(OPENING_SEC * hz)
+            side["econ"]["pools_opening"] = max(series[:n + 1]) if len(series) > n else None
         b = build_teams.get(str(s)) if g["flags"].get("has_build_data") else None
         side["builds"] = _scal(b) if b else None
         if b:

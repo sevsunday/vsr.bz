@@ -137,7 +137,7 @@ export function buildCommunity(ctx) {
     cells: [
       ['Kills', fmt.int(C.kills), `${fmt.int(C.player_kills)} of them on other players`],
       ['Deaths', fmt.int(C.deaths), ''],
-      ['Pods picked up', fmt.int(C.pickups), ''],
+      ['Service pods picked up', fmt.int(C.pickups), C.crates ? `and ${fmt.int(C.crates)} powerup crates` : ''],
       ['Snipes', fmt.int(C.snipes), ''],
       ['Ships stolen', fmt.int(C.steals), ''],
       ['Ships built', fmt.int(C.ships_built), ''],
@@ -168,6 +168,19 @@ export function buildCommunity(ctx) {
   podium('chris_kyle', 'specialists', 'hi', (pid) => stock('pilot', pid, 'Pilot with a rifle'), 'chris_kyle', total('chris_kyle_total'));
   rail('boots', 'specialists', 'hi', 'boots', total('boots_total'));
   podium('gth', 'specialists', 'hi', (pid) => { const t = onBoard('gth_total', pid); return t ? { kind: 'tally', n: t.v } : null; }, 'gth', total('gth_total'));
+  if ((D.crates || []).length) {
+    const crates = D.crates.slice(0, 12);
+    add('crates', 'specialists', 'mid', ALL.crates.label, '3v3s and up', (i, sig) => ledgerCard(ctx, {
+      layout: 'ledger', tone: 'file', kind: 'Powerup crates', scope: '3v3s and up · recorded games', q: ALL.crates.q, label: ALL.crates.label, number: i,
+      quip: line('crates', { total: fmt.int(C.crates), n: fmt.int(crates[0].total), top: crates[0].name }),
+      note: 'A powerup crate holds a weapon or a special. Service pods are counted apart, on the Pod Goblin board.',
+      sig, prop: { stem: propStem('crate', 'i'), name: 'Powerup crate' },
+      cols: [{ label: 'Crate', head: true }, { label: 'Picked up', num: true }, { label: 'Took the most', w: 'minmax(0,1fr)' }, { label: 'Theirs', num: true },
+        { label: 'Players', num: true, wide: true }],
+      rows: crates.map((c) => ({ you: c.leader === youId, cells: [c.name, fmt.int(c.total), nameOf(c.leader), fmt.int(c.leader_n), fmt.int(c.pickers)] })),
+      more: more('crate_expectations', 'Every crate board'),
+    }));
+  }
 
   /* ---------- The hangar ---------- */
   {
@@ -312,19 +325,24 @@ export function buildCommunity(ctx) {
   }
   podium('elon', 'cmd', 'hi', (pid) => stock('extractor', pid, 'Extractor'));
   {
-    const book = Object.entries(D.playbook || {}).map(([p, v]) => ({ p, ...v })).sort((a, b) => b.games - a.games || nameOf(a.p).localeCompare(nameOf(b.p)));
-    const top = D.playbook_top;
+    // Nearly every commander opens scavs, constructor, upgrade, so the table is about amounts and times.
+    const book = Object.entries(D.playbook || {}).map(([p, v]) => ({ p, ...v })).sort((a, b) => b.lead_scavs - a.lead_scavs || nameOf(a.p).localeCompare(nameOf(b.p)));
     const lead = (id, unit) => { const view = V(id); if (!view) return null; const f = view.rows[0]; return [view.label, nameOf(f.p), `${view.show(f.v)} ${unit}`]; };
-    if (book.length && top) {
+    const cellOf = (statId, pid) => { const st = D.stats[statId]; const r = st && st.rows.find((x) => x.p === pid); return r ? fmt.by(st.fmt, r.v) : '–'; };
+    if (book.length > 1) {
+      const most = book[0];
+      const least = book[book.length - 1];
       add('opening', 'cmd', 'mid', ALL.opening.label, '3v3s and up', (i) => ledgerCard(ctx, {
         layout: 'ledger', tone: 'file', kind: 'Opening book', scope: '3v3s and up · as commander', q: ALL.opening.q, label: ALL.opening.label, number: i,
-        quip: line('opening', { same: top.commanders, n: top.of }),
-        note: `An opening is the first builds of a game, in order. Commanders with ${D.minimums.data_games} or more games with build data.`,
-        cols: [{ label: 'Commander', head: true, w: 'minmax(0,0.9fr)' }, { label: 'Favourite opening', w: 'minmax(0,2fr)' }, { label: 'Used', num: true },
-          { label: 'Scavs first', num: true, wide: true }, { label: 'Openings tried', num: true, wide: true }],
-        rows: book.map((r) => ({ you: r.p === youId, hot: r.opener === top.opener, cells: [nameOf(r.p), r.opener, `${r.used} of ${r.games}`, fmt.dec(r.lead_scavs, 1), fmt.int(r.distinct)] })),
-        extras: [lead('fast_hands', 'to upgrade, on average'), lead('pool_shark', 'to three pools'), lead('open_for_business', 'to a factory')].filter(Boolean),
-        more: more('scav_farmer', 'The whole opening book'),
+        quip: line('opening', { most: nameOf(most.p), hi: fmt.dec(most.lead_scavs, 1), least: nameOf(least.p), lo: fmt.dec(least.lead_scavs, 1) }),
+        note: `Scavs first counts the scavs built before anything else. The opening is the first four minutes. Commanders with ${D.minimums.data_games} or more games with build data.`,
+        cols: [{ label: 'Commander', head: true, w: 'minmax(0,1.1fr)' }, { label: 'Scavs first', num: true }, { label: 'Fewest to most', num: true, wide: true },
+          { label: 'Extractors by 4:00', num: true }, { label: 'Loose by 4:00', num: true }, { label: 'First upgrade', num: true, wide: true }],
+        rows: book.map((r) => ({ you: r.p === youId, hot: r.p === most.p, cells: [nameOf(r.p), fmt.dec(r.lead_scavs, 1),
+          r.lead_min === r.lead_max ? String(r.lead_min) : `${r.lead_min} to ${r.lead_max}`,
+          cellOf('open_pools:c', r.p), cellOf('open_loose:c', r.p), cellOf('upg_avg:c', r.p)] })),
+        extras: [lead('land_grab', 'extractors by 4:00'), lead('early_bird', 'loose scrap by 4:00'), lead('fast_hands', 'to upgrade, on average')].filter(Boolean),
+        more: more('greedy_start', 'The whole opening book'),
       }));
     }
   }

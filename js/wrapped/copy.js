@@ -87,7 +87,7 @@ export const RANKED = [
     q: 'How much punishment did {you} take?',
     hi: ['{v} a match. Barely a scratch.', '{place} of {pool} at not getting hit.', 'The lobby aimed elsewhere. Or missed.'],
     lo: ['{v} damage a match, absorbed. Sponge.', 'Everyone shot {you}. Everyone.', '{place} of {pool}. A magnet for bad news.'] },
-  { id: 'scrapmetal', ch: 'fight', stat: 'deaths_pg', seat: true, label: ['The Cockroach', 'Scrap Metal'], unit: 'deaths per match',
+  { id: 'scrapmetal', ch: 'fight', stat: 'deaths_pg', seat: true, label: ['The Tardigrade', 'Scrap Metal'], unit: 'deaths per match',
     q: 'How often did {you} blow up?',
     hi: ['{v} deaths a match. Hard to kill.', '{place} of {pool} at staying alive.', 'Refused to die. Rude.'],
     lo: ['Blew up {v} times a match. On average.', '{v} deaths a match. Every match.', '{place} of {pool}. The respawn timer knows the name.'] },
@@ -107,9 +107,9 @@ export const RANKED = [
     q: '{Do} {you} go for the base?',
     hi: ['{v} a match into their base. Wrecker.', '{place} of {pool}. Buildings hate to see it.', 'Left their base worse than {you} found it.'],
     lo: ['{v} a match. Their base says hi.', '{place} of {pool}. The buildings were safe.', 'Looked at their base. Did not touch it.'] },
-  { id: 'closer', ch: 'fight', stat: 'closer_pg', total: 'closer_total', label: ['The Closer'], unit: 'of {your} matches ended on {your} kill', viz: 'tally', only: 'hi',
-    q: 'How often {do} {you} land the blow that ends it?',
-    hi: ['{total} games ended on {your} trigger.', 'Last shot, {total} times. Closer.', '{place} of {pool} at ending it.'] },
+  { id: 'closer', ch: 'fight', stat: 'closer_pg', total: 'closer_total', label: ['The Closer'], unit: 'shared kills finished, per match', viz: 'tally', only: 'hi',
+    q: 'How often {do} {you} land the last hit?',
+    hi: ['{total} kills had help. The last hit was {yours}.', 'Somebody else started it, {total} times. {You} finished it.', '{place} of {pool} at landing the last hit.'] },
 
   // ---- Rides and guns
   { id: 'polymath', ch: 'rides', stat: 'variety', seat: true, label: ['The Polymath', 'One-Trick'], unit: 'different ships driven, per match',
@@ -140,7 +140,7 @@ export const RANKED = [
     q: 'How long {were} {you} out of a ship?',
     hi: ['{v} of the year on foot.', 'On foot {v} of the time. {place} of {pool}.', 'Walked more than almost anyone.'],
     lo: ['{v} on foot. Stays in the ship.', '{place} of {pool} for time on foot.', 'Barely touched the ground.'] },
-  { id: 'gth', ch: 'rides', stat: 'steals_pg', total: 'steals_total', label: ['Grand Theft Hovertank'], unit: 'enemy ships stolen, per match', viz: 'tally', prop: 'pilot', only: 'hi',
+  { id: 'gth', ch: 'rides', stat: 'steals_pg', total: 'steals_total', label: ['Grand Theft HoverCraft'], unit: 'enemy ships stolen, per match', viz: 'tally', prop: 'pilot', only: 'hi',
     q: 'How many ships {do} {you} steal?',
     hi: ['{total} ships taken. None returned.', 'Walked in, drove out. {total} times.', '{place} of {pool}. Lock the doors.'] },
   { id: 'kyle', ch: 'rides', stat: 'snipes_pg', total: 'snipes_total', label: ['Chris Kyle'], unit: 'snipes per match', viz: 'tally', only: 'hi',
@@ -149,10 +149,14 @@ export const RANKED = [
   { id: 'duck', ch: 'rides', stat: 'sniped_pg', total: 'sniped_total', label: ['Sitting Duck', 'Sitting Duck'], unit: 'times sniped out of a ship, per match', viz: 'tally', only: 'lo',
     q: 'How often {do} {you} get sniped?',
     lo: ['Sniped {total} times. Watch {your} head.', 'Out of the ship {total} times, uninvited. Watch {your} head.', '{place} of {pool} at keeping {your} head down.'] },
-  { id: 'goblin', ch: 'rides', stat: 'pickups_pg', total: 'pickups_total', label: ['Pod Goblin', 'Pod Sceptic'], unit: 'pods picked up, per match', prop: 'pod',
-    q: 'How many pods {do} {you} grab?',
-    hi: ['{v} pods a match. Left none for anyone.', 'If it was on the ground, it was {your} pod.', '{place} of {pool} at grabbing pods.'],
-    lo: ['{v} pods a match.', '{place} of {pool}. Left them for the others.', '{v} pods a match. Generous, or blind.'] },
+  { id: 'goblin', ch: 'rides', stat: 'pods_pg', total: 'pods_total', label: ['Pod Goblin', 'Pod Sceptic'], unit: 'service pods picked up, per match', prop: 'pod',
+    q: 'How many service pods {do} {you} grab?',
+    hi: ['{v} service pods a match. Left none for anyone.', 'If it was on the ground, it was {your} pod.', '{place} of {pool} at grabbing service pods.'],
+    lo: ['{v} service pods a match.', '{place} of {pool}. Left them for the others.', '{v} service pods a match. Generous, or blind.'] },
+  { id: 'crates', ch: 'rides', stat: 'crates_pg', total: 'crates_total', label: ['Crate Expectations', 'Travelling Light'], unit: 'powerup crates picked up, per match', prop: 'crate',
+    q: 'How many powerup crates {do} {you} pick up?',
+    hi: ['{total} crates opened. Finders keepers.', '{v} crates a match. {place} of {pool}.', 'If it came in a crate, {you} took it. {total} times.'],
+    lo: ['{v} crates a match.', '{place} of {pool} at picking up crates.', '{total} crates all year. Left the rest in the box.'] },
 
   // ---- Commanding
   { id: 'musk', ch: 'cmd', stat: 'income_pm', cmd: true, label: ['Elon Musk', 'Tight Budget'], unit: 'scrap income per minute', prop: 'extractor',
@@ -252,7 +256,7 @@ export const SPECIAL = {
   bogey: { ch: 'cmd', label: 'Bogey Commander', q: 'Who {do} {you} beat, and who beats {you}?',
     lines: ['{bw} and {bl} against {best}. {ww} and {wl} against {worst}.', 'Owns {best}. Owned by {worst}.', '{best} is free. {worst} is a problem.'] },
   opening: { ch: 'cmd', label: 'Opening Book', q: 'How {do} {you} start a game?',
-    lines: ['Same opening {used} times in {games}.', '{distinct} different openings in {games} games.', '{lead} scavs first, on average.'] },
+    lines: ['{lead} scavs before anything else, on average.', '{lead} scavs first, over {games} games.', 'Opens with {lo} to {hi} scavs.'] },
   climb: { ch: 'verdict', label: 'The Climb', q: 'Where did {you} start and finish?',
     up: ['Started in {start}. Finished in {end}.', '{place} of {ladder} on the thug ladder.', 'Up the ladder.'],
     down: ['Started in {start}. Finished in {end}.', '{place} of {ladder} on the thug ladder.', 'Down a rung or two.'],
@@ -270,7 +274,8 @@ export const SPECIAL = {
 /* Plain names for stats, used where a list names many of them at once. */
 const STAT_WORDS = {
   acc: 'accuracy', activity: 'activity score', ammo_out_pg: 'times out of ammo per match', awards_pg: 'awards per match',
-  awards_total: 'match awards', brawl: 'damage from close range', cancels_pg: 'cancelled builds per match', closer_total: 'game-deciding kills',
+  awards_total: 'match awards', brawl: 'damage from close range', cancels_pg: 'cancelled builds per match', closer_total: 'shared kills finished', crates_pg: 'crates per match', crates_total: 'crates picked up',
+  enders_pg: 'matches ended on their kill', enders_total: 'game-ending kills',
   commanded: 'games commanded', deaths_pg: 'deaths per match', deaths_total: 'deaths', dmg_pg: 'damage per match',
   ebase_foot_sec_total: 'time on foot in the enemy base', ebase_sec_total: 'time in the enemy base', ebase_share: 'share of time in the enemy base',
   extractors_pg: 'extractors killed per match', extractors_total: 'extractors killed', factory_avg: 'time to first factory',
@@ -280,8 +285,8 @@ const STAT_WORDS = {
   kills_pg: 'kills per match', kills_total: 'kills', km_total: 'distance covered', lead_scavs: 'scavs built first',
   lock_pct: 'time with a target locked', longest_gap: 'longest break', loose_pg: 'loose per match', loss_streak: 'losing streak',
   lowhp_pct: 'time at low health', min_per_death: 'minutes per death', net_pg: 'net damage per match', night_streak: 'days played in a row',
-  nights_all: 'game nights', open_loose: 'loose in the opening', opener_repeat: 'repeat openings', path_pm: 'distance per minute',
-  pickups_pg: 'pods per match', pickups_total: 'pods picked up', pilot_kills_total: 'pilots killed on foot', pods_denied_total: 'pods destroyed',
+  nights_all: 'game nights', open_loose: 'loose scrap by 4:00', open_pools: 'extractors by 4:00', path_pm: 'distance per minute',
+  pods_pg: 'service pods per match', pods_total: 'service pods picked up', pilot_kills_total: 'pilots killed on foot', pods_denied_total: 'pods destroyed',
   pools3_avg: 'time to three pools', pools5_share: 'games reaching five pools', puppet_pm: 'AI damage per minute',
   pvp_dmg_pg: 'damage to players per match', pvp_kills_total: 'player kills', reach: 'damage from long range', scavs_pg: 'scavs per match',
   self_dmg_pg: 'self damage per match', self_kills_total: 'self kills', ship_value_pg: 'value of ships built per match', ships_pg: 'ships built per match',
@@ -292,7 +297,7 @@ const STAT_WORDS = {
   win_pct_thug: 'win rate as a thug', win_streak: 'winning streak', wins: 'wins',
   shots_pg: 'shots per match', snipes_pg: 'snipes per match', sniped_pg: 'times sniped per match', steals_pg: 'ships stolen per match',
   pilot_kills_pg: 'pilots killed on foot per match', pods_denied_pg: 'pods destroyed per match', self_kills_pg: 'self kills per match',
-  closer_pg: 'matches ended on their kill', first_bloods_pg: 'matches with first blood',
+  closer_pg: 'shared kills finished per match', first_bloods_pg: 'matches with first blood',
 };
 const CUT_WORDS = {
   kd: 'kills per death', dpm: 'damage per minute', dph: 'deaths per hour', hours: 'hours', acc: 'accuracy', dmg: 'damage',
@@ -300,6 +305,14 @@ const CUT_WORDS = {
 };
 const FACTIONS = { i: 'ISDF', f: 'Scion', e: 'Hadean' };
 export const factionName = (f) => FACTIONS[f] || f;
+
+/* Words a label can use that deserve a line of explanation. A label that
+ * matches gets a "?" beside it (kit.js labelEl). */
+const GLOSSARY = [
+  { match: /tardigrade/i, term: 'Tardigrade',
+    text: 'Also called a water bear. A microscopic animal that survives cold near absolute zero, heat over 300°F, crushing ocean pressure and the vacuum of space. When things get bad it dries out into a dormant state called a tun and waits. Very hard to kill.' },
+];
+export const glossOf = (label) => GLOSSARY.find((g) => g.match.test(label || '')) || null;
 
 /* "ship:i:Tank:kd" -> "ISDF Tank, kills per death". */
 export function statWords(id, data) {
@@ -313,6 +326,7 @@ export function statWords(id, data) {
   if (parts[0] === 'pair') return `${parts[1]}, ${tail}`;
   if (parts[0] === 'fac') return `As ${factionName(parts[1])}, ${tail}`;
   if (parts[0] === 'fcmd') return `Commanding ${factionName(parts[1])}, ${tail}`;
+  if (parts[0] === 'crate') return `${((data.crates || []).find((c) => c.key === parts[1]) || {}).name || parts[1]} crates picked up`;
   if (parts[0] === 'award') return `${(data.awards.labels || {})[parts[1]] || parts[1]} awards`;
   const seat = parts[1] === 'c' ? ' (commanding)' : '';
   return (STAT_WORDS[parts[0]] || parts[0].replace(/_/g, ' ')) + seat;

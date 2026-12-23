@@ -24,6 +24,7 @@ people by the seat they sat in.
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter, defaultdict
 from statistics import median
 
@@ -103,6 +104,7 @@ def accumulate(C: Corpus):
         ext_kills: Counter = Counter()
         scav_kills: Counter = Counter()
         pilot_kills: Counter = Counter()
+        finishes: Counter = Counter()
         for k in g["kills"]:
             if not k["killer"]:
                 continue
@@ -112,6 +114,8 @@ def accumulate(C: Corpus):
                 scav_kills[k["killer"]] += 1
             if k["pilot"] and k["victim"]:
                 pilot_kills[k["killer"]] += 1
+            if k["shared"]:
+                finishes[k["killer"]] += 1
         snipes_made = Counter(s for s, _ in g["snipes"])
         sniped = Counter(v for _, v in g["snipes"] if v)
         awards = Counter(w for _, w, _ in g["cards"])
@@ -168,10 +172,12 @@ def accumulate(C: Corpus):
                     a["sniped"] += sniped[pid]
                 if fl.get("has_pickup_data"):
                     a["pk_games"] += 1
-                    a["pickups"] += sum((g["pickups"].get(pid) or {}).values())
+                    a["pods"] += g["pods"].get(pid) or 0
+                    a["crates"] += sum((g["crates"].get(pid) or {}).values())
                     a["pods_denied"] += g["pod_kills"].get(pid) or 0
                 a["awards"] += awards[pid]
-                a["closer"] += 1 if g["decisive"] == pid else 0
+                a["finishes"] += finishes[pid]
+                a["enders"] += 1 if g["decisive"] == pid else 0
                 a["first_bloods"] += 1 if g["first_blood"] == pid else 0
                 if g["winner"]:
                     a["decided"] += 1
@@ -186,6 +192,9 @@ def accumulate(C: Corpus):
                         a["scrap_income"] += e.get("scrap_income") or 0
                         a["income_loose"] += e.get("income_loose") or 0
                         a["open_loose"] += e.get("income_loose_opening") or 0
+                        if e.get("pools_opening") is not None:
+                            a["open_pools_n"] += 1
+                            a["open_pools"] += e["pools_opening"]
                         a["float_sum"] += e.get("mean_float_ratio") or 0
                         a["pools5"] += 1 if e.get("time_to_5_pools_sec") is not None else 0
                         if e.get("time_to_3_pools_sec") is not None:
@@ -265,6 +274,7 @@ CMD_SPECS = (
     ("income_pm", "d1", "high", _per("scrap_income", "res_min"), "res_games", MIN_DATA_GAMES),
     ("loose_pg", "int", "high", _med("income_loose"), "res_games", MIN_DATA_GAMES),
     ("open_loose", "d1", "high", _per("open_loose", "res_games"), "res_games", MIN_DATA_GAMES),
+    ("open_pools", "d2", "high", _per("open_pools", "open_pools_n"), "open_pools_n", MIN_DATA_GAMES),
     ("float_avg", "pct", "low", _per("float_sum", "res_games"), "res_games", MIN_DATA_GAMES),
     ("pools5_share", "pct", "high", _per("pools5", "res_games"), "res_games", MIN_DATA_GAMES),
     ("pools3_avg", "sec", "low", _per("pools3_sum", "pools3_n"), "pools3_n", MIN_DATA_GAMES),
@@ -287,7 +297,8 @@ ALL_SPECS = (
     ("sniped_ph", "d2", "low", lambda a: _div(a["sniped"], a["snipe_min"] / 60.0), "snipe_games", MIN_GAMES),
     ("foot_share", "pct", None, _per("pilot_sec", "pos_sec"), "pos_games", MIN_GAMES),
     ("ebase_share", "pct", "high", _per("ebase_sec", "pos_sec"), "pos_games", MIN_GAMES),
-    ("pickups_pg", "d1", "high", _per("pickups", "pk_games"), "pk_games", MIN_GAMES),
+    ("pods_pg", "d1", "high", _per("pods", "pk_games"), "pk_games", MIN_GAMES),
+    ("crates_pg", "d2", "high", _per("crates", "pk_games"), "pk_games", MIN_GAMES),
     ("awards_pg", "d2", "high", _per("awards"), "games", MIN_GAMES),
     # Per-match versions of the counts, so a player with twice the games
     # does not lead a board on volume alone.
@@ -297,7 +308,10 @@ ALL_SPECS = (
     ("pilot_kills_pg", "d2", "high", _per("pilot_kills"), "games", MIN_GAMES),
     ("pods_denied_pg", "d2", "high", _per("pods_denied", "pk_games"), "pk_games", MIN_GAMES),
     ("self_kills_pg", "d2", "low", _per("self_kills"), "games", MIN_GAMES),
-    ("closer_pg", "pct", "high", _per("closer"), "games", MIN_GAMES),
+    # The Closer: last hits on kills somebody else helped with. Game-ending
+    # kills ("enders") are the rarer cousin and get their own board.
+    ("closer_pg", "d2", "high", _per("finishes"), "games", MIN_GAMES),
+    ("enders_pg", "pct", "high", _per("enders"), "games", MIN_GAMES),
     ("first_bloods_pg", "pct", "high", _per("first_bloods"), "games", MIN_GAMES),
 )
 
@@ -314,10 +328,12 @@ TOTAL_SPECS = (
     ("steals_total", "int", "high", "steals"),
     ("snipes_total", "int", "high", "snipes"),
     ("sniped_total", "int", None, "sniped"),
-    ("pickups_total", "int", "high", "pickups"),
+    ("pods_total", "int", "high", "pods"),
+    ("crates_total", "int", "high", "crates"),
     ("pods_denied_total", "int", "high", "pods_denied"),
     ("awards_total", "int", "high", "awards"),
-    ("closer_total", "int", "high", "closer"),
+    ("closer_total", "int", "high", "finishes"),
+    ("enders_total", "int", "high", "enders"),
     ("first_bloods_total", "int", "high", "first_bloods"),
     ("self_kills_total", "int", None, "self_kills"),
     ("extractors_total", "int", "high", "extractor_kills"),
@@ -964,22 +980,59 @@ def opening_book(C: Corpus, A) -> tuple[dict, dict]:
                 if sig:
                     books[r["id"]][sig] += 1
                     leads[r["id"]].append(sig[0])
-    repeat, lead_rows, playbook = [], [], {}
+    lead_rows, playbook = [], {}
     for pid, c in books.items():
         n = sum(c.values())
         top, k = c.most_common(1)[0]
         playbook[pid] = {"games": n, "opener": opener_text(top), "used": k, "distinct": len(c),
-                         "lead_scavs": _r(sum(leads[pid]) / n, 2)}
+                         "lead_scavs": _r(sum(leads[pid]) / n, 2),
+                         "lead_min": min(leads[pid]), "lead_max": max(leads[pid])}
         if n >= MIN_DATA_GAMES and A.get((pid, "c"), {}).get("games", 0) >= MIN_CMD_GAMES:
-            repeat.append({"p": pid, "v": _r(k / n, 4), "n": n})
             lead_rows.append({"p": pid, "v": playbook[pid]["lead_scavs"], "n": n})
     mn = {"basis": "build_games", "n": MIN_DATA_GAMES}
+    # Nearly every commander opens the same way (scavs, a constructor, an
+    # upgrade), so the boards rank the amounts, not the order.
     return {
-        "opener_repeat:c": make_stat(repeat, fmt="pct", better=None, layer="recorded",
-                                     role="commander", minimum=mn),
         "lead_scavs:c": make_stat(lead_rows, fmt="d1", better=None, layer="recorded",
                                   role="commander", minimum=mn),
     }, playbook
+
+
+MIN_CRATE_PICKUPS = 40    # pickups of one crate type all year, for its board
+
+
+def crate_slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+
+
+def crate_cuts(C: Corpus) -> tuple[dict, list[dict]]:
+    """Who picked up the most of each powerup crate. Totals, not rates:
+    a crate type turns up a handful of times a night."""
+    by: dict[str, Counter] = defaultdict(Counter)
+    games: Counter = Counter()
+    for g in C.recorded_even:
+        if not g["flags"].get("has_pickup_data"):
+            continue
+        for r in g["rows"]:
+            if not r["perf"]:
+                continue
+            games[r["id"]] += 1
+            for name, n in (g["crates"].get(r["id"]) or {}).items():
+                by[name][r["id"]] += n
+    stats, meta = {}, []
+    for name, c in by.items():
+        total = sum(c.values())
+        if total < MIN_CRATE_PICKUPS or len(c) < MIN_CUT_POOL:
+            continue
+        slug = crate_slug(name)
+        st = make_stat([{"p": pid, "v": n, "n": games[pid]} for pid, n in c.items()],
+                       fmt="int", better="high", layer="recorded", role="any")
+        stats[f"crate:{slug}:n"] = st
+        top = st["rows"][0]
+        meta.append({"key": slug, "name": name, "total": total, "pickers": len(c),
+                     "leader": top["p"], "leader_n": top["v"]})
+    meta.sort(key=lambda m: (-m["total"], m["name"]))
+    return stats, meta
 
 
 def awards(C: Corpus) -> tuple[dict, dict]:
@@ -1050,7 +1103,7 @@ def records(C: Corpus, Y) -> list[dict]:
                 keep("worst_accuracy", acc, "pct", g, pid, lower=True, shots=p.get("shots_fired"))
             keep("most_shots", p.get("shots_fired"), "int", g, pid)
             if fl.get("has_pickup_data"):
-                keep("most_pickups", sum((g["pickups"].get(pid) or {}).values()) or None, "int", g, pid)
+                keep("most_pickups", g["pods"].get(pid) or None, "int", g, pid)
             if r.get("steals"):
                 keep("most_steals", r["steals"], "int", g, pid)
             if r["cmd"]:
@@ -1086,7 +1139,8 @@ def counters(C: Corpus, Y) -> dict:
             c["km"] += ((r["metrics"] or {}).get("path_length") or 0) / 1000.0
             c["foot_sec"] += (r["metrics"] or {}).get("pilot_sec") or 0
             c["steals"] += r.get("steals") or 0
-            c["pickups"] += sum((g["pickups"].get(r["id"]) or {}).values())
+            c["pickups"] += g["pods"].get(r["id"]) or 0
+            c["crates"] += sum((g["crates"].get(r["id"]) or {}).values())
     ids = {r["id"] for g in C.games for r in g["rows"] if not r["campod"]}
     year = str(C.year)
     new = sorted(pid for pid in ids if C.first_seen.get(pid, "")[:4] == year)
@@ -1106,7 +1160,7 @@ def counters(C: Corpus, Y) -> dict:
         "months": {k: {"games": months[k], "hours": _r(month_hours[k], 1)} for k in sorted(months)},
         "formats": dict(Y["fmts"]),
         "kills": int(c["kills"]), "player_kills": int(c["player_kills"]), "deaths": int(c["deaths"]),
-        "shots": int(c["shots"]), "snipes": int(c["snipes"]), "pickups": int(c["pickups"]),
+        "shots": int(c["shots"]), "snipes": int(c["snipes"]), "pickups": int(c["pickups"]), "crates": int(c["crates"]),
         "steals": int(c["steals"]), "ships_built": int(c["ships_built"]),
         "units_built": int(c["units_built"]), "scrap": int(c["scrap"]),
         "km": _r(c["km"], 0), "foot_hours": _r(c["foot_sec"] / 3600.0, 1),
@@ -1241,7 +1295,7 @@ def player_details(C: Corpus) -> dict:
     """Who did what to whom, per player, over recorded even games."""
     D = defaultdict(lambda: {
         "snipe_victims": Counter(), "sniped_by": Counter(), "ff_victims": Counter(),
-        "pods": Counter(), "awards": Counter(), "starts": [],
+        "crates": Counter(), "awards": Counter(), "starts": [],
         "upg": [], "kills_best": None,
     })
     for g in C.recorded_even:
@@ -1253,9 +1307,9 @@ def player_details(C: Corpus) -> dict:
         for (a, b), v in g["dmg"].items():
             if a in side and b in side and a != b and side[a] == side[b] and v:
                 D[a]["ff_victims"][b] += v
-        for pid, pods in g["pickups"].items():
+        for pid, crates in g["crates"].items():
             if pid in side:
-                D[pid]["pods"].update(pods)
+                D[pid]["crates"].update(crates)
         for cat, pid, _ in g["cards"]:
             if pid in side:
                 D[pid]["awards"][cat] += 1

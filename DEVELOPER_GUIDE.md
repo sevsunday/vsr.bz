@@ -4244,6 +4244,12 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 
 **Rates first.** Where a count grows with games played (kills, shots, snipes, steals, pods, awards), the board with the plain id ranks the rate (`grim_reaper` is kills per match) and the total is a second board named "…, all year" (`grim_reaper_total`). Cards lead with the rate and print the total beside it.
 
+**The Closer** counts last hits on shared kills: kill-feed rows with at least one assist, credited to the killer (`closer_pg`, `closer_total`). The kill that ends a game is a separate board, The Last Word (`enders_pg`, `enders_total`).
+
+**Pods and crates** are counted apart (`wrapped_corpus.pickup_kind`). Pod Goblin is service pods only. Powerup crates, which hold a weapon or a special, feed Crate Expectations, the `crates` list in `community.json` and one `crate_<name>` board for each crate type picked up `MIN_CRATE_PICKUPS` times. An empty ship boarded off the ground is logged as a pickup and counts as neither.
+
+**The opening** is the first four minutes (`OPENING_SEC`, the same window as `ECON_OPENING_WINDOW_SEC`). Nearly every commander opens with scavs, a constructor and an upgrade, so the boards rank amounts and times: scavs built before anything else (`lead_scavs`), the most extractors held inside the window (`open_pools`) and loose scrap collected in it (`open_loose`).
+
 **Loadouts** are weapon pairings one ship can carry. Two weapons pair only when they mount on different hardpoint types, both among cannon, gun and rocket, and a hull the player drove for `SHIP_VARIETY_SEC` in that game has both (`wrapped_corpus.hardpoint_slots`, `wrapped_stats.can_pair`, from `data/odf.min.json` with the mount rule in `scripts/odf_fit.py`). Mortars, specials and hand weapons are left out.
 
 **Map records** carry three win-loss records per player and map: all games, as commander, as a thug.
@@ -4267,6 +4273,10 @@ Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, 
 **Every card has a colour** (`js/wrapped/signal.js`). A lowlight wears a warm ink (Hadean red-orange, amber) and nothing else does. Every other card, highlight or plain, wears one of seven cool inks (ISDF blue, Scion lime, purple, teal, green, violet, mint). `dealer()` hands them out in story order, so a card never repeats its neighbour's colour; a player's story starts the walk at a point picked from their id. The shutter between cards takes the incoming card's ink. The cover and the poster wear the player's faction colour, whichever it is. Inside a chart the three faction inks still mean the factions. In board mode a loserboard is warm and every other board cool (`toneSig()`). In a personal story `ctx.sig` is the ink of the card being built and `ctx.facSig` the player's faction ink. Bone is never a card's colour; the gate fails on one.
 
 **Models and logos.** A card whose subject is a ship shows that ship. A card with nothing of its own to show is dressed from `decorRota()` in `signal.js`, which hands out a different ship or building to each card, the three factions in turn. The ISDF Scout is left out of the rota because most players drive it most. Faction logos are flat paths in `js/wrapped/logos.js` (`factionMark`, `factionLogo` in `marks.js`).
+
+**Label notes.** A label that uses a word worth explaining gets a "?" beside it that opens a short note (`labelEl()` in `kit.js`, `GLOSSARY` in `copy.js`). The Tardigrade is the only one so far. Add a term there, not a tooltip of your own.
+
+**The title card fits any window.** Its head is a CSS size container, so the year takes the height the footer leaves (`--yr` in `css/wrapped.css`), and short screens drop the tape caption, the extra numbers and then the tape.
 
 **Sound** is off until the visitor presses the footer's Sound button (`localStorage` `vt.wrapped.sound`). `js/wrapped/sound.js` synthesizes every interface noise with Web Audio and no files: a card change, a counter's ticks, a stamp, a menu choice (`CUES`, the "Glass" set Sev picked by ear from three). No audio context exists while sound and music are both off.
 

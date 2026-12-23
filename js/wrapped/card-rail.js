@@ -4,7 +4,8 @@
  * is about get plates, the followed player lights up, and the pool median
  * is marked. ladderRail() is the instrument on its own (board mode uses
  * it); railCard() is the story card built round it. */
-import { animate, stagger, h, s, fmt, plot, tracker, REDUCED, T } from './kit.js';
+import { animate, stagger, h, s, labelEl, fmt, plot, tracker, REDUCED, T } from './kit.js';
+import { glossOf } from './copy.js';
 import { countOf } from './boards.js';
 
 const MAX_ROWS = 24;
@@ -155,7 +156,7 @@ export function railCard(ctx, spec) {
   const head = h('div', { class: 'wr-board-head' },
     h('p', { class: 'wr-tag' }, h('b', { class: view.tone === 'lo' ? 'is-low' : null, text: spec.kind || view.kind }), h('span', { text: spec.scope || view.scope })),
     h('p', { class: 'wr-q', text: view.q }),
-    h('h2', { class: 'wr-label', data: { len: len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's' }, text: view.label }),
+    labelEl('h2', view.label, len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's', glossOf(view.label)),
     spec.quip ? h('p', { class: 'wr-quip', text: spec.quip }) : null,
     h('p', { class: 'wr-note', text: spec.note || `${view.note} ${cap(view.unit)}.` }),
     spec.more ? h('button', { class: 'wr-link', type: 'button', text: spec.more.text, onclick: (ev) => { ev.stopPropagation(); spec.more.go(); } }) : null);

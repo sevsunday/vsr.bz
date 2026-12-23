@@ -130,7 +130,7 @@ def render(result: dict, focus: str | None = None) -> str:
     out("By month: " + ", ".join(f"{k[5:]} {v['games']}" for k, v in c["months"].items()))
     out("")
     out("Tally over all recorded matches:")
-    out(f"  kills {c['kills']:,} (players killing players {c['player_kills']:,}), shots {c['shots']:,}, pods grabbed {c['pickups']:,}")
+    out(f"  kills {c['kills']:,} (players killing players {c['player_kills']:,}), shots {c['shots']:,}, service pods grabbed {c['pickups']:,}, crates {c['crates']:,}")
     out(f"  named snipes {c['snipes']:,}, ships stolen (even games) {c['steals']:,}, ships built {c['ships_built']:,}, scrap earned {c['scrap']:,}")
     out(f"  distance {c['km']:,.0f} km, time on foot {hms(c['foot_hours'] * 3600)}")
 
@@ -293,7 +293,7 @@ def _player(p, com, L, name, n) -> None:
         for key, label in (("snipe_victim", "favourite snipe victim"), ("sniped_by", "sniped most by"), ("ff_victim", "teammate shot most")):
             if r[key]:
                 out(f"  {label}: {name(r[key][0]['p'])} ({r[key][0]['v']:,.0f})")
-        out("  pods: " + ", ".join(f"{k} {v}" for k, v in r["pods"].items()))
+        out("  crates: " + ", ".join(f"{k} {v}" for k, v in r["crates"].items()))
         out("  awards: " + ", ".join(f"{com['awards']['labels'][k]} {v}" for k, v in sorted(r["awards"].items(), key=lambda kv: -kv[1])))
         for key, label in (("best_game", "best game"), ("worst_game", "worst game")):
             g = r.get(key)

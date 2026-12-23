@@ -3,7 +3,8 @@
  * on), the chosen board on the right as a ladder rail. On a narrow screen
  * the list and the board take turns. Each board has its own link:
  * #boards/<board id>. */
-import { animate, h, fmt, tracker, REDUCED } from './kit.js';
+import { animate, h, labelEl, fmt, tracker, REDUCED } from './kit.js';
+import { glossOf } from './copy.js';
 import { allBoards, viewOf, familyOf, FAMILIES } from './boards.js';
 import { ladderRail } from './card-rail.js';
 import { PAIR_WORDS } from './copy-all.js';
@@ -103,7 +104,7 @@ export function boardsCard(ctx, o = {}) {
         back,
         h('p', { class: 'wr-tag' }, h('b', { class: view.tone === 'lo' ? 'is-low' : null, text: view.kind }), h('span', { text: view.scope })),
         h('p', { class: 'wr-q', text: view.q }),
-        h('h3', { class: 'wr-label', data: { len: len > 18 ? 'xl' : len > 13 ? 'l' : 'm' }, text: b.name }),
+        labelEl('h3', b.name, len > 18 ? 'xl' : len > 13 ? 'l' : 'm', glossOf(b.name)),
         h('p', { class: 'wr-note', text: `${view.note}${unit ? ' ' + cap(unit) + '.' : ''}` })),
       ladder ? ladder.el : pairList(ctx, view, youId));
     if (open) el.classList.add('is-open');

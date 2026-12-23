@@ -875,6 +875,44 @@ body {
 }
 
 .wr-label[data-len] { overflow-wrap: anywhere; }
+
+/* A "?" beside a label that needs a word of explanation, and the note it opens. */
+.wr-label.has-gloss { position: relative; }
+.wr-gloss {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: top;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.1em 0 0 0.5rem;
+  padding: 0;
+  font: 700 0.72rem/1 var(--f-mono);
+  letter-spacing: 0;
+  color: var(--sig);
+  background: var(--k0);
+  border: 1.5px solid var(--sig);
+  cursor: help;
+}
+.wr-gloss:hover, .wr-gloss:focus-visible, .wr-label.is-glossed .wr-gloss { color: var(--k0); background: var(--sig); outline: none; }
+.wr-gloss-tip {
+  display: none;
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: calc(100% + 0.5rem);
+  width: min(27rem, 84vw);
+  padding: 0.8rem 0.9rem 0.85rem;
+  font: 400 0.64rem/1.6 var(--f-mono);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  overflow-wrap: normal;
+  color: var(--bone);
+  background: var(--k0);
+  border: 1.5px solid var(--sig);
+  box-shadow: 0.3rem 0.3rem 0 var(--k3);
+}
+.wr-gloss-tip b { display: block; margin-bottom: 0.35rem; font-size: 0.54rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sig); }
+.wr-gloss:hover + .wr-gloss-tip, .wr-gloss:focus-visible + .wr-gloss-tip, .wr-label.is-glossed .wr-gloss-tip { display: block; }
 .wr-label[data-len="s"] { font-size: clamp(3rem, 8.6vw, 7.4rem); }
 .wr-label[data-len="m"] { font-size: clamp(2.7rem, 6.6vw, 5.7rem); }
 .wr-label[data-len="l"] { font-size: clamp(2.4rem, 5.4vw, 4.7rem); }

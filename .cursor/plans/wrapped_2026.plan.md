@@ -195,7 +195,7 @@ Every ranked card shows the player’s value, their place (“3rd of 26”), the
 | *The Locksmith* | How welded are you to the target key? | Share of time with a target locked | H/L |
 | Homebody / Tourist | Where do you spend your time? | Time in your own base and in the enemy base, on a map plate | H/L |
 | Boots on the Ground | How long were you out of a ship? | Time on foot and share of game time | H/L |
-| Grand Theft Hovertank | How many ships did you steal? | Enemy ships stolen and steals per hour on foot in their base | H |
+| Grand Theft HoverCraft | How many ships did you steal? | Enemy ships stolen and steals per hour on foot in their base | H |
 | *Chris Kyle* | How many pilots did you snipe? | Snipes made and favourite victim | H |
 | Sitting Duck | How often were you sniped? | Times sniped and who did it most | L |
 | *Pod Goblin* | How many pods did you grab? | Pickups, favourite pod, pods destroyed to deny them | H |
@@ -308,7 +308,7 @@ The community story has about 75 cards and shows roughly 30 in story mode, with 
 | *Chris Kyle* | Who is the sniper of the year? | Snipes made, total and per hour, leaving out the five August matches with no snipe data |
 | Boots on the Ground | Who spends the most time on foot? | Time on foot, shown as hr:mm:ss |
 | Tourist | Who lives in the enemy base? | Time inside the enemy base |
-| Grand Theft Hovertank | Who steals the most ships? | Ships stolen, and steals per hour on foot in the enemy base |
+| Grand Theft HoverCraft | Who steals the most ships? | Ships stolen, and steals per hour on foot in the enemy base |
 | *The Polymath* | Who flies everything? | Ship variety |
 
 ### 4b. By ship, faction and weapon
@@ -534,7 +534,7 @@ Where a card is about skill or habit it leads with the per-match or per-minute n
 | Gunner | Shots per minute | Shots per match, total shots | Per match is new |
 | Chris Kyle | Snipes per match | Total, per hour | New |
 | Sitting Duck | Times sniped per match | Total | New |
-| Grand Theft Hovertank | Steals per match | Total | New |
+| Grand Theft HoverCraft | Steals per match | Total | New |
 | The Closer, First Blood | Per match | Total | New |
 | Pod Goblin | Pickups per match | Total | On file |
 | Roadrunner | Distance per minute | Total distance | On file |
@@ -604,7 +604,7 @@ Built 2026-12-23 on PR 59, all ten sections.
 - **Dates.** “On file through …” until the builder marks the year final, then FINAL (section 2 as amended).
 - **Frame.** Next and Previous on the edges, a Contents panel, the player’s name and faction logo pinned in the top bar, “Back to <card>” in board mode.
 - **Cards.** Home Turf is a table with W/L overall, as commander and as a thug, and no cut-off names. The Record shows both roles and the two together. The ride card lists the second and third most-driven ships. Big Spender is a scrap bank with two named markers and “lower is better”.
-- **Rates first.** Per-match boards hold the plain ids, totals are “…, all year”. 301 boards in all.
+- **Rates first.** Per-match boards hold the plain ids, totals are “…, all year”. 301 boards in all (321 after Revision 3).
 - **Colour.** Three new inks (mint, violet, amber). Highlights cool, lowlights warm, the shutter matches.
 - **Loadouts.** Thirteen pairings, each one a ship can carry. The gate checks every pairing against the hardpoint data.
 - **Models and logos.** The bz2stats.us faction logos as flat paths. Bare cards and the cover take a model from a rota; the ISDF Scout only appears where it is the subject.
@@ -626,6 +626,22 @@ Built the same day:
 - The cover and the saved poster keep the player's faction colour (Sev's choice on the card). That is the one place a Hadean player sees red on a neutral card.
 - The title, the picker, board mode and the end card have a colour. In board mode loserboards are warm and the rest cool.
 - The gate fails if any card is given bone as its colour.
+
+## Revision 3: Sev's content notes
+
+Sev, 2026-12-23, in the project chat. Built the same day (`WRAPPED_SCHEMA_VERSION` 3, 321 boards).
+
+| Sev asked | Built |
+|---|---|
+| "Welcome to the playedathon" in place of "Zero excuses", on its own line, in another colour | Title card and `og.png`: the count line in teal, the welcome in lime. The title head is now a size container so the card fits any window. |
+| What does a visitor with no player set see, and a way to test it | Nothing changed on the page (the title button reads "Your 2026" and opens the picker). The preview got a "see it as a new visitor" switch; it is not in the repo. |
+| "Tardigrade" for "hard to kill", not Cockroach, with a tooltip | The Tardigrade on the card and the board (`tardigrade`), with a "?" that opens a note on water bears. |
+| The Closer should count actual kills, the last hit on a kill others assisted, not only match-ending kills | The Closer is last hits on shared kills, per match, with the year's total. Game-ending kills moved to a new board pair, The Last Word, and stay on the card as a row. |
+| Split Pod Goblin: service pods on their own, powerup crates on their own with what was picked up | Pod Goblin is service pods only. Crate Expectations is the crates card and board pair, with the player's favourite crates. A community card lists each crate type with who took the most, and 15 crate types have a board each. |
+| Opening Book: nearly everyone opens the same way, so show the amounts: opening scavs, early extractors, early loose | The card leads with scavs built before anything else (average, fewest to most), then extractors by 4:00, loose scrap by 4:00, three pools, first factory, first combat ship. New boards Land Grab, Slow Roll and Sleeping In; By the Book and Jazz are gone. The community Playbook is a table of the same numbers per commander. |
+| "Grand Theft HoverCraft", not HoverTank | Renamed everywhere. |
+
+Claude's readings, to confirm with Sev: the Closer counts a kill only when somebody else has an assist on it, so it does not repeat The Grim Reaper; "early" means the first four minutes, the site's own opening window; the site's per-match Pod Goblin highlight (`process_stats.py`) is unchanged, because splitting it there is a pipeline change with a `PIPELINE_VERSION` bump.
 
 ## Phase 5: what the finish built
 

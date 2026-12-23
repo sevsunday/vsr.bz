@@ -36,6 +36,31 @@ function fill(node, attrs, kids) {
 export function h(tag, attrs, ...kids) {
   return fill(document.createElement(tag), attrs, kids);
 }
+
+/* A card's label. When the label names something worth explaining
+ * (`gloss`: { term, text }), a small "?" sits beside it and opens a note:
+ * on hover or focus with a mouse or keyboard, on a tap anywhere else. */
+let glossSeq = 0;
+export function labelEl(tag, text, len, gloss) {
+  const el = h(tag, { class: 'wr-label', data: { len } }, text);
+  if (!gloss) return el;
+  const id = `wr-gloss-${++glossSeq}`;
+  const tip = h('span', { class: 'wr-gloss-tip', id, role: 'tooltip', data: { noNav: '' } }, h('b', { text: gloss.term }), gloss.text);
+  const btn = h('button', { class: 'wr-gloss', type: 'button', text: '?', 'aria-label': `What is a ${gloss.term}?`,
+    'aria-describedby': id, 'aria-expanded': 'false' });
+  const set = (open) => { el.classList.toggle('is-glossed', open); btn.setAttribute('aria-expanded', String(open)); };
+  const away = (ev) => { if (!el.contains(ev.target)) { set(false); document.removeEventListener('pointerdown', away, true); } };
+  btn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const open = !el.classList.contains('is-glossed');
+    set(open);
+    if (open) document.addEventListener('pointerdown', away, true);
+  });
+  btn.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') set(false); });
+  el.classList.add('has-gloss');
+  el.append(btn, tip);
+  return el;
+}
 export function s(tag, attrs, ...kids) {
   return fill(document.createElementNS(SVG_NS, tag), attrs, kids);
 }

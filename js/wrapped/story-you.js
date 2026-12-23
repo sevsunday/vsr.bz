@@ -43,7 +43,7 @@ export function buildStory(ctx) {
   const pickLine = (lines, id, tokens) => say(lines[hash(ctx.subject.id + id) % lines.length], tok(tokens));
   const ask = (q, tokens) => (q ? say(q, tok(tokens)) : null);
   const ord = fmt.ord;
-  const place = (rec) => (rec ? `${ord(rec.place)} of ${rec.pool}` : '');
+  const place = (rec) => (rec && rec.place != null ? `${ord(rec.place)} of ${rec.pool}` : '');
   const name = ctx.nameOf;
   const matchHref = (id) => ctx.href.match(id);
   const mapTitle = (key) => { const m = D.maps.find((x) => x.key === key); return m ? m.title : key; };
@@ -73,7 +73,7 @@ export function buildStory(ctx) {
     ff: () => { const v = R && first(R.ff_victim); return [v ? ['Took the most of it', name(v.p), `${fmt.int(v.v)} damage`] : null]; },
     owngoal: () => [row('Self kills', 'self_kills_total', 'all year')],
     demolition: () => [row('Extractors killed', 'extractors_total'), row('Extractors per match', `extractors_pg:${seat}`)],
-    closer: () => [row('Games ended, all year', 'closer_total'), row('First bloods', 'first_bloods_total')],
+    closer: () => [row('Shared kills finished, all year', 'closer_total'), row(`Games ended on ${w.your} kill`, 'enders_total'), row('First bloods', 'first_bloods_total')],
     polymath: () => [P.ships && P.ships.flown ? ['Ships driven for a minute or more', String(P.ships.count || P.ships.flown.length), 'all year'] : null],
     reach: () => [row('From close range', `brawl:${seat}`)],
     roadrunner: () => [row('Kilometres, all year', 'km_total'), row('Activity score', `activity:${seat}`)],
@@ -84,8 +84,12 @@ export function buildStory(ctx) {
     kyle: () => { const v = R && first(R.snipe_victim); return [row('Snipes, all year', 'snipes_total'), v ? ['Favourite victim', name(v.p), `${fmt.int(v.v)} times`] : null, row('Per hour', 'snipes_ph')]; },
     duck: () => { const v = R && first(R.sniped_by); return [row('Times sniped, all year', 'sniped_total'), v ? ['Mostly by', name(v.p), `${fmt.int(v.v)} times`] : null, row('Per hour', 'sniped_ph')]; },
     goblin: () => {
-      const pods = R && R.pods ? Object.entries(R.pods).sort((a, b) => b[1] - a[1]) : [];
-      return [row('Pods, all year', 'pickups_total'), pods.length ? ['Favourite pod', pods[0][0], `${fmt.int(pods[0][1])} picked up`] : null, row('Pods destroyed', 'pods_denied_total')];
+      return [row('Service pods, all year', 'pods_total'), row('Pods destroyed', 'pods_denied_total'), row('Powerup crates, per match', 'crates_pg')];
+    },
+    crates: () => {
+      const got = R && R.crates ? Object.entries(R.crates).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])) : [];
+      const also = got.slice(1, 3).map(([k, n]) => `${k} ${fmt.int(n)}`).join(' · ');
+      return [row('Crates, all year', 'crates_total'), got.length ? ['Favourite crate', got[0][0], `${fmt.int(got[0][1])} picked up`] : null, also ? ['Then', also, ''] : null];
     },
     musk: () => [row('Loose in the opening', 'open_loose:c')],
     conveyor: () => [row('Scrap value, per match', 'ship_value_pg:c')],
@@ -475,11 +479,15 @@ export function buildStory(ctx) {
       const op = R.opener;
       const cell = (label, id) => (cards[id] && D.stats[id] ? [label, shown(id), place(cards[id])] : null);
       special('opening', 0.7, 'mid', 'Opening Book', (n) => gridCard(ctx, {
-        layout: 'grid', ...base('opening', 'file', { used: op.used, games: op.games, distinct: op.distinct, lead: fmt.dec(op.lead_scavs, 1) }, S.opening.lines),
-        scope: '3v3s and up · as commander', number: n, heroTag: `Most used opening · ${op.used} of ${op.games} games`, hero: op.opener,
+        // Nearly everyone opens scavs, constructor, upgrade. The card is about how many and how fast.
+        layout: 'grid', ...base('opening', 'file', { games: op.games, lead: fmt.dec(op.lead_scavs, 1), lo: op.lead_min, hi: op.lead_max },
+          S.opening.lines.slice(0, op.lead_min === op.lead_max ? 2 : 3)),
+        scope: '3v3s and up · as commander', number: n,
+        heroTag: ['Scavs before anything else', `average of ${op.games} games`, place(cards['lead_scavs:c'])].filter(Boolean).join(' · '),
+        hero: `${fmt.dec(op.lead_scavs, 1)} scavs first`,
         prop: propStem('scav', ctx.fac), propName: 'Scavenger',
-        cells: [cell('Scavs before anything else', 'lead_scavs:c'), cell('Scavs per game', 'scavs_pg:c'), cell('First factory', 'factory_avg:c'),
-          cell('First combat ship', 'first_unit_avg:c'), cell('Three pools', 'pools3_avg:c'), cell('Same opening again', 'opener_repeat:c')].filter(Boolean),
+        cells: [cell('Extractors by 4:00', 'open_pools:c'), cell('Loose scrap by 4:00', 'open_loose:c'), cell('Three pools', 'pools3_avg:c'),
+          cell('First factory', 'factory_avg:c'), cell('First combat ship', 'first_unit_avg:c'), cell('Scavs per game', 'scavs_pg:c')].filter(Boolean),
       }));
     }
   }

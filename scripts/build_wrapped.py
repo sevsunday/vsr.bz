@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 2
+WRAPPED_SCHEMA_VERSION = 3
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -80,16 +80,20 @@ BOARDS = (
     ("leaders", "gunner_total", "shots_total", "top", "Gunner, all year", "Who fired the most shots?"),
     ("leaders", "demolition", "struct_pg:t", "top", "Demolition Crew", "Who wrecks the most buildings?"),
     ("leaders", "repo_man", "extractors_pg:t", "top", "Repo Man", "Who hunts extractors?"),
-    ("leaders", "closer", "closer_pg", "top", "The Closer", "Who most often lands the blow that ends the game?"),
-    ("leaders", "closer_total", "closer_total", "top", "The Closer, all year", "Who ended the most games?"),
+    ("leaders", "closer", "closer_pg", "top", "The Closer", "Who lands the last hit on the most shared kills per match?"),
+    ("leaders", "closer_total", "closer_total", "top", "The Closer, all year", "Who finished the most kills somebody else started?"),
+    ("leaders", "last_word", "enders_pg", "top", "The Last Word", "Who most often lands the blow that ends the game?"),
+    ("leaders", "last_word_total", "enders_total", "top", "The Last Word, all year", "Who ended the most games?"),
     ("leaders", "first_blood", "first_bloods_pg", "top", "First Blood", "Who most often draws first blood?"),
     ("leaders", "first_blood_total", "first_bloods_total", "top", "First Blood, all year", "Who drew first blood the most?"),
-    ("leaders", "cockroach", "min_per_death:t", "top", "The Cockroach", "Who refuses to die?"),
+    ("leaders", "tardigrade", "min_per_death:t", "top", "The Tardigrade", "Who refuses to die?"),
     ("leaders", "roadrunner", "activity:t", "top", "Roadrunner", "Who never sits still?"),
     ("leaders", "roadrunner_dist", "path_pm:t", "top", "Roadrunner, by distance", "Who covers the most ground per minute?"),
     ("leaders", "locksmith", "lock_pct:t", "top", "The Locksmith", "Who lives on the target key?"),
-    ("leaders", "pod_goblin", "pickups_pg", "top", "Pod Goblin", "Who grabs the most pods per match?"),
-    ("leaders", "pod_goblin_total", "pickups_total", "top", "Pod Goblin, all year", "Who grabbed the most pods?"),
+    ("leaders", "pod_goblin", "pods_pg", "top", "Pod Goblin", "Who grabs the most service pods per match?"),
+    ("leaders", "pod_goblin_total", "pods_total", "top", "Pod Goblin, all year", "Who grabbed the most service pods?"),
+    ("leaders", "crate_expectations", "crates_pg", "top", "Crate Expectations", "Who picks up the most powerup crates per match?"),
+    ("leaders", "crate_expectations_total", "crates_total", "top", "Crate Expectations, all year", "Who picked up the most powerup crates?"),
     ("leaders", "pod_denier", "pods_denied_pg", "top", "If I Can't Have It", "Who shoots the most pods per match so nobody gets them?"),
     ("leaders", "pod_denier_total", "pods_denied_total", "top", "If I Can't Have It, all year", "Who shot the most pods?"),
     ("leaders", "winners_circle", "win_pct", "top", "Winner's Circle", "Who won the most often?"),
@@ -129,9 +133,9 @@ BOARDS = (
     ("specialists", "boots_total", "foot_sec_total", "top", "Boots on the Ground, all year", "Who spent the most time on foot?"),
     ("specialists", "tourist", "ebase_share", "top", "Tourist", "Who spends the largest share of a game in the enemy base?"),
     ("specialists", "tourist_total", "ebase_sec_total", "top", "Tourist, all year", "Who spent the most time in the enemy base?"),
-    ("specialists", "gth", "steals_pg", "top", "Grand Theft Hovertank", "Who steals the most ships per match?"),
-    ("specialists", "gth_hour", "steals_ph", "top", "Grand Theft Hovertank, per hour", "Who steals fastest once on foot in their base?"),
-    ("specialists", "gth_total", "steals_total", "top", "Grand Theft Hovertank, all year", "Who stole the most ships?"),
+    ("specialists", "gth", "steals_pg", "top", "Grand Theft HoverCraft", "Who steals the most ships per match?"),
+    ("specialists", "gth_hour", "steals_ph", "top", "Grand Theft HoverCraft, per hour", "Who steals fastest once on foot in their base?"),
+    ("specialists", "gth_total", "steals_total", "top", "Grand Theft HoverCraft, all year", "Who stole the most ships?"),
     ("specialists", "polymath", "variety:t", "top", "The Polymath", "Who drives everything?"),
     ("specialists", "one_trick", "variety:t", "bottom", "One-Trick", "Who never changes ship?"),
     ("specialists", "long_arm", "reach:t", "top", "Long Arm", "Who fights from the furthest away?"),
@@ -148,17 +152,18 @@ BOARDS = (
     ("commanders", "frontline_boss", "pvp_dmg_pg:c", "top", "Front-Line Boss", "Which commander still does the fighting?"),
     ("commanders", "desk_job", "pvp_dmg_pg:c", "bottom", "Desk Job", "Which commander leaves the fighting to others?"),
     # -- opening book
-    ("opening", "scav_farmer", "scavs_pg:c", "top", "Scav Farmer", "Who builds the most scavs in a typical game?"),
-    ("opening", "scavs_optional", "scavs_pg:c", "bottom", "Scavs Are Optional", "Who builds the fewest?"),
     ("opening", "greedy_start", "lead_scavs:c", "top", "Greedy Start", "Who builds the most scavs before anything else?"),
     ("opening", "lean_start", "lead_scavs:c", "bottom", "Lean Start", "Who breaks off the scav run first?"),
+    ("opening", "land_grab", "open_pools:c", "top", "Land Grab", "Who has the most extractors down by 4:00?"),
+    ("opening", "slow_roll", "open_pools:c", "bottom", "Slow Roll", "Who has the fewest extractors down by 4:00?"),
+    ("opening", "early_bird", "open_loose:c", "top", "Early Bird", "Who collects the most loose scrap in the first four minutes?"),
+    ("opening", "sleeping_in", "open_loose:c", "bottom", "Sleeping In", "Who collects the least loose scrap in the first four minutes?"),
     ("opening", "fast_hands", "upg_avg:c", "bottom", "Fast Hands", "Who upgrades fastest on average?"),
     ("opening", "pool_shark", "pools3_avg:c", "bottom", "Pool Shark", "Who takes three pools first?"),
     ("opening", "open_for_business", "factory_avg:c", "bottom", "Open for Business", "Who gets a factory up first?"),
     ("opening", "first_off_the_line", "first_unit_avg:c", "bottom", "First Off the Line", "Who fields a factory-built ship first?"),
-    ("opening", "early_bird", "open_loose:c", "top", "Early Bird", "Who cleans up the opening loose?"),
-    ("opening", "by_the_book", "opener_repeat:c", "top", "By the Book", "Who opens the same way every time?"),
-    ("opening", "jazz", "opener_repeat:c", "bottom", "Jazz", "Who improvises?"),
+    ("opening", "scav_farmer", "scavs_pg:c", "top", "Scav Farmer", "Who builds the most scavs in a typical game?"),
+    ("opening", "scavs_optional", "scavs_pg:c", "bottom", "Scavs Are Optional", "Who builds the fewest?"),
     # -- awards
     ("awards", "trophy_hoarder", "awards_pg", "top", "Trophy Hoarder", "Who wins the most awards per match?"),
     ("awards", "trophy_hoarder_total", "awards_total", "top", "Trophy Hoarder, all year", "Who took home the most awards?"),
@@ -330,7 +335,7 @@ def gear_section(C, ship_x, weapon_x) -> dict:
     return {"weapons": weapons, "ships": ships}
 
 
-def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict) -> list[dict]:
+def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[dict]) -> list[dict]:
     """Board entries for the ship, faction, weapon and pairing cuts,
     built by pattern so the list follows whatever clears the floors."""
     out = []
@@ -362,6 +367,8 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict) -> list[dict]:
         add(f"wpn_{w}_master", f"wpn:{w}:acc", "top", f"Master of the {w}", f"Who is the best shot with the {w}?", w)
         add(f"wpn_{w}_danger", f"wpn:{w}:acc", "bottom", f"Danger to Nobody: {w}", f"Who cannot hit with the {w}?", w)
         add(f"wpn_{w}_dmg", f"wpn:{w}:dmg", "top", f"{w}: total damage", f"Who did the most damage with the {w}?", w)
+    for c in crates:
+        add(f"crate_{c['key']}", f"crate:{c['key']}:n", "top", f"{c['name']} crates", f"Who picked up the most {c['name']} crates?", "Crates")
     for key, meta in sorted(weapon_meta["pairs"].items(), key=lambda kv: -kv[1]["users"]):
         add(f"pair_{key}_dmg", f"pair:{key}:dmg_pg", "top", f"{key}: damage per game", f"Who gets the most out of {key}?", key, ws.MIN_LOADOUT_POOL)
         add(f"pair_{key}_kd", f"pair:{key}:kd", "top", f"{key}: kills per death", f"Who trades best running {key}?", key, ws.MIN_LOADOUT_POOL)
@@ -547,7 +554,7 @@ def build_player(pid, C, Y, X) -> dict:
             "cmd_games": int((A.get((pid, "c")) or {}).get("games", 0)),
             "snipe_victim": _top(D["snipe_victims"]), "sniped_by": _top(D["sniped_by"]),
             "ff_victim": _top(D["ff_victims"]),
-            "pods": dict(Counter(D["pods"]).most_common(8)),
+            "crates": dict(Counter(D["crates"]).most_common(8)),
             "awards": {c: D["awards"].get(c, 0) for c in AWARD_LABELS},
             "most_kills_game": D["kills_best"],
             "best_game": (X["best_worst"].get(pid) or {}).get("best"),
@@ -672,7 +679,8 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
     weapon_stats, weapon_x = ws.weapon_cuts(C)
     opening_stats, playbook = ws.opening_book(C, A)
     award_stats, award_meta = ws.awards(C)
-    for extra in (ship_stats, ws.faction_cuts(C, Y), weapon_stats, opening_stats, award_stats):
+    crate_stats, crate_meta = ws.crate_cuts(C)
+    for extra in (ship_stats, ws.faction_cuts(C, Y), weapon_stats, opening_stats, award_stats, crate_stats):
         stats.update(extra)
     axes, axes_median = ws.perf_axes(C)
     records = ws.records(C, Y)
@@ -694,7 +702,7 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
     missing = [b["id"] for b in boards if b["stat"] not in stats]
     if missing:
         raise SystemExit(f"boards name stats that do not exist: {missing}")
-    cuts = cut_boards(stats, ship_x["labels"], weapon_x["meta"])
+    cuts = cut_boards(stats, ship_x["labels"], weapon_x["meta"], crate_meta)
 
     X = {"stats": stats, "below": below, "index": {sid: index_stat(s) for sid, s in stats.items()},
          "A": A, "best_worst": best_worst, "rivalry": rivalry, "ship_x": ship_x,
@@ -749,6 +757,8 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
         "awards": {"labels": AWARD_LABELS, "given": award_meta["offered"],
                    "total": sum(award_meta["offered"].values())},
         "playbook": book, "playbook_top": book_top,
+        # Powerup crates by type, most picked up first, each with its top picker.
+        "crates": crate_meta,
         "axes_median": axes_median,
         "ratings": {
             "vsr_c": [dict(rt["vsr_c"][pid], p=pid) for pid in rt["vsr_c_order"] if pid in rt["vsr_c"]],

@@ -41,6 +41,8 @@ export const ALL = {
 
   chris_kyle: { line: '{v} snipes a match, {total} all year. Keep your head down.', plain: '{v} snipes a match. Keep your head down.' },
   boots: { line: '{v} of every game on foot. {total}, all year.', plain: '{v} of every game on foot.' },
+  crates: { label: 'Crate Expectations', q: 'What was in the crates, and who took them?',
+    line: '{total} crates picked up. {n} of them held a {top}.' },
   gth: { line: '{total} ships stolen, {v} a match. Lock your doors.', plain: '{v} ships stolen a match. Lock your doors.' },
 
   rides: { label: 'Ride of the Year', q: 'What did we drive?',
@@ -62,7 +64,7 @@ export const ALL = {
   who_owns_whom: { line: '{a} beat {b} {w} times in {g}. That is not a rivalry.' },
   elon: { line: '{v} scrap a minute. Nobody gets rich faster.' },
   opening: { label: 'The Playbook', q: 'How does each commander open?',
-    line: '{same} of {n} commanders share one favourite opening.' },
+    line: 'On average {most} opens with {hi} scavs and {least} with {lo}.' },
   hoarder: { line: '{v} of the scrap they could hold, left unspent. All year.' },
 
   frenemies: { line: '{total} damage traded between two people. Get a room, or a referee.' },

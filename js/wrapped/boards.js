@@ -70,12 +70,12 @@ export function familyOf(board) {
   if (board.pairs) return 'pairs';
   if (board.chapter !== 'cuts') return board.chapter;
   const id = board.id;
-  return id.startsWith('ship_') ? 'ships' : id.startsWith('wpn_') ? 'weapons' : id.startsWith('pair_') ? 'loadouts' : 'factions';
+  return id.startsWith('ship_') ? 'ships' : id.startsWith('wpn_') ? 'weapons' : id.startsWith('pair_') ? 'loadouts' : id.startsWith('crate_') ? 'crates' : 'factions';
 }
 export const FAMILIES = [
   ['leaders', 'Leaders'], ['losers', 'Losers'], ['specialists', 'Specialists'], ['commanders', 'Commanding'],
   ['opening', 'Opening book'], ['ships', 'Ships'], ['factions', 'Factions'], ['weapons', 'Weapons'],
-  ['loadouts', 'Loadouts'], ['pairs', 'Pairs'], ['awards', 'Awards'],
+  ['loadouts', 'Loadouts'], ['crates', 'Crates'], ['pairs', 'Pairs'], ['awards', 'Awards'],
 ];
 
 /* Every ranked board in the file, in reading order. */

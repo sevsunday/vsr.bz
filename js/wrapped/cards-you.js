@@ -1,7 +1,8 @@
 /* Personal card layouts. story-you.js decides which cards a player gets
  * and fills in the words and numbers; the functions here only draw. Each
  * returns what the stage expects: { el, enter(), exit(), resize() }. */
-import { animate, stagger, steps, h, fmt, odometer, stamp, tracker, REDUCED, T } from './kit.js';
+import { animate, stagger, steps, h, labelEl, fmt, odometer, stamp, tracker, REDUCED, T } from './kit.js';
+import { glossOf } from './copy.js';
 import { benchRail, tug, clockDial, hourName, tally, scrapGauge, scope, axisName, contours, pips } from './instruments.js';
 import { targetPlate } from './card-shame.js';
 import { punchTape } from './card-title.js';
@@ -17,7 +18,7 @@ export function shell(o, body, extra) {
   const head = h('header', { class: 'wr-pc-head' },
     h('p', { class: 'wr-tag' }, h('b', { class: o.tone === 'lo' ? 'is-low' : null, text: o.kind || KIND[o.tone] || KIND.file }), h('span', { text: o.scope })),
     o.q ? h('p', { class: 'wr-q', text: o.q }) : null,
-    h('h2', { class: 'wr-label', data: { len: len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's' }, text: o.label }),
+    labelEl('h2', o.label, len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's', glossOf(o.label)),
     o.quip ? h('p', { class: 'wr-quip', text: o.quip }) : null,
     o.note ? h('p', { class: 'wr-note', text: o.note }) : null);
   const el = h('section', { class: `wr-card wr-pc wr-pc--${o.layout}`, data: { tone: o.tone || 'file' } },
