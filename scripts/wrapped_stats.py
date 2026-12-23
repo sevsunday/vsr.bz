@@ -25,7 +25,9 @@ from __future__ import annotations
 
 import json
 import re
+from calendar import monthrange
 from collections import Counter, defaultdict
+from datetime import date, timedelta
 from statistics import median
 
 import vtsr_bands
@@ -43,6 +45,9 @@ MIN_SHIP_SEC = 3600       # an hour in a ship, for a per-ship board
 MIN_FACTION_GAMES = 10    # games on a faction, for a per-faction board
 MIN_CUT_POOL = 5          # players clearing a cut's floor before it shows
 MIN_FOOT_BASE_SEC = 1800  # half an hour on foot in enemy bases, for steal rate
+MIN_ACC_GAMES = 40        # games as a thug with hit data, for the accuracy boards: a new
+                          # player's first twenty games are not a year of shooting
+MIN_GAP_DAYS = 14         # days with nothing recorded, for a gap on the calendar
 MIN_ACC_SHOTS = 500       # shots in one game, for a single-game accuracy record
 WEAPON_FLOOR_MAX = 2000   # shots with a weapon, for a per-weapon board ...
 WEAPON_FLOOR_MIN = 150    # ... scaled down for slow-firing weapons
@@ -137,6 +142,7 @@ def accumulate(C: Corpus):
                     a["bh_games"] += 1
                     a["shots_bh"] += p.get("shots_fired") or 0
                     a["hits_est_bh"] += p.get("shots_hit_est") or 0
+                    a["pvp_hits_bh"] += p.get("pvp_shots_hit") or 0
                 if p.get("time_low_health_pct") is not None:
                     a["lowhp_games"] += 1
                     a["lowhp_w"] += p["time_low_health_pct"] * mins
@@ -245,8 +251,15 @@ ROLE_SPECS = (
     ("pvp_dmg_pg", "int", "high", _per("enemy_pvp_dealt"), "games", MIN_GAMES),
     ("net_pg", "int", "high", lambda a: _div(a["enemy_dealt"] - a["enemy_received"], a["games"]), "games", MIN_GAMES),
     ("kills_pg", "d1", "high", _per("kills"), "games", MIN_GAMES),
+    # The same kills, split by what died: another player, or anything the
+    # AI drives or a commander built.
+    ("pkills_pg", "d1", "high", _per("pvp_kills"), "games", MIN_GAMES),
+    ("aikills_pg", "d1", "high", _per("pve_kills"), "games", MIN_GAMES),
     ("kd_pvp", "d2", "high", lambda a: a["pvp_kills"] / max(1, a["pvp_deaths"]), "games", MIN_GAMES),
-    ("acc", "pct", "high", _per("hits_est_bh", "shots_bh"), "bh_games", MIN_GAMES),
+    ("acc", "pct", "high", _per("hits_est_bh", "shots_bh"), "bh_games", {"t": MIN_ACC_GAMES, "c": MIN_GAMES}),
+    # What the hits landed on. A high hit rate on extractors and a high hit
+    # rate on players are different years; this says which one it was.
+    ("hit_players", "pct", None, lambda a: _div(min(a["pvp_hits_bh"], a["hits_est_bh"]), a["hits_est_bh"]), "bh_games", MIN_GAMES),
     ("shots_pm", "d1", None, _per("shots_fired", "minutes"), "games", MIN_GAMES),
     ("shots_pg", "int", None, _per("shots_fired"), "games", MIN_GAMES),
     ("taken_pg", "int", "low", _per("pvp_received"), "games", MIN_GAMES),
@@ -265,6 +278,7 @@ ROLE_SPECS = (
     ("path_pm", "int", "high", _per("path", "pos_min"), "pos_games", MIN_GAMES),
     ("lock_pct", "pct", None, _per("lock_sum", "lock_games"), "lock_games", MIN_GAMES),
     ("home_pct", "pct", "low", _per("home_w", "pos_min"), "pos_games", MIN_GAMES),
+    ("foot_share", "pct", None, _per("pilot_sec", "pos_sec"), "pos_games", MIN_GAMES),
 )
 
 # Commander seat only: the economy and the build queue. Counts per game
@@ -383,7 +397,8 @@ def role_stats(A) -> tuple[dict, dict]:
 
     for key, role in ROLES:
         for sid, fmt, better, fn, basis, need in ROLE_SPECS + (CMD_SPECS if key == "c" else ()):
-            run(f"{sid}:{key}", key, role, fmt, better, fn, basis, need)
+            # A floor can differ by seat: {"t": n, "c": n}.
+            run(f"{sid}:{key}", key, role, fmt, better, fn, basis, need[key] if isinstance(need, dict) else need)
     for sid, fmt, better, fn, basis, need in ALL_SPECS:
         run(sid, "a", "any", fmt, better, fn, basis, need)
     for sid, fmt, better, field in TOTAL_SPECS:
@@ -568,7 +583,6 @@ def _streaks(seq):
 
 def _day_runs(nights: list[str]):
     """(longest run of consecutive nights, longest gap in days) with dates."""
-    from datetime import date
     ds = sorted(date.fromisoformat(n) for n in set(nights))
     if not ds:
         return None, None
@@ -1030,7 +1044,9 @@ def crate_cuts(C: Corpus) -> tuple[dict, list[dict]]:
         stats[f"crate:{slug}:n"] = st
         top = st["rows"][0]
         meta.append({"key": slug, "name": name, "total": total, "pickers": len(c),
-                     "leader": top["p"], "leader_n": top["v"]})
+                     "leader": top["p"], "leader_n": top["v"],
+                     # How many players share that count: the card says so instead of naming one.
+                     "leader_tied": sum(1 for r in st["rows"] if r["v"] == top["v"])})
     meta.sort(key=lambda m: (-m["total"], m["name"]))
     return stats, meta
 
@@ -1150,7 +1166,32 @@ def counters(C: Corpus, Y) -> dict:
     for night, n in Y["nights"].items():
         months[night[:7]] += n
         month_hours[night[:7]] += Y["night_hours"][night]
+    # Stretches with nothing recorded. A quiet month on the calendar is
+    # usually one of these (the recorder was not running), not a quiet month.
+    days = sorted({g["start"].date() for g in C.recorded})
+    gaps = [{"from": a.isoformat(), "to": b.isoformat(), "days": (b - a).days}
+            for a, b in zip(days, days[1:]) if (b - a).days >= MIN_GAP_DAYS]
+    recording = None
+    if days:
+        last_game = date.fromisoformat(max(g["night"] for g in C.games))
+
+        def covered(d):
+            return days[0] <= d <= days[-1] and not any(
+                date.fromisoformat(x["from"]) < d < date.fromisoformat(x["to"]) for x in gaps)
+
+        # A month is dark when the recorder covered less than half of it.
+        dark = []
+        for m in range(1, 13):
+            n = monthrange(C.year, m)[1]
+            on = sum(1 for i in range(n) if covered(date(C.year, m, 1) + timedelta(days=i)))
+            if on * 2 < n and date(C.year, m, 1) <= last_game:
+                dark.append(f"{C.year}-{m:02d}")
+        recording = {"first": days[0].isoformat(), "last": days[-1].isoformat(), "gaps": gaps,
+                     "dark_months": dark,
+                     "began_late": (days[0] - date(C.year, 1, 1)).days >= MIN_GAP_DAYS,
+                     "ended_early": (last_game - days[-1]).days >= MIN_GAP_DAYS}
     return {
+        "recording": recording,
         "games": len(C.games), "hours": _r(sum(g["dur"] for g in C.games) / 3600.0, 1),
         "recorded_games": len(C.recorded), "sheet_games": len(C.games) - len(C.recorded),
         "even_games": len(C.even), "recorded_even_games": len(C.recorded_even),

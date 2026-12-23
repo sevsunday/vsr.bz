@@ -115,7 +115,8 @@ const CUES = {
     tone(bus, at + 0.07, { type: 'triangle', f: b * 2, len: 0.1, peak: 0.03, wet: 0.7 });
     air(bus, at, { f: forward ? 1200 : 4200, to: forward ? 4200 : 1200, len: 0.28, peak: 0.045, attack: 0.1, wet: 0.3 });
   },
-  tick(bus, at, p) { tone(bus, at, { f: 1500 - 500 * p, len: 0.03, peak: 0.09 - 0.04 * p, wet: 0.2 }); },
+  // Counters only ever count up, so the roll climbs: each tick a little higher, the last one the highest.
+  tick(bus, at, p) { tone(bus, at, { f: 1000 + 520 * p, len: 0.03, peak: 0.065 + 0.02 * p, wet: 0.2 }); },
   select(bus, at) {
     tone(bus, at, { f: 1318.5, len: 0.07, peak: 0.15, wet: 0.4 });
     tone(bus, at + 0.035, { f: 1760, len: 0.11, peak: 0.1, wet: 0.6 });

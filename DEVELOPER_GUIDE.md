@@ -4244,6 +4244,16 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 
 **Rates first.** Where a count grows with games played (kills, shots, snipes, steals, pods, awards), the board with the plain id ranks the rate (`grim_reaper` is kills per match) and the total is a second board named "…, all year" (`grim_reaper_total`). Cards lead with the rate and print the total beside it.
 
+**Players or everything.** `kills` and `deaths` on a match row count every target, so The Grim Reaper is kills on players, AI units and buildings together. It has a players-only board (`pkills_pg`) and an AI-only board (`aikills_pg`), and the card prints the player share. Where a board could be read either way, `COUNTS` in `build_wrapped.py` holds one sentence saying what it counts; the page prints it under the board (`board.counts`). Add the sentence with any new board on kills, deaths or damage.
+
+**Accuracy boards** (Sharpshooter, Stormtrooper) need `MIN_ACC_GAMES` (40) games as a thug, twice the usual floor, so a player's first few weeks do not top the year. Beside each name the card prints `hit_players`, the share of that player's hits that landed on players: a hit rate earned on extractors and one earned on players are different years.
+
+**Seat tables.** Winner's Circle and Boots on the Ground show the combined number with the same number as commander and as thug beside it (`split()` in `story-all.js`). A seat's cell is blank when the player is under that seat's floor.
+
+**Movemint** ranks the year's average of the match dashboard's activity score (`activity`), the same 0 to 100 number as the Movemint tab. Distance per minute and distance for the year are its side boards (`movemint_dist`, `movemint_total`).
+
+**The calendar and the recorder.** `counters.recording` in `community.json` holds the first and last recorded day, every stretch of `MIN_GAP_DAYS` (14) or more with nothing recorded, and `dark_months`: months where the recorder covered less than half the days. The Calendar card hatches those months and says the dips are gaps in collection. For 2026 that is January to March (no recorder yet), June to August (nothing recorded 7 June to 23 August) and December (nothing after 20 November).
+
 **The Closer** counts last hits on shared kills: kill-feed rows with at least one assist, credited to the killer (`closer_pg`, `closer_total`). The kill that ends a game is a separate board, The Last Word (`enders_pg`, `enders_total`).
 
 **Pods and crates** are counted apart (`wrapped_corpus.pickup_kind`). Pod Goblin is service pods only. Powerup crates, which hold a weapon or a special, feed Crate Expectations, the `crates` list in `community.json` and one `crate_<name>` board for each crate type picked up `MIN_CRATE_PICKUPS` times. An empty ship boarded off the ground is logged as a pickup and counts as neither.

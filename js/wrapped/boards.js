@@ -124,7 +124,8 @@ export function viewOf(data, board) {
     show: (v) => fmt.by(stat.fmt, v),
     unit: board.pairs ? null : statWords(board.stat, data),
     scope: scopeOf(stat),
-    note: noteOf(stat, board.pairs ? 'pairs' : null),
+    // What the board counts (players only, or everything) follows the pool it ranks.
+    note: [noteOf(stat, board.pairs ? 'pairs' : null), board.counts].filter(Boolean).join(' '),
   };
 }
 

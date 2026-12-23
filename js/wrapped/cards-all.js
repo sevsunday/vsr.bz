@@ -59,7 +59,7 @@ export function podiumCard(ctx, o) {
     h('span', { class: 'rk', text: `${r.tied > 1 ? '=' : ''}${String(r.rank).padStart(2, '0')}` }),
     h('span', { class: 'nm', text: ctx.nameOf(r.p) }),
     h('span', { class: 'vl wr-num', text: view.show(r.v) }),
-    h('span', { class: 'gp', text: gapOf(stat, r.v, first.v) })));
+    h('span', { class: 'gp', text: o.tag ? o.tag(r) : gapOf(stat, r.v, first.v) })));
   const lead = first.tied > 1 ? 'Joint first' : 'First';
   const rail = benchRail(stat, { you: you ? you.p : null, youName: you ? ctx.nameOf(you.p).toUpperCase() : '', place: you ? you.rank : 0,
     nameOf: (p) => ctx.nameOf(p).toUpperCase(), show: view.show });
@@ -67,8 +67,8 @@ export function podiumCard(ctx, o) {
     h('p', { class: 'wr-podium-rank' }, factionMark(entry.fac), h('span', { text: first.p === youId ? `${lead}. That is you.` : lead })),
     h('h3', { class: 'wr-podium-name', style: `--ch:${Math.max(4, name.length)}`, text: name }),
     h('p', { class: 'wr-podium-val wr-num' }, odo.el),
-    h('p', { class: 'wr-stat-unit', text: view.unit }));
-  const list = h('ol', { class: 'wr-podium-rest' }, restEls);
+    h('p', { class: 'wr-stat-unit', text: o.tag && o.tag(first) ? `${view.unit} · ${o.tag(first)}` : view.unit }));
+  const list = h('ol', { class: `wr-podium-rest${o.tag ? ' has-tags' : ''}` }, restEls);
   const body = h('div', { class: 'wr-pc-body wr-podium' },
     h('div', { class: `wr-stat-top${bay ? ' has-side' : ''}` }, main, bay ? h('div', { class: 'wr-stat-side' }, bay.el) : null),
     list,
@@ -129,14 +129,15 @@ export function rollCard(ctx, o) {
 export function yearCard(ctx, o) {
   const max = Math.max(...o.months.map((m) => m.games), 1);
   const peak = o.months.reduce((a, m) => (m.games > a.games ? m : a), o.months[0]);
-  const cols = o.months.map((m, i) => h('li', { class: m === peak ? 'is-peak' : null },
+  const cols = o.months.map((m, i) => h('li', { class: [m === peak ? 'is-peak' : '', m.dark ? 'is-dark' : ''].join(' ').trim() || null },
     h('small', { text: String(m.games) }), h('i', { style: `--f:${m.games / max}` }), h('b', { text: MONTHS[i] })));
   const months = h('ol', { class: 'wr-months', role: 'img', 'aria-label': 'Games per month' }, cols);
   const dial = clockDial(o.starts);
   const specs = specList([...o.facts,
     ['Game night', dial.dayName, `${dial.days[dial.peakDay]} recorded games`],
     ['Peak hour', hourName(dial.peakHour), 'your local time']], 'is-stack');
-  const body = h('div', { class: 'wr-pc-body wr-yearcal' }, months, specs, dial.el);
+  const body = h('div', { class: 'wr-pc-body wr-yearcal' }, months,
+    o.monthsNote ? h('p', { class: 'wr-months-cap' }, h('i', { 'aria-hidden': 'true' }), o.monthsNote) : null, specs, dial.el);
   const c = shell(o, body);
   hideAll([...specs.children]);
   return {
@@ -231,7 +232,8 @@ function cellOf(cell, col) {
   const cls = [col.head ? 'hd' : col.num ? 'wr-num' : 'tx', col.wide ? 'is-wide' : '', c.you ? 'is-you' : '', c.low ? 'is-low' : ''].join(' ').trim();
   return h('span', { class: cls, data: c.sig ? { sig: c.sig } : null },
     c.href ? h('a', { href: c.href, text: c.text }) : c.text,
-    c.sub ? h('small', { text: c.sub }) : null);
+    // `wide` is the part of the small print a narrow screen can do without.
+    c.sub ? h('small', null, c.sub, c.wide ? h('span', { class: 'is-wide', text: ` · ${c.wide}` }) : null) : null);
 }
 export function ledgerCard(ctx, o) {
   const cols = o.cols;

@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 3
+WRAPPED_SCHEMA_VERSION = 4
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -71,8 +71,11 @@ BOARDS = (
     ("leaders", "clocked_in", "hours_all", "top", "Clocked In", "Who played the most hours?"),
     ("leaders", "bully", "pvp_dmg_pg:t", "top", "The Bully", "Who does the most damage to players per match?"),
     ("leaders", "net_worth", "net_pg:t", "top", "Net Worth", "Who gives far more than they take?"),
-    ("leaders", "grim_reaper", "kills_pg:t", "top", "The Grim Reaper", "Who kills the most per match?"),
+    ("leaders", "grim_reaper", "kills_pg:t", "top", "The Grim Reaper", "Who kills the most per match, players and AI together?"),
     ("leaders", "grim_reaper_total", "kills_total", "top", "The Grim Reaper, all year", "Who topped the kill feed?"),
+    ("leaders", "reaper_players", "pkills_pg:t", "top", "The Grim Reaper, players only", "Who kills the most players per match?"),
+    ("leaders", "reaper_players_total", "pvp_kills_total", "top", "The Grim Reaper, players only, all year", "Who killed the most players?"),
+    ("leaders", "reaper_ai", "aikills_pg:t", "top", "The Grim Reaper, AI only", "Who kills the most AI units and buildings per match?"),
     ("leaders", "hustler", "kd_pvp:t", "top", "The Hustler", "Who wins their trades?"),
     ("leaders", "sharpshooter", "acc:t", "top", "Sharpshooter", "Who is the best shot?"),
     ("leaders", "gunner", "shots_pm:t", "top", "Gunner", "Who fires the most shots per minute?"),
@@ -87,8 +90,9 @@ BOARDS = (
     ("leaders", "first_blood", "first_bloods_pg", "top", "First Blood", "Who most often draws first blood?"),
     ("leaders", "first_blood_total", "first_bloods_total", "top", "First Blood, all year", "Who drew first blood the most?"),
     ("leaders", "tardigrade", "min_per_death:t", "top", "The Tardigrade", "Who refuses to die?"),
-    ("leaders", "roadrunner", "activity:t", "top", "Roadrunner", "Who never sits still?"),
-    ("leaders", "roadrunner_dist", "path_pm:t", "top", "Roadrunner, by distance", "Who covers the most ground per minute?"),
+    ("leaders", "movemint", "activity:t", "top", "Movemint", "Who is the most mobile in an average game?"),
+    ("leaders", "movemint_dist", "path_pm:t", "top", "Movemint, by distance", "Who covers the most ground per minute?"),
+    ("leaders", "movemint_total", "km_total", "top", "Movemint, all year", "Who drove the furthest?"),
     ("leaders", "locksmith", "lock_pct:t", "top", "The Locksmith", "Who lives on the target key?"),
     ("leaders", "pod_goblin", "pods_pg", "top", "Pod Goblin", "Who grabs the most service pods per match?"),
     ("leaders", "pod_goblin_total", "pods_total", "top", "Pod Goblin, all year", "Who grabbed the most service pods?"),
@@ -102,11 +106,11 @@ BOARDS = (
     ("leaders", "streak_king", "win_streak", "top", "Streak King", "Who had the longest winning run?"),
     ("leaders", "iron_man", "night_streak", "top", "Iron Man", "Who played the most nights in a row?"),
     # -- loserboards
-    ("losers", "stormtrooper", "acc:t", "bottom", "Stormtrooper", "Who could not hit a barn?"),
+    ("losers", "stormtrooper", "acc:t", "bottom", "Stormtrooper", "Who shot the most sky?"),
     ("losers", "in_the_red", "net_pg:t", "bottom", "In the Red", "Who takes nearly as much as they give?"),
     ("losers", "free_kill", "kd_pvp:t", "bottom", "Free Kill", "Who loses their trades?"),
     ("losers", "bullet_sponge", "taken_pg:t", "top", "Bullet Sponge", "Who soaked up the most damage?"),
-    ("losers", "scrap_metal", "deaths_pg:t", "top", "Scrap Metal", "Who blew up the most?"),
+    ("losers", "loose_donators", "deaths_pg:t", "top", "Top Loose Donators", "Who blew up the most?"),
     ("losers", "friendly_fire", "ff_pg:t", "top", "Friendly Fire", "Who shot their own team the most?"),
     ("losers", "own_goal", "self_dmg_pg:t", "top", "Own Goal", "Who hurts themselves the most per match?"),
     ("losers", "own_goal_kills", "self_kills_pg", "top", "Own Goal, by self kills", "Who kills themselves most often?"),
@@ -130,6 +134,8 @@ BOARDS = (
     ("specialists", "no_witnesses", "pilot_kills_pg", "top", "No Witnesses", "Who finishes off the most pilots per match?"),
     ("specialists", "no_witnesses_total", "pilot_kills_total", "top", "No Witnesses, all year", "Who finished off the most pilots?"),
     ("specialists", "boots", "foot_share", "top", "Boots on the Ground", "Who is out of a ship the largest share of the game?"),
+    ("specialists", "boots_thug", "foot_share:t", "top", "Boots on the Ground, thugging", "Which thug is out of a ship the largest share of the game?"),
+    ("specialists", "boots_cmd", "foot_share:c", "top", "Boots on the Ground, commanding", "Which commander is out of a ship the largest share of the game?"),
     ("specialists", "boots_total", "foot_sec_total", "top", "Boots on the Ground, all year", "Who spent the most time on foot?"),
     ("specialists", "tourist", "ebase_share", "top", "Tourist", "Who spends the largest share of a game in the enemy base?"),
     ("specialists", "tourist_total", "ebase_sec_total", "top", "Tourist, all year", "Who spent the most time in the enemy base?"),
@@ -168,6 +174,33 @@ BOARDS = (
     ("awards", "trophy_hoarder", "awards_pg", "top", "Trophy Hoarder", "Who wins the most awards per match?"),
     ("awards", "trophy_hoarder_total", "awards_total", "top", "Trophy Hoarder, all year", "Who took home the most awards?"),
 )
+
+# What a board counts, where "kills", "deaths" or "damage" could be read two
+# ways: against players only, or against everything. Printed under the board.
+ALL_TARGETS = "Counts every kill: players, AI units and buildings."
+COUNTS = {
+    "grim_reaper": ALL_TARGETS, "grim_reaper_total": ALL_TARGETS,
+    "reaper_players": "Counts kills on other players only, in a ship or on foot.",
+    "reaper_players_total": "Counts kills on other players only, in a ship or on foot.",
+    "reaper_ai": "Counts kills on anything that is not a player: scavs, extractors, turrets, AI ships and buildings.",
+    "bully": "Counts damage to other players only.",
+    "net_worth": "Counts damage to and from every enemy: players, AI units and buildings.",
+    "in_the_red": "Counts damage to and from every enemy: players, AI units and buildings.",
+    "hustler": "Kills on players against deaths to players. AI units count for neither.",
+    "free_kill": "Kills on players against deaths to players. AI units count for neither.",
+    "bullet_sponge": "Counts damage taken from other players only.",
+    "loose_donators": "Counts every death, whoever or whatever fired.",
+    "tardigrade": "Counts every death, whoever or whatever fired.",
+    "sharpshooter": "A hit is a shot that lands on anything: a player, an AI unit or a building.",
+    "stormtrooper": "A hit is a shot that lands on anything: a player, an AI unit or a building. Most shots in this game miss.",
+    "closer": "Only a kill on a player can be shared, so these are player kills.",
+    "closer_total": "Only a kill on a player can be shared, so these are player kills.",
+    "friendly_fire": "Counts damage to teammates, not to their AI units.",
+    "movemint": "The Movemint score is the 0 to 100 activity score from each match's Movemint tab, averaged over the year.",
+    "parked": "The Movemint score is the 0 to 100 activity score from each match's Movemint tab, averaged over the year.",
+    "frontline_boss": "Counts damage to other players only.",
+    "desk_job": "Counts damage to other players only.",
+}
 
 # Pair boards: (id, key in pairs, end, label, question).
 PAIR_BOARDS = (
@@ -694,8 +727,12 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
         on_file = {}
     models = ship_models(C, on_file.get("ship_models"))
 
-    boards = [{"chapter": ch, "id": bid, "stat": stat, "end": end, "label": label, "q": q}
+    boards = [{"chapter": ch, "id": bid, "stat": stat, "end": end, "label": label, "q": q,
+               **({"counts": COUNTS[bid]} if bid in COUNTS else {})}
               for ch, bid, stat, end, label, q in BOARDS]
+    unknown = sorted(set(COUNTS) - {b["id"] for b in boards})
+    if unknown:
+        raise SystemExit(f"COUNTS names boards that do not exist: {unknown}")
     boards += [{"chapter": "awards", "id": f"award_{cat}", "stat": f"award:{cat}", "end": "top",
                 "label": label, "q": f"Who won {label} most often?"}
                for cat, label in AWARD_LABELS.items() if f"award:{cat}" in stats]
@@ -735,7 +772,7 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
                      "decided": ws.MIN_DECIDED, "pair_games": ws.MIN_PAIR_GAMES,
                      "ship_sec": ws.MIN_SHIP_SEC, "faction_games": ws.MIN_FACTION_GAMES,
                      "cut_pool": ws.MIN_CUT_POOL, "loadout_games": ws.MIN_LOADOUT_GAMES,
-                     "loadout_pool": ws.MIN_LOADOUT_POOL},
+                     "loadout_pool": ws.MIN_LOADOUT_POOL, "acc_games": ws.MIN_ACC_GAMES},
         "counters": tally,
         "calendar": {"nights": dict(sorted(Y["nights"].items())), "starts": sorted(Y["starts"])},
         "sizes": {str(k): v for k, v in sorted(Y["sizes"].items())},

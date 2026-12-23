@@ -74,7 +74,7 @@ export function buildCommunity(ctx) {
     add(id, chapter, sig, view.label, view.scope, (i) => railCard(ctx, { view, number: i,
       quip: worded(key, { ...tokensOf(view), ...extra }), more: view.rows.length > 24 ? fullBoard(view) : null }));
   }
-  function podium(id, chapter, sig, side, key = id, tokens) {
+  function podium(id, chapter, sig, side, key = id, tokens, opts) {
     const view = V(id);
     if (!view) return;
     const first = view.rows[0];
@@ -82,7 +82,38 @@ export function buildCommunity(ctx) {
     const ink = inkOf(sig);
     const beside = typeof side === 'function' ? side(first.p) : side;
     add(id, chapter, ink, view.label, view.scope, (i) => podiumCard(ctx, { view, sig: ink, number: i,
-      quip: worded(key, { ...tokensOf(view), ...extra }), side: beside }));
+      quip: worded(key, { ...tokensOf(view), ...extra }), side: beside, ...opts }));
+  }
+  /* A rate that reads differently by seat, as a table: everyone ranked on the combined number, with the same
+   * number as commander and as thug beside it. A seat's cell is blank when the player is under that board's floor. */
+  function split(id, chapter, sig, stats, o) {
+    const view = V(id);
+    if (!view || !ALL[id]) return;
+    const cut = { cmd: D.stats[stats.cmd], thug: D.stats[stats.thug] };
+    const cell = (stat, pid) => {
+      const rows = stat ? stat.rows : [];
+      const at = rows.findIndex((x) => x.p === pid);
+      if (at < 0) return { text: '–', sub: o.short, low: true };
+      return { text: fmt.by(stat.fmt, rows[at].v), sub: `${fmt.ord(at + 1)} of ${rows.length}`, wide: o.basis(rows[at]), you: pid === youId };
+    };
+    const first = view.rows[0];
+    const shown = view.rows.slice(0, 8);
+    const you = youId && view.rows.find((r) => r.p === youId);
+    if (you && you.place > 8) shown.push(you);
+    const lead = (label, board, seat) => { const b = V(board); if (!b) return null; const f = b.rows[0]; return [label, nameOf(f.p), `${b.show(f.v)}${seat ? ` ${seat}` : ''}`]; };
+    const beside = typeof o.prop === 'function' ? o.prop(first.p) : o.prop;
+    const extra = typeof o.tokens === 'function' ? o.tokens(first) : o.tokens;
+    add(id, chapter, sig, ALL[id].label, view.scope, (i, ink) => ledgerCard(ctx, {
+      layout: 'ledger', tone: view.tone, kind: view.kind, scope: view.scope, q: ALL[id].q, label: ALL[id].label, number: i,
+      quip: worded(id, { ...tokensOf(view), ...extra }), note: o.note,
+      sig: ink, prop: beside && beside.stem ? { stem: beside.stem, name: beside.name } : null,
+      cols: [{ label: 'Player', head: true }, { label: 'Combined' }, { label: 'Commanding' }, { label: 'Thugging' }],
+      rows: shown.map((r, n) => ({ hot: n === 0, you: r.p === youId, cells: [
+        { text: nameOf(r.p), sub: `${r.tied > 1 ? '=' : ''}${fmt.ord(r.rank)}` },
+        { text: view.show(r.v), sub: o.basis(r) }, cell(cut.cmd, r.p), cell(cut.thug, r.p)] })),
+      extras: (o.extras || []).map((x) => lead(...x)).filter(Boolean),
+      more: more(o.more, `All ${view.rows.length} on the combined board`),
+    }));
   }
   function shame(id, side, stamp, variant, chapter = 'losers') {
     const view = V(id);
@@ -117,14 +148,22 @@ export function buildCommunity(ctx) {
     const at = (pick, list) => list.reduce((best, m, i) => (pick(m.games, list[best].games) ? i : best), 0);
     const peak = at((a, b) => a > b, months);
     const quiet = at((a, b) => a < b, months.slice(0, Math.max(1, ended)));
+    /* Most dips on the calendar are the recorder, not the players: the builder marks the months it missed. */
+    const rec = C.recording || { gaps: [], dark_months: [] };
+    const dark = new Set(rec.dark_months.map((k) => Number(k.slice(5, 7)) - 1));
+    const said = [rec.began_late ? `started on ${fmt.day(rec.first)}` : '',
+      ...rec.gaps.map((g) => `recorded nothing from ${fmt.day(g.from)} to ${fmt.day(g.to)}`),
+      rec.ended_early ? `recorded nothing after ${fmt.day(rec.last)}` : ''].filter(Boolean);
+    const gapNote = said.length ? `Most monthly dips are gaps in stats collection, not in play. The recorder ${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said[said.length - 1]}` : said[0]}. Games in a gap come from the game sheet alone.` : '';
     add('calendar', 'year', 'mid', ALL.calendar.label, `${fmt.int(C.nights)} game nights`, (i) => yearCard(ctx, {
       layout: 'cal', tone: 'file', kind: 'The year', scope: 'Every game of the year', q: ALL.calendar.q, label: ALL.calendar.label, number: i,
-      quip: line('calendar', { nights: fmt.int(C.nights), quiet: MONTH_NAMES[quiet], quietGames: fmt.int(months[quiet].games) }),
-      months, starts: D.calendar.starts,
+      quip: line('calendar', { nights: fmt.int(C.nights), quiet: MONTH_NAMES[quiet], quietGames: fmt.int(months[quiet].games) }, dark.size ? 'line' : 'plain'),
+      note: gapNote, months: months.map((m, n) => ({ ...m, dark: dark.has(n) })), monthsNote: dark.size ? 'Hatched: the recorder was off for most of the month.' : '',
+      starts: D.calendar.starts,
       facts: [
         ['Busiest night', fmt.int(C.busiest_night.games), `games on ${fmt.day(C.busiest_night.night)}`],
         ['Busiest month', MONTH_NAMES[peak], `${fmt.int(months[peak].games)} games, ${fmt.int(months[peak].hours)} hours`],
-        ['Quietest month', MONTH_NAMES[quiet], `${fmt.int(months[quiet].games)} games`],
+        ['Quietest month', MONTH_NAMES[quiet], `${fmt.int(months[quiet].games)} games${dark.has(quiet) ? ' on file, recorder off' : ''}`],
       ],
     }));
   }
@@ -150,23 +189,38 @@ export function buildCommunity(ctx) {
   /* ---------- Leaders ---------- */
   rail('veteran', 'leaders', 'hi');
   podium('bully', 'leaders', 'hi', rideOf);
-  rail('grim_reaper', 'leaders', 'hi');
+  const also = (id, token) => (first) => { const t = onBoard(id, first.p); return { [token]: t ? t.text : null }; };
+  rail('grim_reaper', 'leaders', 'hi', 'grim_reaper', also('reaper_players', 'players'));
   podium('hustler', 'leaders', 'hi', rideOf);
-  podium('sharpshooter', 'leaders', 'hi', { kind: 'target' });
-  podium('winners_circle', 'leaders', 'hi', rideOf);
+  {
+    // What the hits landed on, beside the hit rate: a year of shooting players and a year of shooting extractors can score the same.
+    const on = D.stats['hit_players:t'];
+    const share = (pid) => { const r = on && on.rows.find((x) => x.p === pid); return r ? fmt.pct(r.v, 0) : null; };
+    podium('sharpshooter', 'leaders', 'hi', { kind: 'target' }, 'sharpshooter', (first) => ({ share: share(first.p) }),
+      { tag: (r) => { const s = share(r.p); return s ? `${s} on players` : ''; } });
+  }
+  rail('movemint', 'leaders', deal.fixed('mint'), 'movemint', (first) => ({ ...also('movemint_dist', 'dist')(first), ...also('movemint_total', 'total')(first) }));
+  split('winners_circle', 'leaders', 'hi', { all: 'win_pct', cmd: 'win_pct_cmd', thug: 'win_pct_thug' }, {
+    basis: (r) => `${r.n} decided`, short: `under ${D.minimums.decided} decided`,
+    note: `Win rate over decided games, 3v3s and up, recorded or from the game sheet. Each column ranks the players with ${D.minimums.decided} or more decided games in that seat.`,
+    extras: [['The Carry', 'carry', 'commanding'], ['The Anchor', 'anchor', 'thugging']], more: 'winners_circle', prop: rideOf });
 
   /* ---------- Losers ---------- */
-  shame('stormtrooper', { kind: 'target' }, 'Confirmed');
+  shame('stormtrooper', { kind: 'target' }, 'Warning shots');
   shame('bullet_sponge', (first) => rideOf(first.p) || stock('pilot', first.p, 'Pilot'), 'Perforated');
-  shame('scrap_metal', { kind: 'prop', stem: propStem('scrap', 'i'), name: 'Scrap' }, 'Scrapped');
+  shame('loose_donators', { kind: 'prop', stem: propStem('scrap', 'i'), name: 'Loose scrap' }, 'Donated');
   shame('friendly_fire', (first) => stock('pilot', first.p, 'A teammate'), 'Own team');
   shame('cold_spell', (first, view) => ({ kind: 'pips', w: 0,
-    cap: `${nameOf(first.p)}: ${view.show(first.v)} losses, ${fmt.day(first.from)} to ${fmt.day(first.to)}. Not one win in between.` }), 'Ice cold', 'tied');
+    cap: `${nameOf(first.p)}: ${view.show(first.v)} losses, ${fmt.day(first.from)} to ${fmt.day(first.to)}. Not one win in between.` }), 'Adopted', 'tied');
 
   /* ---------- Specialists ---------- */
   const total = (id) => (first) => { const t = onBoard(id, first.p); return { total: t ? t.text : null }; };
   podium('chris_kyle', 'specialists', 'hi', (pid) => stock('pilot', pid, 'Pilot with a rifle'), 'chris_kyle', total('chris_kyle_total'));
-  rail('boots', 'specialists', 'hi', 'boots', total('boots_total'));
+  split('boots', 'specialists', 'hi', { all: 'foot_share', cmd: 'foot_share:c', thug: 'foot_share:t' }, {
+    basis: (r) => `${r.n} games`, short: `under ${D.minimums.games} games`, tokens: total('boots_total'),
+    note: `Share of game time spent out of a ship, from recorded games with position data. Each column ranks the players with ${D.minimums.games} or more games in that seat.`,
+    extras: [['Most on foot, thugging', 'boots_thug', ''], ['Most on foot, commanding', 'boots_cmd', '']], more: 'boots',
+    prop: (pid) => stock('pilot', pid, 'Pilot') });
   podium('gth', 'specialists', 'hi', (pid) => { const t = onBoard('gth_total', pid); return t ? { kind: 'tally', n: t.v } : null; }, 'gth', total('gth_total'));
   if ((D.crates || []).length) {
     const crates = D.crates.slice(0, 12);
@@ -177,7 +231,8 @@ export function buildCommunity(ctx) {
       sig, prop: { stem: propStem('crate', 'i'), name: 'Powerup crate' },
       cols: [{ label: 'Crate', head: true }, { label: 'Picked up', num: true }, { label: 'Took the most', w: 'minmax(0,1fr)' }, { label: 'Theirs', num: true },
         { label: 'Players', num: true, wide: true }],
-      rows: crates.map((c) => ({ you: c.leader === youId, cells: [c.name, fmt.int(c.total), nameOf(c.leader), fmt.int(c.leader_n), fmt.int(c.pickers)] })),
+      rows: crates.map((c) => ({ you: c.leader === youId, cells: [c.name, fmt.int(c.total), c.leader_tied > 1 ? { text: nameOf(c.leader), sub: `level with ${c.leader_tied - 1} other${c.leader_tied > 2 ? 's' : ''}` } : nameOf(c.leader),
+        fmt.int(c.leader_n), fmt.int(c.pickers)] })),
       more: more('crate_expectations', 'Every crate board'),
     }));
   }

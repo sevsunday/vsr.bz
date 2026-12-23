@@ -70,6 +70,8 @@ WORDING = [
     (re.compile(r"in the fight", re.I), 'say "hours played"'),
     (re.compile(r"\b(this|that|every|each|no|the) pilot\b|pilots (on file|with|managed)|\} pilots\b|pilot’s file", re.I),
      'people are "players"; "pilot" is only the unit on foot'),
+    (re.compile(r"scrap metal", re.I), 'it is "scrap" (or "biometal", or "loose" on the ground), never "scrap metal"'),
+    (re.compile(r"shoot shit|hit a barn", re.I), "missing is normal in this game: no harsh line on a low hit rate"),
 ]
 VSR_T_ALLOWED = {"band", "band_index", "eligible", "games", "ladder", "low_band", "peak_band",
                  "place", "pool", "start_band", "p"}

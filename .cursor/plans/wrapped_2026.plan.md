@@ -122,7 +122,7 @@ Few words, said like a friend who watched every game and has no mercy. Winners g
 | --- | --- |
 | Stormtrooper (worst accuracy) | These players couldn’t shoot shit in 2026. |
 | Sharpshooter | Laser. The rest of you, take notes. |
-| Scrap Metal (most deaths) | Spent more time exploding than flying. |
+| Top Loose Donators (most deaths; first drafted as Scrap Metal) | Spent more time exploding than flying. |
 | Friendly Fire | With teammates like this, who needs an enemy? |
 | Sitting Duck | Sniped 19 times. Maybe move. |
 | Homebody | Never left base. Rent’s due. |
@@ -173,7 +173,7 @@ Every ranked card shows the player’s value, their place (“3rd of 26”), the
 | *Sharpshooter* / Stormtrooper | Can you hit what you aim at? | Accuracy across all shots, and against players only | H/L |
 | *Gunner* | How many rounds did you send? | Shots fired in total and per minute | H |
 | *Bullet Sponge* | How much punishment did you take? | Damage taken per match, top tormentor | L |
-| Scrap Metal | How often did you blow up? | Deaths per match and minutes survived per death | H/L |
+| Loose Donator | How often did you blow up? | Deaths per match and minutes survived per death | H/L |
 | Running on Fumes | How long do you fly on a sliver of health? | Share of time at low health, times you ran out of ammo | L |
 | Friendly Fire | Whose side are you on? | Damage dealt to your own team, and the teammate who took most of it | L |
 | Own Goal | How often did you hurt yourself? | Self damage and self kills | L |
@@ -289,7 +289,7 @@ The community story has about 75 cards and shows roughly 30 in story mode, with 
 | --- | --- | --- |
 | Stormtrooper | Who could not hit a barn? | Lowest accuracy |
 | *Bullet Sponge* | Who soaked up the most damage? | Damage taken per match |
-| Scrap Metal | Who blew up the most? | Deaths per match |
+| Top Loose Donators | Who blew up the most? | Deaths per match |
 | Friendly Fire | Who shot their own team the most? | Damage to teammates per match |
 | Own Goal | Who is their own worst enemy? | Self kills and self damage |
 | Sitting Duck | Who got sniped the most? | Times sniped |
@@ -604,7 +604,7 @@ Built 2026-12-23 on PR 59, all ten sections.
 - **Dates.** “On file through …” until the builder marks the year final, then FINAL (section 2 as amended).
 - **Frame.** Next and Previous on the edges, a Contents panel, the player’s name and faction logo pinned in the top bar, “Back to <card>” in board mode.
 - **Cards.** Home Turf is a table with W/L overall, as commander and as a thug, and no cut-off names. The Record shows both roles and the two together. The ride card lists the second and third most-driven ships. Big Spender is a scrap bank with two named markers and “lower is better”.
-- **Rates first.** Per-match boards hold the plain ids, totals are “…, all year”. 301 boards in all (321 after Revision 3).
+- **Rates first.** Per-match boards hold the plain ids, totals are “…, all year”. 301 boards in all (321 after Revision 3, 327 after Revision 4).
 - **Colour.** Three new inks (mint, violet, amber). Highlights cool, lowlights warm, the shutter matches.
 - **Loadouts.** Thirteen pairings, each one a ship can carry. The gate checks every pairing against the hardpoint data.
 - **Models and logos.** The bz2stats.us faction logos as flat paths. Bare cards and the cover take a model from a rota; the ISDF Scout only appears where it is the subject.
@@ -642,6 +642,25 @@ Sev, 2026-12-23, in the project chat. Built the same day (`WRAPPED_SCHEMA_VERSIO
 | "Grand Theft HoverCraft", not HoverTank | Renamed everywhere. |
 
 Claude's readings, to confirm with Sev: the Closer counts a kill only when somebody else has an assist on it, so it does not repeat The Grim Reaper; "early" means the first four minutes, the site's own opening window; the site's per-match Pod Goblin highlight (`process_stats.py`) is unchanged, because splitting it there is a pipeline change with a `PIPELINE_VERSION` bump.
+
+## Revision 4: Sev's second batch of content notes
+
+Sev, 2026-12-23 17:15 UTC, in the project chat. Built the same day (`WRAPPED_SCHEMA_VERSION` 4, 327 boards).
+
+| Note | Built |
+|---|---|
+| A card on "Movemint": who is the most mobile on average | Community card and board `movemint` on the average Movemint score (the match dashboard's activity score, 0 to 100), in the mint ink. Distance per minute and distance for the year sit beside it (`movemint_dist`, `movemint_total`). The personal card is renamed Movemint and ranks the same score. The old Roadrunner board is this board. |
+| The Calendar: most monthly dips are collection gaps | The builder marks months where the recorder covered under half the days. The card hatches them, says so in the headline and prints the dates in the note. |
+| Say whether kills are all kills or player kills | The Grim Reaper says "players and AI together" and prints the player share. New boards for players only and AI only. Fourteen boards carry a sentence on what they count (`COUNTS`). Personal Grim Reaper and Sharpshooter cards show the split. |
+| The counter sound falls while the number rises | The tick now climbs from 1,000 Hz to about 1,500 Hz. |
+| Sharpshooter: a higher games minimum | 40 games as a thug (`MIN_ACC_GAMES`) for both accuracy boards. The card prints the share of each player's hits that were on players. |
+| Winner's Circle: combined, commanding, thugging; drop "annoying" | A table with all three. The line ends "First pick." |
+| "Couldn't shoot shit" is too harsh | "Shooting the sky: the lowest hit rates of 2026." Stamp "Warning shots". The gate bans the old line. |
+| "Top loose donators", never "Scrap Metal" | The deaths loserboard is Top Loose Donators, the personal lowlight is Loose Donator, stamp "Donated". The gate bans "scrap metal". |
+| Losing streak stamp | "Adopted". |
+| Boots on the Ground: thug, commander, combined | A table with all three, plus two new boards. |
+
+Claude's readings, not confirmed by Sev: Movemint means the site's own Movemint score, not raw distance. The 40-game floor is Claude's number. January to March are hatched too, since no recorder existed yet.
 
 ## Phase 5: what the finish built
 
