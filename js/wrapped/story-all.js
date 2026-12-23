@@ -200,6 +200,7 @@ export function buildCommunity(ctx) {
       { tag: (r) => { const s = share(r.p); return s ? `${s} on players` : ''; } });
   }
   rail('movemint', 'leaders', deal.fixed('mint'), 'movemint', (first) => ({ ...also('movemint_dist', 'dist')(first), ...also('movemint_total', 'total')(first) }));
+  podium('last_word', 'leaders', 'hi', (pid) => stock('recycler', pid, 'Recycler'), 'last_word', also('last_word_total', 'total'));
   split('winners_circle', 'leaders', 'hi', { all: 'win_pct', cmd: 'win_pct_cmd', thug: 'win_pct_thug' }, {
     basis: (r) => `${r.n} decided`, short: `under ${D.minimums.decided} decided`,
     note: `Win rate over decided games, 3v3s and up, recorded or from the game sheet. Each column ranks the players with ${D.minimums.decided} or more decided games in that seat.`,
@@ -390,13 +391,13 @@ export function buildCommunity(ctx) {
       add('opening', 'cmd', 'mid', ALL.opening.label, '3v3s and up', (i) => ledgerCard(ctx, {
         layout: 'ledger', tone: 'file', kind: 'Opening book', scope: '3v3s and up · as commander', q: ALL.opening.q, label: ALL.opening.label, number: i,
         quip: line('opening', { most: nameOf(most.p), hi: fmt.dec(most.lead_scavs, 1), least: nameOf(least.p), lo: fmt.dec(least.lead_scavs, 1) }),
-        note: `Scavs first counts the scavs built before anything else. The opening is the first four minutes. Commanders with ${D.minimums.data_games} or more games with build data.`,
+        note: `Scavs first counts the scavs built before anything else. First extractor and three pools are average times from the start of the game. Commanders with ${D.minimums.data_games} or more games with build data.`,
         cols: [{ label: 'Commander', head: true, w: 'minmax(0,1.1fr)' }, { label: 'Scavs first', num: true }, { label: 'Fewest to most', num: true, wide: true },
-          { label: 'Extractors by 4:00', num: true }, { label: 'Loose by 4:00', num: true }, { label: 'First upgrade', num: true, wide: true }],
+          { label: 'First extractor', num: true }, { label: 'Three pools', num: true }, { label: 'First upgrade', num: true, wide: true }, { label: 'Loose by 4:00', num: true, wide: true }],
         rows: book.map((r) => ({ you: r.p === youId, hot: r.p === most.p, cells: [nameOf(r.p), fmt.dec(r.lead_scavs, 1),
           r.lead_min === r.lead_max ? String(r.lead_min) : `${r.lead_min} to ${r.lead_max}`,
-          cellOf('open_pools:c', r.p), cellOf('open_loose:c', r.p), cellOf('upg_avg:c', r.p)] })),
-        extras: [lead('land_grab', 'extractors by 4:00'), lead('early_bird', 'loose scrap by 4:00'), lead('fast_hands', 'to upgrade, on average')].filter(Boolean),
+          cellOf('pool1_avg:c', r.p), cellOf('pools3_avg:c', r.p), cellOf('upg_avg:c', r.p), cellOf('open_loose:c', r.p)] })),
+        extras: [lead('first_plant', 'to the first extractor'), lead('pool_shark', 'to three pools'), lead('fast_hands', 'to upgrade, on average')].filter(Boolean),
         more: more('greedy_start', 'The whole opening book'),
       }));
     }

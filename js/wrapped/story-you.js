@@ -73,6 +73,8 @@ export function buildStory(ctx) {
     ff: () => { const v = R && first(R.ff_victim); return [v ? ['Took the most of it', name(v.p), `${fmt.int(v.v)} damage`] : null]; },
     owngoal: () => [row('Self kills', 'self_kills_total', 'all year')],
     demolition: () => [row('Extractors killed', 'extractors_total'), row('Extractors per match', `extractors_pg:${seat}`)],
+    lastword: () => [row('Game-ending kills, all year', 'enders_total'), row('First bloods', 'first_bloods_total')],
+    firstplant: () => [row('Three pools', 'pools3_avg:c'), row('First upgrade', 'upg_avg:c')],
     closer: () => [row('Shared kills finished, all year', 'closer_total'), row(`Games ended on ${w.your} kill`, 'enders_total'), row('First bloods', 'first_bloods_total')],
     polymath: () => [P.ships && P.ships.flown ? ['Ships driven for a minute or more', String(P.ships.count || P.ships.flown.length), 'all year'] : null],
     reach: () => [row('From close range', `brawl:${seat}`)],
@@ -486,7 +488,7 @@ export function buildStory(ctx) {
         heroTag: ['Scavs before anything else', `average of ${op.games} games`, place(cards['lead_scavs:c'])].filter(Boolean).join(' · '),
         hero: `${fmt.dec(op.lead_scavs, 1)} scavs first`,
         prop: propStem('scav', ctx.fac), propName: 'Scavenger',
-        cells: [cell('Extractors by 4:00', 'open_pools:c'), cell('Loose scrap by 4:00', 'open_loose:c'), cell('Three pools', 'pools3_avg:c'),
+        cells: [cell('First extractor', 'pool1_avg:c'), cell('Three pools', 'pools3_avg:c'), cell('Loose scrap by 4:00', 'open_loose:c'),
           cell('First factory', 'factory_avg:c'), cell('First combat ship', 'first_unit_avg:c'), cell('Scavs per game', 'scavs_pg:c')].filter(Boolean),
       }));
     }

@@ -32,6 +32,7 @@ export const ALL = {
   grim_reaper: { line: '{v} kills a match, {players} of them players. Somebody call a priest.', plain: '{v} kills a match, players and AI together. Somebody call a priest.' },
   hustler: { line: '{v} player kills for every death. Nobody trades better.' },
   sharpshooter: { line: '{v} of {name}’s shots hit something, and {share} of those hits were on players.', plain: '{v} of {name}’s shots hit something. Take notes.' },
+  last_word: { line: '{name} landed the game-ending kill in {v} of their games, {total} on the year.', plain: '{name} landed the game-ending kill in {v} of their games.' },
   movemint: { line: '{name} averages a Movemint score of {v}. {dist} metres a minute, {total} km on the year.', plain: '{name} averages a Movemint score of {v}.' },
   winners_circle: { label: 'Winner’s Circle', q: 'Who won the most often, commanding or thugging?',
     line: '{name} won {v} of {n} decided games. First pick.' },

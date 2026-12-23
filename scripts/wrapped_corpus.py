@@ -57,11 +57,17 @@ STEAL_RECENT_SEC = 30.0       # non-death re-board of a ship flown this recently
 STEAL_SAMPLE_GAP_SEC = 3.0    # trail sample must sit this close to the boarding
 
 FACTORY_STEMS = {"ibfact_vsr", "fbkiln_vsr", "ebfact_vsr"}
+# The buildings whose loss ends a game: the same sets as RECYCLER_ODFS and
+# FACTORY_ODFS in process_stats.py (Recycler, Procreator, Matriarch; the
+# factories and their upgrades).
+ENDER_ROLES = {"ibrecy_vsr": "recycler", "ebrecym_vsr": "recycler", "fbrecy_vsr": "recycler",
+               "ibfact_vsr": "factory", "ebfact_vsr": "factory", "ebfact2_vsr": "factory",
+               "fbkiln_vsr": "factory", "fbforg_vsr": "factory"}
+ENDER_WINDOW_SEC = 60.0   # a game-ending kill lands this close to the end of the recording
 EXTRACTOR_STEMS = {"ibscav_vsr", "fbscav_vsr", "ebscav_vsr",
                    "ibscup_vsr", "fbscup_vsr", "ebscup_vsr"}
 SCAV_STEMS = {"ivscav_vsr", "fvscav_vsr", "evscav_vsr"}
 OPENER_BUILDS = 16            # builds kept from the start of each side's feed
-OPENING_SEC = 240.0           # the opening, as process_stats.ECON_OPENING_WINDOW_SEC
 SERVICE_POD_PREFIXES = ("apserv", "apammo", "aprepa")
 
 
@@ -335,6 +341,32 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
         })
     g["kills"] = kills
 
+    # First blood and the game-ending kill come straight off the kill feed,
+    # so every recording with a feed counts (the storyline block that also
+    # names them exists only from proto v4).
+    feed = (d.get("kills") or {}).get("feed") or []
+    g["has_kills"] = bool(feed)
+    g["first_blood"] = None
+    for k in feed:
+        if k.get("is_pilot_victim"):
+            continue
+        kt, vt = match_format.slot_side(k.get("killer_team")), match_format.slot_side(k.get("victim_team"))
+        if kt and vt and kt != vt and k.get("killer") in name2id and k.get("victim") in name2id:
+            g["first_blood"] = name2id[k["killer"]]
+            break
+    # The Last Word: the last enemy kill on a Recycler or Factory, when the
+    # recording ends within ENDER_WINDOW_SEC of it. A game that ends on a
+    # forfeit has none. `p` is None when an AI unit landed it.
+    g["ender"] = None
+    last = None
+    for k in feed:
+        role = ENDER_ROLES.get(stem(k.get("victim_odf")))
+        kt, vt = match_format.slot_side(k.get("killer_team")), match_format.slot_side(k.get("victim_team"))
+        if role and vt and kt != vt:
+            last = (k, role, vt)
+    if last and g["dur"] - (last[0]["tick"] - t0) / rate <= ENDER_WINDOW_SEC and g["winner"] != last[2]:
+        g["ender"] = {"p": name2id.get(last[0].get("killer")), "role": last[1], "team": last[2]}
+
     for row in d["leaderboard"]:
         side = match_format.slot_side(row.get("slot"))
         if side is None:
@@ -451,16 +483,7 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
     g["dmg"], g["killm"] = dmg, killm
 
     st = d.get("storyline") or {}
-    facts = st.get("facts") or {}
-    dec = facts.get("decisive") or {}
-    g["decisive"] = name2id.get(dec.get("killer")) if g["winner"] else None
-    g["first_blood"] = None
-    g["tide_turns"] = 0
-    for b in st.get("beats") or []:
-        if b.get("kind") == "first_blood" and g["first_blood"] is None:
-            g["first_blood"] = name2id.get((b.get("args") or {}).get("killer"))
-        elif b.get("kind") == "tide_turn":
-            g["tide_turns"] += 1
+    g["tide_turns"] = sum(1 for b in st.get("beats") or [] if b.get("kind") == "tide_turn")
 
     econ_teams = (d.get("economy") or {}).get("teams") or {}
     build_teams = (d.get("builds") or {}).get("teams") or {}
@@ -470,12 +493,13 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
         side = g["side"][s]
         side["econ"] = _scal(econ_teams.get(str(s))) if g["flags"].get("has_resource_data") else None
         if side["econ"] is not None:
-            # Extractors down inside the opening window: the most pools the
-            # side held at any point in it. None when the game ended first.
-            hz = (d.get("economy") or {}).get("sample_rate_hz") or 1
+            # First plant: when the side first held a pool, off the sampled
+            # pool series (one sample a second), on the same clock as
+            # time_to_3_pools_sec. None when it never planted.
             series = (econ_teams.get(str(s)) or {}).get("pool_count") or []
-            n = int(OPENING_SEC * hz)
-            side["econ"]["pools_opening"] = max(series[:n + 1]) if len(series) > n else None
+            eticks = (d.get("economy") or {}).get("ticks") or []
+            at = next((i for i, v in enumerate(series) if v and v >= 1), None)
+            side["econ"]["first_pool_sec"] = eticks[at] / rate if at is not None and at < len(eticks) else None
         b = build_teams.get(str(s)) if g["flags"].get("has_build_data") else None
         side["builds"] = _scal(b) if b else None
         if b:

@@ -183,7 +183,9 @@ def accumulate(C: Corpus):
                     a["pods_denied"] += g["pod_kills"].get(pid) or 0
                 a["awards"] += awards[pid]
                 a["finishes"] += finishes[pid]
-                a["enders"] += 1 if g["decisive"] == pid else 0
+                if g["has_kills"]:
+                    a["kf_games"] += 1
+                    a["enders"] += 1 if (g["ender"] or {}).get("p") == pid else 0
                 a["first_bloods"] += 1 if g["first_blood"] == pid else 0
                 if g["winner"]:
                     a["decided"] += 1
@@ -198,9 +200,9 @@ def accumulate(C: Corpus):
                         a["scrap_income"] += e.get("scrap_income") or 0
                         a["income_loose"] += e.get("income_loose") or 0
                         a["open_loose"] += e.get("income_loose_opening") or 0
-                        if e.get("pools_opening") is not None:
-                            a["open_pools_n"] += 1
-                            a["open_pools"] += e["pools_opening"]
+                        if e.get("first_pool_sec") is not None:
+                            a["pool1_n"] += 1
+                            a["pool1_sum"] += e["first_pool_sec"]
                         a["float_sum"] += e.get("mean_float_ratio") or 0
                         a["pools5"] += 1 if e.get("time_to_5_pools_sec") is not None else 0
                         if e.get("time_to_3_pools_sec") is not None:
@@ -288,7 +290,7 @@ CMD_SPECS = (
     ("income_pm", "d1", "high", _per("scrap_income", "res_min"), "res_games", MIN_DATA_GAMES),
     ("loose_pg", "int", "high", _med("income_loose"), "res_games", MIN_DATA_GAMES),
     ("open_loose", "d1", "high", _per("open_loose", "res_games"), "res_games", MIN_DATA_GAMES),
-    ("open_pools", "d2", "high", _per("open_pools", "open_pools_n"), "open_pools_n", MIN_DATA_GAMES),
+    ("pool1_avg", "sec", "low", _per("pool1_sum", "pool1_n"), "pool1_n", MIN_DATA_GAMES),
     ("float_avg", "pct", "low", _per("float_sum", "res_games"), "res_games", MIN_DATA_GAMES),
     ("pools5_share", "pct", "high", _per("pools5", "res_games"), "res_games", MIN_DATA_GAMES),
     ("pools3_avg", "sec", "low", _per("pools3_sum", "pools3_n"), "pools3_n", MIN_DATA_GAMES),
@@ -322,10 +324,11 @@ ALL_SPECS = (
     ("pilot_kills_pg", "d2", "high", _per("pilot_kills"), "games", MIN_GAMES),
     ("pods_denied_pg", "d2", "high", _per("pods_denied", "pk_games"), "pk_games", MIN_GAMES),
     ("self_kills_pg", "d2", "low", _per("self_kills"), "games", MIN_GAMES),
-    # The Closer: last hits on kills somebody else helped with. Game-ending
-    # kills ("enders") are the rarer cousin and get their own board.
+    # The Closer: last hits on kills somebody else helped with. The Last
+    # Word ("enders") is the kill on a Recycler or Factory that ends a game;
+    # about half the recordings have one, the rest end on a forfeit.
     ("closer_pg", "d2", "high", _per("finishes"), "games", MIN_GAMES),
-    ("enders_pg", "pct", "high", _per("enders"), "games", MIN_GAMES),
+    ("enders_pg", "pct", "high", _per("enders", "kf_games"), "kf_games", MIN_GAMES),
     ("first_bloods_pg", "pct", "high", _per("first_bloods"), "games", MIN_GAMES),
 )
 
@@ -1190,8 +1193,16 @@ def counters(C: Corpus, Y) -> dict:
                      "dark_months": dark,
                      "began_late": (days[0] - date(C.year, 1, 1)).days >= MIN_GAP_DAYS,
                      "ended_early": (last_game - days[-1]).days >= MIN_GAP_DAYS}
+    # The Last Word: how many 3v3s and up ended on a Recycler or Factory
+    # kill. The rest ended on a forfeit, or the host left first.
+    fed = [g for g in C.recorded_even if g["has_kills"]]
+    ended = [g["ender"] for g in fed if g["ender"]]
+    last_word = {"games": len(fed), "ended": len(ended),
+                 "by_players": sum(1 for e in ended if e["p"]),
+                 "recycler": sum(1 for e in ended if e["role"] == "recycler"),
+                 "factory": sum(1 for e in ended if e["role"] == "factory")}
     return {
-        "recording": recording,
+        "recording": recording, "last_word": last_word,
         "games": len(C.games), "hours": _r(sum(g["dur"] for g in C.games) / 3600.0, 1),
         "recorded_games": len(C.recorded), "sheet_games": len(C.games) - len(C.recorded),
         "even_games": len(C.even), "recorded_even_games": len(C.recorded_even),

@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 4
+WRAPPED_SCHEMA_VERSION = 5
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -85,8 +85,8 @@ BOARDS = (
     ("leaders", "repo_man", "extractors_pg:t", "top", "Repo Man", "Who hunts extractors?"),
     ("leaders", "closer", "closer_pg", "top", "The Closer", "Who lands the last hit on the most shared kills per match?"),
     ("leaders", "closer_total", "closer_total", "top", "The Closer, all year", "Who finished the most kills somebody else started?"),
-    ("leaders", "last_word", "enders_pg", "top", "The Last Word", "Who most often lands the blow that ends the game?"),
-    ("leaders", "last_word_total", "enders_total", "top", "The Last Word, all year", "Who ended the most games?"),
+    ("leaders", "last_word", "enders_pg", "top", "The Last Word", "Who most often lands the kill that ends the game?"),
+    ("leaders", "last_word_total", "enders_total", "top", "The Last Word, all year", "Who landed the most game-ending kills?"),
     ("leaders", "first_blood", "first_bloods_pg", "top", "First Blood", "Who most often draws first blood?"),
     ("leaders", "first_blood_total", "first_bloods_total", "top", "First Blood, all year", "Who drew first blood the most?"),
     ("leaders", "tardigrade", "min_per_death:t", "top", "The Tardigrade", "Who refuses to die?"),
@@ -160,12 +160,13 @@ BOARDS = (
     # -- opening book
     ("opening", "greedy_start", "lead_scavs:c", "top", "Greedy Start", "Who builds the most scavs before anything else?"),
     ("opening", "lean_start", "lead_scavs:c", "bottom", "Lean Start", "Who breaks off the scav run first?"),
-    ("opening", "land_grab", "open_pools:c", "top", "Land Grab", "Who has the most extractors down by 4:00?"),
-    ("opening", "slow_roll", "open_pools:c", "bottom", "Slow Roll", "Who has the fewest extractors down by 4:00?"),
+    ("opening", "first_plant", "pool1_avg:c", "bottom", "First Plant", "Who gets the first extractor down fastest?"),
+    ("opening", "late_plant", "pool1_avg:c", "top", "Late Plant", "Who takes longest to get the first extractor down?"),
     ("opening", "early_bird", "open_loose:c", "top", "Early Bird", "Who collects the most loose scrap in the first four minutes?"),
     ("opening", "sleeping_in", "open_loose:c", "bottom", "Sleeping In", "Who collects the least loose scrap in the first four minutes?"),
     ("opening", "fast_hands", "upg_avg:c", "bottom", "Fast Hands", "Who upgrades fastest on average?"),
-    ("opening", "pool_shark", "pools3_avg:c", "bottom", "Pool Shark", "Who takes three pools first?"),
+    ("opening", "pool_shark", "pools3_avg:c", "bottom", "Pool Shark", "Who gets to three pools fastest?"),
+    ("opening", "slow_roll", "pools3_avg:c", "top", "Slow Roll", "Who takes longest to reach three pools?"),
     ("opening", "open_for_business", "factory_avg:c", "bottom", "Open for Business", "Who gets a factory up first?"),
     ("opening", "first_off_the_line", "first_unit_avg:c", "bottom", "First Off the Line", "Who fields a factory-built ship first?"),
     ("opening", "scav_farmer", "scavs_pg:c", "top", "Scav Farmer", "Who builds the most scavs in a typical game?"),
@@ -178,6 +179,10 @@ BOARDS = (
 # What a board counts, where "kills", "deaths" or "damage" could be read two
 # ways: against players only, or against everything. Printed under the board.
 ALL_TARGETS = "Counts every kill: players, AI units and buildings."
+# {ended}, {games} and {ai} are filled in from the year's counters.
+LAST_WORD_COUNTS = ("A game-ending kill is the last enemy kill on a Recycler or Factory, when the game ends within "
+                    "a minute of it. {ended} of {games} recorded games had one ({ai} landed by an AI unit). "
+                    "The rest ended without one, usually on a forfeit.")
 COUNTS = {
     "grim_reaper": ALL_TARGETS, "grim_reaper_total": ALL_TARGETS,
     "reaper_players": "Counts kills on other players only, in a ship or on foot.",
@@ -194,6 +199,11 @@ COUNTS = {
     "sharpshooter": "A hit is a shot that lands on anything: a player, an AI unit or a building.",
     "stormtrooper": "A hit is a shot that lands on anything: a player, an AI unit or a building. Most shots in this game miss.",
     "closer": "Only a kill on a player can be shared, so these are player kills.",
+    "last_word": LAST_WORD_COUNTS, "last_word_total": LAST_WORD_COUNTS,
+    "first_plant": "Timed from the start of the game to the first extractor on a pool.",
+    "late_plant": "Timed from the start of the game to the first extractor on a pool.",
+    "pool_shark": "Timed from the start of the game to the third pool held at once. Games that never got there are left out.",
+    "slow_roll": "Timed from the start of the game to the third pool held at once. Games that never got there are left out.",
     "closer_total": "Only a kill on a player can be shared, so these are player kills.",
     "friendly_fire": "Counts damage to teammates, not to their AI units.",
     "movemint": "The Movemint score is the 0 to 100 activity score from each match's Movemint tab, averaged over the year.",
@@ -761,6 +771,10 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
     book_top = {"opener": top_opener[0], "commanders": top_opener[1], "of": len(book)} if top_opener else None
     ladder_c = [rt["vsr_c"][pid]["rating"] for pid in rt["vsr_c_order"] if pid in rt["vsr_c"]]
     tally = ws.counters(C, Y)
+    lw = tally["last_word"]
+    for b in boards:
+        if b.get("counts") == LAST_WORD_COUNTS:
+            b["counts"] = LAST_WORD_COUNTS.format(ended=lw["ended"], games=lw["games"], ai=lw["ended"] - lw["by_players"])
     tally["shots_per_kill"] = round(tally["shots"] / tally["kills"]) if tally["kills"] else None
     community = {
         "schema_version": WRAPPED_SCHEMA_VERSION, "year": year,

@@ -662,6 +662,17 @@ Sev, 2026-12-23 17:15 UTC, in the project chat. Built the same day (`WRAPPED_SCH
 
 Claude's readings, not confirmed by Sev: Movemint means the site's own Movemint score, not raw distance. The 40-game floor is Claude's number. January to March are hatched too, since no recorder existed yet.
 
+## Revision 5: The Last Word and the opening measures
+
+Sev, 2026-12-23 18:02 UTC: game-ending kills get their own card, defined as kills on a Factory or Recycler that end a game, and not every game has one because many end on a forfeit. The opening should rank small differences (starting scavs, fastest plant, time to upgrade, how quickly to three pools) and the four-minute window can move if it gives repetitive data.
+
+| Note | What was built |
+|---|---|
+| The Last Word | Before: the killer of the storyline block's last Recycler or Factory kill, in any game with a winner, however long before the end that kill happened (125 games, storyline recordings only). Now: the last enemy kill on a Recycler or Factory, only when the recording ends within 60 seconds of it, read off the kill feed of every recording. 166 of 303 recorded 3v3s and up have one; 18 were landed by an AI unit and credit nobody. A community card after Movemint, a personal card when it is a highlight, and the note on the card and boards says what counts and how many games had one. |
+| Opening | The count of extractors by 4:00 is gone (2.5 to 3.7 across commanders; longer windows were flatter). In its place: First Plant and Late Plant (average time to the first extractor), Pool Shark and Slow Roll (average time to three pools). The Playbook table reads scavs first, first extractor, three pools, first upgrade, loose by 4:00. Loose scrap keeps the four-minute window because it separates commanders well (and comes from the main pipeline). |
+
+`WRAPPED_SCHEMA_VERSION` 5. Claude's choices, to confirm with Sev: the 60 second window; a kill by an AI unit ends the game but credits no player; the Last Word ranks by share of games, with the year's count beside it.
+
 ## Phase 5: what the finish built
 
 Written 2026-12-23.

@@ -110,6 +110,9 @@ export const RANKED = [
   { id: 'closer', ch: 'fight', stat: 'closer_pg', total: 'closer_total', label: ['The Closer'], unit: 'shared kills finished, per match', viz: 'tally', only: 'hi',
     q: 'How often {do} {you} land the last hit?',
     hi: ['{total} kills had help. The last hit was {yours}.', 'Somebody else started it, {total} times. {You} finished it.', '{place} of {pool} at landing the last hit.'] },
+  { id: 'lastword', ch: 'fight', stat: 'enders_pg', total: 'enders_total', label: ['The Last Word'], unit: 'of matches, ended by {your} kill on a Recycler or Factory', prop: 'recycler', only: 'hi',
+    q: 'How often {do} {you} land the kill that ends the game?',
+    hi: ['{total} games ended on {your} kill.', 'Recycler or Factory down, game over. {total} times.', '{place} of {pool} at having the last word.'] },
 
   // ---- Rides and guns
   { id: 'polymath', ch: 'rides', stat: 'variety', seat: true, label: ['The Polymath', 'One-Trick'], unit: 'different ships driven, per match',
@@ -175,6 +178,10 @@ export const RANKED = [
     q: 'How fast {do} {you} upgrade?',
     hi: ['First upgrade at {v}. Fast hands.', '{place} of {pool} to the first upgrade.', 'Upgraded before most had started.'],
     lo: ['{v} to the first upgrade. No rush.', '{place} of {pool}. Upgrades, eventually.', 'First upgrade at {v}. Fashionably late.'] },
+  { id: 'firstplant', ch: 'cmd', stat: 'pool1_avg', cmd: true, label: ['First Plant', 'Late Plant'], unit: 'average time to the first extractor',
+    q: 'How fast {do} {you} get the first extractor down?',
+    hi: ['First extractor down at {v}.', '{place} of {pool} to the first extractor.', 'First pool taken at {v}. Quick.'],
+    lo: ['{v} to the first extractor.', '{place} of {pool} to the first extractor. No rush.', 'First extractor at {v}. The pool was not going anywhere.'] },
   { id: 'poolshark', ch: 'cmd', stat: 'pools3_avg', cmd: true, label: ['Pool Shark', 'Slow Starter'], unit: 'average time to three pools', prop: 'scav',
     q: 'How quickly {do} {you} take pools?',
     hi: ['Three pools by {v}.', '{place} of {pool} to three pools. Shark.', 'On three pools while others had one.'],
@@ -275,7 +282,7 @@ export const SPECIAL = {
 const STAT_WORDS = {
   acc: 'accuracy', activity: 'Movemint score', ammo_out_pg: 'times out of ammo per match', awards_pg: 'awards per match',
   awards_total: 'match awards', brawl: 'damage from close range', cancels_pg: 'cancelled builds per match', closer_total: 'shared kills finished', crates_pg: 'crates per match', crates_total: 'crates picked up',
-  enders_pg: 'matches ended on their kill', enders_total: 'game-ending kills',
+  enders_pg: 'matches ended on their Recycler or Factory kill', enders_total: 'game-ending kills',
   commanded: 'games commanded', deaths_pg: 'deaths per match', deaths_total: 'deaths', dmg_pg: 'damage per match',
   ebase_foot_sec_total: 'time on foot in the enemy base', ebase_sec_total: 'time in the enemy base', ebase_share: 'share of time in the enemy base',
   extractors_pg: 'extractors killed per match', extractors_total: 'extractors killed', factory_avg: 'time to first factory',
@@ -285,7 +292,7 @@ const STAT_WORDS = {
   kills_pg: 'kills per match, players and AI together', kills_total: 'kills, players and AI together', km_total: 'distance covered', lead_scavs: 'scavs built first',
   lock_pct: 'time with a target locked', longest_gap: 'longest break', loose_pg: 'loose per match', loss_streak: 'losing streak',
   lowhp_pct: 'time at low health', min_per_death: 'minutes per death', net_pg: 'net damage per match', night_streak: 'days played in a row',
-  nights_all: 'game nights', open_loose: 'loose scrap by 4:00', open_pools: 'extractors by 4:00', path_pm: 'distance per minute',
+  nights_all: 'game nights', open_loose: 'loose scrap by 4:00', pool1_avg: 'time to first extractor', path_pm: 'distance per minute',
   pods_pg: 'service pods per match', pods_total: 'service pods picked up', pilot_kills_total: 'pilots killed on foot', pods_denied_total: 'pods destroyed',
   pools3_avg: 'time to three pools', pools5_share: 'games reaching five pools', puppet_pm: 'AI damage per minute',
   pvp_dmg_pg: 'damage to players per match', pvp_kills_total: 'player kills', reach: 'damage from long range', scavs_pg: 'scavs per match',
