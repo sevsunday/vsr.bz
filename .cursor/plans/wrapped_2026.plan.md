@@ -711,6 +711,12 @@ Sev, 2026-12-23 19:47 UTC: "can we have sounds and music on by default. For our 
 
 Claude's choices, to confirm with Sev: the note shows once per browser, not on every visit (later visits start sound on the first tap or key); it does not show when both switches were already off; Escape closes it too.
 
+## Revision 8: the Scion Warrior's ship file
+
+Sev, 2026-12-23 20:49 UTC: the hangar has a card for the ISDF Tank and the Xares "but nothing for the Scion Warrior", add it "with all the same stats", put "Hadean" before Xares, and change "blows it up the most" to wording that says deaths.
+
+The two ship files were the two ships Sev named as examples in the first review; nothing in the data kept the Warrior out. The hangar now has one per faction's tank, in order ISDF Tank, Scion Warrior, Hadean Xares, each named with its faction. The deaths line reads "Dies in it most".
+
 ## Phase 5: what the finish built
 
 Written 2026-12-23.

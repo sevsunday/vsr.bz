@@ -263,9 +263,12 @@ export function buildCommunity(ctx) {
     const sig = deal('mid');
     const who = (view) => nameOf(view.rows[0].p);
     const val = (view) => view.show(view.rows[0].v);
-    add(`ship-${key.replace(':', '-').toLowerCase()}`, 'hangar', sig, gear.label, b.ace.scope, () => rideCard(ctx, {
-      sig, model, label: gear.label, ship: gear.label, kind: 'Ship file', scope: b.ace.scope, tone: 'file',
-      q: say(ALL.ship.q, { ship: gear.label }),
+    // A ship file names its faction: ISDF Tank, Scion Warrior, Hadean Xares.
+    const faction = { i: 'ISDF', f: 'Scion', e: 'Hadean' }[key[0]];
+    const name = gear.label.startsWith(faction) ? gear.label : `${faction} ${gear.label}`;
+    add(`ship-${key.replace(':', '-').toLowerCase()}`, 'hangar', sig, name, b.ace.scope, () => rideCard(ctx, {
+      sig, model, label: name, ship: name, kind: 'Ship file', scope: b.ace.scope, tone: 'file',
+      q: say(ALL.ship.q, { ship: name }),
       quip: line('ship', { ace: who(b.ace), v: val(b.ace), menace: who(b.menace), low: val(b.menace) }),
       note: `Ship totals from every recorded game. ${b.ace.note}`,
       calls: [['seat', 'Hours driven', fmt.int(gear.hours)], ['gun', 'Kills', fmt.int(gear.kills)], ['hull', 'Deaths an hour', fmt.dec(gear.deaths_ph, 1)]],
@@ -274,11 +277,13 @@ export function buildCommunity(ctx) {
         ['Menace', who(b.menace), `${val(b.menace)} damage a minute`],
         b.kd ? ['Best trader', who(b.kd), `${val(b.kd)} kills per death`] : null,
         b.hours ? ['Lives in it', who(b.hours), `${val(b.hours)} hours`] : null,
-        b.coffin ? ['Blows it up most', who(b.coffin), `${val(b.coffin)} deaths an hour`] : null,
+        b.coffin ? ['Dies in it most', who(b.coffin), `${val(b.coffin)} deaths an hour`] : null,
       ].filter(Boolean),
     }));
   }
+  // Each faction's tank.
   shipFile('i:Tank');
+  shipFile('f:Warrior');
   shipFile('e:Xares');
   {
     const picks = D.factions.picks;
