@@ -109,8 +109,10 @@ export function titleCard(ctx) {
     class: `wr-btn${b.line ? ' wr-btn--line' : ''}`, type: 'button', text: b.text,
     onclick: (ev) => { ev.stopPropagation(); b.go(); } })));
 
-  const quip = h('p', { class: 'wr-quip wr-title-quip',
-    text: `${fmt.int(c.games)} games. ${fmt.int(Math.round(c.hours))} hours. Zero excuses.` });
+  // Two lines: the count in the card's colour, the welcome under it in another (Sev's wording).
+  const quip = h('p', { class: 'wr-quip wr-title-quip' },
+    h('span', { text: `${fmt.int(c.games)} games. ${fmt.int(Math.round(c.hours))} hours.` }),
+    h('b', { text: 'Welcome to the playedathon.' }));
 
   const head = h('div', { class: 'wr-title-head' },
     h('p', { class: 'wr-title-eyebrow', text: final ? 'vsr.bz season debrief' : `vsr.bz season debrief · ${through}` }),
