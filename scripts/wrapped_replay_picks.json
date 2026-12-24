@@ -1,0 +1,9 @@
+{
+  "_readme": "Hand-picked moments for the Wrapped gun camera card. One entry per clip: the game, the player's steam64, the window in game seconds and the kind (denied_build, streak or fast_kill). scripts/wrapped_replays.py reads the raw recording for each and refuses a pick the data does not back. A fast_kill pick also carries scan: what scripts/wrapped_replay_scan.py counted for the year (recordings read, ship losses with a full-hull reading, and the runner-up's time), which the card prints beside the record.",
+  "2026": [
+    {"id": "gc-01", "kind": "denied_build", "match": "2026-11-14T04-59-03", "player": "76561198058690608", "start": 219, "end": 262.5},
+    {"id": "gc-02", "kind": "streak", "match": "2026-11-18T05-00-15", "player": "76561198064801924", "start": 436, "end": 472, "kills": 4},
+    {"id": "gc-03", "kind": "streak", "match": "2026-11-14T05-32-52", "player": "76561198820311491", "start": 452, "end": 528, "kills": 6},
+    {"id": "gc-04", "kind": "fast_kill", "match": "2026-11-07T06-27-07", "player": "76561197974548434", "start": 1493, "end": 1509.5, "scan": {"games": 312, "deaths": 8170, "next_sec": 0.2}}
+  ]
+}

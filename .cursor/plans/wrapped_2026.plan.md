@@ -891,3 +891,24 @@ The plan also assumes the following. Each one stands unless Sev says otherwise.
 | 8 | Sound is optional, off by default, and built in the last phase |
 | 9 | The main site links to Wrapped from a home-page banner and a Players menu item, added in the last phase. This touches every page shell and the generated player and map stubs |
 | 10 | The card lists above are the starting set. Phase 1 cuts any card whose numbers turn out wrong or dull |
+
+## Gun camera clips (added Dec 24)
+
+Sev asked on Dec 24 for two or three sped-up, Ace Combat style replay excerpts: a kill streak, and a kill that denied a queued building. Sev approved three clips the same day and caught the proof clip's upside-down camera.
+
+Built as one card per clip after The Records (the fourth was added the same evening):
+
+| Clip | Player | Game | What the files show |
+| --- | --- | --- | --- |
+| `gc-01` | judgeguns | Excavation 5v5, Nov 13 | Kills the Scion Builder 36.9 s after an Extractor+ was queued. It was never built. Game over 2:13 later, that side won |
+| `gc-02` | HappyOtter | Strategy Arena 5v5, Nov 17 | Four ISDF Scouts in 8.2 s, all inside the enemy base. That side lost |
+| `gc-03` | M.S | Terron 4v4, Nov 13 | Six ships in 62.4 s while commanding, all inside M.S's own base: worded as a defence. Game over 27 s later, that side won |
+| `gc-04` | VTrider | Oasis 5v5, Nov 6 | Blinks 365 m, then one MAG hit takes F9bomber's Scion Scout from a full 1,200 hull to nothing between two readings 0.05 s apart. The fastest of 8,170 ship losses in 312 recordings. Sev asked for this one as a "fastest death" |
+
+Rules that came out of it: a caption states what the match file holds and never that a kill won a game; the camera is a stock three.js camera behind one axis conversion, and the gate tests that the picture is the right way up. Reference: DEVELOPER_GUIDE §20.7, DATA_DICTIONARY §22.7.
+
+Sev's notes on the preview (Dec 23, evening): a ship firing straight shots faces its target; the camera must not let terrain hide the action; slower playback; the M.S clip is a base defence and is worded as one; enemy targets under fire show their hull.
+
+Sev, later the same evening: "Let's show the loadout for the highlights replays", and if VTrider's Warrior carried a MAG, "highlight as that's a scion warrior with a critical ISDF weapon implying it was sniped or stolen". The recording shows it: VTrider, on the ISDF side, sniped F9bomber out of a Scion Warrior at 17:36, was driving one 4.1 s later 8 m away, picked up an ISDF MAG crate in it at 19:45 and destroyed F9bomber's Scout with it at 25:05. Every clip now lists the followed ship's loadout (per hardpoint type, the weapon it fired last), and a taken ship or another faction's weapon is called out.
+
+Not yet confirmed by Sev: the card labels ("Denied", "Quad Kill", "Get Off My Lawn"), the inks (mint, violet, green, with teal allies, amber enemies and a red target), and the stamp sound playing only on the end plate.

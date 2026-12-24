@@ -731,6 +731,15 @@ def build_player(pid, C, Y, X) -> dict:
 # Build
 # ----------------------------------------------------------------------
 
+def replays_on_file(year: int) -> list[dict]:
+    """The gun camera clips built for the year, or none."""
+    try:
+        doc = json.loads((PROCESSED / "wrapped" / str(year) / "replays" / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return list(doc.get("clips") or [])
+
+
 def ship_models(C, previous: dict | None = None) -> dict[str, str]:
     """Model stem (the geometry file's name) for each ship family, for the
     schematic card. The models index maps every ODF to its model; a family
@@ -856,6 +865,8 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
                         for bid, key, end, label, q in PAIR_BOARDS],
         "stats": stats, "pairs": pairs,
         "records": records,
+        # Gun camera clips (scripts/wrapped_replays.py, a manual one-shot): the list the story deals cards from.
+        "replays": replays_on_file(year),
         "maps": maps_section(C, Y), "factions": factions_section(Y),
         "gear": gear_section(C, ship_x, weapon_x),
         "ships": ship_x["labels"], "ship_models": models, "weapons": weapon_x["meta"]["weapons"],

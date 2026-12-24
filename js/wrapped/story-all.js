@@ -16,12 +16,15 @@ import { shameCard } from './card-shame.js';
 import { rideCard } from './card-ride.js';
 import { duoCard, tugCard } from './cards-you.js';
 import { podiumCard, rollCard, yearCard, tallyCard, factionsCard, ledgerCard, platesCard, bandsCard, endCard } from './cards-all.js';
+import { replayCard } from './card-replay.js';
 import { propStem } from './prop.js';
 import { dealer, decorRota } from './signal.js';
 
 const SIG = { i: 'isdf', f: 'scion', e: 'hadean' };
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const FORMATS = [['5v5', '5v5'], ['4v4', '4v4'], ['3v3', '3v3'], ['2v2', '2v2'], ['1v1', '1v1'], ['uneven', 'Uneven'], ['other', 'Other']];
+/* The gun camera cards name their colour: teal, amber and Hadean red mark the two teams and the target on the scene. */
+const GUN_INKS = ['mint', 'violet', 'green'];
 const SOUR_RECORDS = new Set(['most_deaths', 'worst_net', 'worst_accuracy', 'slowest_upgrade', 'most_cancels']);
 
 /* ctx: { data, year, terrain, href, nameOf, who, openBoard(id), goYou(),
@@ -497,6 +500,19 @@ export function buildCommunity(ctx) {
       })),
     }));
   }
+
+  /* Gun camera: single moments of the year, replayed (scripts/wrapped_replays.py picks and checks them). */
+  (D.replays || []).forEach((r, n) => {
+    const denied = r.kind === 'denied_build';
+    const words = denied ? ALL.gun_denied : r.kind === 'fast_kill' ? ALL.gun_fast : ALL.gun_streak;
+    const home = r.where === 'own_base';   // every ship fell inside the player's own base: a defence
+    const label = typeof words.label === 'string' ? words.label : (home ? words.label.home : r.as_commander ? words.label.cmd : words.label[r.kills]) || words.label.any;
+    const scope = `${r.map}, ${r.format}, ${fmt.day(r.night)}`;
+    add(r.id, 'records', GUN_INKS[n % GUN_INKS.length], `${ALL.gun.kind}: ${nameOf(r.p)}`, scope, (i, ink) => replayCard(ctx, {
+      sig: ink, tone: 'hi', number: i, serial: n + 1, clip: r.id, copy: ALL.gun, label, scope,
+      q: say(home ? words.qHome : words.q, { kills: r.kills, span: r.span_sec != null ? fmt.dec(r.span_sec, 1) : '' }),
+    }));
+  });
 
   /* ---------- Honours ---------- */
   {
