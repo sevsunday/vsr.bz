@@ -84,7 +84,8 @@ DATA_URL = "https://data.vsr.bz"
 # v25 rebrands the site to VSR on vsr.bz.
 # v26 adds the Upload link (upload.vsr.bz) before the Matches dropdown.
 # v27 adds Wrapped to the Players dropdown, after Meta.
-MAP_TEMPLATE_VERSION = 27
+# v28 adds the 2026 Wrapped button on the brand side of the bar.
+MAP_TEMPLATE_VERSION = 28
 
 # Pre-gen stub path within the repo. Each map slug becomes
 # `map/<slug>/index.html`. Created if missing, written idempotently
