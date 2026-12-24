@@ -347,6 +347,36 @@ body {
 .wr-sound:hover { color: var(--bone); border-color: var(--dust); }
 .wr-sound[aria-pressed="true"] { color: var(--k0); background: var(--bone); border-color: var(--bone); }
 .wr-sound:focus-visible { outline: 2px solid var(--sig); outline-offset: 3px; }
+/* Save card's list: copy, save, or both. It opens above the button. */
+.wr-foot-end { position: relative; }
+.wr-savemenu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.7rem);
+  display: grid;
+  min-width: 11.5rem;
+  background: var(--k0);
+  border: 1px solid var(--dust);
+  border-top: 3px solid var(--sig);
+}
+.wr-savemenu[hidden] { display: none; }
+.wr-savemenu-item {
+  font: inherit;
+  font-size: 0.6rem;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  color: var(--bone);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--dim);
+  padding: 0.85em 1em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wr-savemenu-item:first-child { border-top: 0; }
+.wr-savemenu-item:hover, .wr-savemenu-item:focus-visible { color: var(--k0); background: var(--sig); outline: none; }
+.wr-save[aria-expanded="true"] { color: var(--bone); border-color: var(--bone); }
 /* The first-visit note: the page has sound. One button. */
 .wr-hush { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.2rem; background: rgb(10 11 9 / 0.84); }
 .wr-hush-sheet {
@@ -809,6 +839,8 @@ body {
   .wr-foot { bottom: calc(env(safe-area-inset-bottom, 0px) + 0.3rem); flex-direction: column-reverse; align-items: center; gap: 0.5rem; }
   .wr-credit { white-space: nowrap; font-size: 0.46rem; letter-spacing: 0.1em; }
   .wr-foot-end { height: 2.1rem; }
+  /* Save card's list, sized for a thumb. */
+  .wr-savemenu-item { font-size: 0.62rem; padding: 1.15em 1.1em; }
   /* Three buttons between Prev and Next: the narrowest phones get tighter ones. */
   @media (max-width: 359px) {
     .wr-foot-end { gap: 0.5rem; }
