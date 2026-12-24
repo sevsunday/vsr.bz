@@ -9459,6 +9459,171 @@ html.vt-cursor-active * {
     }
 }
 
+/* ============================================================================
+   WRAPPED NAV BUTTON
+   The one piece of the Wrapped look that lives in the themed shell (see
+   .cursor/rules/styling.mdc, "Wrapped exception"). It sits on the brand side
+   of every shell, outside the collapse, so a phone shows it without opening
+   the menu. Its inks are Wrapped's own fixed inks from css/wrapped.css, not
+   --kb-* tokens: it reads the same in all 44 themes and both modes. Flat ink
+   only: no blur, glow, gradient or rounding.
+
+   The slot takes whatever room the bar has left and is a size container, so
+   the button fits itself to each shell: "2026 WRAPPED" where there is room,
+   "WRAPPED" alone in a tight bar, nothing when even that would push the menu
+   (Players > Wrapped is still in the menu there). The slot's negative margin
+   cancels the bar's gap-2, so an empty slot leaves the bar exactly as it was;
+   the button carries that gap itself.
+   ============================================================================ */
+
+@font-face {
+    font-family: 'Big Shoulders Stencil';
+    src: url('../vendor/fonts/BigShouldersStencil-latin-VF.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+}
+
+.vt-wrapped-slot {
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-right: -0.5rem;
+}
+
+.vt-wrapped-btn {
+    --wr-k0: #0a0b09;
+    --wr-bone: #ece6d3;
+    --wr-sig: #38d6e8;
+    --wr-isdf: #4da3ff;
+    --wr-hadean: #ff5a36;
+    --wr-scion: #d6e33a;
+    --wr-cut: 0.45rem;
+    display: inline-flex;
+    align-items: stretch;
+    flex: 0 0 auto;
+    height: 1.75rem;
+    margin-right: 0.5rem;
+    font-family: 'Big Shoulders Stencil', Impact, 'Arial Narrow', sans-serif;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: transform 0.08s steps(2);
+}
+
+/* Both halves have a set width: the lettering can load late without moving
+   the bar. */
+.vt-wrapped-btn-year,
+.vt-wrapped-btn-word {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* The year, as on the title card: bone stencil with the three faction inks
+   slightly out of register. */
+.vt-wrapped-btn-year {
+    --wr-mis: 1.25px;
+    width: 3.3rem;
+    padding: 0.08rem 0 0 0.15rem;
+    background: var(--wr-k0);
+    color: var(--wr-bone);
+    font-size: 1.42rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    text-shadow:
+        calc(var(--wr-mis) * -1) calc(var(--wr-mis) * 0.5) 0 var(--wr-isdf),
+        var(--wr-mis) calc(var(--wr-mis) * -0.35) 0 var(--wr-hadean),
+        calc(var(--wr-mis) * 0.3) var(--wr-mis) 0 var(--wr-scion);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, var(--wr-cut) 100%, 0 calc(100% - var(--wr-cut)));
+}
+
+/* The word, as on Wrapped's own buttons: black on the signal colour, one
+   corner cut, an arrow. */
+.vt-wrapped-btn-word {
+    gap: 0.4rem;
+    width: 6.6rem;
+    padding: 0.08rem 0.35rem 0 0.1rem;
+    background: var(--wr-sig);
+    color: var(--wr-k0);
+    font-size: 1.12rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    clip-path: polygon(0 0, calc(100% - var(--wr-cut)) 0, 100% var(--wr-cut), 100% 100%, 0 100%);
+}
+
+.vt-wrapped-btn-word::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 0.95rem;
+    height: 0.5rem;
+    background: currentColor;
+    clip-path: polygon(0 35%, 70% 35%, 70% 0, 100% 50%, 70% 100%, 70% 65%, 0 65%);
+}
+
+.vt-wrapped-btn:hover {
+    transform: translate(2px, -2px);
+}
+
+.vt-wrapped-btn:hover .vt-wrapped-btn-word,
+.vt-wrapped-btn:focus-visible .vt-wrapped-btn-word {
+    background: var(--wr-bone);
+}
+
+.vt-wrapped-btn:active {
+    transform: none;
+}
+
+.vt-wrapped-btn:focus-visible {
+    outline: 2px solid var(--wr-sig);
+    outline-offset: 2px;
+}
+
+/* Tight bar: the word alone, both of its outer corners cut. */
+@container (max-width: 10.45rem) {
+    .vt-wrapped-btn-year {
+        display: none;
+    }
+
+    .vt-wrapped-btn-word {
+        clip-path: polygon(0 0, calc(100% - var(--wr-cut)) 0, 100% var(--wr-cut), 100% 100%, var(--wr-cut) 100%, 0 calc(100% - var(--wr-cut)));
+    }
+}
+
+/* No room at all: leave the bar as it was. */
+@container (max-width: 7.15rem) {
+    .vt-wrapped-btn {
+        display: none;
+    }
+}
+
+/* On a phone the name in the identity pill gives its room to the button
+   (the pill keeps its icon, as it already does on the narrowest phones). */
+@media (max-width: 575.98px) {
+    .navbar:has(.vt-wrapped-btn) .vt-who-pill {
+        padding: 0.2rem 0.35rem;
+    }
+
+    .navbar:has(.vt-wrapped-btn) .vt-who-pill-name {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vt-wrapped-btn {
+        transition: none;
+    }
+
+    .vt-wrapped-btn:hover {
+        transform: none;
+    }
+}
+
 
 .vt-you-head {
     display: flex;
