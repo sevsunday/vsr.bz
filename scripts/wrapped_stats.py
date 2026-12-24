@@ -50,6 +50,10 @@ MIN_SHIP_KD_SEC = 7200    # two hours for kills per death: one long clean game s
 # ship's damage ranking, and the ship is never named as their worst.
 SHIP_DAMAGE_UNSEEN = {"f:Warrior": frozenset({"76561198006115793"})}
 MIN_FACTION_GAMES = 10    # games on a faction, for a per-faction board
+# The ship a player is handed at the start of a game, per faction (its
+# empty, commander-built twin folds into the same family).
+STARTING_SHIPS = frozenset({"i:Scout", "f:Scout", "e:Xypos"})
+MIN_CHOICE_SEC = 1800     # half an hour in a ship that is not a starting ship, to call it a choice
 MIN_CUT_POOL = 5          # players clearing a cut's floor before it shows
 MIN_FOOT_BASE_SEC = 1800  # half an hour on foot in enemy bases, for steal rate
 MIN_ACC_GAMES = 40        # games as a thug with hit data, for the accuracy boards: a new
@@ -60,6 +64,7 @@ WEAPON_FLOOR_MAX = 2000   # shots with a weapon, for a per-weapon board ...
 WEAPON_FLOOR_MIN = 150    # ... scaled down for slow-firing weapons
 WEAPON_FLOOR_SHARE = 0.005
 COMBO_DAMAGE_FLOOR = 2000  # damage with each weapon of a combo while both were on the ship, in one game
+WEAPON_USE_MIN_SEC = 1800  # half an hour with a weapon in use, for its damage-a-minute board
 MIN_LOADOUT_GAMES = 5     # games running a combo, for a combo board
 MIN_LOADOUT_POOL = 3      # a combo is a narrow thing; three players make a board
 TOP_PAIRINGS = 12
@@ -153,6 +158,10 @@ def accumulate(C: Corpus):
                     a["lowhp_w"] += p["time_low_health_pct"] * mins
                     a["lowhp_min"] += mins
                 a["extractor_kills"] += ext_kills[pid]
+                if r["built"] is not None:
+                    a["built_games"] += 1
+                    a["ext_dmg"] += r["built"][0]
+                    a["base_dmg"] += r["built"][1]
                 a["scav_kills"] += scav_kills[pid]
                 a["pilot_kills"] += pilot_kills[pid]
                 a["ship_variety"] += sum(1 for s in r["ships"].values() if s >= SHIP_VARIETY_SEC)
@@ -276,8 +285,12 @@ ROLE_SPECS = (
     ("ammo_out_pg", "d1", "low", _per("ammo_out_episodes"), "games", MIN_GAMES),
     ("ff_pg", "int", "low", _per("friendly_pvp_dealt"), "games", MIN_GAMES),
     ("self_dmg_pg", "int", "low", _per("self_dealt"), "games", MIN_GAMES),
-    ("struct_pg", "int", "high", _per("structure_dealt"), "games", MIN_GAMES),
+    # Enemy buildings in two parts (scripts/wrapped_loadouts.py splits the
+    # match file's one number): extractors, which stand out in the field,
+    # and everything else, which stands in a base.
     ("extractors_pg", "d2", "high", _per("extractor_kills"), "games", MIN_GAMES),
+    ("ext_dmg_pg", "int", "high", _per("ext_dmg", "built_games"), "built_games", MIN_GAMES),
+    ("base_dmg_pg", "int", "high", _per("base_dmg", "built_games"), "built_games", MIN_GAMES),
     ("variety", "d1", "high", _per("ship_variety"), "games", MIN_GAMES),
     ("reach", "pct", None, lambda a: _div(a["d_far"], a["d_close"] + a["d_mid"] + a["d_far"]), "bh_games", MIN_GAMES),
     ("brawl", "pct", None, lambda a: _div(a["d_close"], a["d_close"] + a["d_mid"] + a["d_far"]), "bh_games", MIN_GAMES),
@@ -895,6 +908,11 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
                 a = W[(r["id"], w)]
                 a["dealt"] += c.get("dealt") or 0
                 a["games"] += 1 if (c.get("shots") or 0) > 0 else 0
+                # Minutes in use come off the raw recording; damage in a
+                # game with no such reading stays out of the rate.
+                if w in r["wuse"]:
+                    a["use_sec"] += r["wuse"][w]
+                    a["use_dealt"] += c.get("dealt") or 0
                 total_dmg[w] += c.get("dealt") or 0
                 if bh:
                     a["shots"] += c.get("shots") or 0
@@ -932,15 +950,19 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
                               "acc": _r(_div(sum(a["hits"] for _, a, _ in plist),
                                              sum(a["shots"] for _, a, _ in plist)), 4)}
         mn = {"basis": "shots_with_weapon", "n": floor}
-        for sid, fmt, fn in (("acc", "pct", lambda a: _div(a["hits"], a["shots"])),
-                             ("dmg", "int", lambda a: a["dealt"])):
-            if sid == "dmg" and total_dmg[w] <= 0:
-                continue        # EMP and the like: no damage to rank
-            if sid == "acc" and w in getattr(C, "soft_accuracy", ()):
-                continue        # older hits partly filled in: no fair ranking
-            stats[f"wpn:{w}:{sid}"] = make_stat(
-                [{"p": pid, "v": _r(fn(a), 4), "n": int(a["shots"])} for pid, a, _ in plist],
-                fmt=fmt, better="high", layer="recorded", role="any", minimum=mn)
+        if w not in getattr(C, "soft_accuracy", ()):     # older hits partly filled in: no fair ranking
+            stats[f"wpn:{w}:acc"] = make_stat(
+                [{"p": pid, "v": _r(_div(a["hits"], a["shots"]), 4), "n": int(a["shots"])} for pid, a, _ in plist],
+                fmt="pct", better="high", layer="recorded", role="any", minimum=mn)
+        # Damage per minute the weapon was in use (first shot to last, per
+        # stay in a ship). A total rewards games played; this does not.
+        users = [(pid, a) for pid, a, _ in plist if a["use_sec"] >= WEAPON_USE_MIN_SEC]
+        if total_dmg[w] > 0 and len(users) >= MIN_CUT_POOL:     # EMP and the like: no damage to rank
+            stats[f"wpn:{w}:dpm"] = make_stat(
+                [{"p": pid, "v": _r(a["use_dealt"] / (a["use_sec"] / 60.0), 1), "n": int(a["use_sec"])}
+                 for pid, a in users],
+                fmt="int", better="high", layer="recorded", role="any",
+                minimum={"basis": "sec_with_weapon", "n": WEAPON_USE_MIN_SEC})
     by_p, every = defaultdict(list), defaultdict(list)
     for (pid, pair), a in PR.items():
         a["ship"] = PR_ships[(pid, pair)].most_common(1)[0][0]

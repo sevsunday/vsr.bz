@@ -96,7 +96,6 @@ export function boardsCard(ctx, o = {}) {
     live.stop();
     const { view } = b;
     const len = b.name.length;
-    const unit = view.pairs ? (PAIR_WORDS[view.board.pairs] || {}).unit : view.unit;
     ladder = view.pairs ? null : ladderRail(view, { you: youId, nameOf: ctx.nameOf, max: 22 });
     main.dataset.sig = toneSig(view.tone, b.board.id);   // loserboards warm, the rest cool
     main.replaceChildren(
@@ -105,7 +104,7 @@ export function boardsCard(ctx, o = {}) {
         h('p', { class: 'wr-tag' }, h('b', { class: view.tone === 'lo' ? 'is-low' : null, text: view.kind }), h('span', { text: view.scope })),
         h('p', { class: 'wr-q', text: view.q }),
         labelEl('h3', b.name, len > 18 ? 'xl' : len > 13 ? 'l' : 'm', glossOf(b.name)),
-        h('p', { class: 'wr-note', text: `${view.note}${unit ? ' ' + cap(unit) + '.' : ''}` })),
+        h('p', { class: 'wr-note', text: view.note })),
       ladder ? ladder.el : pairList(ctx, view, youId));
     if (open) el.classList.add('is-open');
     if (ladder) ladder.enter(live, { quick: true });

@@ -158,7 +158,7 @@ export function railCard(ctx, spec) {
     h('p', { class: 'wr-q', text: view.q }),
     labelEl('h2', view.label, len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's', glossOf(view.label)),
     spec.quip ? h('p', { class: 'wr-quip', text: spec.quip }) : null,
-    h('p', { class: 'wr-note', text: spec.note || `${view.note} ${cap(view.unit)}.` }),
+    h('p', { class: 'wr-note', text: spec.note || view.note }),
     spec.more ? h('button', { class: 'wr-link', type: 'button', text: spec.more.text, onclick: (ev) => { ev.stopPropagation(); spec.more.go(); } }) : null);
   const el = h('section', { class: 'wr-card wr-board' },
     spec.number ? h('p', { class: 'wr-num wr-board-big', 'aria-hidden': 'true', text: String(spec.number).padStart(2, '0') }) : null,

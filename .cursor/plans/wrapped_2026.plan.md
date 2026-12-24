@@ -735,6 +735,29 @@ Sev, 2026-12-23 22:20 to 22:33 UTC, five short notes.
 - **Domakus and the Warrior.** Sev: omit the Warrior from his "Stay Out of That One" card, and "ignore domakus for the least damage in warrior for community board. Use whoever is next". He is left out of the Warrior's damage-a-minute ranking (both ends, the board says so) and the Warrior can no longer be his worst ship. The lowest spot is now HappyOtter, 1,076 a minute. His next ship down is the ISDF Tank, where he is 4th of 18 on damage, so no ship fits the card and it drops out of his story.
 - **Menace is renamed.** Ace and Menace are the two ends of one ranking, damage a minute in the ship. Sev asked for "Pacifist or something like that"; "The Pacifist" already names a personal card (least damage to players per match), so the board is "Peacekeeper of the <ship>" and asks "Who does the least damage per minute in the <ship>?".
 
+## Revision 11: Sev's notes on the personal cards (built 2026-12-24)
+
+Sev's 23:45 UTC notes (2026-12-23) on a player's own cards, approved with "Yes, build all of it".
+
+| Note | Built |
+|---|---|
+| Loose Donator: "a killfeed regular" | The low-end line reads "{place} of {pool} at staying alive. A killfeed regular." |
+| The Record: "you win about half the time" | The middle line reads "{w} and {l}. You win about half the time." |
+| Split Demolition Crew | Two cards and three boards. **Pool Hitter**: enemy extractors destroyed per match, with damage to extractors as a side board. **Base Hitter**: damage per match to every enemy building that is not an extractor. The split comes from the raw recordings, since a match file has one number for all building damage. April's recordings do not name the building hit and are left out of the two damage boards. Demolition Crew and Repo Man are gone. |
+| Scouts always top the most-driven card | Every game starts in a scout, so the card now features the **ship of choice**: the most-driven ship that is not a starting ship (30 minutes or more). The starting ship and the next most-driven are printed beside it. The community table marks the three starting ships and its headline names the most-driven of the rest. |
+| Weapon of Choice: totals follow games played | Each weapon shows **damage a minute** and the player's place on it, beside the total. A minute counts while the weapon is in use: first shot to last shot in one stay in a ship. The weapon boards rank the same number (30 minutes in use to qualify) in place of total damage. |
+| "Hoover" is unclear | Left It Lying / the loose scrap card says "loose scrap your team collected, in a typical match as commander". |
+| Every card's subtext must say what it measures | One plain sentence per stat, card and board, kept with the copy and printed first in the card's note. `check_wrapped.py` fails when one is missing. Before: 15 of 84 card types printed no note. After: none. |
+| The Duel Sheet | Renamed **Command ELO**. |
+| Worst in the Playerbase names | Every stat has a full name ("enemy extractors destroyed per match", "scrap lost to cancelled builds, per match"), the seat is spelled out ("while commanding"), and long names wrap instead of being cut. Extractor kills and building damage are no longer listed as a commander's lowlight. |
+| Apply to highlights too | The same names and sentences feed Best in the Playerbase, every ranked card and every board. |
+| All "Who were you in 2026?" labels | The verdict takes the label of the board the player places best on, so the list is the board labels (both ends). Pool Hitter and Base Hitter replace Demolition Crew and Repo Man in it. |
+| A small button to save a card as a PNG | **Save card**, beside Sound and Music. It saves the card on screen at twice its size, without the buttons, with the page's address in their place. Uses html-to-image 2.3.3, vendored. Checked in Chromium at desktop and phone sizes; Safari and Firefox are not checked. |
+
+Claude's choices, for Sev to overrule: the low-end labels "Pools Left Alone" and "Building Inspector"; the 30-minute floors for ship of choice and weapon damage a minute; "(starting ship)" on the community table; leaving the extractor and building stats off a commander's Worst list.
+
+`WRAPPED_SCHEMA_VERSION` 7. 303 boards.
+
 ## Phase 5: what the finish built
 
 Written 2026-12-23.

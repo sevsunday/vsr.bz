@@ -20,6 +20,18 @@ update tick says which ship each player is in. Nothing here is assumed.
    first fired, or after either one is last fired, is not counted: the
    recording does not show both weapons on the ship then.
 
+The same pass answers two more questions the match files cannot:
+
+4. How long was each weapon in use? Per stint, the time from a weapon's
+   first shot to its last (first to last damage event for a weapon whose
+   shots are not logged). The sum over a game is the weapon's minutes in
+   use, the divisor of "damage per minute with this weapon". A weapon
+   fired once in a stint adds no time.
+5. Which enemy buildings did a player's shots land on? The match file has
+   one number, damage to enemy buildings. Each damage event names the
+   building hit, so the number splits into extractors and everything
+   else, with the pipeline's own rule for whose building it is.
+
 Output: data/processed/wrapped/<year>/loadouts.json, read by
 scripts/wrapped_corpus.py. Like wrapped_hits.py this is a one-shot that
 needs the raw recordings under data/sessions/.
@@ -40,10 +52,11 @@ SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
 import process_stats as ps  # noqa: E402
-from wrapped_corpus import PAIR_SLOTS, stem, weapon_family, weapon_slot_map  # noqa: E402
+import match_format  # noqa: E402
+from wrapped_corpus import EXTRACTOR_STEMS, PAIR_SLOTS, stem, weapon_family, weapon_slot_map  # noqa: E402
 
 PROCESSED = ps.PROJECT_ROOT / "data" / "processed"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 GAP_SEC = 5.0        # a player missing from the update ticks this long starts a new stint
 MIN_SIDE_DAMAGE = 1  # each weapon's damage inside the overlap, for a row to be written
 
@@ -86,8 +99,12 @@ def stints_of(events, rate: float, reroute: dict[int, int]) -> dict[int, tuple[l
     return {pid: (starts[pid], odfs[pid]) for pid in starts}
 
 
-def scan(path: Path, match: dict, reroute: dict[int, int], resolve, slots: dict[str, frozenset]) -> tuple[dict, dict]:
-    """(combo rows per player, total damage per player and weapon)."""
+def scan(path: Path, match: dict, reroute: dict[int, int], resolve, slots: dict[str, frozenset],
+         buildings: frozenset = frozenset(), own_faction: dict[int, str | None] | None = None,
+         mirror: bool = True) -> tuple[dict, dict, dict, dict]:
+    """(combo rows per player, total damage per player and weapon, seconds
+    each weapon was in use per player, [extractor, other building] damage
+    per player)."""
     session, schema = ps.load_session(path)[:2]
     events = session.event_stream
     rate = float(match.get("tick_rate") or 20)
@@ -102,6 +119,15 @@ def scan(path: Path, match: dict, reroute: dict[int, int], resolve, slots: dict[
             name_of[key] = fam if (slots.get(fam) or frozenset()) & set(PAIR_SLOTS) else None
         return name_of[key]
 
+    fam_of: dict[str, str | None] = {}
+
+    def family_of(ordnance: str) -> str | None:
+        """Every weapon, not only the four hardpoint types a combo needs."""
+        key = ordnance.strip().lower()
+        if key not in fam_of:
+            fam_of[key] = weapon_family(resolve(key) or "") or None
+        return fam_of[key]
+
     def stint_at(pid: int, tick: int) -> int:
         st = stints.get(pid)
         return bisect.bisect_right(st[0], tick) - 1 if st else -1
@@ -110,10 +136,24 @@ def scan(path: Path, match: dict, reroute: dict[int, int], resolve, slots: dict[
     hits: dict[tuple[int, int], dict[str, list]] = defaultdict(lambda: defaultdict(list))
     fired: dict[tuple[int, int], dict[str, list]] = defaultdict(dict)
     totals: dict[int, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    # (player, stint index) -> weapon family -> [first tick, last tick], from shots and from damage
+    shot_span: dict[tuple[int, int], dict[str, list]] = defaultdict(dict)
+    hit_span: dict[tuple[int, int], dict[str, list]] = defaultdict(dict)
+    built: dict[int, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    own_faction = own_faction or {}
+
+    def widen(table, pid: int, tick: int, fam: str) -> None:
+        i = stint_at(pid, tick)
+        if i >= 0:
+            span = table[(pid, i)].setdefault(fam, [tick, tick])
+            span[0], span[1] = min(span[0], tick), max(span[1], tick)
+
     for evt in events:
         kind = evt.WhichOneof("event_type")
         if kind == "bullet_init":
             b = evt.bullet_init
+            if b.shooter and b.ordnance_odf and family_of(b.ordnance_odf):
+                widen(shot_span, reroute.get(b.shooter, b.shooter), b.tick, family_of(b.ordnance_odf))
             weapon = weapon_of(b.ordnance_odf) if b.shooter and b.ordnance_odf else None
             if not weapon:
                 continue
@@ -130,11 +170,22 @@ def scan(path: Path, match: dict, reroute: dict[int, int], resolve, slots: dict[
             continue
         if schema != ps.PROTO_SCHEMA_V1 and d.victim == d.shooter:
             continue
+        pid = reroute.get(d.shooter, d.shooter)
+        amount = d.amount * scale
+        if family_of(d.ordnance_odf):
+            widen(hit_span, pid, d.tick, family_of(d.ordnance_odf))
+        # Enemy buildings, by the pipeline's rule (process_stats.py,
+        # player_structure_dealt): the building's faction letter differs
+        # from the shooter's team faction, or the game is a mirror or the
+        # shooter's faction is unknown and every building counts.
+        v_odf = (d.victim_odf or "").lower() if schema != ps.PROTO_SCHEMA_V1 else ""
+        if v_odf and v_odf in buildings:
+            v_fc, mine = ps.faction_from_odf(v_odf), own_faction.get(pid)
+            if v_fc and (mirror or mine is None or v_fc != mine):
+                built[pid][0 if stem(v_odf) in EXTRACTOR_STEMS else 1] += amount
         weapon = weapon_of(d.ordnance_odf)
         if not weapon:
             continue
-        pid = reroute.get(d.shooter, d.shooter)
-        amount = d.amount * scale
         totals[pid][weapon] += amount
         i = stint_at(pid, d.tick)
         if i >= 0:
@@ -165,7 +216,15 @@ def scan(path: Path, match: dict, reroute: dict[int, int], resolve, slots: dict[
                 row[1] += da
                 row[2] += db
                 row[3] += 1
-    return out, totals
+    # Seconds in use: shots where the recorder logs them, else damage.
+    use: dict[int, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for key in set(shot_span) | set(hit_span):
+        shots, landed = shot_span.get(key) or {}, hit_span.get(key) or {}
+        for fam in set(shots) | set(landed):
+            lo, hi = shots.get(fam) or landed[fam]
+            use[key[0]][fam] += (hi - lo) / rate
+    # A v1 recording does not name the building on the damage event: no split.
+    return out, totals, use, (None if schema == ps.PROTO_SCHEMA_V1 else built)
 
 
 def main(argv=None) -> int:
@@ -176,12 +235,14 @@ def main(argv=None) -> int:
     odf_db = json.loads(ps.ODF_PATH.read_text(encoding="utf-8"))
     resolve = ps.build_weapon_name_resolver(odf_db)
     slots = weapon_slot_map(odf_db)
+    buildings = ps._load_building_odfs(odf_db)
     raw = {}
     for p in sorted(ps.SESSIONS_DIR.rglob("*.binpb.gz")):
         raw.setdefault((p.parent.name, p.name), p)
         raw.setdefault((None, p.name), p)
 
     matches, missing, check = {}, [], [0.0, 0.0]
+    use_by_match, built_by_match, built_check = {}, {}, [0.0, 0.0]
     manifest = json.loads((PROCESSED / "matches.json").read_text(encoding="utf-8"))
     for entry in manifest:
         doc = json.loads((PROCESSED / entry["file"]).read_text(encoding="utf-8"))
@@ -194,7 +255,25 @@ def main(argv=None) -> int:
             continue
         reroute = {int(r["rerouted_from"]["steam64"]): int(r["steam64"])
                    for r in doc["leaderboard"] if r.get("rerouted_from") and r.get("steam64")}
-        rows, totals = scan(path, m, reroute, resolve, slots)
+        tf = m.get("team_factions") or {}
+        code = {s: (tf.get(str(s)) or {}).get("code") for s in (1, 2)}
+        own = {int(r["steam64"]): code.get(match_format.slot_side(r.get("slot")))
+               for r in doc["leaderboard"] if r.get("steam64")}
+        rows, totals, use, built = scan(path, m, reroute, resolve, slots, buildings, own,
+                                        mirror=bool(code[1] and code[2] and code[1] == code[2]))
+        if use:
+            use_by_match[m["id"]] = {str(pid): {w: round(sec, 1) for w, sec in sorted(by.items())}
+                                     for pid, by in sorted(use.items())}
+        # Present (even when empty) for every recording that can be split.
+        if built is not None:
+            built_by_match[m["id"]] = {str(pid): [round(v[0]), round(v[1])] for pid, v in sorted(built.items())}
+        # The split's sum against the match file's damage to enemy buildings.
+        for r in doc["leaderboard"]:
+            if r.get("steam64") and built is not None:
+                got = sum(built.get(int(r["steam64"]), (0.0, 0.0)))
+                want_b = (r.get("personal") or {}).get("structure_dealt") or 0.0
+                built_check[0] += abs(got - want_b)
+                built_check[1] += want_b
         # The scan's weapon totals against the match file's, as a check on the reading.
         for r in doc["leaderboard"]:
             mine = totals.get(int(r["steam64"])) if r.get("steam64") else None
@@ -221,12 +300,21 @@ def main(argv=None) -> int:
         "slots": list(PAIR_SLOTS), "recordings": len(matches), "recordings_without_raw": missing,
         "total_damage_off_by": round(check[0] / check[1], 4) if check[1] else None,
         "matches": matches,
+        "use_rule": ("Seconds a weapon was in use: per stay in one ship, from its first shot to its last "
+                     "(first to last damage event when its shots are not logged), summed over the game."),
+        "use": use_by_match,
+        "buildings_rule": ("Damage a player's shots did to enemy buildings, as [extractors, every other "
+                           "building], by the pipeline's rule for whose building it is. A recording missing here "
+                           "(the first format, April 2026) does not name the building hit."),
+        "buildings": built_by_match,
+        "building_damage_off_by": round(built_check[0] / built_check[1], 4) if built_check[1] else None,
     }
     dest = PROCESSED / "wrapped" / str(args.year) / "loadouts.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {dest} ({dest.stat().st_size // 1024} KB): {len(matches)} recordings, "
-          f"{len(missing)} without a raw file, weapon totals off by {out['total_damage_off_by']}")
+          f"{len(missing)} without a raw file, weapon totals off by {out['total_damage_off_by']}, "
+          f"building damage off by {out['building_damage_off_by']}")
     return 0
 
 

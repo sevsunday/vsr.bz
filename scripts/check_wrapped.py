@@ -36,6 +36,11 @@ What it checks:
    (WORDING below; comments are not read).
 10. Colour. No card is given the plain bone ink as its colour, and every
    colour js/wrapped/signal.js can deal is an ink in css/wrapped.css.
+11. Small print. Every card says what it measures: each stat in the data
+   has a plain name and a one-sentence definition in js/wrapped/copy.js
+   (STAT_WORDS, STAT_WHAT, and CUT_WORDS and CUT_WHAT for the cuts), and
+   every card that is not one ranked stat carries a `what` sentence
+   (SPECIAL in copy.js, ALL in copy-all.js, the pair boards' PAIR_WORDS).
 """
 from __future__ import annotations
 
@@ -307,6 +312,73 @@ def colours(problems: list[str]) -> None:
                 problems.append(f"colour: {path.relative_to(ROOT).as_posix()}:{n}: a card with no colour; give it a tone and let signal.js deal one")
 
 
+# Cards with nothing to define: a cover, a saved picture, a sign-off.
+NO_SMALL_PRINT = {"cover", "poster", "end"}
+# Community cards whose small print is the note of the board they draw.
+BOARD_NOTE = {"duos"}
+CUT_KINDS = ("ship", "fac", "fcmd", "wpn", "pair")
+
+
+def _object(text: str, name: str) -> str:
+    """The body of `const NAME = {...};` or `export const NAME = {...};`."""
+    m = re.search(rf"(?:export )?const {name} = \{{\n(.*?)\n\}};", text, re.S)
+    return m.group(1) if m else ""
+
+
+def _keys(body: str) -> set[str]:
+    """Top-level keys of a flat object literal of strings."""
+    return set(re.findall(r"(?:[,{]\s*|\n\s*)'?([A-Za-z_][\w:]*)'?: '", "\n" + body))
+
+
+def _entries(body: str) -> dict[str, str]:
+    """`  id: { ... }` entries of an object of objects, by id."""
+    out, parts = {}, re.split(r"\n  (?=[a-z_0-9]+: \{)", "\n" + body)
+    for part in parts:
+        m = re.match(r"\s*([a-z_0-9]+): \{", part)
+        if m:
+            out[m.group(1)] = part
+    return out
+
+
+def small_print(community: dict, problems: list[str]) -> None:
+    copy = (ROOT / "js" / "wrapped" / "copy.js").read_text(encoding="utf-8")
+    copy_all = (ROOT / "js" / "wrapped" / "copy-all.js").read_text(encoding="utf-8")
+    words, what = _keys(_object(copy, "STAT_WORDS")), _keys(_object(copy, "STAT_WHAT"))
+    cut_words, cut_what = _keys(_object(copy, "CUT_WORDS")), _keys(_object(copy, "CUT_WHAT"))
+    for sid in sorted(community["stats"]):
+        parts = sid.split(":")
+        if parts[0] in ("crate", "award"):
+            if parts[0] not in cut_what:
+                problems.append(f"small print: no CUT_WHAT sentence for {parts[0]} stats (js/wrapped/copy.js)")
+        elif parts[0] in CUT_KINDS:
+            if parts[-1] not in cut_words:
+                problems.append(f"small print: {sid} has no plain name in CUT_WORDS (js/wrapped/copy.js)")
+            if f"{parts[0]}:{parts[-1]}" not in cut_what:
+                problems.append(f"small print: {sid} has no definition in CUT_WHAT (js/wrapped/copy.js)")
+        else:
+            if parts[0] not in words:
+                problems.append(f"small print: {sid} has no plain name in STAT_WORDS (js/wrapped/copy.js)")
+            if parts[0] not in what:
+                problems.append(f"small print: {sid} has no definition in STAT_WHAT (js/wrapped/copy.js)")
+    special = _entries(_object(copy, "SPECIAL"))
+    if not special:
+        problems.append("small print: could not read SPECIAL in js/wrapped/copy.js")
+    for cid, body in sorted(special.items()):
+        if cid not in NO_SMALL_PRINT and not re.search(r"\bwhat: '", body):
+            problems.append(f"small print: the personal card '{cid}' does not say what it measures (SPECIAL.{cid}.what)")
+    cards = _entries(_object(copy_all, "ALL"))
+    if not cards:
+        problems.append("small print: could not read ALL in js/wrapped/copy-all.js")
+    for cid, body in sorted(cards.items()):
+        # An entry with a label of its own is its own card; one without is a board card and takes the stat's sentence.
+        if "label: '" in body and cid not in NO_SMALL_PRINT | BOARD_NOTE and not re.search(r"\bwhat: '", body):
+            problems.append(f"small print: the community card '{cid}' does not say what it measures (ALL.{cid}.what)")
+    pair_words = _entries(_object(copy_all, "PAIR_WORDS"))
+    for board in community["pair_boards"]:
+        if not re.search(r"\bwhat: '", pair_words.get(board["pairs"], "")):
+            problems.append(f"small print: the pair board {board['id']} does not say what it measures (PAIR_WORDS.{board['pairs']}.what)")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--year", type=int, required=True)
@@ -326,6 +398,7 @@ def main() -> int:
     loadouts(community, problems)
     wording(args.year, community, problems)
     colours(problems)
+    small_print(community, problems)
     skipped = models(community, problems)
 
     if problems:

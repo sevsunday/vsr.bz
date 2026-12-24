@@ -110,6 +110,22 @@ def canon_id(steam64, name) -> str:
     return "name:" + str(name or "?")
 
 
+def raw_block(table: dict | None, match_id: str, steam64) -> object:
+    """A player's block in a table keyed by the raw recording's ids
+    (hit_topup.json, loadouts.json). The match file folds an alias onto its
+    main account, the raw recording does not, so try the ids folded in."""
+    block = (table or {}).get(match_id)
+    if not block or not steam64:
+        return None
+    s = str(steam64)
+    if s in block:
+        return block[s]
+    for src, tgt in STEAM64_ALIASES_STR.items():
+        if tgt == s and src in block:
+            return block[src]
+    return None
+
+
 class ShipNames:
     """Hull families. `Empty Scout` is the Scout a commander builds without
     a pilot, and the Hadean loadout variants (`Xares SGS`, `Hedoux LS`)
@@ -291,7 +307,8 @@ def _order_within_night(games: list[dict]) -> None:
 
 
 def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
-                   topup: dict | None = None, loadouts: dict | None = None) -> dict:
+                   topup: dict | None = None, loadouts: dict | None = None,
+                   raw: dict | None = None) -> dict:
     m = d["match"]
     start = datetime.fromisoformat(m["date"])
     n1, n2 = match_format.side_counts(d)
@@ -412,7 +429,7 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
                 c[key] += v.get(key) or 0
         # Hits the older recordings could not see (scripts/wrapped_hits.py),
         # so accuracy means "hit anything" in every month of the year.
-        extra = ((topup or {}).get(entry["id"]) or {}).get(str(row.get("steam64") or ""))
+        extra = raw_block(topup, entry["id"], row.get("steam64"))
         if extra:
             personal["shots_hit_est"] = (personal.get("shots_hit_est") or 0) + extra["hits"]
             for fam, n in extra["by_weapon"].items():
@@ -422,13 +439,21 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
         # (scripts/wrapped_loadouts.py): (ship family, a, b, seconds, a's
         # damage, b's damage), the damage being what each did in that span.
         combos = []
-        for c in ((loadouts or {}).get(entry["id"]) or {}).get(str(row.get("steam64") or "")) or []:
+        for c in raw_block(loadouts, entry["id"], row.get("steam64")) or []:
             fam = ships.family(c["ship"])
             if fam:
                 combos.append((fam, c["a"], c["b"], c["sec"], c["dmg"][0], c["dmg"][1]))
+        # Also off the raw recording: seconds each weapon was in use, and
+        # damage to enemy buildings as (extractors, everything else).
+        # `built` is None when the recording cannot be split.
+        raw = raw or {}
+        wuse = raw_block(raw.get("use"), entry["id"], row.get("steam64")) or {}
+        built = None
+        if entry["id"] in (raw.get("buildings") or {}):
+            built = tuple(raw_block(raw["buildings"], entry["id"], row.get("steam64")) or (0, 0))
         dist = ((row.get("personal") or {}).get("distance_buckets") or {}).get("pvp") or {}
         r = {
-            "combos": combos,
+            "combos": combos, "wuse": wuse, "built": built,
             "id": pid, "name": row["name"], "side": side,
             "cmd": bool(row.get("is_commander")),
             "campod": campod, "low": low, "zero": zero,
@@ -619,9 +644,14 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
             "(run scripts/wrapped_hits.py)")
 
     loadout_file = processed / "wrapped" / str(year) / "loadouts.json"
-    loadouts = (_load(loadout_file) if loadout_file.exists() else {}).get("matches")
+    loadout_doc = _load(loadout_file) if loadout_file.exists() else {}
+    loadouts = loadout_doc.get("matches")
     if loadouts is None:
         log("  no loadouts.json: no weapon combo is counted (run scripts/wrapped_loadouts.py)")
+    raw_extra = {"use": loadout_doc.get("use"), "buildings": loadout_doc.get("buildings")}
+    if raw_extra["use"] is None:
+        log("  loadouts.json has no weapon minutes or building split: no damage per minute with a weapon, "
+            "no Pool Hitter or Base Hitter damage (rerun scripts/wrapped_loadouts.py)")
 
     games: list[dict] = []
     seen_names: dict[str, Counter] = defaultdict(Counter)
@@ -633,7 +663,7 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
 
     for entry in manifest:
         d = _load(processed / entry["file"])
-        g = _recorded_game(entry, d, contributions.get(entry["file"]), ships, topup, loadouts)
+        g = _recorded_game(entry, d, contributions.get(entry["file"]), ships, topup, loadouts, raw_extra)
         for r in g["rows"]:
             if not r["campod"]:
                 note_first(r["id"], g["night"])

@@ -14,6 +14,7 @@
 import { createStage } from './stage.js';
 import { h } from './kit.js';
 import { sound, music, audio } from './sound.js';
+import { wireSave } from './snap.js';
 import { words } from './copy.js';
 import { titleCard } from './card-title.js';
 import { pickerCard } from './card-picker.js';
@@ -40,7 +41,7 @@ function wireSwitch(btn, player, word) {
   btn.addEventListener('click', () => { player.set(!player.on); paint(); });
   paint();
 }
-wireSwitch(root.querySelector('.wr-sound:not(.wr-music)'), sound, 'Sound');
+wireSwitch(root.querySelector('.wr-sound:not(.wr-music):not(.wr-save)'), sound, 'Sound');
 wireSwitch(root.querySelector('.wr-music'), music, 'Music');
 
 /* A first visit opens on a note: the page has sound, and where to turn it
@@ -146,6 +147,7 @@ async function boot() {
   let wantBoard = null;     // the board to open when board mode comes up
   let pin = null;           // whose story the deck on screen tells, for the top bar
   let lastCard = null;      // the last card seen outside board mode, to go back to
+  let share = null;         // the player whose story is on screen ({ page }), for Save card
   const subjectName = () => (onYearPage ? (viewerId ? nameOf(viewerId) : null) : nameOf(pageId));
   const stage = createStage(root, {
     serial: `VSR-WR${String(year).slice(2)}`,
@@ -181,6 +183,16 @@ async function boot() {
       ];
     },
   });
+  /* Save card: a picture of the card on screen, named after it. The address printed on it is
+   * the page a friend would open: the player's own page for their story, else the year's. */
+  wireSave(root.querySelector('.wr-save'), root, {
+    name: () => {
+      const id = stage.card ? stage.card.id : 'card';
+      const whose = deck === 'you' && share ? `${share.page}-` : '';
+      return `vsr-wrapped-${year}-${whose}${id}`.replace(/[^a-z0-9-]+/gi, '-');
+    },
+    address: () => (deck === 'you' && share && stage.card && stage.card.id !== 'title' ? href.page(share.page) : href.year()),
+  });
   const TITLE_SIG = 'teal';   // no faction's colour, so the cover after it never matches
   const shared = () => ({ data, year, terrain, href, nameOf, onYearPage, titleSig: TITLE_SIG, who: viewerId ? { id: viewerId } : null });
 
@@ -213,6 +225,7 @@ async function boot() {
       ctx.href = { ...href, share: (card) => href.page(entry.page, card) };
       cards.push(...buildStory(ctx).cards);
       pin = { name: entry.name, fac };
+      share = { page: entry.page };
       document.title = onYearPage ? `${year} Wrapped · VSR` : `${entry.name}: ${year} Wrapped · VSR`;
     } else if (onYearPage) {
       cards.push({ id: 'pick', name: 'Who are you?', chapter: 'Your year', sig: 'violet', serial: 'pick a player',
@@ -228,7 +241,7 @@ async function boot() {
         }) });
     }
 
-    if (!player || opts.pick) pin = null;
+    if (!player || opts.pick) { pin = null; share = null; }
     const has = (id) => cards.some((c) => c.id === id);
     // A link to "your" cover with nobody followed lands on the picker.
     const want = has(startId) ? startId : (startId && has('pick') && startId !== 'title' ? 'pick' : cards[0].id);

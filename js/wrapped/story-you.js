@@ -6,7 +6,7 @@
  * real lows. Nothing is added up here: values, places and pools all come
  * from scripts/build_wrapped.py. */
 import { fmt, hash } from './kit.js';
-import { RANKED, SPECIAL, CHAPTERS, MID_LINES, say, fill, statWords, factionName } from './copy.js';
+import { RANKED, SPECIAL, CHAPTERS, MID_LINES, say, fill, statWords, whatOf, factionName } from './copy.js';
 import { statCard, duoCard, tugCard, barsCard, calendarCard, turfCard, scopeCard, ratingCard, listCard, gridCard, coverCard, verdictCard } from './cards-you.js';
 import { rideCard } from './card-ride.js';
 import { axisName } from './instruments.js';
@@ -72,7 +72,8 @@ export function buildStory(ctx) {
     fumes: () => [row('Out of ammo, per match', `ammo_out_pg:${seat}`)],
     ff: () => { const v = R && first(R.ff_victim); return [v ? ['Took the most of it', name(v.p), `${fmt.int(v.v)} damage`] : null]; },
     owngoal: () => [row('Self kills', 'self_kills_total', 'all year')],
-    demolition: () => [row('Extractors killed', 'extractors_total'), row('Extractors per match', `extractors_pg:${seat}`)],
+    poolhitter: () => [row('Extractors destroyed, all year', 'extractors_total'), row('Damage to extractors, per match', `ext_dmg_pg:${seat}`)],
+    basehitter: () => [row('Damage to extractors, per match', `ext_dmg_pg:${seat}`), row('Extractors destroyed, per match', `extractors_pg:${seat}`)],
     lastword: () => [row('Game-ending kills, all year', 'enders_total'), row('First bloods', 'first_bloods_total')],
     firstplant: () => [row('Three pools', 'pools3_avg:c'), row('First upgrade', 'upg_avg:c')],
     closer: () => [row('Shared kills finished, all year', 'closer_total'), row(`Games ended on ${w.your} kill`, 'enders_total'), row('First bloods', 'first_bloods_total')],
@@ -100,7 +101,7 @@ export function buildStory(ctx) {
       return u ? [['Fastest', fmt.clock(u.fastest.sec), `${mapTitle(u.fastest.map)}, ${fmt.day(u.fastest.night)}`, matchHref(u.fastest.game)], ['Typical', fmt.clock(u.median), `${u.games} games`], ['Slowest', fmt.clock(u.slowest.sec), `${mapTitle(u.slowest.map)}, ${fmt.day(u.slowest.night)}`, matchHref(u.slowest.game)]] : [];
     },
     poolshark: () => [row('Games reaching five pools', 'pools5_share:c')],
-    second: () => [row('Scrap sunk, per match', 'sunk_pg:c')],
+    second: () => [row('Scrap lost to those cancels, per match', 'sunk_pg:c')],
   };
 
   const out = [];   // { id, ch, order, score, mood, sig, make(number) }
@@ -134,7 +135,7 @@ export function buildStory(ctx) {
     const lines = spec[m.mood] || (m.mood === 'mid' ? MID_LINES : spec.hi);
     const o = {
       layout: 'stat', tone, label, q: ask(spec.q), quip: pickLine(lines, spec.id, tokens),
-      scope: scopeOf(stat), note: noteOf(stat), stat, rec, valueText: text, suffix: spec.suffix, unit: fill(spec.unit, tok()),
+      scope: scopeOf(stat), what: whatOf(statId, D, w), note: noteOf(stat), stat, rec, valueText: text, suffix: spec.suffix, unit: fill(spec.unit, tok()),
       show: (v) => fmt.by(stat.fmt, v), viz: spec.viz, seed: hash(ctx.subject.id + spec.id), tallyN: sum,
       prop: spec.prop && spec.prop !== 'decor' ? propStem(spec.prop, ctx.fac) : null,
       extras: (EXTRAS[spec.id] ? EXTRAS[spec.id]() : []).filter(Boolean).slice(0, 3),
@@ -149,7 +150,9 @@ export function buildStory(ctx) {
   const special = (id, score, mood, label, make, serial, decor) => add(id, S[id].ch, score, mood, label, make, serial || 'service file', decor);
   const base = (id, tone, tokens, lines, extra) => ({
     tone, label: say(S[id].label, tok(tokens)), q: ask(S[id].q, tokens),
-    quip: lines ? pickLine(lines, id, tokens) : null, ...extra,
+    quip: lines ? pickLine(lines, id, tokens) : null,
+    // What the card measures, said plainly (copy.js `what`).
+    what: S[id].what ? say(S[id].what, tok(tokens)) : null, ...extra,
   });
 
   // Cover
@@ -293,7 +296,6 @@ export function buildStory(ctx) {
       special('nights', 0.6, 'mid', 'Best Night, Worst Night', (n) => duoCard(ctx, {
         layout: 'duo', ...base('nights', 'file', {}, S.nights.lines), scope: '3v3s and up', number: n,
         panes: [pane(R.best_game, 'Best game'), pane(R.worst_game, 'Worst game', true)],
-        note: 'Judged against the average of each game’s own lobby.',
       }));
     }
 
@@ -324,30 +326,46 @@ export function buildStory(ctx) {
         what: ship.kd ? 'kills per death' : 'damage a minute', ...tokens };
       const ranked = ship.dpm ? `Ranked against the ${ship.dpm.pool} players with an hour or more in this ship.`
         + (ship.kd ? ` Kills per death is ranked among the ${ship.kd.pool} with ${D.minimums.ship_kd_sec / 3600} hours or more.` : '') : null;
+      const small = [extra && extra.what, ranked, extra && extra.also, caveat].filter(Boolean).join(' ');
       return {
         tone, model: (D.ship_models || {})[ship.key], ship: ship.label,
         label: id === 'ride' ? ship.label : say(S[id].label, tok(t)), kind: tone === 'lo' ? 'Lowlight' : tone === 'hi' ? 'Highlight' : say('{Your} ride', tok()),
-        scope: id === 'ride' ? '3v3s and up' : `${ship.label} · 3v3s and up`, q: ask(S[id].q, t), quip: pickLine(S[id].lines, id, t),
+        scope: id === 'ride' ? '3v3s and up' : `${ship.label} · 3v3s and up`, q: ask((extra && extra.q) || S[id].q, t), quip: pickLine((extra && extra.lines) || S[id].lines, id, t),
         calls: [['seat', 'Time in it', fmt.hms(ship.sec)], ['gun', 'Kills in it', fmt.int(ship.kills)], ['hull', 'Deaths in it', fmt.int(ship.deaths)]],
         specs: [ship.kd ? (ship.deaths ? ['Kills per death', fmt.dec(ship.kd.v, 2), rk(ship.kd)] : ['Kills, no deaths', fmt.int(ship.kills), rk(ship.kd)]) : null, ship.dpm ? ['Damage a minute', fmt.int(ship.dpm.v), rk(ship.dpm)] : null,
           ship.dph ? ['Deaths an hour', fmt.dec(ship.dph.v, 1), rk(ship.dph)] : null].filter(Boolean),
-        note: ranked ? `${ranked}${extra || ''}${caveat ? ` ${caveat}` : ''}` : caveat,
+        note: small || null,
       };
     };
-    if (ships.ride) {
-      const same = ships.ace && ships.ace.key === ships.ride.key;
-      const o = rideSpec(ships.ride, 'ride', 'file', {}, same ? say(' This is also the ship {you} rank{s} best in.', tok()).replace(/^ t/, ' T') : '');
-      // The two ships driven next most. Time on foot is not a ship and never appears here.
-      o.others = (ships.flown || []).filter((x) => x.key !== ships.ride.key).slice(0, 2)
-        .map((x, i) => [i ? 'Third most driven' : 'Second most driven', x.label, fmt.hms(x.sec)]);
-      special('ride', 1, 'mid', ships.ride.label, () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
+    // Every game starts in the faction's scout, so the most driven ship is
+    // a starting ship for nearly everyone. The card is about the ship of
+    // choice (the most driven of the rest) when there is one, and keeps
+    // the starting ship as a line with its time.
+    const feat = ships.choice || ships.ride;
+    if (feat) {
+      const same = ships.ace && ships.ace.key === feat.key;
+      const starter = ships.starter;
+      const chosen = !!ships.choice;
+      const o = rideSpec(feat, 'ride', 'file', {}, {
+        what: starter ? say(S.ride.what, tok({ starter: starter.label })) : say(S.ride.whatPlain, tok()),
+        also: same ? say('This is also the ship {you} rank{s} best in.', tok()) : '',
+        q: chosen ? S.ride.qChoice : S.ride.q, lines: chosen ? S.ride.choice : S.ride.lines,
+      });
+      if (chosen) o.kind = say('{Your} ship of choice', tok());
+      // The starting ship, then the ships driven next most. Time on foot is not a ship and never appears here.
+      const rest = (ships.flown || []).filter((x) => x.key !== feat.key && (!starter || x.key !== starter.key));
+      o.others = [
+        starter && starter.key !== feat.key ? ['Starting ship', starter.label, fmt.hms(starter.sec)] : null,
+        ...rest.slice(0, starter && starter.key !== feat.key ? 1 : 2).map((x, i) => [chosen || i ? 'Next most driven' : 'Second most driven', x.label, fmt.hms(x.sec)]),
+      ].filter(Boolean);
+      special('ride', 1, 'mid', feat.label, () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }
-    if (ships.ace && ships.ride && ships.ace.key !== ships.ride.key && (ships.ace.kd || ships.ace.dpm)) {
-      const o = rideSpec(ships.ace, 'ace', 'hi', {});
+    if (ships.ace && feat && ships.ace.key !== feat.key && (ships.ace.kd || ships.ace.dpm)) {
+      const o = rideSpec(ships.ace, 'ace', 'hi', {}, { what: say(S.ace.what, tok()) });
       special('ace', 0.3 + 0.6 * (ships.ace.standing || 0), 'hi', 'Ace of the Hangar', () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }
-    if (ships.avoid && ships.ride && ships.avoid.key !== ships.ride.key && (!ships.ace || ships.avoid.key !== ships.ace.key) && (ships.avoid.kd || ships.avoid.dpm) && ships.avoid.standing < 0.4) {
-      const o = rideSpec(ships.avoid, 'avoid', 'lo', {});
+    if (ships.avoid && feat && ships.avoid.key !== feat.key && (!ships.ace || ships.avoid.key !== ships.ace.key) && (ships.avoid.kd || ships.avoid.dpm) && ships.avoid.standing < 0.4) {
+      const o = rideSpec(ships.avoid, 'avoid', 'lo', {}, { what: say(S.avoid.what, tok()) });
       special('avoid', 0.3 + 0.6 * (1 - ships.avoid.standing), 'lo', 'Stay Out of That One', () => rideCard(ctx, { ...o, sig: ctx.sig }), 'recorded matches');
     }
 
@@ -356,13 +374,18 @@ export function buildStory(ctx) {
     if (W.used && W.used.length) {
       const used = W.used.filter((x) => x.dealt > 0).slice(0, 6);
       if (used.length) {
+        // Total damage follows games played, so each weapon also carries
+        // its damage per minute in use and the place that earns.
+        const hard = W.hardest;
+        const rate = (x) => (x.dpm != null ? `${fmt.int(x.dpm)} a minute${x.dpm_place ? ` · ${ord(x.dpm_place)} of ${x.dpm_pool}` : ''}` : `${fmt.pct(x.acc, 0)} hit`);
         special('weapon', 1, 'mid', 'Weapon of Choice', (n) => barsCard(ctx, {
-          layout: 'bars', ...base('weapon', 'file', { top: used[0].name, dmg: fmt.short(used[0].dealt) }, S.weapon.lines), scope: '3v3s and up · damage dealt', number: n,
-          rows: used.map((x, i) => ({ label: x.name, v: x.dealt, show: fmt.short(x.dealt), hot: i === 0,
-            note: `${fmt.pct(x.acc, 0)} hit${x.acc_place ? ` · ${ord(x.acc_place)} of ${x.acc_pool}` : ''}` })),
-          extras: [W.best ? ['Sharpest with', W.best.name, `${fmt.pct(W.best.acc)} · ${ord(W.best.acc_place)} of ${W.best.acc_pool}`] : null,
+          layout: 'bars', ...base('weapon', 'file', { top: used[0].name, dmg: fmt.short(used[0].dealt), best: hard ? hard.name : '', dpm: hard ? fmt.int(hard.dpm) : '',
+            place: hard ? ord(hard.dpm_place) : '', pool: hard ? hard.dpm_pool : '' }, hard ? S.weapon.rate : S.weapon.lines), scope: '3v3s and up · damage dealt', number: n,
+          rows: used.map((x, i) => ({ label: x.name, v: x.dealt, show: fmt.short(x.dealt), hot: i === 0, note: rate(x) })),
+          extras: [hard ? ['Most damage a minute', hard.name, `${fmt.int(hard.dpm)} · ${ord(hard.dpm_place)} of ${hard.dpm_pool}`] : null,
+            W.best ? ['Sharpest with', W.best.name, `${fmt.pct(W.best.acc)} hit · ${ord(W.best.acc_place)} of ${W.best.acc_pool}`] : null,
             W.signature ? ['Usual pairing', W.signature.pair, `${W.signature.games} games`] : null].filter(Boolean),
-          note: 'Hit rate counts shots that hit anything. Places are among players who fire the same weapon.',
+          note: `Places are among the players with ${D.minimums.weapon_use_sec / 60} minutes or more on the same weapon.`,
         }));
       }
     }
@@ -466,7 +489,7 @@ export function buildStory(ctx) {
       const delta = c.end - c.start;
       const up = delta >= 0;
       const sc = RT.season_vsr_c;
-      special('duelsheet', 0.8, up ? 'hi' : 'lo', 'The Duel Sheet', (n) => ratingCard(ctx, {
+      special('duelsheet', 0.8, up ? 'hi' : 'lo', S.duelsheet.label, (n) => ratingCard(ctx, {
         layout: 'rating', mode: 'c', r: c, delta, number: n, unit: `VSR-C at the end of ${year}`,
         ...base('duelsheet', up ? 'hi' : 'lo', { delta: Math.abs(Math.round(delta)), w: c.w, l: c.l, place: ord(c.place), ladder: c.ladder, start: fmt.int(c.start), end: fmt.int(c.end) }, up ? S.duelsheet.up : S.duelsheet.down),
         scope: 'Commander duels · 3v3s and up',
@@ -541,7 +564,7 @@ export function buildStory(ctx) {
     const tone = id === 'best' ? 'hi' : 'lo';
     special(id, 0.95, tone, S[id].label, (n) => listCard(ctx, {
       layout: 'list', ...base(id, tone, { n: rows.length }, S[id].lines), scope: 'Against every qualifying player', number: n,
-      rows: rows.slice(0, 7).map((x) => ({ label: statWords(x.stat, D), show: fmt.by(D.stats[x.stat].fmt, x.v), note: `${x.end === 'most' ? 'most' : 'least'} of ${x.pool}` })),
+      rows: rows.slice(0, 7).map((x) => ({ label: statWords(x.stat, D, true), show: fmt.by(D.stats[x.stat].fmt, x.v), note: `${x.end === 'most' ? 'highest' : 'lowest'} of ${x.pool}` })),
       more: Math.max(0, rows.length - 7), stamp: stampWord, stampSub: `${rows.length} board${rows.length === 1 ? '' : 's'}`,
       note: 'Only boards with five or more players and no tie at the end count.',
     }));
@@ -560,6 +583,7 @@ export function buildStory(ctx) {
     ctx.headline = { best: hi ? hi.label : null, worst: lo ? lo.label : null };
     special('verdict', 1, 'mid', t.label || 'The Verdict', () => verdictCard(ctx, {
       title: t.label || 'The Player', q: ask(S.verdict.q), why, scope: `${ctx.subject.name} · ${year}`,
+      what: say(t.board ? S.verdict.what : S.verdict.whatPlain, tok()),
       extras: [hi ? ['Best label', hi.label, ''] : null, lo ? ['Worst label', lo.label, ''] : null, ['On the books', `${fmt.int(A.games)} games`, `${fmt.int(A.hours)} hours`]].filter(Boolean),
     }));
   }
@@ -595,7 +619,7 @@ export function buildStory(ctx) {
   pin('poster', -1);
 
   // Dress the bare cards. The ship on the player's own ride cards is left out, so it is only seen where it is the subject.
-  const taken = new Set([ships0.ride, ships0.ace, ships0.avoid].filter(Boolean).map((x) => x.key));
+  const taken = new Set([ships0.ride, ships0.choice, ships0.ace, ships0.avoid].filter(Boolean).map((x) => x.key));
   const rota = decorRota(D, ctx.fac, taken);
   chosen.filter((c) => c.decor).forEach((c, i) => { if (rota.length) dressed.set(c.id, rota[i % rota.length]); });
 

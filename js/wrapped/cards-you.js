@@ -12,6 +12,13 @@ const KIND = { hi: 'Highlight', lo: 'Lowlight', mid: 'On file', file: 'On file' 
 
 /* The frame every personal card shares: tag, question, label, line, note
  * on one side, the instrument on the other. */
+/* The small print: what the card measures, then who it is ranked against
+ * or any other caveat. */
+export const smallPrint = (o) => {
+  const text = [o.what, o.note].filter(Boolean).join(' ');
+  return text ? h('p', { class: 'wr-note', text }) : null;
+};
+
 export function shell(o, body, extra) {
   const live = tracker();
   const len = o.label.length;
@@ -20,7 +27,7 @@ export function shell(o, body, extra) {
     o.q ? h('p', { class: 'wr-q', text: o.q }) : null,
     labelEl('h2', o.label, len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's', glossOf(o.label)),
     o.quip ? h('p', { class: 'wr-quip', text: o.quip }) : null,
-    o.note ? h('p', { class: 'wr-note', text: o.note }) : null);
+    smallPrint(o));
   const el = h('section', { class: `wr-card wr-pc wr-pc--${o.layout}`, data: { tone: o.tone || 'file' } },
     o.number ? h('p', { class: 'wr-num wr-pc-big', 'aria-hidden': 'true', text: String(o.number).padStart(2, '0') }) : null,
     extra || null, head, body);
@@ -346,7 +353,7 @@ export function ratingCard(ctx, o) {
 /* A list of boards the player tops, or props up. */
 export function listCard(ctx, o) {
   const rows = o.rows.map((r) => h('li', null,
-    h('span', { class: 'nm', text: r.label }),
+    h('span', { class: `nm${r.label.length > 34 ? ' is-long' : ''}`, text: r.label }),
     h('span', { class: 'vl wr-num', text: r.show }),
     h('span', { class: 'nt', text: r.note })));
   const list = h('ol', { class: 'wr-list' }, rows, o.more ? h('li', { class: 'is-more' }, h('span', { class: 'nm', text: `and ${o.more} more` })) : null);
@@ -447,8 +454,9 @@ export function verdictCard(ctx, o) {
     h('p', { class: 'wr-q', text: o.q }),
     h('div', { class: 'wr-verdict-wrap' }, titleEl, stampEl),
     h('p', { class: 'wr-quip', text: o.why }),
-    specs);
-  const kids = [el.children[0], el.children[1], el.children[3], ...(specs ? specs.children : [])];
+    specs,
+    o.what ? h('p', { class: 'wr-note', text: o.what }) : null);
+  const kids = [el.children[0], el.children[1], el.children[3], ...(specs ? specs.children : []), ...(o.what ? [el.lastElementChild] : [])];
   hideAll([...kids, ...titleEl.children]);
   if (!REDUCED) stampEl.style.opacity = 0;
   return {

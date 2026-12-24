@@ -98,7 +98,8 @@ export async function shipPlate(canvas, url, opts = {}) {
   const sorted = new Float32Array(edges.length);
   segs.forEach((seg, i) => sorted.set(seg, i * 6));
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  // preserveDrawingBuffer: Save card (snap.js) reads the canvas after the frame is on screen.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, radius * 20);

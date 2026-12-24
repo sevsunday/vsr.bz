@@ -113,7 +113,7 @@ export function shameCard(ctx, spec) {
       h('p', { class: 'wr-tag' }, h('b', { class: 'is-low', text: spec.kind || 'Loserboard' }), h('span', { text: view.scope })),
       h('p', { class: 'wr-q', text: view.q }),
       h('h2', { class: 'wr-quip', data: { len: spec.quip.length > 44 ? 'l' : 's' }, text: spec.quip }),
-      h('p', { class: 'wr-note', text: `${view.label}. ${view.note} ${view.unit.charAt(0).toUpperCase() + view.unit.slice(1)}.` })),
+      h('p', { class: 'wr-note', text: `${view.label}. ${view.note}` })),
     h('ol', { class: 'wr-shame-rows' }, rows),
     sideEl,
     stampEl);

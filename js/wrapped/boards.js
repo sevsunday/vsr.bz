@@ -6,7 +6,8 @@
  * lowest), and the stat's `better` says which end is the good one. Nothing
  * is ranked or added up here: these functions only pick rows and words. */
 import { fmt } from './kit.js';
-import { statWords } from './copy.js';
+import { statWords, whatOf } from './copy.js';
+import { PAIR_WORDS } from './copy-all.js';
 
 /* "3v3s and up" is every even game of three a side or more. Boards built on recorded
  * matches say so in their note (the entry bar), not in the scope line. */
@@ -41,6 +42,8 @@ const BASIS = {
   games_on_faction: (n) => `${n} or more games on the faction`,
   res_games_on_faction: (n) => `${n} or more games with economy data on the faction`,
   games_with_both: (n) => `${n} or more games on the combo`,
+  sec_with_weapon: (n) => `${fmt.int(n / 60)} minutes or more with it in use`,
+  built_games: (n) => `${n} or more games that name the building hit`,
   sec_in_ship: (n) => (n === 3600 ? 'an hour or more in the ship' : n % 3600 === 0 ? `${n / 3600} hours or more in the ship` : `${fmt.int(n / 60)} minutes or more in the ship`),
   ebase_foot_sec: (n) => `${fmt.int(n / 60)} minutes or more on foot in the enemy base`,
   shots_with_weapon: (n) => `${fmt.int(n)} or more shots with it`,
@@ -66,6 +69,7 @@ export function countOf(stat, row) {
   if (row.n == null) return null;
   if (basis === 'sec_in_ship') return `${row.k != null ? `${tradeOf(row)} · ` : ''}${fmt.dec(row.n / 3600, 1)} h in it`;
   if (basis === 'shots_with_weapon') return `${fmt.short(row.n)} shots`;
+  if (basis === 'sec_with_weapon') return `${fmt.dec(row.n / 3600, 1)} h in use`;
   if (basis === 'ebase_foot_sec') return `${fmt.int(row.n / 60)} min on foot`;
   if (/duel/.test(basis)) return `${row.n} duel${row.n === 1 ? '' : 's'}`;
   return `${fmt.int(row.n)} game${row.n === 1 ? '' : 's'}`;
@@ -133,8 +137,10 @@ export function viewOf(data, board) {
     show: (v) => fmt.by(stat.fmt, v),
     unit: board.pairs ? null : statWords(board.stat, data),
     scope: scopeOf(stat),
-    // What the board counts (players only, or everything) follows the pool it ranks.
-    note: [noteOf(stat, board.pairs ? 'pairs' : null), board.counts].filter(Boolean).join(' '),
+    // What the number is, who it is ranked among, then what it counts (players only, or everything).
+    what: board.pairs ? (PAIR_WORDS[board.pairs] || {}).what || '' : whatOf(board.stat, data),
+    ranked: noteOf(stat, board.pairs ? 'pairs' : null),
+    note: [board.pairs ? (PAIR_WORDS[board.pairs] || {}).what : whatOf(board.stat, data), noteOf(stat, board.pairs ? 'pairs' : null), board.counts].filter(Boolean).join(' '),
   };
 }
 

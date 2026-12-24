@@ -922,6 +922,7 @@ All browser dependencies are vendored under `vendor/`. No CDN usage, except the 
 | protobufjs (light build) | 7.4.0 | `vendor/protobufjs/protobuf.min.js` + generated descriptor `vendor/protobufjs/statsgate.proto.json` and the frozen `statsgate_v1.proto.json` / `statsgate_v2.proto.json` |
 | three.js + addons | r170 | `vendor/three/three.module.js`, `vendor/three/addons/` |
 | anime.js (Wrapped) | 4.5.0 | `vendor/animejs/anime.esm.min.js` |
+| html-to-image (Wrapped, Save card; MIT) | 2.3.3 | `vendor/html-to-image/html-to-image.js` (the package's `dist/` build, source-map line removed) |
 | Big Shoulders Stencil, Big Shoulders, Martian Mono (Wrapped; Latin variable fonts, OFL) | — | `vendor/fonts/BigShouldersStencil-latin-VF.woff2`, `BigShoulders-latin-VF.woff2`, `MartianMono-latin-VF.woff2` |
 | drand quicknet client (Tools) | from drand-client 1.4.2 | `vendor/drand/drand-quicknet.js` |
 | Python protobuf | >=4.25.0 | `scripts/requirements.txt` |
@@ -4236,7 +4237,7 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 | `scripts/wrapped_terrain.py` | Contour plates for the maps played, from `data/render/<map>.3d.json`. |
 | `scripts/generate_wrapped_pages.py` | The link pages. |
 | `scripts/wrapped_hits.py` | Accuracy top-up (below). Manual, about 90 s. |
-| `scripts/wrapped_loadouts.py` | Weapon combos proven on one ship (Loadouts, below). Manual, about 150 s, needs `data/sessions/`. |
+| `scripts/wrapped_loadouts.py` | The raw-recordings pass: weapon combos proven on one ship (Loadouts, below), seconds each weapon was in use, and building damage split into extractors and the rest. Manual, about 150 s, needs `data/sessions/`. |
 | `scripts/build_wrapped_og.mjs` | Draws `og.png` from `scripts/wrapped_og.html`. Manual, needs Playwright. |
 
 **Accuracy** is shots that hit anything over shots fired. Recordings before 2026-10-17 log only hits on players, so `wrapped_hits.py` learns, on the later recordings that log every hit, how many hits each silent ordnance lands unseen, and tops up the older ones into `hit_topup.json`. It is a calibration, not part of a pipeline run: rerun it by hand if the hit model changes. The top-up is Wrapped-only; the rest of the site still shows the pipeline's own estimate.
@@ -4279,6 +4280,14 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 
 **Map records** carry three win-loss records per player and map: all games, as commander, as a thug.
 
+**Pool Hitter and Base Hitter.** A match file has one number for damage to enemy buildings, extractors included. The raw pass splits it: a damage event counts as building damage by the pipeline's own rule (victim ODF in the building list, victim on the other faction, every building in a mirror match), and the building is an extractor or it is not (`loadouts.json` `buildings{}`). Pool Hitter ranks enemy extractors destroyed per match (`extractors_pg`, from the kill feed) with damage to them as a side board (`ext_dmg_pg`); Base Hitter ranks damage per match to every other enemy building (`base_dmg_pg`). April 2026 recordings (schema v1) do not name the building hit, so the two damage stats run over `built_games`. All three are thug stats: the commanded-games versions are computed but never listed as a lowlight (`NOT_A_LOWLIGHT` in `build_wrapped.py`), since a commander is not out hitting pools.
+
+**Starting ships.** Every game starts in the faction's scout (`STARTING_SHIPS` in `wrapped_stats.py`), so the most-driven ship is a scout for nearly everyone. The personal card therefore features `ships.choice`, the most-driven ship that is not a starting ship (30 minutes or more, `MIN_CHOICE_SEC`), and prints `ships.starter` beside it; a player with no such ship keeps the plain most-driven card. The community table marks starting ships (`gear.ships[].starter`) and its headline names the most-driven of the rest.
+
+**Weapon damage a minute.** A weapon's year total grows with games played, so weapons are ranked by damage per minute the weapon was in use (`wpn:<w>:dpm`). In use means first shot to last shot in one stay in a ship, summed (`loadouts.json` `use{}`); the damage is the weapon's damage in the games that have such a span. A player needs 30 minutes in use (`WEAPON_USE_MIN_SEC`). The personal Weapon of Choice card prints the rate and its place beside each weapon's total, and `weapons.hardest` is the weapon the player ranks best with.
+
+**Small print.** Every card says in one plain sentence what its number measures (Sev: "in case anyone ever questions what a highlight or card is depicting"). The sentences live with the copy: `STAT_WHAT` and `CUT_WHAT` in `js/wrapped/copy.js` (one per stat, used by the personal cards and by every board through `whatOf()`), `what` on each `SPECIAL` entry and on each `ALL` and `PAIR_WORDS` entry in `copy-all.js`. A card's note is that sentence, then the minimum to qualify, then any `counts` sentence from the builder. A new stat, card or board needs its sentence: the gate fails without one.
+
 ### 20.3 Pipeline, freeze and publishing
 
 `process_stats.py` calls `build_wrapped.run()` near the end of every run. It rebuilds every open year: a year with a `wrapped/<year>/index.html` whose date window, 1 January of that year to 7 January of the next (UTC), holds today. After that the files are left alone. That is the freeze. `community.json` carries `final: true` once the year has ended. To change a frozen year, run `python scripts/build_wrapped.py --year N --all` by hand.
@@ -4289,7 +4298,7 @@ The step is post-processing: it reads processed files only, does not touch the p
 
 ### 20.4 Gate
 
-`python scripts/check_wrapped.py --year 2026` (about 12 s, needs `data/`). Run it after touching any file in §20.2, the year page, or the Wrapped entries in `ci_uploads.py`. It recounts a few headline numbers straight from the processed files, checks the committed files are what the builder writes today, that every board and link page is whole, that no VSR-T number is written, that every pipeline-written file would pass the publish checks, that every game model a card asks for exists, that the link preview tags and picture are in place, that every loadout on file fits a ship, that the copy keeps to the wording rules (`WORDING` in the script; `.cursor/rules/styling.mdc` has the list), and that no card is left without a colour.
+`python scripts/check_wrapped.py --year 2026` (about 12 s, needs `data/`). Run it after touching any file in §20.2, the year page, or the Wrapped entries in `ci_uploads.py`. It recounts a few headline numbers straight from the processed files, checks the committed files are what the builder writes today, that every board and link page is whole, that no VSR-T number is written, that every pipeline-written file would pass the publish checks, that every game model a card asks for exists, that the link preview tags and picture are in place, that every loadout on file fits a ship, that the copy keeps to the wording rules (`WORDING` in the script; `.cursor/rules/styling.mdc` has the list), that no card is left without a colour, and that every stat, card and board has its sentence of small print (§20.2).
 
 ### 20.5 Look, motion and sound
 
@@ -4308,6 +4317,8 @@ Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, 
 **The first press.** A browser plays nothing before the visitor's first tap or key. On a first visit the page opens on a note (`soundNote()` in `js/wrapped/main.js`, `.wr-hush`): it says the page has sound and that the two small buttons at the bottom turn it off, and its only button, OK, is the press that starts sound and music (`audio.hold()` / `audio.start()`). The note shows once per browser (`vt.wrapped.soundnote`) and never when both switches are off. On later visits the first tap or key starts things (`arm()`, on `pointerup`, `click` and `keydown`, since a touch counts when the finger lifts). Nothing is scheduled before that press, so sounds never pile up and play late.
 
 **Music** has its own footer button (`vt.wrapped.music`, on by default). It plays the game's soundtrack from `data/audio/music/` (11 tracks, OGG with an MP3 copy for browsers without Ogg Vorbis), low-passed and quiet. The stage reports each card's chapter; a new chapter cross-fades to the next track, at most every three cards, and a long chapter changes it after eight. It pauses while the tab is hidden. The audio elements set `crossOrigin` because the files come from the data host (§9.1).
+
+**Save card.** The footer's third button saves the card on screen as a PNG (`js/wrapped/snap.js`). It loads html-to-image on the first press, redraws the page frame at twice its size (held under about eight megapixels), leaves out the turn buttons and the footer buttons, and prints the page's address where the buttons were (a player's own page for their story, the year's page otherwise). Three things it depends on: the page colour is passed in, `<noscript>` is filtered out, and `ship-plate.js` creates its WebGL renderer with `preserveDrawingBuffer` so the models are still on the canvas when it is read. Checked in Chromium only; the library documents blank-image trouble in Safari and offers `stabilizationAttempts` for it.
 
 ### 20.6 A new year
 

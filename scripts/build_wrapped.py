@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 6
+WRAPPED_SCHEMA_VERSION = 7
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -81,8 +81,9 @@ BOARDS = (
     ("leaders", "gunner", "shots_pm:t", "top", "Gunner", "Who fires the most shots per minute?"),
     ("leaders", "gunner_match", "shots_pg:t", "top", "Gunner, per match", "Who fires the most shots per match?"),
     ("leaders", "gunner_total", "shots_total", "top", "Gunner, all year", "Who fired the most shots?"),
-    ("leaders", "demolition", "struct_pg:t", "top", "Demolition Crew", "Who wrecks the most buildings?"),
-    ("leaders", "repo_man", "extractors_pg:t", "top", "Repo Man", "Who hunts extractors?"),
+    ("leaders", "pool_hitter", "extractors_pg:t", "top", "Pool Hitter", "Who destroys the most enemy extractors per match?"),
+    ("leaders", "pool_hitter_dmg", "ext_dmg_pg:t", "top", "Pool Hitter, by damage", "Who does the most damage to enemy extractors per match?"),
+    ("leaders", "base_hitter", "base_dmg_pg:t", "top", "Base Hitter", "Who does the most damage per match to enemy buildings in the base?"),
     ("leaders", "closer", "closer_pg", "top", "The Closer", "Who lands the last hit on the most shared kills per match?"),
     ("leaders", "closer_total", "closer_total", "top", "The Closer, all year", "Who finished the most kills somebody else started?"),
     ("leaders", "last_word", "enders_pg", "top", "The Last Word", "Who most often lands the kill that ends the game?"),
@@ -150,7 +151,7 @@ BOARDS = (
     ("commanders", "most_commanded", "commanded", "top", "Most Commanded", "Who commanded the most?"),
     ("commanders", "carry", "win_pct_cmd", "top", "The Carry", "Which commander wins the most?"),
     ("commanders", "elon", "income_pm:c", "top", "Elon Musk", "Who makes scrap fastest?"),
-    ("commanders", "loose_collector", "loose_pg:c", "top", "Loose Collector", "Who hoovers up the most loose?"),
+    ("commanders", "loose_collector", "loose_pg:c", "top", "Loose Collector", "Whose team collects the most loose scrap per match?"),
     ("commanders", "conveyor", "ships_pg:c", "top", "Conveyor Belt", "Whose factory never stops?"),
     ("commanders", "conveyor_value", "ship_value_pg:c", "top", "Conveyor Belt, by value", "Who puts the most scrap into ships?"),
     ("commanders", "pool_shark5", "pools5_share:c", "top", "Pool Shark, five pools", "Who reaches five pools most often?"),
@@ -176,46 +177,26 @@ BOARDS = (
     ("awards", "trophy_hoarder_total", "awards_total", "top", "Trophy Hoarder, all year", "Who took home the most awards?"),
 )
 
-# What a board counts, where "kills", "deaths" or "damage" could be read two
-# ways: against players only, or against everything. Printed under the board.
-ALL_TARGETS = "Counts every kill: players, AI units and buildings."
+# Small print a board adds to its stat's own definition (js/wrapped/copy.js
+# STAT_WHAT says what the number is and whether it counts players only or
+# everything): a caveat, or the year's counts behind it.
 # {ended}, {games} and {ai} are filled in from the year's counters.
-LAST_WORD_COUNTS = ("A game-ending kill is the last enemy kill on a Recycler or Factory, when the game ends within "
-                    "a minute of it. {ended} of {games} recorded games had one ({ai} landed by an AI unit). "
-                    "The rest ended without one, usually on a forfeit.")
+LAST_WORD_COUNTS = ("{ended} of {games} recorded games ended that way ({ai} on a kill by an AI unit). "
+                    "The rest ended with no such kill, usually on a forfeit.")
 # What the recordings cannot see about a ship. Printed on that ship's
 # damage and kill boards and on its cards.
 SHIP_CAVEATS = {
     "f:Warrior": ("Weapons like the Sonic Wave deal no damage and are not in the recordings, "
                   "so players who use them rank lower here than they should."),
 }
+BASE_HITTER_COUNTS = ("Extractors have their own board (Pool Hitter). "
+                      "The April recordings do not name the building hit and are left out.")
 COUNTS = {
-    "grim_reaper": ALL_TARGETS, "grim_reaper_total": ALL_TARGETS,
-    "reaper_players": "Counts kills on other players only, in a ship or on foot.",
-    "reaper_players_total": "Counts kills on other players only, in a ship or on foot.",
-    "reaper_ai": "Counts kills on anything that is not a player: scavs, extractors, turrets, AI ships and buildings.",
-    "bully": "Counts damage to other players only.",
-    "net_worth": "Counts damage to and from every enemy: players, AI units and buildings.",
-    "in_the_red": "Counts damage to and from every enemy: players, AI units and buildings.",
-    "hustler": "Kills on players against deaths to players. AI units count for neither.",
-    "free_kill": "Kills on players against deaths to players. AI units count for neither.",
-    "bullet_sponge": "Counts damage taken from other players only.",
-    "loose_donators": "Counts every death, whoever or whatever fired.",
-    "tardigrade": "Counts every death, whoever or whatever fired.",
-    "sharpshooter": "A hit is a shot that lands on anything: a player, an AI unit or a building.",
-    "stormtrooper": "A hit is a shot that lands on anything: a player, an AI unit or a building. Most shots in this game miss.",
-    "closer": "Only a kill on a player can be shared, so these are player kills.",
+    "pool_hitter": "Plain and upgraded extractors both count.",
+    "pool_hitter_dmg": "The April recordings do not name the building hit and are left out.",
+    "base_hitter": BASE_HITTER_COUNTS,
+    "stormtrooper": "Most shots in this game miss.",
     "last_word": LAST_WORD_COUNTS, "last_word_total": LAST_WORD_COUNTS,
-    "first_plant": "Timed from the start of the game to the first extractor on a pool.",
-    "late_plant": "Timed from the start of the game to the first extractor on a pool.",
-    "pool_shark": "Timed from the start of the game to the third pool held at once. Games that never got there are left out.",
-    "slow_roll": "Timed from the start of the game to the third pool held at once. Games that never got there are left out.",
-    "closer_total": "Only a kill on a player can be shared, so these are player kills.",
-    "friendly_fire": "Counts damage to teammates, not to their AI units.",
-    "movemint": "The Movemint score is the 0 to 100 activity score from each match's Movemint tab, averaged over the year.",
-    "parked": "The Movemint score is the 0 to 100 activity score from each match's Movemint tab, averaged over the year.",
-    "frontline_boss": "Counts damage to other players only.",
-    "desk_job": "Counts damage to other players only.",
 }
 
 # Pair boards: (id, key in pairs, end, label, question).
@@ -293,6 +274,12 @@ def index_stat(stat: dict) -> dict:
     return out
 
 
+# Coming last on these is not a lowlight: a commander runs the base and is
+# not expected to be out hitting extractors or buildings. They can still
+# be a first.
+NOT_A_LOWLIGHT = frozenset({"extractors_pg:c", "ext_dmg_pg:c", "base_dmg_pg:c"})
+
+
 def extremes(pid: str, stats: dict, index: dict, below: dict) -> tuple[list, list]:
     """Stats where the player stands alone at one end of the pool.
     `holds` says whether that survives letting in players under the
@@ -314,6 +301,8 @@ def extremes(pid: str, stats: dict, index: dict, below: dict) -> tuple[list, lis
         kind = "most" if at_top else "least"
         good = None if better is None else ((better == "high") == at_top)
         rec = {"stat": sid, "v": st["v"], "n": st["n"], "pool": st["pool"], "end": kind, "holds": holds}
+        if good is False and sid in NOT_A_LOWLIGHT:
+            continue
         (lasts if good is False else firsts).append(rec)
     return firsts, lasts
 
@@ -377,6 +366,7 @@ def gear_section(C, ship_x, weapon_x) -> dict:
         if a["sec"] >= 60:
             pilots[fam].add(pid)
     ships = [{"key": fam[0], "label": fam[1], "hours": _r(t["sec"] / 3600.0, 1), "pilots": len(pilots[fam]),
+              **({"starter": True} if fam[0] in ws.STARTING_SHIPS else {}),
               "kills": int(t["kills"]), "deaths": int(t["deaths"]),
               "deaths_ph": _r(ws._div(t["deaths"], t["sec"] / 3600.0), 2),
               **({"caveat": SHIP_CAVEATS[fam[0]]} if fam[0] in SHIP_CAVEATS else {})}
@@ -406,7 +396,7 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[d
         add(f"ship_{key}_peacekeeper", f"ship:{key}:dpm", "bottom", f"Peacekeeper of the {name}",
             f"Who does the least damage per minute in the {name}?", name, counts=damage)
         add(f"ship_{key}_kd", f"ship:{key}:kd", "top", f"{name}: kills per death", f"Who trades best in the {name}?", name,
-            counts=" ".join(x for x in ("Counts every kill and death in the ship, on players and AI units alike.", caveat) if x))
+            counts=caveat)
         add(f"ship_{key}_coffin", f"ship:{key}:dph", "top", f"{name}: deaths per hour", f"Who loses the {name} most often?", name)
         add(f"ship_{key}_hours", f"ship:{key}:hours", "top", f"{name}: most hours", f"Who lives in the {name}?", name)
     for f, name in FACTION_NAMES.items():
@@ -423,7 +413,7 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[d
     for w, meta in sorted(weapon_meta["weapons"].items(), key=lambda kv: -kv[1]["shots"]):
         add(f"wpn_{w}_master", f"wpn:{w}:acc", "top", f"Master of the {w}", f"Who is the best shot with the {w}?", w)
         add(f"wpn_{w}_danger", f"wpn:{w}:acc", "bottom", f"Danger to Nobody: {w}", f"Who cannot hit with the {w}?", w)
-        add(f"wpn_{w}_dmg", f"wpn:{w}:dmg", "top", f"{w}: total damage", f"Who did the most damage with the {w}?", w)
+        add(f"wpn_{w}_dmg", f"wpn:{w}:dpm", "top", f"{w}: damage a minute", f"Who does the most damage a minute with the {w}?", w)
     for c in crates:
         add(f"crate_{c['key']}", f"crate:{c['key']}:n", "top", f"{c['name']} crates", f"Who picked up the most {c['name']} crates?", "Crates")
     combo = (f"A game counts when the recording shows both weapons doing damage from the same ship in the same "
@@ -652,7 +642,14 @@ def build_player(pid, C, Y, X) -> dict:
         # A ship whose damage the recordings cannot see for this player is
         # never the one that went worst.
         fair = [s for s in ranked[1:] if pid not in ws.SHIP_DAMAGE_UNSEEN.get(s["key"], ())]
+        # Everybody starts a game in their faction's scout, so the most
+        # driven ship is nearly always one of those. `starter` is the most
+        # driven starting ship, `choice` the most driven of the rest (the
+        # ship the player went and got), when there is enough of it.
+        starters = [s for s in ships if s["key"] in ws.STARTING_SHIPS]
+        chosen = [s for s in ships if s["key"] not in ws.STARTING_SHIPS and s["sec"] >= ws.MIN_CHOICE_SEC]
         out["ships"] = {"flown": ships[:8], "count": len(ships), "ride": ships[0] if ships else None,
+                        "starter": starters[0] if starters else None, "choice": chosen[0] if chosen else None,
                         "ace": ranked[0] if ranked else None,
                         "avoid": fair[-1] if fair else None}
 
@@ -666,6 +663,13 @@ def build_player(pid, C, Y, X) -> dict:
             if stx:
                 rec["acc_place"] = stx["place"]
                 rec["acc_pool"] = stx["pool"]
+            if s["use_sec"] >= 60:
+                rec["use_min"] = _r(s["use_sec"] / 60.0, 1)
+                rec["dpm"] = _r(s["use_dealt"] / (s["use_sec"] / 60.0), 0)
+            stx = index.get(f"wpn:{w}:dpm", {}).get(pid)
+            if stx:
+                rec["dpm_place"] = stx["place"]
+                rec["dpm_pool"] = stx["pool"]
             weapons.append(rec)
         weapons.sort(key=lambda s: -s["dealt"])
         ranked = sorted((w for w in weapons if "acc_place" in w and w["acc_pool"] > 1),
@@ -674,7 +678,11 @@ def build_player(pid, C, Y, X) -> dict:
                          "dmg_pg": _r(s["dealt"] / s["games"], 0), "ship": s["ship"]}
                         for (q, pair), s in X["weapon_x"]["PR"].items() if q == pid),
                        key=lambda x: (-x["games"], -x["dmg_pg"]))
+        # The weapon the player does the most damage a minute with, against the others who use it.
+        rated = sorted((w for w in weapons if "dpm_place" in w and w["dpm_pool"] > 1),
+                       key=lambda w: (w["dpm_place"] - 1) / (w["dpm_pool"] - 1))
         out["weapons"] = {"used": weapons[:10], "best": ranked[0] if ranked else None,
+                          "hardest": rated[0] if rated else None,
                           "barn_door": ranked[-1] if len(ranked) > 1 else None,
                           "signature": pairs[0] if pairs else None, "pairs": pairs[:5]}
 
@@ -805,7 +813,9 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
                      "decided": ws.MIN_DECIDED, "pair_games": ws.MIN_PAIR_GAMES,
                      "ship_sec": ws.MIN_SHIP_SEC, "ship_kd_sec": ws.MIN_SHIP_KD_SEC, "faction_games": ws.MIN_FACTION_GAMES,
                      "cut_pool": ws.MIN_CUT_POOL, "loadout_games": ws.MIN_LOADOUT_GAMES,
-                     "loadout_pool": ws.MIN_LOADOUT_POOL, "loadout_damage": ws.COMBO_DAMAGE_FLOOR, "acc_games": ws.MIN_ACC_GAMES},
+                     "loadout_pool": ws.MIN_LOADOUT_POOL, "loadout_damage": ws.COMBO_DAMAGE_FLOOR, "acc_games": ws.MIN_ACC_GAMES,
+                     "weapon_use_sec": ws.WEAPON_USE_MIN_SEC, "choice_sec": ws.MIN_CHOICE_SEC},
+        "starting_ships": sorted(ws.STARTING_SHIPS),
         "counters": tally,
         "calendar": {"nights": dict(sorted(Y["nights"].items())), "starts": sorted(Y["starts"])},
         "sizes": {str(k): v for k, v in sorted(Y["sizes"].items())},
