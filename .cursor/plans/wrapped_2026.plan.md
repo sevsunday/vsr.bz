@@ -758,6 +758,34 @@ Claude's choices, for Sev to overrule: the low-end labels "Pools Left Alone" and
 
 `WRAPPED_SCHEMA_VERSION` 7. 303 boards.
 
+## Revision 12: Sev's notes on the community leaderboards (built 2026-12-24)
+
+Sev's 00:24 UTC notes (2026-12-24) on the community deck, approved with "Yes, build all of it".
+
+| Note | Built |
+|---|---|
+| The Veteran: "model citizen" | "{name}: {v} games. Model citizen." |
+| The Bully: "hands rated E for everyone" | "Hands rated E for everyone." |
+| Sharpshooter: PvE and PvP, then combined | The top five show three numbers each: shots that hit a player, shots that hit an AI unit or a building, and the two together. Each is a share of every shot fired (`acc_pvp`, `acc_pve`), because a miss has no target. judgeguns: 11.6%, 63.0%, 74.5%. A player's own Sharpshooter card shows the same two parts. |
+| "Top loose donators = tax write-offs" | "Blew up {v} times a match. Top loose donators = tax write-offs." |
+| Grand Theft HoverCraft: raise the minimum | 40 games with position data (`MIN_STEAL_GAMES`), the same bar as the accuracy boards. Lamper (31 games), dd, Cyber, sponge, blue, The Wanderer and Totokomo leave; pool 19; Sev leads at 0.11 a match. |
+| Crate Expectations: "X of them were chain gun" | "{total} crates picked up. {n} of them were {top}." |
+| Ride of the Year: scouts always top | "{hours} hours in the {ship}. Nothing comes close, obviously." Under the table: "Every game starts in a scout. The ships people chose: ISDF Tank (71 hours), Hadean Xares (44 hours) and Scion Warrior (42 hours)." |
+| Hero and Passenger: averages or totals? | Averages per match. The cells read "net a match" and the note says so. |
+| The Armoury: low match counts | A gun's boards rank the players who fired it in 20 games or more (`WEAPON_MIN_GAMES`); damage a minute also needs an hour in use. tom, The Wanderer, Lamper, appel, Zack and Infinity leave. Twelve guns keep a damage board; nine rarely used guns have none. |
+| The Armoury: prefer damage a minute | Columns are Gun, Shots, Most damage a minute, Runner-up, Best shot. Worst shot is gone from the card. |
+| The Armoury: powerup crate wireframes | The card draws the crate of the gun that did the most damage. Crate Expectations draws the crate of the most picked-up type, and a player's Weapon of Choice, Barn Door and Crate Expectations cards draw theirs. Models come from the powerup ODFs. |
+| Loadouts: skip the stock combo | The headline goes to the most run combo that is not a hull's stock pair: "Blast + Chain Gun: 204 games. The combo of choice." FAF Msl + Minigun stays on the table, marked "stock loadout". |
+| "Matches", never "duels" | Everywhere a visitor reads: the ladder, Command ELO, Bogey Commander, board notes. The gate's wording check now fails on "duels". |
+| The Playbook: "fast upgrade" | The board is Fast Upgrade and the personal line ends "Fast upgrade." |
+| What is the scrap card? | "Which commander leaves the most scrap unspent?" It ranks how full the scrap bank sat on average. The headline names the leader and the middle commander's number, and the card lists three, not five. |
+| Records: "85 what?" | Every plate prints its unit under the number ("kills, any target", "damage dealt minus taken"). The gate fails a record without one. |
+| bombgen02.wav at the end of both slideshows | Plays when the visitor walks forward onto the last card of either story, under the Sound switch. |
+
+Claude's choices, for Sev to overrule: "On players" / "On AI and buildings" as the column names (PvP / PvE on a phone); the Armoury's crate is the gun with the most total damage, which is the Chain Gun, the same crate as on Crate Expectations; "The combo of choice"; Xares and Hedoux stock pairs are also marked stock; the sign-off sound replays each time the last card is reached.
+
+`WRAPPED_SCHEMA_VERSION` 8. 264 boards.
+
 ## Phase 5: what the finish built
 
 Written 2026-12-23.

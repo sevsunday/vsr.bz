@@ -36,22 +36,22 @@ const BASIS = {
   pool1_n: (n) => `${n} or more games with an extractor down`,
   kf_games: (n) => `${n} or more games`,
   decided: (n) => `${n} or more decided games`,
-  decided_duels: (n) => `${n} or more decided duels`,
+  decided_duels: (n) => `${n} or more decided matches`,
   decided_together: (n) => `${n} or more decided games together`,
   games_against: (n) => `${n} or more games against each other`,
   games_on_faction: (n) => `${n} or more games on the faction`,
   res_games_on_faction: (n) => `${n} or more games with economy data on the faction`,
   games_with_both: (n) => `${n} or more games on the combo`,
-  sec_with_weapon: (n) => `${fmt.int(n / 60)} minutes or more with it in use`,
+  games_with_weapon: (n, m) => `${n} or more games with it${m.shots ? `, and ${fmt.int(m.shots)} or more counted shots` : ''}${
+    m.sec ? `, and ${m.sec === 3600 ? 'an hour' : `${fmt.int(m.sec / 60)} minutes`} or more with it in use` : ''}`,
   built_games: (n) => `${n} or more games that name the building hit`,
   sec_in_ship: (n) => (n === 3600 ? 'an hour or more in the ship' : n % 3600 === 0 ? `${n / 3600} hours or more in the ship` : `${fmt.int(n / 60)} minutes or more in the ship`),
   ebase_foot_sec: (n) => `${fmt.int(n / 60)} minutes or more on foot in the enemy base`,
-  shots_with_weapon: (n) => `${fmt.int(n)} or more shots with it`,
 };
 
 export function noteOf(stat, noun) {
   const who = noun || (stat.role === 'thug' ? 'thugs' : stat.role === 'commander' ? 'commanders' : 'players');
-  const bar = stat.min && stat.min.n > 1 ? (BASIS[stat.min.basis] || BASIS.games)(stat.min.n) : null;
+  const bar = stat.min && stat.min.n > 1 ? (BASIS[stat.min.basis] || BASIS.games)(stat.min.n, stat.min) : null;
   const from = stat.layer === 'recorded' ? ' From recorded matches.' : '';
   return (bar ? `Ranked among the ${stat.pool} ${who} with ${bar}.` : `Ranked among all ${stat.pool} ${who} on record.`) + from;
 }
@@ -68,10 +68,9 @@ export function countOf(stat, row) {
   const basis = stat.min ? stat.min.basis : 'games';
   if (row.n == null) return null;
   if (basis === 'sec_in_ship') return `${row.k != null ? `${tradeOf(row)} · ` : ''}${fmt.dec(row.n / 3600, 1)} h in it`;
-  if (basis === 'shots_with_weapon') return `${fmt.short(row.n)} shots`;
-  if (basis === 'sec_with_weapon') return `${fmt.dec(row.n / 3600, 1)} h in use`;
+  if (basis === 'games_with_weapon') return `${fmt.int(row.n)} game${row.n === 1 ? '' : 's'} with it`;
   if (basis === 'ebase_foot_sec') return `${fmt.int(row.n / 60)} min on foot`;
-  if (/duel/.test(basis)) return `${row.n} duel${row.n === 1 ? '' : 's'}`;
+  if (/duel/.test(basis)) return `${row.n} match${row.n === 1 ? '' : 'es'}`;
   return `${fmt.int(row.n)} game${row.n === 1 ? '' : 's'}`;
 }
 

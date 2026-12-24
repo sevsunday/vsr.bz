@@ -175,19 +175,22 @@ export function barsCard(ctx, o) {
   });
   const list = h('ol', { class: `wr-bars${o.rows.length > 7 ? ' is-dense' : ''}` }, rows);
   const specs = specList(o.extras);
-  const body = h('div', { class: 'wr-pc-body wr-barsbody' }, list, specs);
+  const bay = o.prop ? modelBay(o.prop, ctx.sig, { name: o.propName, cls: 'wr-ledger-bay' }) : null;
+  const body = h('div', { class: `wr-pc-body wr-barsbody${bay ? ' has-bay' : ''}` }, bay ? bay.el : null, list, specs);
   const c = shell(o, body);
   hideAll(rows);
   return {
     el: c.el,
     enter() {
       c.enterHead();
+      if (bay) bay.enter(c.live, 300);
       if (REDUCED) return;
       c.live.add(animate(rows, { opacity: [0, 1], duration: 1, delay: stagger(70, { start: 400 }) }));
       c.live.add(animate(fills, { scaleX: [0, 1], duration: T.move, delay: stagger(70, { start: 450 }), ease: 'outExpo' }));
       showAll(c.live, specs ? [...specs.children] : [], 600 + rows.length * 70);
     },
-    exit() { c.live.stop(); },
+    exit() { c.live.stop(); if (bay) bay.exit(); },
+    resize() { if (bay) bay.resize(); },
   };
 }
 

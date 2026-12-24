@@ -180,7 +180,7 @@ export const RANKED = [
     lo: ['{v} ships a match.', '{place} of {pool}. The factory got bored.', 'A short production run.'] },
   { id: 'upgrade', ch: 'cmd', stat: 'upg_avg', cmd: true, label: ['First Upgrade', 'Late Bloomer'], unit: 'average time to the first upgrade', prop: 'extractor',
     q: 'How fast {do} {you} upgrade?',
-    hi: ['First upgrade at {v}. Fast hands.', '{place} of {pool} to the first upgrade.', 'Upgraded before most had started.'],
+    hi: ['First upgrade at {v}. Fast upgrade.', '{place} of {pool} to the first upgrade.', 'Upgraded before most had started.'],
     lo: ['{v} to the first upgrade. No rush.', '{place} of {pool}. Upgrades, eventually.', 'First upgrade at {v}. Fashionably late.'] },
   { id: 'firstplant', ch: 'cmd', stat: 'pool1_avg', cmd: true, label: ['First Plant', 'Late Plant'], unit: 'average time to the first extractor',
     q: 'How fast {do} {you} get the first extractor down?',
@@ -324,7 +324,7 @@ export const SPECIAL = {
  * counted and whose it is, so nobody has to guess: "enemy extractors
  * destroyed", never "extractors killed". */
 const STAT_WORDS = {
-  acc: 'share of shots that hit something', activity: 'Movemint score, average per match',
+  acc: 'share of shots that hit something', acc_pvp: 'share of shots that hit a player', acc_pve: 'share of shots that hit an AI unit or a building', activity: 'Movemint score, average per match',
   aikills_pg: 'AI units and buildings killed per match', ammo_out_pg: 'times out of ammo per match',
   awards_pg: 'match awards won per match', awards_total: 'match awards won',
   base_dmg_pg: 'damage to enemy buildings other than extractors, per match', brawl: 'share of damage to players dealt from close range',
@@ -372,6 +372,8 @@ const STAT_WORDS = {
  * has no entry here or in STAT_WORDS. */
 const STAT_WHAT = {
   acc: 'The share of shots fired that hit anything: a player, an AI unit or a building.',
+  acc_pvp: 'The share of shots fired that hit a player. A miss has no target, so this is a share of every shot, not a hit rate against players alone.',
+  acc_pve: 'The share of shots fired that hit an AI unit or a building. With the share that hit a player it adds up to the hit rate.',
   activity: 'The 0 to 100 activity score from each match’s Movemint tab, averaged over the year.',
   aikills_pg: 'Kills on anything that is not a player (scavs, extractors, turrets, AI ships, buildings) in an average match.',
   ammo_out_pg: 'How many times the ammo ran dry in an average match.',
@@ -401,7 +403,7 @@ const STAT_WHAT = {
   first_bloods_pg: 'The share of matches where {you} got the first kill on an enemy player.',
   first_bloods_total: 'Matches where {you} got the first kill on an enemy player.',
   first_unit_avg: 'The average time from the start of a game to the first ship out of the factory.',
-  float_avg: 'Scrap sitting in the bank as a share of what the bank can hold, averaged over the year. Lower means it got spent.',
+  float_avg: 'How full the scrap bank sat on average while commanding: scrap held as a share of the most the bank could hold, averaged over the year’s games. A lower number means the scrap got spent.',
   foot_sec_total: 'Time spent out of a ship, added up over the year.',
   foot_share: 'The share of game time spent out of a ship.',
   games_all: 'Every game played in the year, of any size, recorded or from the game sheet.',

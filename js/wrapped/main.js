@@ -224,6 +224,7 @@ async function boot() {
       };
       ctx.href = { ...href, share: (card) => href.page(entry.page, card) };
       cards.push(...buildStory(ctx).cards);
+      cards[cards.length - 1].finale = true;   // the sign-off sound plays on the story's last card
       pin = { name: entry.name, fac };
       share = { page: entry.page };
       document.title = onYearPage ? `${year} Wrapped · VSR` : `${entry.name}: ${year} Wrapped · VSR`;
@@ -268,6 +269,7 @@ async function boot() {
       },
     };
     const cards = [titleDef(), ...buildCommunity(ctx)];
+    cards[cards.length - 1].finale = true;
     deck = 'all';
     pin = { name: 'The whole community' };
     document.title = `${year} Wrapped · VSR`;

@@ -175,17 +175,74 @@ def weapon_slot_map(odf_db: dict) -> dict[str, frozenset]:
     return {k: frozenset(v) for k, v in slots.items()}
 
 
-def hardpoint_slots(odf_path: Path, ships: "ShipNames") -> tuple[dict[str, frozenset], dict[str, frozenset]]:
-    """(weapon name -> hardpoint types it mounts on, ship family key ->
-    hardpoint types the hull has), read from data/odf.min.json with the
-    mount rule in scripts/odf_fit.py. Call it after the games are loaded,
-    when `ships.stems` knows every hull that was driven."""
+# The game's powerup crates, one model per kind of thing inside (stems
+# under data/models/geometry). A crate drawn on the page is one of these.
+CRATE_MODELS = {"CANN": "apcann00", "GUN": "apgun00", "ROCK": "aprckt00", "MORT": "apmort00",
+                "SPEC": "apspec00", "HAND": "aphand00", "PACK": "appack00", "SHIE": "apshld00"}
+
+
+def crate_models(odf_db: dict, weapon_slots: dict[str, frozenset]) -> tuple[dict[str, str], dict[str, str]]:
+    """(weapon name -> model of the crate that holds it, powerup ODF stem ->
+    its crate model), read from the powerup ODFs in data/odf.min.json. A
+    weapon found in more than one crate takes the model most of them use,
+    and on a tie the one for the hardpoint it mounts on. A weapon with no
+    crate of its own (the second mode of another weapon) takes the crate
+    for its hardpoint."""
+    import odf_fit
+    fit = odf_fit.HardpointFit(odf_db)
+    weapons, powerups = fit.buckets.get("Weapon", {}), fit.buckets.get("Powerup", {})
+    known = set(CRATE_MODELS.values())
+
+    def model(entry, depth=0):
+        geo = str(odf_fit.sections(entry).get("gameobjectclass", {}).get("geometryname") or "").strip().lower().rsplit(".", 1)[0]
+        if geo in known:
+            return geo
+        for parent in (entry.get("inheritanceChain") or []) if depth < 4 else []:
+            if odf_fit.stem(parent) in powerups:
+                return model(powerups[odf_fit.stem(parent)], depth + 1)
+        return None
+
+    by_odf, votes = {}, defaultdict(Counter)
+    for name, entry in powerups.items():
+        m = model(entry)
+        if not m:
+            continue
+        by_odf[name] = m
+        held = odf_fit.stem(odf_fit.sections(entry).get("weaponpowerupclass", {}).get("weaponname"))
+        wname = str(odf_fit.sections(weapons.get(held, {})).get("weaponclass", {}).get("wpnname") or "").strip()
+        if wname:
+            votes[wname][m] += 1
+    by_weapon = {}
+    for wname, c in votes.items():
+        own = {CRATE_MODELS[s] for s in weapon_slots.get(wname, ()) if s in CRATE_MODELS}
+        by_weapon[wname] = sorted(c.items(), key=lambda kv: (-kv[1], kv[0] not in own, kv[0]))[0][0]
+    for wname, slots in weapon_slots.items():
+        fits = sorted(CRATE_MODELS[s] for s in slots if s in CRATE_MODELS)
+        if wname not in by_weapon and fits:
+            by_weapon[wname] = fits[0]
+    return by_weapon, by_odf
+
+
+def hardpoint_slots(odf_path: Path, ships: "ShipNames") -> dict:
+    """What the ODFs say about weapons, hulls and crates, read from
+    data/odf.min.json with the mount rule in scripts/odf_fit.py:
+    weapon name -> hardpoint types it mounts on; ship family key ->
+    hardpoint types the hull has; ship family key -> the weapons each of
+    its hulls is built with, one set per hull; and the crate models. Call it after the games are
+    loaded, when `ships.stems` knows every hull that was driven."""
     import odf_fit
     odf_db = _load(odf_path)
     fit = odf_fit.HardpointFit(odf_db)
     ship_slots = {key: frozenset(hp["cat"] for s in stems for hp in fit.ship(s)["hps"] if hp["cat"])
                   for key, stems in ships.stems.items()}
-    return weapon_slot_map(odf_db), ship_slots
+    weapons = fit.buckets.get("Weapon", {})
+    named = lambda w: str(odf_fit.sections(weapons.get(w or "", {})).get("weaponclass", {}).get("wpnname") or "").strip()
+    ship_stock = {key: [frozenset(n for hp in fit.ship(s)["hps"] for n in [named(hp["stock"])] if n) for s in sorted(stems)]
+                  for key, stems in ships.stems.items()}
+    weapon_slots = weapon_slot_map(odf_db)
+    weapon_crates, crate_by_odf = crate_models(odf_db, weapon_slots)
+    return {"weapon_slots": weapon_slots, "ship_slots": ship_slots, "ship_stock": ship_stock,
+            "weapon_crates": weapon_crates, "crate_by_odf": crate_by_odf}
 
 
 def weapon_family(name: str) -> str:
@@ -489,6 +546,7 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
     # the ground is logged as a pickup too and is neither.
     pods: Counter = Counter()
     crates: dict[str, Counter] = defaultdict(Counter)
+    crate_odfs: dict[str, Counter] = defaultdict(Counter)
     for f in (d.get("pickups") or {}).get("feed") or []:
         pid = name2id.get(f.get("picker"))
         kind = pickup_kind(f.get("powerup_odf"))
@@ -498,7 +556,9 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
             pods[pid] += 1
         else:
             crates[pid][crate_name(f.get("powerup_name"))] += 1
+            crate_odfs[crate_name(f.get("powerup_name"))][stem(f.get("powerup_odf"))] += 1
     g["pods"] = dict(pods)
+    g["crate_odfs"] = {k: dict(v) for k, v in crate_odfs.items()}
     g["crates"] = {k: dict(v) for k, v in crates.items()}
     g["pod_kills"] = {name2id[x["name"]]: x["count"]
                       for x in (d.get("powerup_destructions") or {}).get("by_player") or []
@@ -706,5 +766,6 @@ def load(year: int, processed: Path = PROCESSED, log=print) -> Corpus:
 
     corpus = Corpus(year, games, names, slugs, first_seen, titles, ships)
     corpus.soft_accuracy = soft_accuracy
-    corpus.weapon_slots, corpus.ship_slots = hardpoint_slots(DATA_DIR / "odf.min.json", ships)
+    for key, value in hardpoint_slots(DATA_DIR / "odf.min.json", ships).items():
+        setattr(corpus, key, value)
     return corpus
