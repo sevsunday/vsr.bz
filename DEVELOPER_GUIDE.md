@@ -3960,7 +3960,7 @@ The page is `noindex`, has no nav item and sets `data-vt-who-prompt="off"`. The 
 
 ### 16.14 Topnav canon
 
-Every shell and both pre-gen templates (`PLAYER_TEMPLATE_VERSION` 37, `MAP_TEMPLATE_VERSION` 27) carry the same destination cluster, in this order:
+Every shell and both pre-gen templates (`PLAYER_TEMPLATE_VERSION` 38, `MAP_TEMPLATE_VERSION` 28) carry the same destination cluster, in this order:
 
 1. **Upload** (`bi-cloud-arrow-up`): a filled `.vt-nav-icon-btn--primary` link to the session upload portal `https://upload.vsr.bz/`, same tab. It comes first everywhere, ahead of the ODF Browser's View ODF Guide button too. From 768 to 1199 px it shows only its icon and the menu gap drops from 8 to 4 px. The ODF Browser hides its count pill and its Guide / Compare labels up to 1399 px.
 2. **Matches ▾**: Browse matches, Most recent.
@@ -3971,6 +3971,8 @@ Every shell and both pre-gen templates (`PLAYER_TEMPLATE_VERSION` 37, `MAP_TEMPL
 7. **Tools ▾** (`bi-controller`), one flat list with no divider: Live Lobby (the `tools/` page, carrying `data-vt-tools-item`), Game Watch (`bi-broadcast-pin`, `gw/`, a plain link), Discord Time, YouTube (`bi-youtube`, `youtube/`), Discord Invite (`bi-discord`, `discord/`), Record Stats (the `record/` how-to), Beta Versions (`bi-steam`, `beta/`) and Port Forwarding (`bi-router`, `ports/`). Every page in this menu marks the Tools toggle `aria-current`. The dashboard's `#vt-active-game` LIVE pill and GameWatch button are separate and stay dashboard-only.
 8. The palette icon.
 9. The Settings gear: About, the page's own controls, Custom cursor, all left-aligned.
+
+**The Wrapped button** (`.vt-wrapped-slot` > `a.vt-wrapped-btn`, styles under "WRAPPED NAV BUTTON" in `css/vtstats-theme.css`) is not part of that cluster. It sits on the brand side of the bar, after the brand, the identity pill and any page controls and before the burger, so a phone shows it without opening the menu. It links to `wrapped/` and is drawn in Wrapped's look, not the theme's: the year in bone stencil with the three faction inks out of register, the word black on teal with a cut corner, in Big Shoulders Stencil (the one Wrapped font the shell loads). Its colours are fixed inks, the same in every theme and mode. The slot takes the room the bar has left and is a size container: the button shows "2026 WRAPPED" where that fits, "WRAPPED" alone in a tighter bar, and nothing when there is no room (from 768 px to about 990 px on most pages, wider on the pages with their own nav controls); Players > Wrapped is always in the menu. An empty slot leaves the bar as it was, because its negative margin cancels the bar's `gap-2`. Under 576 px the identity pill drops to its icon while the button is in the bar. The ODF Guide and the axis sandbox, which have their own cut-down bars, do not carry it. The year is written in the markup: a new year means changing the two "2026" strings in every shell and both templates and bumping the template versions (§20.6).
 
 **About** opens the shared `#about-modal` (source repositories, then **Docs** last). `js/cursor-settings.js` injects it on any page that lacks one, so Docs is reachable from every shell.
 
@@ -4209,7 +4211,7 @@ A year in review: one story for the player this browser follows ("Your 2026"), o
 
 | Path | What it is |
 |---|---|
-| `wrapped/index.html` | Forwards to the newest year and keeps any `#card`. Kept by hand. The Players menu links here. |
+| `wrapped/index.html` | Forwards to the newest year and keeps any `#card`. Kept by hand. The Players menu and the topnav's Wrapped button (§16.14) link here. |
 | `wrapped/<year>/index.html` | The year page, kept by hand. Two decks behind one title card. |
 | `wrapped/<year>/<name>/index.html` | One link page per player, written by `scripts/generate_wrapped_pages.py` from the year page. Never edit one by hand. |
 | `wrapped/<year>/og.png` | The 1200 x 630 link preview picture, one per year. |
@@ -4339,6 +4341,7 @@ Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, 
 3. Run `node scripts/build_wrapped_og.mjs --year N`.
 4. Point `wrapped/index.html` at the new year (the year appears six times).
 5. Run `python scripts/check_wrapped.py --year N`.
+6. Change the year on the topnav's Wrapped button (§16.14): the label and the two "2026" strings in every shell and both stub templates, then bump `PLAYER_TEMPLATE_VERSION` and `MAP_TEMPLATE_VERSION` and regenerate the stubs.
 
 The builder needs at least one recorded match in the year. Until there is one, `build_wrapped.py --year N` ends with "nothing to build" and the pipeline skips the year, so a new year's page can be added early without holding up the year before it.
 
