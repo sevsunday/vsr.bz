@@ -96,6 +96,57 @@ export const ALL = {
   maps: { what: 'Games played on each map, among 3v3s and up, and how long a typical game there runs.',
     label: 'Map of the Year', q: 'Where did we fight?',
     line: '{games} games on {map}. More than anywhere else.' },
+  /* Gun camera: single moments replayed (card-replay.js). Every caption is
+   * filled from the clip file. A line says what the recording shows and
+   * never that a kill won or lost a game. */
+  gun_denied: { what: 'One recorded game: a constructor killed by an enemy player while a building was still queued and not yet started.',
+    label: 'Denied', q: 'Who caught a constructor with a job still on its list?' },
+  gun_streak: { what: 'One recorded game: enemy player ships killed by one player, back to back.',
+    label: { 3: 'Triple Kill', 4: 'Quad Kill', 5: 'Penta Kill', 6: 'Hexa Kill', cmd: 'Hands-On Management', any: 'On a Roll' },
+    q: 'What do {kills} kills in {span} seconds look like?' },
+  gun: {
+    what: 'Replayed from the recording: every player’s position, logged 20 times a second, sped up between the moments that matter. Ships and buildings are the game’s own models.',
+    fixNote: 'The recorder logs no position for AI units, so the {target} is placed from the range of {hits} recorded hits, to within {within} m.',
+    kind: 'Gun camera', loading: 'Loading the recording', failed: 'Clip unavailable',
+    realTime: 'Real time', fast: 'Playback ×{x}', slow: 'Slow ×{x}', paused: 'Paused', done: 'End of clip',
+    play: 'Play the clip', pause: 'Pause the clip', scrub: 'Clip position',
+    tgt: 'TGT', queuedTag: 'Queued', range: 'RNG', destroyed: 'Destroyed', hull: 'Hull',
+    allies: 'Same team', enemies: 'Other team', targetKey: 'Target',
+    again: 'Replay', full: 'Full 3D replay', match: 'Open the match',
+    beats: {
+      denied_build: {
+        start: ['{name}', '{ship}'],
+        queued: ['{cmd} queues {build}', 'A job for the {targetFac} {target}'],
+        left_base: ['{name} leaves base', '{ship}'],
+        first_hit: ['First hit at {range} m', '{weapon}'],
+        kill: ['{target} destroyed', '{wait} seconds after the order'],
+      },
+      streak: {
+        start: ['{name}', '{ship}'],
+        kill: ['Kill {n}: {victim}', '{ship} at {range} m, {weapon}'],
+      },
+    },
+    end: {
+      denied_build: {
+        stamp: { never: 'Denied', late: 'Delayed' },
+        line: { never: 'The {build} was never built.', late: 'The {build} had to wait.' },
+        facts: {
+          never: ['{cmd} queued it at {queued}.', '{name} killed the {target} at {killed}.'],
+          late: ['{cmd} queued it at {queued}.', '{name} killed the {target} at {killed}.'],
+          result: ['Game over {after} later. {winner} won.'],
+        },
+      },
+      streak: {
+        stamp: { any: '{kills} in {span} s' },
+        line: { lost: '{kills} ships in {span} seconds. Lost anyway.', won: '{kills} ships in {span} seconds.',
+          open: '{kills} ships in {span} seconds.', cmd: '{kills} ships in {span} seconds. As commander.' },
+        facts: {
+          result: ['Game over {after} later. {winner} won.'],
+          clean: ['{name} did not die once while doing it.'],
+        },
+      },
+    },
+  },
   records: { what: 'The biggest single-game numbers of the year, among 3v3s and up.',
     label: 'Records of the Year', q: 'What were the single biggest games anyone had?',
     line: 'One game each. Nobody has beaten these.' },
