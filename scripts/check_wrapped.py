@@ -42,6 +42,9 @@ What it checks:
    every card that is not one ranked stat carries a `what` sentence
    (SPECIAL in copy.js, ALL in copy-all.js, the pair boards' PAIR_WORDS),
    and every single-game record names the unit of its number.
+12. Gun camera clips. Every sentence a clip puts on a card is read again
+   from the match file, and the card's camera is tested for which way
+   up it is (scripts/wrapped_replay_checks.py; the camera test needs node).
 """
 from __future__ import annotations
 
@@ -58,6 +61,7 @@ import build_wrapped  # noqa: E402
 import ci_uploads  # noqa: E402
 import generate_wrapped_pages  # noqa: E402
 import match_format  # noqa: E402
+import wrapped_replay_checks  # noqa: E402
 from identity_aliases import STEAM64_ALIASES_STR  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -206,7 +210,9 @@ def bands_only(year: int, community: dict, problems: list[str]) -> None:
 
 def publishable(year: int, problems: list[str]) -> None:
     out = PROCESSED / "wrapped"
-    written = [p for p in (out / str(year)).rglob("*.json") if p.name not in ("hit_topup.json", "loadouts.json")]
+    # Manual one-shots are committed by hand and are not pipeline output: the two side files and the gun camera clips.
+    written = [p for p in (out / str(year)).rglob("*.json")
+               if p.name not in ("hit_topup.json", "loadouts.json") and p.parent.name != "replays"]
     written += list((out / "terrain").glob("*.json"))
     written += [p for p in (ROOT / "wrapped" / str(year)).glob("*/index.html")]
     off = [p.relative_to(ROOT).as_posix() for p in written if not ci_uploads.on_output_list(p.relative_to(ROOT).as_posix())]
@@ -418,6 +424,7 @@ def main() -> int:
     colours(problems)
     small_print(community, problems)
     skipped = models(community, problems)
+    wrapped_replay_checks.check(args.year, community, problems)
 
     if problems:
         print(f"FAIL: {len(problems)} problem(s) in Wrapped {args.year}")

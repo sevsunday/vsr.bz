@@ -29,7 +29,7 @@ export const CAMERA = {
   far: 6000,
   back: [125, 430],   // metres behind the player: least and most
   up: [72, 230],      // metres above the player: least and most
-  turnNear: 2.4,      // playback seconds to swing round when the subject is close
+  turnNear: 1.6,      // playback seconds to swing round when the subject is close
   turnFar: 0.5,       // ... and when it is far
   backPer: 0.82,      // metres back for each metre between player and subject
   upPer: 0.44,        // metres up for each metre between player and subject

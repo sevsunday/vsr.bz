@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Gate for the Wrapped gun camera clips. Called by scripts/check_wrapped.py.
+
+    python scripts/wrapped_replay_checks.py --year 2026
+
+A clip puts sentences on a card ("The Extractor+ was never built", "4 ships
+in 8.2 seconds. Lost anyway."). Every one of them is read again here from
+the processed match file, without scripts/wrapped_replays.py, and the gate
+fails if the match file does not say the same:
+
+1. On file. The clip list in community.json is the one in
+   replays/index.json, every clip has its file and its pick, and every
+   game model a clip asks for exists.
+2. Who and where. The player is in that game on that side; the map, the
+   format and the night are the game's.
+3. Kills. Every kill the clip credits to the player is in the match
+   file's kill feed at that moment, by that player, on that victim. A
+   streak's count, span and "did not die" are counted again from the feed.
+   A weapon named in a caption is one the player dealt damage with.
+4. Denied build. The building was queued on the constructor's list by the
+   other side when the clip says, the constructor's killer was an enemy,
+   and "never built" means the feed holds no later build of it.
+5. Result. A winner is only named when the host attested it (or it was
+   adjudicated), and the seconds to the end are the game's.
+6. Ranges. A streak kill's range is the distance between the two ships in
+   the clip's own tracks.
+7. Camera. scripts/wrapped_replay_camera_check.mjs runs the card's camera
+   code and fails if the picture is upside down, mirrored, underground or
+   loses the player (the proof clip shipped upside down once). Needs node.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(SCRIPTS))
+
+import match_format  # noqa: E402
+
+ROOT = SCRIPTS.parent
+PROCESSED = ROOT / "data" / "processed"
+PICKS = SCRIPTS / "wrapped_replay_picks.json"
+CAMERA_CHECK = SCRIPTS / "wrapped_replay_camera_check.mjs"
+MODELS = ROOT / "data" / "models" / "geometry"
+
+TICK_SLACK_SEC = 0.06        # a clip rounds times to hundredths; the feed is in ticks
+RANGE_SLACK_M = 3.0
+CONSTRUCTOR_STEMS = {"ivcons_vsr", "fvcons_vsr", "evcons_vsr"}
+
+
+def _load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _stem(odf) -> str:
+    s = (odf or "").lower()
+    return s[:-4] if s.endswith(".odf") else s
+
+
+def _night(iso: str) -> str:
+    from datetime import datetime, timedelta
+    from wrapped_corpus import NIGHT_SHIFT_HOURS
+    return (datetime.fromisoformat(iso) - timedelta(hours=NIGHT_SHIFT_HOURS)).date().isoformat()
+
+
+def _clip(clip: dict, bad) -> None:
+    doc = _load(PROCESSED / f"{clip['game']}.json")
+    m = doc["match"]
+    rate, tick0 = float(m["tick_rate"]), int(m["tick_range"][0])
+    sec = lambda tick: (tick - tick0) / rate  # noqa: E731
+    near = lambda a, b: abs(a - b) <= TICK_SLACK_SEC  # noqa: E731
+
+    # ---- who and where
+    focus = clip["players"][clip["focus"]]
+    rows = {str(r["steam64"]): r for r in doc["leaderboard"] if r.get("steam64") and not r.get("is_campod")}
+    row = rows.get(str(focus["p"]))
+    if row is None:
+        bad(f"{focus['name']} ({focus['p']}) is not in the game")
+        return
+    side = match_format.slot_side(row.get("slot"))
+    if side != clip["focus_side"] or row["name"] != focus["name"]:
+        bad(f"the player is {row['name']} on side {side} in the match file, not {focus['name']} on side {clip['focus_side']}")
+    side_of_name = {r["name"]: match_format.slot_side(r.get("slot")) for r in rows.values()}
+    n1, n2 = match_format.side_counts(doc)
+    if clip["format"] != f"{n1}v{n2}":
+        bad(f"format {clip['format']} is {n1}v{n2} in the match file")
+    if clip["night"] != _night(m["date"]):
+        bad(f"night {clip['night']} is {_night(m['date'])} in the match file")
+    if not (0 <= clip["t0"] < clip["t1"] <= m["duration_sec"] + 1):
+        bad("the clip's window is outside the game")
+
+    # ---- the clip is in order
+    beats = clip["beats"]
+    if [b["t"] for b in beats] != sorted(b["t"] for b in beats) or any(not (clip["t0"] <= b["t"] <= clip["t1"]) for b in beats):
+        bad("beats are out of order or outside the window")
+    cut = clip["cut"]
+    if not cut or cut[0][0] != clip["t0"] or [c[0] for c in cut] != sorted(c[0] for c in cut) or any(c[1] <= 0 for c in cut):
+        bad("the cut list does not start at the window, is out of order or holds a speed of zero")
+
+    # ---- kills
+    feed = [dict(k, sec=sec(k["tick"])) for k in doc["kills"]["feed"]]
+    mine = [k for k in clip["kills"] if k["k"] == clip["focus"]]
+    for k in mine:
+        hits = [f for f in feed if near(f["sec"], k["t"]) and f.get("killer") == focus["name"]]
+        if k["v"] >= 0:
+            victim = clip["players"][k["v"]]["name"]
+            if not any(f.get("victim") == victim for f in hits):
+                bad(f"no kill of {victim} by {focus['name']} at {k['t']} s in the kill feed")
+        elif not any(_stem(f.get("victim_odf")) in CONSTRUCTOR_STEMS
+                     and match_format.slot_side(f.get("victim_team")) not in (None, clip["focus_side"]) for f in hits):
+            bad(f"no kill of an enemy constructor by {focus['name']} at {k['t']} s in the kill feed")
+
+    # ---- weapons named in a caption: the player dealt damage with it in this game
+    dealt = {name.split(" (")[0] for name, w in (row.get("weapon_breakdown") or {}).items() if (w or {}).get("dealt", 0) > 0}
+    for b in beats:
+        if b.get("weapon") and b["weapon"] not in dealt:
+            bad(f"the caption at {b['t']} s names {b['weapon']}, which {focus['name']} dealt no damage with in the match file")
+
+    # ---- result
+    winner = m.get("winner") or {}
+    result = clip["result"]
+    confirmed = bool(winner.get("attested") or winner.get("adjudicated"))
+    if result["confirmed"] != confirmed:
+        bad(f"result.confirmed is {result['confirmed']}, the match file says {confirmed}")
+    if winner.get("team") in (1, 2):
+        fac = ((m.get("team_factions") or {}).get(str(winner["team"])) or {}).get("code")
+        if result.get("won") != (winner["team"] == clip["focus_side"]) or result.get("winner_fac") != fac:
+            bad("the winner in the clip is not the winner in the match file")
+    elif result.get("won") is not None:
+        bad("the clip names a winner and the match file has none")
+    key_t = (clip["target"] or {}).get("kill_sec") if clip["kind"] == "denied_build" else (mine[-1]["t"] if mine else None)
+    if key_t is not None and result.get("over_after_sec") != round(m["duration_sec"] - key_t):
+        bad(f"over_after_sec is {result.get('over_after_sec')}, the game ran {round(m['duration_sec'] - key_t)} s past the kill")
+
+    if clip["kind"] == "streak":
+        _streak(clip, doc, feed, focus, row, side_of_name, mine, bad)
+    elif clip["kind"] == "denied_build":
+        _denied(clip, doc, sec, near, m, bad)
+    else:
+        bad(f"unknown kind {clip['kind']}")
+
+
+def _streak(clip, doc, feed, focus, row, side_of_name, mine, bad) -> None:
+    result = clip["result"]
+    kill_beats = [b for b in clip["beats"] if b["key"] == "kill"]
+    if not mine or len(kill_beats) != len(mine) or result.get("kills") != len(mine):
+        bad(f"{len(kill_beats)} kill captions, {len(mine)} kills, result.kills {result.get('kills')}")
+        return
+    if [(b["t"], b["v"]) for b in kill_beats] != [(k["t"], k["v"]) for k in mine]:
+        bad("the kill captions do not name the kills in the clip, in order")
+    first, last = mine[0]["t"], mine[-1]["t"]
+    counted = [f for f in feed if f.get("killer") == focus["name"] and first - TICK_SLACK_SEC <= f["sec"] <= last + TICK_SLACK_SEC
+               and side_of_name.get(f.get("victim")) not in (None, clip["focus_side"]) and not f.get("is_pilot_victim")]
+    if len(counted) != result["kills"]:
+        bad(f"the kill feed has {len(counted)} enemy player ships killed by {focus['name']} in the streak, the clip says {result['kills']}")
+    if result.get("span_sec") != round(last - first, 1):
+        bad(f"span_sec is {result.get('span_sec')}, first to last kill is {round(last - first, 1)} s")
+    died = [f for f in feed if f.get("victim") == focus["name"] and clip["t0"] <= f["sec"] <= clip["t1"]]
+    if result.get("own_deaths") != len(died):
+        bad(f"own_deaths is {result.get('own_deaths')}, the kill feed has {len(died)} in the window")
+    if bool(result.get("as_commander")) != bool(row.get("is_commander")):
+        bad(f"as_commander is {result.get('as_commander')}, the match file says {row.get('is_commander')}")
+    # Range: the two ships in the clip's own tracks, the victim where it was last seen.
+    hz, t0 = clip["hz"], clip["t0"]
+    def at(pi: int, t: float):
+        p = clip["players"][pi]
+        k = min(len(p["x"]) - 1, int(math.floor((t - t0) * hz + 1e-6)))
+        while k >= 0 and p["x"][k] is None:
+            k -= 1
+        return None if k < 0 else (p["x"][k] / 10, p["y"][k] / 10, p["z"][k] / 10)
+    for b in kill_beats:
+        a, v = at(clip["focus"], b["t"]), at(b["v"], b["t"])
+        if a and v and abs(math.dist(a, v) - b["range_m"]) > RANGE_SLACK_M:
+            bad(f"kill {b['n']} is captioned at {b['range_m']} m, the tracks put the ships {math.dist(a, v):.0f} m apart")
+        if clip["players"][b["v"]]["side"] == clip["focus_side"]:
+            bad(f"kill {b['n']} is on the player's own side")
+
+
+def _denied(clip, doc, sec, near, m, bad) -> None:
+    tg, result = clip["target"], clip["result"]
+    if not tg:
+        bad("a denied build without a target")
+        return
+    victim_side = 3 - clip["focus_side"]
+    q = tg["queued"]
+    builds = [dict(b, sec=sec(b["tick"])) for b in doc["builds"]["feed"]
+              if b.get("producer") == "constructor" and b.get("team") == victim_side and _stem(b.get("odf")) == _stem(q["odf"])]
+    if not any(b["type"] == "queue" and near(b["sec"], q["sec"]) for b in builds):
+        bad(f"no queue of {q['odf']} by side {victim_side}'s constructor at {q['sec']} s in the build feed")
+    if not (q["sec"] < tg["kill_sec"]):
+        bad("the building was queued after the constructor died")
+    started = [b for b in builds if b["type"] == "build" and q["sec"] <= b["sec"] <= tg["kill_sec"]]
+    if started:
+        bad(f"the build feed has {q['odf']} built at {started[0]['sec']:.1f} s, before the kill: it was not waiting")
+    later = [b for b in builds if b["type"] == "build" and b["sec"] > tg["kill_sec"]]
+    if bool(result.get("never_built")) != (not later):
+        bad(f"never_built is {result.get('never_built')}, the build feed has {len(later)} later build(s) of {q['odf']}")
+    if result.get("queue_to_kill_sec") != round(tg["kill_sec"] - q["sec"], 1):
+        bad(f"queue_to_kill_sec is {result.get('queue_to_kill_sec')}, order to kill is {round(tg['kill_sec'] - q['sec'], 1)} s")
+    leader = ((m.get("team_leaders") or {}).get(str(victim_side)) or {}).get("s64")
+    if str(q.get("by")) != str(leader):
+        bad(f"the order is credited to {q.get('by')}, side {victim_side}'s commander is {leader}")
+    fac = ((m.get("team_factions") or {}).get(str(victim_side)) or {}).get("code")
+    if tg.get("fac") != fac:
+        bad(f"the constructor is marked {tg.get('fac')}, side {victim_side} played {fac}")
+    if not (tg["fix"]["hits"] >= 3 and 0 < tg["fix"]["within_m"] <= 25):
+        bad(f"the constructor is placed from {tg['fix']['hits']} hits to within {tg['fix']['within_m']} m: too loose to draw")
+
+
+def camera(year: int, problems: list[str]) -> None:
+    node = shutil.which("node")
+    if not node:
+        problems.append("replays: node is not installed, so the camera orientation test did not run")
+        return
+    run = subprocess.run([node, str(CAMERA_CHECK), str(year)], capture_output=True, text=True, cwd=ROOT)
+    lines = [ln for ln in run.stdout.splitlines() if ln.strip()]
+    if run.returncode != 0:
+        for ln in (lines[:-1] or [run.stderr.strip()[-300:] or "the camera test crashed"])[:8]:
+            problems.append(f"replays: camera: {ln}")
+
+
+def check(year: int, community: dict, problems: list[str]) -> None:
+    """Append one line per problem. A year with no clips passes."""
+    folder = PROCESSED / "wrapped" / str(year) / "replays"
+    listed = community.get("replays") or []
+    if not (folder / "index.json").exists():
+        if listed:
+            problems.append("replays: community.json lists clips and replays/index.json is missing")
+        return
+    index = _load(folder / "index.json")["clips"]
+    if listed != index:
+        problems.append("replays: the clip list in community.json is not replays/index.json (run scripts/build_wrapped.py)")
+    picks = {p["id"] for p in (_load(PICKS).get(str(year)) or [])} if PICKS.exists() else set()
+    if picks != {r["id"] for r in index}:
+        problems.append(f"replays: picks {sorted(picks)} and built clips {sorted(r['id'] for r in index)} differ "
+                        "(run scripts/wrapped_replays.py)")
+    on_disk = {p.stem for p in folder.glob("*.json")} - {"index"}
+    if on_disk != {r["id"] for r in index}:
+        problems.append(f"replays: clip files {sorted(on_disk)} are not the index's {sorted(r['id'] for r in index)}")
+    for row in index:
+        path = folder / f"{row['id']}.json"
+        if not path.exists():
+            continue
+        clip = _load(path)
+        bad = lambda text, cid=row["id"]: problems.append(f"replays: {cid}: {text}")  # noqa: E731
+        for key in ("kind", "game", "night", "format"):
+            if row.get(key) != clip.get(key):
+                bad(f"the index says {key} {row.get(key)}, the clip says {clip.get(key)}")
+        if row.get("map") != clip["map"]["title"] or row.get("p") != clip["players"][clip["focus"]]["p"]:
+            bad("the index names another map or player than the clip")
+        try:
+            _clip(clip, bad)
+        except (KeyError, TypeError, ValueError, OSError) as err:
+            bad(f"could not be checked against its match file: {err!r}")
+        if MODELS.is_dir():
+            stems = {s.get("model") for s in clip["structs"]} | {(clip.get("target") or {}).get("model")}
+            stems |= {r[3] for p in clip["players"] for r in p["ship"] if len(r) > 3}
+            for stem in sorted(s for s in stems if s):
+                if not (MODELS / f"{stem}.glb").exists():
+                    bad(f"model {stem}.glb is not in data/models/geometry")
+    camera(year, problems)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--year", type=int, required=True)
+    args = ap.parse_args()
+    problems: list[str] = []
+    check(args.year, _load(PROCESSED / "wrapped" / str(args.year) / "community.json"), problems)
+    if problems:
+        print(f"FAIL: {len(problems)} problem(s) in the Wrapped {args.year} gun camera clips")
+        for p in problems:
+            print("  " + p)
+        return 1
+    print(f"ok: Wrapped {args.year} gun camera clips")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
