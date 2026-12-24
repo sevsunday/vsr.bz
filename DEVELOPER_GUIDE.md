@@ -4335,7 +4335,16 @@ Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, 
 1. Copy `wrapped/<year>/` to the new year without the link pages and change the year in `index.html` (title, description, canonical, `og:` tags, `<body data-year>`, the home link text).
 2. Run `python scripts/wrapped_hits.py --year N` if older recordings need the top-up and `python scripts/wrapped_loadouts.py --year N` for the weapon combos, then `python scripts/build_wrapped.py --year N --all`.
 3. Run `node scripts/build_wrapped_og.mjs --year N`.
-4. Point `wrapped/index.html` at the new year.
+4. Point `wrapped/index.html` at the new year (the year appears six times).
 5. Run `python scripts/check_wrapped.py --year N`.
+
+The builder needs at least one recorded match in the year. Until there is one, `build_wrapped.py --year N` ends with "nothing to build" and the pipeline skips the year, so a new year's page can be added early without holding up the year before it.
+
+What a new year does not get for free:
+
+- **One copy of the code serves every year.** `js/wrapped/`, `css/wrapped.css` and the builder are shared, and a closed year's JSON is frozen. After changing the builder's output or a card, either keep the old shape readable or rebuild the older years by hand (`build_wrapped.py --year N --all`), then run the gate with `--no-rebuild` and walk the page for each older year. Bump `WRAPPED_SCHEMA_VERSION` when the shape changes.
+- **Ratings are today's.** `wrapped_stats.ratings()` takes each player's rating, band and ladder place from the `elo_*_current.json` files as they stand when the builder runs; only the year's journey (start, peak, low, end) comes from the history. A year freezes on 7 January with that day's ladder. Rebuilding a closed year later replaces those with the ladder of the day, which is also why the full gate (the rebuild comparison) fails on a closed year once ratings have moved. To rebuild a closed year without that drift, the ratings would first have to be read from the history as of 31 December.
+- **Two inputs are made by hand.** `loadouts.json` (weapon combos, time a weapon was in use, building damage) and `hit_topup.json` are written by `wrapped_loadouts.py` and `wrapped_hits.py` from the raw recordings, not by the pipeline. While a year is open, new recordings join every other number at once but not the combos; rerun `wrapped_loadouts.py --year N` before the year closes. `og.png` is also made by hand.
+- **Rulings made for one year live in the code.** Review them for the new year: `SHIP_DAMAGE_UNSEEN` and `SHIP_CAVEATS` (the Sonic Wave is not in the 2026 recordings), the floors at the top of `wrapped_stats.py` (set against 2026's volume: 389 recorded matches), and `GRACE_DAYS`. The calendar's gap notes, the "recorder off" months and the credits need no edit: they are read from the data.
 
 Card copy lives in `js/wrapped/copy.js` and `js/wrapped/copy-all.js`. A line roasts or praises the number on the card and nothing else.

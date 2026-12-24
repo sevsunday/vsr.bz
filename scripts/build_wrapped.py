@@ -751,8 +751,17 @@ def ship_models(C, previous: dict | None = None) -> dict[str, str]:
     return out
 
 
+class NothingToBuild(SystemExit):
+    """The year has no recorded matches yet. A command line run ends with
+    the message; the pipeline's run() skips the year."""
+
+
 def compute(year: int, log=print, today: date | None = None) -> dict:
     C = wrapped_corpus.load(year, log=log)
+    if not C.recorded:
+        # The story is built on the recordings: a year with only sheet games,
+        # or none yet, has nothing to show.
+        raise NothingToBuild(f"Wrapped {year}: no recorded matches on file, nothing to build")
     Y = ws.year_layer(C)
     A, best_worst = ws.accumulate(C)
     stats, below = ws.role_stats(A)
@@ -932,8 +941,16 @@ def refresh(year: int, prune: bool, log=print, today: date | None = None) -> dic
 
 
 def run(today: date | None = None, log=print) -> list[dict]:
-    """The pipeline's entry: refresh every open year, deleting nothing."""
-    return [refresh(year, prune=False, log=log, today=today) for year in open_years(today)]
+    """The pipeline's entry: refresh every open year, deleting nothing.
+    A year with no recorded matches yet is skipped, so a new year's empty
+    page never holds up the year before it."""
+    done = []
+    for year in open_years(today):
+        try:
+            done.append(refresh(year, prune=False, log=log, today=today))
+        except NothingToBuild as e:
+            log(f"  {e}")
+    return done
 
 
 def main() -> None:

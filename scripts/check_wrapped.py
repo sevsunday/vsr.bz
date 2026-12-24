@@ -282,7 +282,7 @@ def loadouts(community: dict, problems: list[str]) -> None:
 
 def wording(year: int, community: dict, problems: list[str]) -> None:
     texts: list[tuple[str, str]] = []
-    files = sorted((ROOT / "js" / "wrapped").glob("*.js")) + [ROOT / "wrapped" / str(year) / "index.html", ROOT / "scripts" / "wrapped_og.html"]
+    files = sorted((ROOT / "js" / "wrapped").glob("*.js")) + [ROOT / "wrapped" / "index.html", ROOT / "wrapped" / str(year) / "index.html", ROOT / "scripts" / "wrapped_og.html"]
     for path in files:
         if not path.is_file():
             continue
