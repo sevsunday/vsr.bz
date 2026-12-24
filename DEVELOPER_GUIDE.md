@@ -4221,6 +4221,8 @@ The page loads `css/wrapped.css`, `js/data-root.js` and `js/wrapped/main.js`, an
 **The frame** (`js/wrapped/stage.js`) is everything around the card:
 
 - Next and Previous buttons on the screen's edges (bottom corners on a phone), in the card's colour. Taps, swipes, the wheel and the arrow keys still work.
+- A card's padding (`--pad-top`, `--pad-bot` in `css/wrapped.css`) keeps it clear of the top bar and the footer buttons. Both include the phone's safe area (`env(safe-area-inset-*)`), because the bar and the buttons move in by it. Leave that term out and the bottom of every card slides under the buttons on a phone with gesture navigation.
+- Test phones at the height a browser shows, not the screen's: about 390x664 for an iPhone with Safari's bars, 360x680 for a compact Android, 412x787 for a large one. Below 735px of height the root font size follows the height (`dvh`) down to 88%, so every card still ends above the buttons. At 360x640 the calendar's lowest labels still touch them.
 - A pin in the top bar that says whose story is on screen: the player's name and faction logo, or "The whole community".
 - A Contents button. Its panel lists the other places to go (the other story, every board, the site) and every card of the current story by chapter. Escape closes it.
 - In board mode the pin becomes "Back to <card>", the card the reader left. Opened from a link, it goes to the start of the community story.
