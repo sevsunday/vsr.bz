@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 7
+WRAPPED_SCHEMA_VERSION = 8
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -125,7 +125,7 @@ BOARDS = (
     ("losers", "homebody", "home_pct:t", "top", "Homebody", "Which thug never leaves base?"),
     ("losers", "cold_spell", "loss_streak", "top", "Cold Spell", "Who had the longest losing run?"),
     ("losers", "wooden_spoon", "win_pct", "bottom", "Wooden Spoon", "Who lost the most often?"),
-    ("losers", "hoarder", "float_avg:c", "top", "The Hoarder", "Which commander sits on the most scrap?"),
+    ("losers", "hoarder", "float_avg:c", "top", "The Hoarder", "Which commander leaves the most scrap unspent?"),
     ("losers", "second_thoughts", "cancels_pg:c", "top", "Second Thoughts", "Which commander cancels the most?"),
     ("losers", "late_bloomer", "upg_avg:c", "top", "Late Bloomer", "Who takes the longest to upgrade?"),
     # -- specialists
@@ -165,7 +165,7 @@ BOARDS = (
     ("opening", "late_plant", "pool1_avg:c", "top", "Late Plant", "Who takes longest to get the first extractor down?"),
     ("opening", "early_bird", "open_loose:c", "top", "Early Bird", "Who collects the most loose scrap in the first four minutes?"),
     ("opening", "sleeping_in", "open_loose:c", "bottom", "Sleeping In", "Who collects the least loose scrap in the first four minutes?"),
-    ("opening", "fast_hands", "upg_avg:c", "bottom", "Fast Hands", "Who upgrades fastest on average?"),
+    ("opening", "fast_upgrade", "upg_avg:c", "bottom", "Fast Upgrade", "Who upgrades fastest on average?"),
     ("opening", "pool_shark", "pools3_avg:c", "bottom", "Pool Shark", "Who gets to three pools fastest?"),
     ("opening", "slow_roll", "pools3_avg:c", "top", "Slow Roll", "Who takes longest to reach three pools?"),
     ("opening", "open_for_business", "factory_avg:c", "bottom", "Open for Business", "Who gets a factory up first?"),
@@ -220,6 +220,21 @@ RECORD_LABELS = {
     "fastest_upgrade": "Speed Run", "slowest_upgrade": "Slow Burn",
     "most_income": "Payday", "most_ships_built": "Factory Record",
     "most_scavs_built": "Scav Parade", "most_cancels": "Cold Feet",
+}
+
+
+# What each record's number counts, printed under it: a bare "85" says nothing.
+RECORD_UNITS = {
+    "longest_game": "the longest game", "shortest_game": "the shortest game",
+    "most_kills": "kills, any target", "most_pvp_kills": "kills on players",
+    "most_damage": "damage to enemies", "most_pvp_damage": "damage to players",
+    "best_accuracy": "of shots hit", "worst_accuracy": "of shots hit",
+    "most_deaths": "deaths", "worst_net": "damage dealt minus taken",
+    "best_net": "damage dealt minus taken", "most_shots": "shots fired",
+    "most_snipes": "snipes", "most_steals": "ships stolen", "most_pickups": "service pods picked up",
+    "fastest_upgrade": "to the first upgrade", "slowest_upgrade": "to the first upgrade",
+    "most_income": "scrap earned", "most_ships_built": "ships built",
+    "most_scavs_built": "scavs built", "most_cancels": "builds cancelled",
 }
 
 
@@ -749,13 +764,14 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
     weapon_stats, weapon_x = ws.weapon_cuts(C)
     opening_stats, playbook = ws.opening_book(C, A)
     award_stats, award_meta = ws.awards(C)
-    crate_stats, crate_meta = ws.crate_cuts(C)
+    crate_stats, crate_meta, crate_models = ws.crate_cuts(C)
     for extra in (ship_stats, ws.faction_cuts(C, Y), weapon_stats, opening_stats, award_stats, crate_stats):
         stats.update(extra)
     axes, axes_median = ws.perf_axes(C)
     records = ws.records(C, Y)
     for rec in records:
         rec["label"] = RECORD_LABELS.get(rec["id"], rec["id"])
+        rec["unit"] = RECORD_UNITS.get(rec["id"], "")
         rec["map_title"] = C.map_title(rec["map"])
 
     try:
@@ -814,7 +830,8 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
                      "ship_sec": ws.MIN_SHIP_SEC, "ship_kd_sec": ws.MIN_SHIP_KD_SEC, "faction_games": ws.MIN_FACTION_GAMES,
                      "cut_pool": ws.MIN_CUT_POOL, "loadout_games": ws.MIN_LOADOUT_GAMES,
                      "loadout_pool": ws.MIN_LOADOUT_POOL, "loadout_damage": ws.COMBO_DAMAGE_FLOOR, "acc_games": ws.MIN_ACC_GAMES,
-                     "weapon_use_sec": ws.WEAPON_USE_MIN_SEC, "choice_sec": ws.MIN_CHOICE_SEC},
+                     "weapon_use_sec": ws.WEAPON_USE_MIN_SEC, "weapon_games": ws.WEAPON_MIN_GAMES,
+                     "steal_games": ws.MIN_STEAL_GAMES, "choice_sec": ws.MIN_CHOICE_SEC},
         "starting_ships": sorted(ws.STARTING_SHIPS),
         "counters": tally,
         "calendar": {"nights": dict(sorted(Y["nights"].items())), "starts": sorted(Y["starts"])},
@@ -834,11 +851,13 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
         "gear": gear_section(C, ship_x, weapon_x),
         "ships": ship_x["labels"], "ship_models": models, "weapons": weapon_x["meta"]["weapons"],
         "weapon_pairs": weapon_x["meta"]["pairs"],
+        # The crate each weapon comes in (a model stem), for the cards that draw one.
+        "weapon_crates": {w: C.weapon_crates[w] for w in sorted({w for _, w in weapon_x["W"]}) if w in C.weapon_crates},
         "awards": {"labels": AWARD_LABELS, "given": award_meta["offered"],
                    "total": sum(award_meta["offered"].values())},
         "playbook": book, "playbook_top": book_top,
         # Powerup crates by type, most picked up first, each with its top picker.
-        "crates": crate_meta,
+        "crates": crate_meta, "crate_models": crate_models,
         "axes_median": axes_median,
         "ratings": {
             "vsr_c": [dict(rt["vsr_c"][pid], p=pid) for pid in rt["vsr_c_order"] if pid in rt["vsr_c"]],

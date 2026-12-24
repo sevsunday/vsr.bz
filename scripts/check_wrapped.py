@@ -40,7 +40,8 @@ What it checks:
    has a plain name and a one-sentence definition in js/wrapped/copy.js
    (STAT_WORDS, STAT_WHAT, and CUT_WORDS and CUT_WHAT for the cuts), and
    every card that is not one ranked stat carries a `what` sentence
-   (SPECIAL in copy.js, ALL in copy-all.js, the pair boards' PAIR_WORDS).
+   (SPECIAL in copy.js, ALL in copy-all.js, the pair boards' PAIR_WORDS),
+   and every single-game record names the unit of its number.
 """
 from __future__ import annotations
 
@@ -66,6 +67,17 @@ EVEN = (3, 4, 5)
 STUB_MARKS = ["NAME", "NAME", "PAGE", "NAME", "NAME", "PAGE", "KEY"]
 PAIR_SLOTS = {"CANN", "GUN", "ROCK", "MORT"}
 # Phrases the page's copy must not use, and what to say instead.
+class _Prose:
+    """A word banned from copy but not from code: `skip` matches the forms
+    that are a data key or a property, which are dropped before the search."""
+
+    def __init__(self, word: str, skip: str):
+        self.word, self.skip = re.compile(word, re.I), re.compile(skip)
+
+    def search(self, text: str):
+        return self.word.search(self.skip.sub("", text))
+
+
 WORDING = [
     (re.compile(r"\bchair\b", re.I), 'say "commanding" or "as commander", not "chair"'),
     (re.compile(r"\bcockpit\b", re.I), 'say "thugging" or "as a thug", not "cockpit"'),
@@ -77,6 +89,9 @@ WORDING = [
      'people are "players"; "pilot" is only the unit on foot'),
     (re.compile(r"scrap metal", re.I), 'it is "scrap" (or "biometal", or "loose" on the ground), never "scrap metal"'),
     (re.compile(r"shoot shit|hit a barn", re.I), "missing is normal in this game: no harsh line on a low hit rate"),
+    (_Prose(r"\bduels?\b", r"""['"]duels?['"]|\.duels?\b|\bduels?\s*[:=]|/duel/|\w+_duels?\b|\bduels?_\w+"""),
+     'say "matches" (or "games"), never "duels"'),
+    (re.compile(r"held a \{top\}|house favourite", re.I), "a crate is counted, not held; a stock combo is never the favourite"),
 ]
 VSR_T_ALLOWED = {"band", "band_index", "eligible", "games", "ladder", "low_band", "peak_band",
                  "place", "pool", "start_band", "p"}
@@ -373,6 +388,9 @@ def small_print(community: dict, problems: list[str]) -> None:
         # An entry with a label of its own is its own card; one without is a board card and takes the stat's sentence.
         if "label: '" in body and cid not in NO_SMALL_PRINT | BOARD_NOTE and not re.search(r"\bwhat: '", body):
             problems.append(f"small print: the community card '{cid}' does not say what it measures (ALL.{cid}.what)")
+    for rec in community.get("records") or []:
+        if not rec.get("unit"):
+            problems.append(f"small print: the record '{rec['id']}' does not say what its number counts (RECORD_UNITS in scripts/build_wrapped.py)")
     pair_words = _entries(_object(copy_all, "PAIR_WORDS"))
     for board in community["pair_boards"]:
         if not re.search(r"\bwhat: '", pair_words.get(board["pairs"], "")):

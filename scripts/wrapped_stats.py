@@ -56,6 +56,8 @@ STARTING_SHIPS = frozenset({"i:Scout", "f:Scout", "e:Xypos"})
 MIN_CHOICE_SEC = 1800     # half an hour in a ship that is not a starting ship, to call it a choice
 MIN_CUT_POOL = 5          # players clearing a cut's floor before it shows
 MIN_FOOT_BASE_SEC = 1800  # half an hour on foot in enemy bases, for steal rate
+MIN_STEAL_GAMES = 40      # games with position data, for ships stolen a match: 137 ships were
+                          # stolen all year, so at twenty games a handful of steals tops the board
 MIN_ACC_GAMES = 40        # games as a thug with hit data, for the accuracy boards: a new
                           # player's first twenty games are not a year of shooting
 MIN_GAP_DAYS = 14         # days with nothing recorded, for a gap on the calendar
@@ -64,7 +66,9 @@ WEAPON_FLOOR_MAX = 2000   # shots with a weapon, for a per-weapon board ...
 WEAPON_FLOOR_MIN = 150    # ... scaled down for slow-firing weapons
 WEAPON_FLOOR_SHARE = 0.005
 COMBO_DAMAGE_FLOOR = 2000  # damage with each weapon of a combo while both were on the ship, in one game
-WEAPON_USE_MIN_SEC = 1800  # half an hour with a weapon in use, for its damage-a-minute board
+WEAPON_MIN_GAMES = 20     # games with the weapon fired, for either of its boards: a few good
+                          # nights with a gun are not a year with it
+WEAPON_USE_MIN_SEC = 3600  # and an hour with it in use, for its damage-a-minute board
 MIN_LOADOUT_GAMES = 5     # games running a combo, for a combo board
 MIN_LOADOUT_POOL = 3      # a combo is a narrow thing; three players make a board
 TOP_PAIRINGS = 12
@@ -276,6 +280,14 @@ ROLE_SPECS = (
     # What the hits landed on. A high hit rate on extractors and a high hit
     # rate on players are different years; this says which one it was.
     ("hit_players", "pct", None, lambda a: _div(min(a["pvp_hits_bh"], a["hits_est_bh"]), a["hits_est_bh"]), "bh_games", MIN_GAMES),
+    # The hit rate in its two parts, each a share of every shot fired:
+    # shots that hit a player, and shots that hit anything else (an AI
+    # unit, a building). They add up to `acc`. A miss has no target, so
+    # there is no hit rate "against players" to divide by.
+    ("acc_pvp", "pct", None, lambda a: _div(min(a["pvp_hits_bh"], a["hits_est_bh"]), a["shots_bh"]),
+     "bh_games", {"t": MIN_ACC_GAMES, "c": MIN_GAMES}),
+    ("acc_pve", "pct", None, lambda a: _div(a["hits_est_bh"] - min(a["pvp_hits_bh"], a["hits_est_bh"]), a["shots_bh"]),
+     "bh_games", {"t": MIN_ACC_GAMES, "c": MIN_GAMES}),
     ("shots_pm", "d1", None, _per("shots_fired", "minutes"), "games", MIN_GAMES),
     ("shots_pg", "int", None, _per("shots_fired"), "games", MIN_GAMES),
     ("taken_pg", "int", "low", _per("pvp_received"), "games", MIN_GAMES),
@@ -338,7 +350,7 @@ ALL_SPECS = (
     # does not lead a board on volume alone.
     ("snipes_pg", "d2", "high", _per("snipes", "snipe_games"), "snipe_games", MIN_GAMES),
     ("sniped_pg", "d2", "low", _per("sniped", "snipe_games"), "snipe_games", MIN_GAMES),
-    ("steals_pg", "d2", "high", _per("steals", "pos_games"), "pos_games", MIN_GAMES),
+    ("steals_pg", "d2", "high", _per("steals", "pos_games"), "pos_games", MIN_STEAL_GAMES),
     ("pilot_kills_pg", "d2", "high", _per("pilot_kills"), "games", MIN_GAMES),
     ("pods_denied_pg", "d2", "high", _per("pods_denied", "pk_games"), "pk_games", MIN_GAMES),
     ("self_kills_pg", "d2", "low", _per("self_kills"), "games", MIN_GAMES),
@@ -899,6 +911,7 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
     # COMBO_DAMAGE_FLOOR or more in those stretches.
     PR: dict[tuple[str, tuple], Counter] = defaultdict(Counter)
     PR_ships: dict[tuple[str, tuple], Counter] = defaultdict(Counter)
+    family_key: dict[str, str] = {}
     for g in C.recorded_even:
         bh = g["flags"].get("has_bullet_hit_data", True)
         for r in g["rows"]:
@@ -927,6 +940,7 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
                 c[1] += dy
                 c[2] += sec
                 c[3][fam[1]] += sec
+                family_key[fam[1]] = fam[0]
             for pair, (dx, dy, sec, fams) in game.items():
                 if min(dx, dy) < COMBO_DAMAGE_FLOOR:
                     continue
@@ -936,33 +950,39 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
                 a["sec"] += sec
                 PR_ships[(r["id"], pair)].update(fams)
     stats, meta = {}, {"weapons": {}, "pairs": {}}
+    # A weapon's boards rank the players who fired it in WEAPON_MIN_GAMES
+    # games or more. The hit rate also needs enough counted shots (hits are
+    # only complete from 17 October), the damage rate an hour in use.
     by_w = defaultdict(list)
     for (pid, w), a in W.items():
-        floor = max(WEAPON_FLOOR_MIN, min(WEAPON_FLOOR_MAX, WEAPON_FLOOR_SHARE * total[w]))
-        if a["shots"] >= floor:
-            by_w[w].append((pid, a, floor))
-    for w, plist in by_w.items():
-        if len(plist) < MIN_CUT_POOL:
-            continue
-        floor = int(plist[0][2])
-        meta["weapons"][w] = {"users": len(plist), "shots": int(total[w]),
-                              "dealt": _r(total_dmg[w], 0), "floor": floor,
-                              "acc": _r(_div(sum(a["hits"] for _, a, _ in plist),
-                                             sum(a["shots"] for _, a, _ in plist)), 4)}
-        mn = {"basis": "shots_with_weapon", "n": floor}
-        if w not in getattr(C, "soft_accuracy", ()):     # older hits partly filled in: no fair ranking
+        if a["games"] >= WEAPON_MIN_GAMES:
+            by_w[w].append((pid, a))
+    for w, regulars in by_w.items():
+        floor = int(max(WEAPON_FLOOR_MIN, min(WEAPON_FLOOR_MAX, WEAPON_FLOOR_SHARE * total[w])))
+        shooters = [(pid, a) for pid, a in regulars if a["shots"] >= floor]
+        users = [(pid, a) for pid, a in regulars if a["use_sec"] >= WEAPON_USE_MIN_SEC]
+        made = False
+        if len(shooters) >= MIN_CUT_POOL and w not in getattr(C, "soft_accuracy", ()):     # older hits partly filled in: no fair ranking
             stats[f"wpn:{w}:acc"] = make_stat(
-                [{"p": pid, "v": _r(_div(a["hits"], a["shots"]), 4), "n": int(a["shots"])} for pid, a, _ in plist],
-                fmt="pct", better="high", layer="recorded", role="any", minimum=mn)
+                [{"p": pid, "v": _r(_div(a["hits"], a["shots"]), 4), "n": int(a["games"])} for pid, a in shooters],
+                fmt="pct", better="high", layer="recorded", role="any",
+                minimum={"basis": "games_with_weapon", "n": WEAPON_MIN_GAMES, "shots": floor})
+            made = True
         # Damage per minute the weapon was in use (first shot to last, per
         # stay in a ship). A total rewards games played; this does not.
-        users = [(pid, a) for pid, a, _ in plist if a["use_sec"] >= WEAPON_USE_MIN_SEC]
         if total_dmg[w] > 0 and len(users) >= MIN_CUT_POOL:     # EMP and the like: no damage to rank
             stats[f"wpn:{w}:dpm"] = make_stat(
-                [{"p": pid, "v": _r(a["use_dealt"] / (a["use_sec"] / 60.0), 1), "n": int(a["use_sec"])}
+                [{"p": pid, "v": _r(a["use_dealt"] / (a["use_sec"] / 60.0), 1), "n": int(a["games"])}
                  for pid, a in users],
                 fmt="int", better="high", layer="recorded", role="any",
-                minimum={"basis": "sec_with_weapon", "n": WEAPON_USE_MIN_SEC})
+                minimum={"basis": "games_with_weapon", "n": WEAPON_MIN_GAMES, "sec": WEAPON_USE_MIN_SEC})
+            made = True
+        if made:
+            meta["weapons"][w] = {"users": len(regulars), "shots": int(total[w]),
+                                  "dealt": _r(total_dmg[w], 0), "floor": floor,
+                                  **({"crate": C.weapon_crates[w]} if w in C.weapon_crates else {}),
+                                  "acc": _r(_div(sum(a["hits"] for _, a in regulars),
+                                                 sum(a["shots"] for _, a in regulars)), 4)}
     by_p, every = defaultdict(list), defaultdict(list)
     for (pid, pair), a in PR.items():
         a["ship"] = PR_ships[(pid, pair)].most_common(1)[0][0]
@@ -979,9 +999,13 @@ def weapon_cuts(C: Corpus) -> tuple[dict, dict]:
         for pid, _ in every[pair]:
             hulls.update(PR_ships[(pid, pair)])
         # games and players count everyone who ran it; users is the board's pool.
+        hull = hulls.most_common(1)[0][0]
+        # A hull's own two weapons: the combo every player on that faction
+        # starts a game with, so it leads on games played without being a choice.
+        stock = any(set(pair) <= own for own in C.ship_stock.get(family_key.get(hull), ()))
         meta["pairs"][key] = {"users": len(plist), "players": len(every[pair]),
                               "games": sum(a["games"] for _, a in every[pair]),
-                              "ship": hulls.most_common(1)[0][0],
+                              "ship": hull, **({"stock": True} if stock else {}),
                               "minutes": _r(sum(a["sec"] for _, a in every[pair]) / 60, 0)}
         mn = {"basis": "games_with_both", "n": MIN_LOADOUT_GAMES}
         stats[f"pair:{key}:dmg_pg"] = make_stat(
@@ -1065,20 +1089,33 @@ def crate_slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
 
 
-def crate_cuts(C: Corpus) -> tuple[dict, list[dict]]:
+def crate_cuts(C: Corpus) -> tuple[dict, list[dict], dict]:
     """Who picked up the most of each powerup crate. Totals, not rates:
-    a crate type turns up a handful of times a night."""
+    a crate type turns up a handful of times a night. Also returns each
+    crate's model, by crate name."""
     by: dict[str, Counter] = defaultdict(Counter)
+    odfs: dict[str, Counter] = defaultdict(Counter)
     games: Counter = Counter()
     for g in C.recorded_even:
         if not g["flags"].get("has_pickup_data"):
             continue
+        for name, c in (g.get("crate_odfs") or {}).items():
+            odfs[name].update(c)
         for r in g["rows"]:
             if not r["perf"]:
                 continue
             games[r["id"]] += 1
             for name, n in (g["crates"].get(r["id"]) or {}).items():
                 by[name][r["id"]] += n
+    # Each crate's model, for a card's drawing: the one most of its pickups used.
+    models_by_name = {}
+    for name in sorted(odfs):
+        votes = Counter()
+        for odf, n in odfs[name].items():
+            if C.crate_by_odf.get(odf):
+                votes[C.crate_by_odf[odf]] += n
+        if votes:
+            models_by_name[name] = sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
     stats, meta = {}, []
     for name, c in by.items():
         total = sum(c.values())
@@ -1090,11 +1127,12 @@ def crate_cuts(C: Corpus) -> tuple[dict, list[dict]]:
         stats[f"crate:{slug}:n"] = st
         top = st["rows"][0]
         meta.append({"key": slug, "name": name, "total": total, "pickers": len(c),
+                     **({"model": models_by_name[name]} if name in models_by_name else {}),
                      "leader": top["p"], "leader_n": top["v"],
                      # How many players share that count: the card says so instead of naming one.
                      "leader_tied": sum(1 for r in st["rows"] if r["v"] == top["v"])})
     meta.sort(key=lambda m: (-m["total"], m["name"]))
-    return stats, meta
+    return stats, meta, models_by_name
 
 
 def awards(C: Corpus) -> tuple[dict, dict]:

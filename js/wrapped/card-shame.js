@@ -54,7 +54,7 @@ export function shameCard(ctx, spec) {
   const live = tracker();
 
   // The five the board is about, the worst of them at the bottom.
-  const tail = view.rows.slice(0, SHOWN).reverse();
+  const tail = view.rows.slice(0, spec.shown || SHOWN).reverse();
   const worst = tail[tail.length - 1];
   const ranked = !!stat.better;
 
@@ -113,7 +113,7 @@ export function shameCard(ctx, spec) {
       h('p', { class: 'wr-tag' }, h('b', { class: 'is-low', text: spec.kind || 'Loserboard' }), h('span', { text: view.scope })),
       h('p', { class: 'wr-q', text: view.q }),
       h('h2', { class: 'wr-quip', data: { len: spec.quip.length > 44 ? 'l' : 's' }, text: spec.quip }),
-      h('p', { class: 'wr-note', text: `${view.label}. ${view.note}` })),
+      h('p', { class: 'wr-note', text: `${view.label}. ${spec.note || view.note}` })),
     h('ol', { class: 'wr-shame-rows' }, rows),
     sideEl,
     stampEl);

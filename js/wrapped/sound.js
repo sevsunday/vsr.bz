@@ -104,22 +104,29 @@ function air(bus, at, o) {
   src.stop(at + o.len + 0.03);
 }
 
-/* The stamp is the Prox Mine's own drop sound: `fireSound` of
- * gproxminvsr.odf in data/odf.min.json, the file the ODF browser plays.
- * Until it has loaded, or if it cannot, the stamp is the synthesized one. */
-const STAMP_FILE = 'audio/mmine01.wav';
-const STAMP_LEVEL = 0.6;
-let stampBuffer = null;
-let stampAsked = false;
+/* Two sounds are the game's own, the files the ODF browser plays (both
+ * named in data/odf.min.json):
+ *   stamp   the Prox Mine's drop, `fireSound` of gproxminvsr.odf. Until it
+ *           has loaded, or if it cannot, the stamp is the synthesized one.
+ *   finale  bombgen02.wav, a unit's `killedMsg`: the last card of a story
+ *           (Sev's pick, 2026-12-24). With no file there is no finale. */
+const SAMPLES = {
+  stamp: { file: 'audio/mmine01.wav', level: 0.6 },
+  finale: { file: 'audio/bombgen02.wav', level: 0.5 },
+};
+const buffers = {};
+let samplesAsked = false;
 
-function loadStamp(c) {
-  if (stampAsked || typeof fetch !== 'function') return;
-  stampAsked = true;
-  fetch(window.vsrData(STAMP_FILE))
-    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
-    .then((data) => new Promise((done, fail) => c.decodeAudioData(data, done, fail)))
-    .then((buffer) => { stampBuffer = buffer; })
-    .catch((e) => console.warn('[wrapped] stamp sound did not load', e));
+function loadSamples(c) {
+  if (samplesAsked || typeof fetch !== 'function') return;
+  samplesAsked = true;
+  for (const [name, s] of Object.entries(SAMPLES)) {
+    fetch(window.vsrData(s.file))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data) => new Promise((done, fail) => c.decodeAudioData(data, done, fail)))
+      .then((buffer) => { buffers[name] = buffer; })
+      .catch((e) => console.warn(`[wrapped] ${name} sound did not load`, e));
+  }
 }
 /* A recorded sound: { peak, wet }. */
 function sample(bus, at, buffer, o) {
@@ -137,6 +144,7 @@ function sample(bus, at, buffer, o) {
  *   tick(bus, at, p)        one step of a rolling counter; p runs 0 to 1
  *   select(bus, at)         a menu opening, a choice made
  *   stamp(bus, at)          a stamp landing (the Prox Mine drop, Sev's pick)
+ *   finale(bus, at)         the last card of a story (bombgen02.wav, Sev's pick)
  *   hello(bus, at)          sound switched on */
 const CUES = {
   move(bus, at, forward) {
@@ -153,12 +161,13 @@ const CUES = {
     tone(bus, at + 0.035, { f: 1760, len: 0.11, peak: 0.1, wet: 0.6 });
   },
   stamp(bus, at) {
-    if (stampBuffer) { sample(bus, at, stampBuffer, { peak: STAMP_LEVEL, wet: 0.25 }); return; }
+    if (buffers.stamp) { sample(bus, at, buffers.stamp, { peak: SAMPLES.stamp.level, wet: 0.25 }); return; }
     tone(bus, at, { f: 95, to: 42, len: 0.26, peak: 0.8, attack: 0.005 });
     air(bus, at, { type: 'lowpass', f: 900, len: 0.07, peak: 0.25 });
     tone(bus, at + 0.01, { f: 392, len: 0.5, peak: 0.09, wet: 0.8 });
     tone(bus, at + 0.03, { f: 587.33, len: 0.6, peak: 0.07, wet: 0.8 });
   },
+  finale(bus, at) { if (buffers.finale) sample(bus, at, buffers.finale, { peak: SAMPLES.finale.level, wet: 0.2 }); },
   hello(bus, at) { [523.25, 783.99, 1046.5].forEach((f, i) => tone(bus, at + i * 0.08, { f, len: 0.2, peak: 0.14, wet: 0.6 })); },
 
 };
@@ -177,7 +186,7 @@ function boot() {
   if (ctx) return ctx;
   ctx = new Ctx();
   bus = makeBus(ctx);
-  loadStamp(ctx);
+  loadSamples(ctx);
   return ctx;
 }
 
@@ -245,6 +254,12 @@ export const sound = {
   stamp(delayMs = 0) {
     const c = clock();
     if (c) CUES.stamp(bus, c.currentTime + delayMs / 1000);
+  },
+
+  /* The last card of a story coming up. */
+  finale(delayMs = 0) {
+    const c = clock();
+    if (c) CUES.finale(bus, c.currentTime + delayMs / 1000);
   },
 };
 

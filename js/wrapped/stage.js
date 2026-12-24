@@ -122,8 +122,11 @@ export function createStage(root, opts = {}) {
     if (i < 0 || i >= cards.length) return;
     if (busy) { queued = i; return; }
     if (i === at) return;
+    // A story's last card is marked `finale`: walking forward onto it plays the sign-off.
+    const ending = i > at && !!cards[i].finale;
     if (!live || REDUCED) {
       if (live) sound.tick();
+      if (live && ending) sound.finale(T.snap);
       mount(i);
       requestAnimationFrame(() => live.enter());
       return;
@@ -131,6 +134,7 @@ export function createStage(root, opts = {}) {
     busy = true;
     const forward = i > at;
     sound.shutter(forward);
+    if (ending) sound.finale(T.move * 2);
     shutter.dataset.sig = cards[i].sig;
     slats.forEach((el) => { el.style.transformOrigin = forward ? '0 50%' : '100% 50%'; });
     animate(slats, {

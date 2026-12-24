@@ -55,9 +55,9 @@ BASIS = {
     "decided": "decided games", "ebase_foot_sec": "seconds on foot in enemy bases",
     "sec_in_ship": "seconds in the ship", "games_on_faction": "games on the faction",
     "res_games_on_faction": "commanded games with economy data on the faction",
-    "shots_with_weapon": "shots with the weapon", "sec_with_weapon": "seconds with the weapon in use", "built_games": "recorded games that name the building hit", "games_with_both": "games with both weapons proven on one ship",
+    "games_with_weapon": "games with the weapon fired", "built_games": "recorded games that name the building hit", "games_with_both": "games with both weapons proven on one ship",
     "decided_together": "decided games together", "games_against": "games against each other",
-    "decided_duels": "decided duels",
+    "decided_duels": "decided matches",
 }
 
 
@@ -66,6 +66,10 @@ def _min_text(stat) -> str:
     if not m:
         return "no minimum"
     text = f"min {m['n']:,} {BASIS.get(m['basis'], m['basis'])}"
+    if m.get("shots"):
+        text += f" and {m['shots']:,} counted shots"
+    if m.get("sec"):
+        text += f" and {m['sec'] // 60:,} minutes in use"
     if stat.get("role") == "commander" and stat.get("layer") == "recorded":
         text += ", 20 recorded games commanded"
     return text
@@ -150,7 +154,7 @@ def render(result: dict, focus: str | None = None) -> str:
             out("")
             out("The Ladder  |  How did the VSR-C ladder finish? (listed commanders)")
             for i, r in enumerate(com["ratings"]["vsr_c"], 1):
-                out(f"  {i:>2}. {name(r['p']):<24} {r['rating']:>6.0f}   {com['year']} duels {r['w']}-{r['l']}, start {r['start']:.0f}, peak {r['peak']:.0f}, low {r['low']:.0f}")
+                out(f"  {i:>2}. {name(r['p']):<24} {r['rating']:>6.0f}   {com['year']} matches {r['w']}-{r['l']}, start {r['start']:.0f}, peak {r['peak']:.0f}, low {r['low']:.0f}")
 
     head(f"{n}. RIVALRIES AND DUOS")
     n += 1
@@ -320,7 +324,7 @@ def _player(p, com, L, name, n) -> None:
     out("")
     if rt.get("vsr_c"):
         c = rt["vsr_c"]
-        out(f"VSR-C: {c['rating']:.0f}, place {c['place']} of {c['ladder']}; {com['year']} start {c['start']:.0f}, peak {c['peak']:.0f}, low {c['low']:.0f}; duels {c['w']}-{c['l']}")
+        out(f"VSR-C: {c['rating']:.0f}, place {c['place']} of {c['ladder']}; {com['year']} start {c['start']:.0f}, peak {c['peak']:.0f}, low {c['low']:.0f}; matches {c['w']}-{c['l']}")
     if rt.get("vsr_t"):
         v = rt["vsr_t"]
         out(f"VSR-T: {v['band']}, place {v['place']} of {v['ladder']}; started the year's games in {v['start_band']}, peaked in {v['peak_band']}")

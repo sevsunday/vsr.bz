@@ -65,7 +65,7 @@ export function buildStory(ctx) {
     networth: () => [row('Dealt per match', `dmg_pg:${seat}`), row('Taken per match', `taken_pg:${seat}`)],
     reaper: () => [row('On players, per match', `pkills_pg:${seat}`), row('On AI units and buildings, per match', `aikills_pg:${seat}`), row('Kills, all year', 'kills_total'), R && R.most_kills_game ? ['Most in one game', fmt.int(R.most_kills_game.v), `${mapTitle(R.most_kills_game.map)}, ${fmt.day(R.most_kills_game.night)}`, matchHref(R.most_kills_game.game)] : null],
     hustler: () => [row('Player kills', 'pvp_kills_total'), row('Deaths', 'deaths_total', '')],
-    aim: () => [row('Of the hits, on players', `hit_players:${seat}`), row('Shots fired', 'shots_total'), P.weapons && P.weapons.best ? ['Sharpest with', P.weapons.best.name, `${fmt.pct(P.weapons.best.acc)} · ${ord(P.weapons.best.acc_place)} of ${P.weapons.best.acc_pool}`] : null],
+    aim: () => [row('Shots that hit a player', `acc_pvp:${seat}`), row('Shots that hit AI or a building', `acc_pve:${seat}`), row('Shots fired', 'shots_total')],
     gunner: () => [row('Shots per match', `shots_pg:${seat}`), row('Shots, all year', 'shots_total')],
     sponge: () => [P.people && P.people.tormentor ? ['Most of it from', name(P.people.tormentor.p), `${fmt.short(P.people.tormentor.taken)} damage`] : null, row('Deaths per match', `deaths_pg:${seat}`)],
     donator: () => [row('Minutes per death', `min_per_death:${seat}`), row('Deaths', 'deaths_total', 'in recorded games')],
@@ -111,6 +111,10 @@ export function buildStory(ctx) {
   const dressed = new Map();
   const dress = (id) => (dressed.has(id) ? { prop: dressed.get(id).stem, propName: dressed.get(id).name } : {});
 
+  // The crate a weapon comes in, and the crate a player picked up most: both are models to draw.
+  const gunCrate = (weapon) => (D.weapon_crates || {})[weapon] || null;
+  const crateOf = (got) => { const top = got && Object.entries(got).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]; return top ? (D.crate_models || {})[top[0]] || null : null; };
+
   /* ---------- Ranked cards ---------- */
   for (const spec of RANKED) {
     if (spec.ch !== 'up' && !hasRec) continue;
@@ -137,7 +141,7 @@ export function buildStory(ctx) {
       layout: 'stat', tone, label, q: ask(spec.q), quip: pickLine(lines, spec.id, tokens),
       scope: scopeOf(stat), what: whatOf(statId, D, w), note: noteOf(stat), stat, rec, valueText: text, suffix: spec.suffix, unit: fill(spec.unit, tok()),
       show: (v) => fmt.by(stat.fmt, v), viz: spec.viz, seed: hash(ctx.subject.id + spec.id), tallyN: sum,
-      prop: spec.prop && spec.prop !== 'decor' ? propStem(spec.prop, ctx.fac) : null,
+      prop: spec.prop && spec.prop !== 'decor' ? (spec.prop === 'crate' && crateOf(R && R.crates)) || propStem(spec.prop, ctx.fac) : null,
       extras: (EXTRAS[spec.id] ? EXTRAS[spec.id]() : []).filter(Boolean).slice(0, 3),
     };
     // A card with nothing beside its number gets a model from the game to keep it company.
@@ -385,7 +389,8 @@ export function buildStory(ctx) {
           extras: [hard ? ['Most damage a minute', hard.name, `${fmt.int(hard.dpm)} · ${ord(hard.dpm_place)} of ${hard.dpm_pool}`] : null,
             W.best ? ['Sharpest with', W.best.name, `${fmt.pct(W.best.acc)} hit · ${ord(W.best.acc_place)} of ${W.best.acc_pool}`] : null,
             W.signature ? ['Usual pairing', W.signature.pair, `${W.signature.games} games`] : null].filter(Boolean),
-          note: `Places are among the players with ${D.minimums.weapon_use_sec / 60} minutes or more on the same weapon.`,
+          note: `Places are among the players who fired the same weapon in ${D.minimums.weapon_games} or more games and had it in use for ${D.minimums.weapon_use_sec === 3600 ? 'an hour' : `${D.minimums.weapon_use_sec / 60} minutes`} or more.`,
+          prop: gunCrate(used[0].name), propName: `${used[0].name} crate`,
         }));
       }
     }
@@ -398,7 +403,8 @@ export function buildStory(ctx) {
         const text = fmt.pct(b.acc);
         const o = { layout: 'stat', ...base('barndoor', 'lo', { wpn: b.name, v: text, place: ord(b.acc_place), pool: b.acc_pool }, S.barndoor.lines),
           scope: `${b.name} · 3v3s and up`, note: noteOf(stat), stat, rec, valueText: text, unit: `hit rate with the ${b.name}`, show: (v) => fmt.pct(v),
-          extras: [['Shots with it', fmt.int(b.shots), ''], ['Damage with it', fmt.short(b.dealt), '']] };
+          extras: [['Shots with it', fmt.int(b.shots), ''], ['Damage with it', fmt.short(b.dealt), '']],
+          prop: gunCrate(b.name), propName: `${b.name} crate` };
         special('barndoor', m.score * 0.9, 'lo', 'Barn Door', (n) => statCard(ctx, { ...o, number: n }));
       }
     }
@@ -492,8 +498,8 @@ export function buildStory(ctx) {
       special('duelsheet', 0.8, up ? 'hi' : 'lo', S.duelsheet.label, (n) => ratingCard(ctx, {
         layout: 'rating', mode: 'c', r: c, delta, number: n, unit: `VSR-C at the end of ${year}`,
         ...base('duelsheet', up ? 'hi' : 'lo', { delta: Math.abs(Math.round(delta)), w: c.w, l: c.l, place: ord(c.place), ladder: c.ladder, start: fmt.int(c.start), end: fmt.int(c.end) }, up ? S.duelsheet.up : S.duelsheet.down),
-        scope: 'Commander duels · 3v3s and up',
-        extras: [c.eligible ? ['Ladder place', ord(c.place), `of ${c.ladder} listed`] : ['Ladder', 'Unlisted', 'not enough duels'], ['Duel record', `${c.w}–${c.l}`, `${c.duels} duels`],
+        scope: 'Commander matches · 3v3s and up',
+        extras: [c.eligible ? ['Ladder place', ord(c.place), `of ${c.ladder} listed`] : ['Ladder', 'Unlisted', 'not enough matches'], ['Match record', `${c.w}–${c.l}`, `${c.duels} matches`],
           sc ? ['Season 1', ord(sc.place), `of ${sc.pool} · ${sc.w}–${sc.l}`] : null].filter(Boolean),
       }));
     }
@@ -502,9 +508,9 @@ export function buildStory(ctx) {
       const b = Q.duel_best;
       const x = Q.duel_worst;
       special('bogey', 0.6, 'mid', 'Bogey Commander', (n) => duoCard(ctx, {
-        layout: 'duo', ...base('bogey', 'file', { best: name(b.p), worst: name(x.p), bw: b.w, bl: b.l, ww: x.w, wl: x.l }, S.bogey.lines), scope: 'Commander duels · 3v3s and up', number: n,
-        panes: [{ tag: 'Easiest duel', value: `${b.w}–${b.l}`, title: name(b.p), lines: [`${b.g} duels`], pips: [b.w, b.l] },
-          { tag: 'Hardest duel', value: `${x.w}–${x.l}`, title: name(x.p), lines: [`${x.g} duels`], pips: [x.w, x.l], sour: true }],
+        layout: 'duo', ...base('bogey', 'file', { best: name(b.p), worst: name(x.p), bw: b.w, bl: b.l, ww: x.w, wl: x.l }, S.bogey.lines), scope: 'Commander matches · 3v3s and up', number: n,
+        panes: [{ tag: 'Easiest matchup', value: `${b.w}–${b.l}`, title: name(b.p), lines: [`${b.g} matches`], pips: [b.w, b.l] },
+          { tag: 'Hardest matchup', value: `${x.w}–${x.l}`, title: name(x.p), lines: [`${x.g} matches`], pips: [x.w, x.l], sour: true }],
       }));
     }
     if (hasRec && R.opener && R.opener.opener) {

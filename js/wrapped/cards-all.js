@@ -53,13 +53,20 @@ export function podiumCard(ctx, o) {
   const odo = odometer(view.show(first.v));
   const bay = podiumSide(o, view, first);
   const you = youId ? view.rows.find((r) => r.p === youId) : null;
-  const rest = others.slice(0, 4);
+  // o.cols: the value in parts, one column each, with the value itself last. The
+  // list then starts at first place, so every row shows the same columns.
+  const cols = o.cols || null;
+  const rest = cols ? view.rows.slice(0, 5) : others.slice(0, 4);
   if (you && you.place > 5) rest.push(you);
   const restEls = rest.map((r) => h('li', { class: r.p === youId ? 'is-you' : null },
     h('span', { class: 'rk', text: `${r.tied > 1 ? '=' : ''}${String(r.rank).padStart(2, '0')}` }),
     h('span', { class: 'nm', text: ctx.nameOf(r.p) }),
+    cols ? cols.map((col) => h('span', { class: 'pt wr-num', text: col.of(r) })) : null,
     h('span', { class: 'vl wr-num', text: view.show(r.v) }),
-    h('span', { class: 'gp', text: o.tag ? o.tag(r) : gapOf(stat, r.v, first.v) })));
+    cols ? null : h('span', { class: 'gp', text: o.tag ? o.tag(r) : gapOf(stat, r.v, first.v) })));
+  const colHead = cols ? h('li', { class: 'is-head' }, h('span'), h('span'),
+    cols.map((col) => h('span', { class: 'pt' }, col.label, col.short ? h('i', { text: col.short }) : null)),
+    h('span', { class: 'vl' }, o.colsTotal || 'Combined', h('i', { text: o.colsTotalShort || 'All' }))) : null;
   const lead = first.tied > 1 ? 'Joint first' : 'First';
   const rail = benchRail(stat, { you: you ? you.p : null, youName: you ? ctx.nameOf(you.p).toUpperCase() : '', place: you ? you.rank : 0,
     nameOf: (p) => ctx.nameOf(p).toUpperCase(), show: view.show });
@@ -68,13 +75,13 @@ export function podiumCard(ctx, o) {
     h('h3', { class: 'wr-podium-name', style: `--ch:${Math.max(4, name.length)}`, text: name }),
     h('p', { class: 'wr-podium-val wr-num' }, odo.el),
     h('p', { class: 'wr-stat-unit', text: o.tag && o.tag(first) ? `${view.unit} · ${o.tag(first)}` : view.unit }));
-  const list = h('ol', { class: `wr-podium-rest${o.tag ? ' has-tags' : ''}` }, restEls);
+  const list = h('ol', { class: `wr-podium-rest${cols ? ' has-cols' : o.tag ? ' has-tags' : ''}`, style: cols ? `--parts:${cols.length}` : null }, colHead, restEls);
   const body = h('div', { class: 'wr-pc-body wr-podium' },
     h('div', { class: `wr-stat-top${bay ? ' has-side' : ''}` }, main, bay ? h('div', { class: 'wr-stat-side' }, bay.el) : null),
     list,
     h('div', { class: 'wr-bench-wrap' }, rail.el));
   const c = shell({ layout: 'podium', tone: view.tone, kind: o.kind || view.kind, scope: view.scope, q: view.q, label: view.label,
-    quip: o.quip, note: view.note, number: o.number }, body);
+    quip: o.quip, note: o.note || view.note, number: o.number }, body);
   const reveal = [main.children[0], main.children[3]];
   hideAll([...reveal, ...restEls]);
   if (!REDUCED) main.children[1].style.clipPath = 'inset(0 100% 0 0)';
@@ -280,6 +287,7 @@ export function platesCard(ctx, o) {
   const plates = o.plates.map((p) => h('li', { class: [p.you ? 'is-you' : '', p.sour ? 'is-sour' : '', p.extra ? 'is-extra' : ''].join(' ').trim() || null },
     h('span', { class: 'tg', text: p.tag }),
     h('span', { class: `vl ${numClass(p.value)}`, text: p.value }),
+    p.unit ? h('span', { class: 'un', text: p.unit }) : null,
     h('span', { class: 'nm', text: p.title }),
     p.sub ? h('span', { class: 'sb', text: p.sub }) : null,
     p.href ? h('a', { class: 'wr-link', href: p.href, text: p.linkText || 'Open the match' }) : null));
