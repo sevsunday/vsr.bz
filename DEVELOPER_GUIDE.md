@@ -922,7 +922,7 @@ All browser dependencies are vendored under `vendor/`. No CDN usage, except the 
 | protobufjs (light build) | 7.4.0 | `vendor/protobufjs/protobuf.min.js` + generated descriptor `vendor/protobufjs/statsgate.proto.json` and the frozen `statsgate_v1.proto.json` / `statsgate_v2.proto.json` |
 | three.js + addons | r170 | `vendor/three/three.module.js`, `vendor/three/addons/` |
 | anime.js (Wrapped) | 4.5.0 | `vendor/animejs/anime.esm.min.js` |
-| html-to-image (Wrapped, Save card; MIT) | 2.3.3 | `vendor/html-to-image/html-to-image.js` (the package's `dist/` build, source-map line removed) |
+| html-to-image (Wrapped, Save card; MIT) | 1.11.13 | `vendor/html-to-image/html-to-image.js` (the package's `dist/` build, source-map line removed) |
 | Big Shoulders Stencil, Big Shoulders, Martian Mono (Wrapped; Latin variable fonts, OFL) | — | `vendor/fonts/BigShouldersStencil-latin-VF.woff2`, `BigShoulders-latin-VF.woff2`, `MartianMono-latin-VF.woff2` |
 | drand quicknet client (Tools) | from drand-client 1.4.2 | `vendor/drand/drand-quicknet.js` |
 | Python protobuf | >=4.25.0 | `scripts/requirements.txt` |
@@ -4318,7 +4318,7 @@ Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, 
 
 **Music** has its own footer button (`vt.wrapped.music`, on by default). It plays the game's soundtrack from `data/audio/music/` (11 tracks, OGG with an MP3 copy for browsers without Ogg Vorbis), low-passed and quiet. The stage reports each card's chapter; a new chapter cross-fades to the next track, at most every three cards, and a long chapter changes it after eight. It pauses while the tab is hidden. The audio elements set `crossOrigin` because the files come from the data host (§9.1).
 
-**Save card.** The footer's third button saves the card on screen as a PNG (`js/wrapped/snap.js`). It loads html-to-image on the first press, redraws the page frame at twice its size (held under about eight megapixels), leaves out the turn buttons and the footer buttons, and prints the page's address where the buttons were (a player's own page for their story, the year's page otherwise). Three things it depends on: the page colour is passed in, `<noscript>` is filtered out, and `ship-plate.js` creates its WebGL renderer with `preserveDrawingBuffer` so the models are still on the canvas when it is read. Checked in Chromium only; the library documents blank-image trouble in Safari and offers `stabilizationAttempts` for it.
+**Save card.** The footer's third button saves the card on screen as a PNG (`js/wrapped/snap.js`). It loads html-to-image on the first press, redraws the page frame at twice its size (held under about eight megapixels), leaves out the turn buttons and the footer buttons, and prints the page's address where the buttons were (a player's own page for their story, the year's page otherwise). Four things it depends on: the page colour is passed in; `<noscript>` is filtered out; `ship-plate.js` creates its WebGL renderer with `preserveDrawingBuffer` so the models are still on the canvas when it is read; and `pinSvg()` writes each SVG shape's computed style onto the shape for the length of the capture, because the library copies an `<svg>` whole without the styles its shapes take from `css/wrapped.css`. Checked in Chromium only, by comparing saved pictures with the screen; Safari and Firefox are not checked. The 1.11 line is vendored on purpose: it is 20 KB, has been stable since early 2025 and can be read in one sitting. The 2.x rewrite handles SVG styles itself but is 17 times the size.
 
 ### 20.6 A new year
 

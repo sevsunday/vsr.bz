@@ -135,4 +135,4 @@ Faction is determined by slot convention: slots 1-5 = Team 1, slots 6-10 = Team 
 
 ## Dependencies
 
-All dependencies are vendored locally in `vendor/`. No CDN usage. Serving the repo's own `data/` from data.vsr.bz is data hosting, not a dependency CDN. Bootstrap 5.3.2, Chart.js 4.4.7, Bootstrap Icons, Geist Sans 1.8.0, Geist Mono 1.8.0. Wrapped only: anime.js 4.5.0, html-to-image 2.3.3 (the Save card button) and the Big Shoulders Stencil, Big Shoulders and Martian Mono fonts.
+All dependencies are vendored locally in `vendor/`. No CDN usage. Serving the repo's own `data/` from data.vsr.bz is data hosting, not a dependency CDN. Bootstrap 5.3.2, Chart.js 4.4.7, Bootstrap Icons, Geist Sans 1.8.0, Geist Mono 1.8.0. Wrapped only: anime.js 4.5.0, html-to-image 1.11.13 (the Save card button) and the Big Shoulders Stencil, Big Shoulders and Martian Mono fonts.

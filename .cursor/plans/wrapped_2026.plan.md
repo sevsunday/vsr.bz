@@ -752,7 +752,7 @@ Sev's 23:45 UTC notes (2026-12-23) on a player's own cards, approved with "Yes, 
 | Worst in the Playerbase names | Every stat has a full name ("enemy extractors destroyed per match", "scrap lost to cancelled builds, per match"), the seat is spelled out ("while commanding"), and long names wrap instead of being cut. Extractor kills and building damage are no longer listed as a commander's lowlight. |
 | Apply to highlights too | The same names and sentences feed Best in the Playerbase, every ranked card and every board. |
 | All "Who were you in 2026?" labels | The verdict takes the label of the board the player places best on, so the list is the board labels (both ends). Pool Hitter and Base Hitter replace Demolition Crew and Repo Man in it. |
-| A small button to save a card as a PNG | **Save card**, beside Sound and Music. It saves the card on screen at twice its size, without the buttons, with the page's address in their place. Uses html-to-image 2.3.3, vendored. Checked in Chromium at desktop and phone sizes; Safari and Firefox are not checked. |
+| A small button to save a card as a PNG | **Save card**, beside Sound and Music. It saves the card on screen at twice its size, without the buttons, with the page's address in their place. Uses html-to-image 1.11.13, vendored (20 KB). Checked in Chromium at desktop and phone sizes; Safari and Firefox are not checked. |
 
 Claude's choices, for Sev to overrule: the low-end labels "Pools Left Alone" and "Building Inspector"; the 30-minute floors for ship of choice and weapon damage a minute; "(starting ship)" on the community table; leaving the extractor and building stats off a commander's Worst list.
 

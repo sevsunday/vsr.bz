@@ -188,7 +188,7 @@ async function boot() {
   wireSave(root.querySelector('.wr-save'), root, {
     name: () => {
       const id = stage.card ? stage.card.id : 'card';
-      const whose = deck === 'you' && share ? `${share.page}-` : '';
+      const whose = deck === 'you' && share && id !== 'title' ? `${share.page}-` : '';
       return `vsr-wrapped-${year}-${whose}${id}`.replace(/[^a-z0-9-]+/gi, '-');
     },
     address: () => (deck === 'you' && share && stage.card && stage.card.id !== 'title' ? href.page(share.page) : href.year()),

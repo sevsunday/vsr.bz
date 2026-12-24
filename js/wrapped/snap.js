@@ -4,11 +4,14 @@
  * credit) without the buttons, and with the page's address where the buttons
  * were. The library loads on the first press, not with the page.
  *
- * Three things the capture needs, each found the hard way:
+ * Four things the capture needs, each found the hard way:
  *   - the page colour is passed in, or the picture has a clear background;
  *   - <noscript> is left out, or its text is drawn over the card;
  *   - a WebGL canvas must keep its drawing (ship-plate.js asks for
- *     preserveDrawingBuffer), or the ship models come out blank. */
+ *     preserveDrawingBuffer), or the ship models come out blank;
+ *   - the library copies an <svg> whole without the styles its shapes get
+ *     from css/wrapped.css, so those are written onto the shapes for the
+ *     length of the capture (pinSvg), or every line comes out thick and black. */
 const LIB = new URL('../../vendor/html-to-image/html-to-image.js', import.meta.url).href;
 /* Left out of the picture: the turn buttons, the footer buttons, the sound note, the Contents panel. */
 const SKIP = ['is-next', 'is-prev', 'wr-sound', 'wr-hush', 'wr-menu'];
@@ -29,6 +32,25 @@ function load() {
     }).catch((err) => { lib = null; throw err; });
   }
   return lib;
+}
+
+/* What an SVG shape takes from the stylesheet and the copy would lose. */
+const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray',
+  'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'opacity', 'display', 'visibility',
+  'vector-effect', 'paint-order', 'mix-blend-mode', 'transform', 'transform-origin', 'transform-box',
+  'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'text-transform'];
+/* Write each shape's computed style onto it; the function returned puts every style attribute back. */
+function pinSvg(root) {
+  const shapes = [...root.querySelectorAll('svg *')];
+  const read = shapes.map((el) => {
+    const css = getComputedStyle(el);
+    return SVG_PROPS.map((p) => css.getPropertyValue(p));
+  });
+  const before = shapes.map((el) => el.getAttribute('style'));
+  shapes.forEach((el, i) => SVG_PROPS.forEach((p, j) => { if (read[i][j]) el.style.setProperty(p, read[i][j]); }));
+  return () => shapes.forEach((el, i) => {
+    if (before[i] == null) el.removeAttribute('style'); else el.setAttribute('style', before[i]);
+  });
 }
 
 const keep = (node) => !(node.tagName === 'NOSCRIPT' || (node.classList && SKIP.some((c) => node.classList.contains(c))));
@@ -82,7 +104,13 @@ export function wireSave(btn, root, opts) {
       const { toCanvas } = await load();
       const box = root.getBoundingClientRect();
       const pixelRatio = Math.max(1, Math.min(2, Math.sqrt(MAX_PIXELS / Math.max(1, box.width * box.height))));
-      const canvas = await toCanvas(root, { pixelRatio, backgroundColor: paper(root), filter: keep });
+      const unpin = pinSvg(root);
+      let canvas;
+      try {
+        canvas = await toCanvas(root, { pixelRatio, backgroundColor: paper(root), filter: keep });
+      } finally {
+        unpin();
+      }
       stampAddress(canvas, root, btn.parentElement, opts.address().replace(/^https?:\/\//, '').replace(/\/$/, ''));
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('the browser returned no picture');
