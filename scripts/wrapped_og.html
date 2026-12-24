@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Wrapped link preview image (source)</title>
+  <meta name="robots" content="noindex">
+  <!-- The 1200 x 630 picture a chat app shows for a Wrapped link. Not a page
+       anyone visits: scripts/build_wrapped_og.mjs opens it and saves
+       wrapped/<year>/og.png. It holds no count that can go stale, so the
+       stats pipeline never has to redraw it. -->
+  <link rel="stylesheet" href="../css/wrapped.css">
+  <script src="../js/data-root.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../vendor/three/three.module.js",
+      "three/addons/": "../vendor/three/addons/",
+      "animejs": "../vendor/animejs/anime.esm.min.js"
+    }
+  }
+  </script>
+  <style>
+    html { font-size: 16px; }
+    body { width: 1200px; height: 630px; position: relative; overflow: hidden; background: var(--k0); color: var(--bone); font-family: var(--f-mono); }
+    .og-plate { position: absolute; right: -90px; top: 50%; width: 900px; height: 900px; transform: translateY(-50%) rotate(-9deg); }
+    .og-plate path { fill: none; stroke: #23261c; stroke-width: 1.1; }
+    .og-plate path.is-index { stroke: #3a3e30; stroke-width: 1.3; }
+    .og-top { position: absolute; left: 44px; right: 44px; top: 26px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dust); }
+    .og-top b { color: var(--bone); font-weight: 700; }
+    .og-top i { font-style: normal; color: var(--hadean); padding: 0 0.35em; }
+    .og-head { position: absolute; left: 44px; top: 66px; display: grid; grid-template-columns: auto auto; column-gap: 14px; align-items: stretch; }
+    .og-head .wr-year { font-size: 258px; }
+    .og-head .wr-wrapped { font-size: 60px; }
+    .og-quip { position: absolute; left: 44px; bottom: 34px; margin: 0; font-family: var(--f-poster); font-weight: 800; font-size: 46px; line-height: 0.95; text-transform: uppercase; letter-spacing: 0.005em; }
+    .og-quip em { display: block; font-style: normal; color: var(--scion); }
+    .og-bays { position: absolute; right: 44px; top: 70px; width: 640px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 262px 190px; gap: 0 14px; }
+    .og-bay { position: relative; min-width: 0; border-top: 1px solid var(--k3); }
+    .og-bay:first-child { grid-column: 1 / -1; }
+    .og-bay .wr-prop { position: absolute; inset: 0; width: auto; aspect-ratio: auto; }
+    .og-bay .wr-prop-cap { right: 0; top: 8px; bottom: auto; font-size: 9px !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin: 0; }
+    .og-bay .tag { position: absolute; left: 0; top: 8px; margin: 0; font-size: 10px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--dust); }
+    .og-bay .tag b { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.6em; background: var(--ink); }
+    .og-foot { position: absolute; right: 44px; bottom: 38px; margin: 0; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--dust); text-align: right; }
+  </style>
+</head>
+<body>
+  <script type="module">
+    import { h, s } from '../js/wrapped/kit.js';
+    import { modelBay } from '../js/wrapped/prop.js';
+
+    const year = Number(new URLSearchParams(location.search).get('year')) || 2026;
+    const get = (rel) => fetch(window.vsrData(rel)).then((r) => { if (!r.ok) throw new Error(`${rel}: ${r.status}`); return r.json(); });
+    const D = await get(`processed/wrapped/${year}/community.json`);
+    const top = D.maps[0];
+    const plate = await get(`processed/wrapped/terrain/${top.key}.json`).catch(() => null);
+
+    if (plate) {
+      document.body.append(s('svg', { class: 'og-plate', viewBox: `0 0 ${plate.view} ${plate.view}` },
+        plate.levels.map((lv, i) => s('path', { d: lv.d, class: i % 3 === 1 ? 'is-index' : null }))));
+    }
+
+    const yy = String(year);
+    document.body.append(
+      h('div', { class: 'og-top' },
+        h('span', null, h('b', { text: 'VSR' }), h('i', { text: '//' }), `${year} debrief`),
+        h('span', { text: `vsr.bz/wrapped/${year}` })),
+      h('div', { class: 'og-head' },
+        h('h1', { class: 'wr-year' }, h('span', { text: yy.slice(0, 2) }), h('span', { text: yy.slice(2) })),
+        h('p', { class: 'wr-wrapped' }, [...'WRAPPED'].map((ch) => h('span', { text: ch })))),
+      h('p', { class: 'og-quip' }, 'Every game. Every player. ', h('em', { text: 'Welcome to the playedathon.' })));
+
+    /* One tank per faction, in its faction ink. */
+    const SHIPS = [['i:Tank', 'ISDF Tank', 'isdf', 0.6, Math.PI * 0.8], ['f:Warrior', 'Scion Warrior', 'scion', 0.66, Math.PI * 0.86], ['e:Xares', 'Hadean Xares', 'hadean', 0.66, Math.PI * 0.78]];
+    const bays = h('div', { class: 'og-bays' });
+    document.body.append(bays);
+    const live = { add() {} };
+    const drawn = SHIPS.map(([key, name, ink, fit, heading], i) => new Promise((done, fail) => {
+      const stem = D.ship_models[key];
+      if (!stem) { fail(new Error(`no model on file for ${key}`)); return; }
+      const bay = modelBay(stem, ink, { still: true, fit, heading, caption: i === 0, onReady: done });
+      const cell = h('div', { class: 'og-bay', style: `--ink: var(--${ink})` }, bay.el, h('p', { class: 'tag' }, h('b'), name));
+      bays.append(cell);
+      bay.enter(live);
+      setTimeout(() => fail(new Error(`${stem} did not draw`)), 20000);
+    }));
+
+    document.body.append(h('p', { class: 'og-foot', text: 'Your year. Everyone’s year.' }));
+
+    try {
+      await Promise.all([...drawn, document.fonts.ready]);
+      window.__ogReady = true;
+    } catch (err) {
+      window.__ogError = String(err);
+    }
+  </script>
+</body>
+</html>

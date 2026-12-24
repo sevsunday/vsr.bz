@@ -77,6 +77,28 @@ Key `--vt-*` variables: `--vt-glass-blur`, `--vt-glass-opacity`, `--vt-shadow-el
 
 All `--vt-*` variables have `[data-mode="light"]` overrides for reduced intensity. `@media (prefers-reduced-motion: reduce)` zeros animation durations.
 
+## Wrapped exception
+
+`wrapped/` is the one part of the site that stands outside this file's Bootstrap, theme and Geist rules, by Sev's decision (see `.cursor/plans/wrapped_2026.plan.md`, "The look"). It does not load Bootstrap, `theme-boot.js`, the theme CSS or the topnav, and it ignores the 44 themes and light mode.
+
+- Its styles live in `css/wrapped.css` and its scripts in `js/wrapped/`. Nothing else on the site loads them, and Wrapped loads nothing from the rest of the site except `js/data-root.js`.
+- Colours are the fixed inks declared at the top of `css/wrapped.css` (`--k0`…`--bone`, the faction inks `--isdf`, `--scion`, `--hadean`, and `--mint`, `--teal`, `--green`, `--purple`, `--violet`, `--amber`). One signal colour is live at a time, set with `data-sig` on a card. Every card has one (Sev, 2026-12-23: "no card should be colorless"): warm (red-orange, amber) only on a lowlight, one of the seven cool inks on every other card, dealt in story order by `js/wrapped/signal.js` so neighbours differ. The shutter takes the incoming card's colour. The cover and poster wear the player's faction colour; inside a chart the faction inks mean the factions. Never give a card `bone` as its colour.
+- Flat ink only: no blur, glow, soft shadow, fading gradient or rounded card. No chart library; every chart is a hand-built instrument in `js/wrapped/`.
+- Type is Big Shoulders Stencil (numerals), Big Shoulders (labels and lines) and Martian Mono (data), vendored in `vendor/fonts/`.
+- All motion goes through anime.js (`vendor/animejs/`) with the timings and eases named in `js/wrapped/kit.js`. `prefers-reduced-motion` cuts every card to its final frame.
+- The vendoring rule, the "pipeline computes, browser renders" rule and the copy contracts (VSR-T never as a number, credit F9bomber and VTrider's statsgate) still apply.
+- Card copy lives in `js/wrapped/copy.js`. A line roasts or praises the number on the card and nothing else; it never judges a ship, a faction, a weapon or a way of playing (Sev, 2026-12-23). The F9bomber credit reads "Includes games by F9bomber".
+- Wording (Sev, 2026-12-23; `scripts/check_wrapped.py` enforces the list): people are "players", never "pilots" ("pilot" is only the unit on foot). They "command" or "thug" ("as commander", "as a thug"); never "chair", "cockpit", "giving orders" or "taking orders". They "drive" ships. "Hours played". The even 3v3 to 5v5 scope reads "3v3s and up". No Preliminary stamp: the title says how far the file runs until the builder marks the year `final`.
+- Lead with a per-match or per-minute rate and print the total beside it. Label a win-loss record ("W/L") and say whether it is as commander, as a thug or both.
+- On a player's own cards, speak to them ("the ship you rank best in"). The frame keeps their name pinned.
+- A ship model is the card's subject or it is decoration. Decoration comes from the rota in `signal.js` so the same ship is not repeated.
+- Sound and music are on unless the visitor turns them off (the footer's two buttons, `localStorage` `vt.wrapped.sound` and `vt.wrapped.music`). A first visit opens on a one-button note saying so; its OK is the press a browser needs before it plays anything. `js/wrapped/sound.js` synthesizes the interface sounds with Web Audio (the "Glass" set, picked by Sev); the stamp is the Prox Mine's drop sound, `data/audio/mmine01.wav`. Music is the game soundtrack in `data/audio/music/`, quiet and low-passed.
+- Every card says in one plain sentence what its number measures (Sev, 2026-12-23). The sentences live with the copy (`STAT_WHAT`, `CUT_WHAT` and the `what` keys in `js/wrapped/copy.js` and `copy-all.js`) and the gate fails when a stat, card or board has none. Stat names are spelled out ("enemy extractors destroyed per match"), never shorthand.
+- A number never stands alone: a record plate prints its unit under the value (`records[].unit`), and a value shown in parts (the Sharpshooter's hits on players and on AI) gets one labelled column per part.
+- Say "matches" (or "games"), never "duels", in anything a visitor reads. The gate's wording check enforces it.
+- The footer's Save card button (`js/wrapped/snap.js`, html-to-image in `vendor/html-to-image/`) saves the card on screen as a PNG. A WebGL canvas on a card must keep its drawing (`preserveDrawingBuffer`) or it saves blank.
+- `wrapped/<year>/<name>/index.html` are generated from the year page by `scripts/generate_wrapped_pages.py`. Edit `wrapped/<year>/index.html` and rerun it; never edit a link page by hand.
+
 ## Tab Navigation
 
 Dashboard content is organized into Bootstrap nav-pills tabs with lazy rendering:

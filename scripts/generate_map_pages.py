@@ -83,7 +83,8 @@ DATA_URL = "https://data.vsr.bz"
 # v24 adds YouTube to the Tools dropdown, after Discord Time.
 # v25 rebrands the site to VSR on vsr.bz.
 # v26 adds the Upload link (upload.vsr.bz) before the Matches dropdown.
-MAP_TEMPLATE_VERSION = 26
+# v27 adds Wrapped to the Players dropdown, after Meta.
+MAP_TEMPLATE_VERSION = 27
 
 # Pre-gen stub path within the repo. Each map slug becomes
 # `map/<slug>/index.html`. Created if missing, written idempotently

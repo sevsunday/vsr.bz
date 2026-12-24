@@ -39,6 +39,7 @@ Sun shadows for the explorer, the 3D replay and the map page live in `_map-analy
 | `scripts/statsgate.proto` | Current raw schema |
 | `scripts/process_stats.py` | Pipeline entrypoint |
 | `scripts/elo.py` / `scripts/elo_commander.py` | VSR-T and VSR-C |
+| `scripts/build_wrapped.py` / `scripts/check_wrapped.py` | Wrapped (`wrapped/<year>/`) numbers and their gate (DEVELOPER_GUIDE §20) |
 | `js/app.js` | Dashboard renderer |
 | `css/vtstats-theme.css` | Shared theme layer |
 | `docs/index.html` | Rendered docs (dictionary + developer guide) |

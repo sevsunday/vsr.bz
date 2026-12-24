@@ -4132,3 +4132,53 @@ The season walk, one entry per rated match and per duel, in the lifetime histori
 | `vsr_c[].sides{"1","2"}` | `{key, before, after, delta, expected}`, plus `seed` on the commander's first duel of the half. `expected` is that side's expected score. |
 
 In each ladder's first half every seed is 1500, so the season walk equals the lifetime walk there within rounding (gate `_investigation/check_seasons.py`).
+
+## 22. Wrapped Outputs
+
+`data/processed/wrapped/`, written by `scripts/build_wrapped.py` and `scripts/wrapped_terrain.py` and read only by the Wrapped pages (`wrapped/<year>/`, DEVELOPER_GUIDE §20). Post-processing: built from the processed files above, never from raw sessions, and outside the pipeline cache. The pipeline rewrites a year's files until 7 January of the next year (UTC) and then leaves them alone. Each file carries its own `schema_version` (2: board ids for rates and totals, per-role map records; 7: extractor and base damage, weapon damage a minute, starting ships; 8: gun boards floored by games with the weapon, the hit rate in two parts, crate models, stock loadouts, record units).
+
+Scope: boards and ratings count even 3v3, 4v4 and 5v5 games; general totals (games, hours, the calendar) count every non-void recorded match plus every F9bomber sheet game without a recording. Players are keyed by Steam64, or by `name:<name>` for a player known only from the sheet (file name `n-<name>.json`).
+
+### 22.1 `wrapped/<year>/community.json`
+
+| Field | Meaning |
+|---|---|
+| `year`, `final` | The year; `final` is true once the build date is past 31 December of it. |
+| `corpus_latest`, `recorded_latest` | Date of the newest game counted, and of the newest recorded match. |
+| `counters` | The year's totals: `games`, `hours`, `players`, `nights`, `recorded_games`, `sheet_games`, `even_games`, `formats{}`, `months{}`, `busiest_night`, and recorded-match sums such as `shots`, `kills`, `km`, `ships_built`. |
+| `calendar.nights{}` | Games per night (`YYYY-MM-DD`). `calendar.starts[]` holds recorded start times (Unix seconds). |
+| `players{}` | Per player key: `name`, `page` (link page folder), `slug` (profile slug, may be empty), `fac` (main faction `i`/`f`/`e`), `games`, `ride` (most-driven ship key), `new`. |
+| `minimums{}` | The game counts a player needs before a rate board lists them (`games`, `commanded`, `data_games`, `ship_sec`, …). `ship_kd_sec` is the longer time in a ship that its kills-per-death board needs, `weapon_games` the games a weapon must have been fired in for either of its boards and `weapon_use_sec` the time it must also have been in use for its damage-a-minute board, `steal_games` the games with position data behind ships stolen a match, `choice_sec` the time in a ship before it can be a player's ship of choice. |
+| `stats{}` | One entry per measured thing, keyed `<name>` or `<name>:<role>` (`t` thug games, `c` commanded games). `rows[]` is every qualifying player `{p, v, n}` sorted best first by `better` (`high` or `low`); `pool`, `median`, `min{basis, n}`, `fmt` (how the page prints `v`), `layer` (`recorded` or `year`), `role`. A ship's kills-per-death rows (`ship:<key>:kd`) also carry `k` and `d`, the kills and deaths behind `v`; with no deaths `v` is the kill count. Thug stats added in schema 7: `ext_dmg_pg` (damage to enemy extractors per match) and `base_dmg_pg` (damage per match to every other enemy building), both over `built_games` (recordings that name the building hit); `wpn:<weapon>:dpm` (damage per minute the weapon was in use) replaces `wpn:<weapon>:dmg`; `struct_pg` is gone. Schema 8: both `wpn:<weapon>:*` stats have `min` `{basis: "games_with_weapon", n, shots}` (hit rate) or `{…, sec}` (damage a minute), a second requirement beside the game count, and row `n` is games with the weapon fired; `acc_pvp` and `acc_pve` are the hit rate's two parts, shots that hit a player and shots that hit an AI unit or a building, each over all shots fired. |
+| `boards[]`, `cut_boards[]` | A board is one end of a stat: `{id, label, q, stat, end, chapter}` with `end` `top` or `bottom`. Where a count grows with games played, the plain id is the per-match rate and `<id>_total` is the year's total (`grim_reaper`, `grim_reaper_total`); some also have `<id>_hour`. `cut_boards` are the per-ship, per-faction, per-weapon and loadout cuts and add `group`. `counts`, where present, is a sentence on what the board counts or what the recordings miss (a ship's entry in `SHIP_CAVEATS`); the same sentence is on `gear.ships[].caveat`. |
+| `pairs{}`, `pair_boards[]` | Stats whose rows name two players (`p` is a pair), and the boards over them (`pairs` names the stat). |
+| `records[]` | Single-game records: `{id, label, unit, v, fmt, game, night, map, map_title, src}`. `unit` says what `v` counts ("kills, any target"). |
+| `ratings` | `vsr_c[]` rows carry numbers (`rating`, `start`, `end`, `peak`, `low`, `w`, `l`, `duels`, `place`). `vsr_t[]` rows carry a band only (`band`, `band_index`), in ladder order: no VSR-T number is written anywhere in these files. `season` holds the same for the current season. |
+| `maps[]`, `factions`, `ships{}`, `gear`, `weapons{}`, `weapon_pairs{}` | Community tables for the map, faction, ship and weapon cards. A weapon pair is a combo the raw recordings prove (§22.6): `{games, players, users, ship, minutes}`, where `games` and `players` count every player-game with the combo, `users` is the board's pool, `ship` is the hull it was run in most and `minutes` the time both were provably mounted. `stock: true` marks the pair a hull is built with. `weapons{}.crate` is the model stem of the crate the weapon comes in; `weapon_crates{}` holds the same for every weapon fired, and `crate_models{}` the model of each picked-up crate by name (`crates[].model` on the listed ones). |
+| `playbook{}`, `playbook_top` | Commanders' most-used opening build order and how often they repeat it. |
+| `awards` | Match highlight awards given in the year (`given{}`, `labels{}`, `total`). |
+| `axes_median{}` | Median of each performance axis, by role, for the personal radar. |
+| `ship_models{}` | Ship key to model stem under `data/models/geometry/`. |
+| `starting_ships[]` | Ship keys every game starts in (the faction scouts). `gear.ships[]` rows for them carry `starter: true`. |
+
+### 22.2 `wrapped/<year>/index.json`
+
+`players[]`, one per player with a Wrapped: `{id, key, name, page, slug, title, games, hours, recorded_games}`. `key` is the player file name without `.json`; `title` is the player's one-line title for the year. The picker and the link-page generator read it.
+
+### 22.3 `wrapped/<year>/players/<key>.json`
+
+One player's year. `cards{}` holds the player's row in every stat they qualify for: `{v, n, place, pool, tied, hi, lo}`, where `place` counts from the best end, and `hi` / `lo` are the place from the top and from the bottom. `cuts{}` is the same for the cut boards. `best_in_playerbase[]` and `worst_in_playerbase[]` list the boards where the player is first or last. The rest feeds single cards: `activity`, `roles`, `record`, `recorded`, `ships` (`flown[]` the eight most-driven, `count` all ships driven a minute or more, `ride` the most-driven, `starter` the most-driven starting ship, `choice` the most-driven ship that is not a starting ship, absent under `minimums.choice_sec`), `weapons` (each record adds `use_min`, `dpm`, `dpm_place`, `dpm_pool`; `hardest` is the weapon with the player's best damage-a-minute standing), `factions`, `maps` (each map row has `w`, `l` and the same split as `cmd{w,l}` and `thug{w,l}`), `people` (teammates and opponents), `axes`, `records_held[]`, `title` (`{board, label, place, pool}`, the board the title comes from), and `ratings` (VSR-C with numbers, VSR-T as `band`, `peak_band`, `low_band` and a place).
+
+### 22.4 `wrapped/<year>/hit_topup.json`
+
+Written by hand with `scripts/wrapped_hits.py`, not by the pipeline. Recordings before 2026-10-17 log a hit only when the target is a player, and the pipeline's rebuild from damage events misses hits that deal no damage. This file holds the per-ordnance rates learned on later recordings (`rates{}`), the extra hits per match and player (`matches{}`), and the check on held-out recordings (`held_out_check`). `scripts/wrapped_corpus.py` adds them so accuracy means shots that hit anything over shots fired for the whole year.
+
+### 22.5 `wrapped/terrain/<map>.json`
+
+Contour lines of a map's heightmap as SVG path data, for card backdrops: `{map, title, view, min_m, max_m, levels[]}`, each level `{d, h}` (path data and the level's height in metres) drawn in a `view` x `view` box. Written for every map with a map card or that is some player's most-played map.
+
+### 22.6 `wrapped/<year>/loadouts.json`
+
+Written by hand with `scripts/wrapped_loadouts.py`, not by the pipeline, and not published (the page never reads it). `matches{<match id>: {<steam64>: [{ship, a, b, sec, dmg: [a, b], stints}]}}`: for one player in one recording, two weapons the raw events show on one ship at once. `ship` is the ODF stem, `sec` the seconds between the later first shot and the earlier last shot summed over `stints` stays in that ship, and `dmg` each weapon's damage inside those spans (scaled by the match's `event_calibration.damage_scale`). Top level: `rule`, `slots` (the hardpoint types read), `recordings`, `recordings_without_raw[]`, and `total_damage_off_by` (the scan's per-weapon damage against the match files, as a share). `wrapped_stats.weapon_cuts` applies the hull check and the per-game damage floor.
+
+Schema 2 adds two tables from the same pass. `use{<match id>: {<steam64>: {<weapon family>: seconds}}}` is the time a weapon was in use: first shot to last shot in each stay in a ship, summed (`use_rule`). `buildings{<match id>: {<steam64>: [extractor damage, other building damage]}}` splits damage to enemy buildings by the pipeline's own rule for what an enemy building is (`buildings_rule`); a schema v1 recording, which does not name the building hit, has no entry. `building_damage_off_by` is the split's total against the match files. The keys are the recording's Steam64s, so `wrapped_corpus.raw_block()` also looks a player up under the ids folded into them (`STEAM64_ALIASES`).

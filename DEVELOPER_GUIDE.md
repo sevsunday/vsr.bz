@@ -921,11 +921,15 @@ All browser dependencies are vendored under `vendor/`. No CDN usage, except the 
 | marked (docs page) | 15.0.7 | `vendor/marked/marked.min.js` |
 | protobufjs (light build) | 7.4.0 | `vendor/protobufjs/protobuf.min.js` + generated descriptor `vendor/protobufjs/statsgate.proto.json` and the frozen `statsgate_v1.proto.json` / `statsgate_v2.proto.json` |
 | three.js + addons | r170 | `vendor/three/three.module.js`, `vendor/three/addons/` |
+| anime.js (Wrapped) | 4.5.0 | `vendor/animejs/anime.esm.min.js` |
+| html-to-image (Wrapped, Save card; MIT) | 1.11.13 | `vendor/html-to-image/html-to-image.js` (the package's `dist/` build, source-map line removed) |
+| Big Shoulders Stencil, Big Shoulders, Martian Mono (Wrapped; Latin variable fonts, OFL) | — | `vendor/fonts/BigShouldersStencil-latin-VF.woff2`, `BigShoulders-latin-VF.woff2`, `MartianMono-latin-VF.woff2` |
 | drand quicknet client (Tools) | from drand-client 1.4.2 | `vendor/drand/drand-quicknet.js` |
 | Python protobuf | >=4.25.0 | `scripts/requirements.txt` |
 | psutil, Pillow, numpy | >=5.9.0, >=10.0.0, >=1.26 | `scripts/requirements.txt`. numpy serves `scripts/elo_joint.py`, and the pipeline skips that step without it. |
 | grpcio-tools | (dev only) | For `protoc` compilation. Not in `requirements.txt`: install with `pip install grpcio-tools` |
 | protobufjs-cli (dev only) | 1.1.3 | Regenerates the descriptor (command in §8) |
+| Playwright (dev only) | — | Only for `scripts/build_wrapped_og.mjs`, the one-shot that draws a Wrapped year's link preview picture (§20). Not a pipeline dependency. |
 | yt-dlp / opencv-python / easyocr / ffmpeg (**operator-only**) | — | **Not a pipeline dependency.** Needed only by the standalone `scripts/map_match_video.py` YouTube VOD mapper. `ffmpeg` may be on PATH or bundled via `pip install imageio-ffmpeg`. |
 
 `vendor/three/addons/` holds `OrbitControls`, `CSM`, the `DDSLoader`, `GLTFLoader` and `LDrawLoader` loaders, `LDrawConditionalLineMaterial`, `SimplexNoise`, `BufferGeometryUtils`, and the `postprocessing/` passes and `shaders/` behind the Models viewer's Ultra mode. `_map-analysis/render/vendor/three/` (the 3D replay) and `portal/static/vendor/` (the upload portal) carry their own copies.
@@ -1194,6 +1198,7 @@ The ODF Browser is a read-only reference for the BZ2 Object Definition File (ODF
 | `js/odf-browser.js` | The single `ODFBrowser` class. Reads `../data/odf.min.json`, then `../data/odf-guide.json` once the browser is idle, and plays `../data/audio/<file>.wav`. The compare tray, builder modal and compare view are its Compare section. Exposes `window.browser` for inline `onclick` handlers. |
 | `css/odf-browser.css` | Structural rules, the scoped `.vt-odf-*` classes, the 3-column property-card layout, and the `.vt-odf-cmp-*` compare matrix, phone reflow and builder modal. |
 | `data/audio/*.wav` | Vendored clips for `.wav`-valued ODF properties, loaded on demand. The Weapons Lab shooting range and the Game Explorer play them too (`js/fx/odf-audio.js`). `scripts/build_fx_assets.py` and `scripts/build_explorer_hud_assets.py` add missing clips. |
+| `data/audio/music/cdaudiotrack<N>.{ogg,mp3}` | The game's soundtrack, 11 tracks, each as the original OGG and an MP3 copy. Only the Wrapped page plays them, and only after the visitor turns Music on (§20.5). |
 
 ### Features
 
@@ -3451,7 +3456,7 @@ The player pages run two ways, both driven by `js/player.js`:
 
 `_render_alias_trampolines()` then turns each alias source's stub into a `noindex` redirect to the target's page ([Data Dictionary §10.4](docs/DATA_DICTIONARY.md#104-silent-steam64-identity-aliases)). The generator never deletes a stub.
 
-`PLAYER_TEMPLATE_VERSION` (currently 36) is bumped whenever the stub HTML changes shape, such as a topnav change or a new OG tag. The version sits in every stub's boot script, so a bump rewrites every stub on the next run. The stubs sit downstream of the JSON contract, so no `PIPELINE_VERSION` bump is needed. The template's `<main>` and script block mirror `player/index.html` with paths adjusted (`../` becomes `../../`, `./` becomes `../`). Keep the two in step.
+`PLAYER_TEMPLATE_VERSION` (currently 37) is bumped whenever the stub HTML changes shape, such as a topnav change or a new OG tag. The version sits in every stub's boot script, so a bump rewrites every stub on the next run. The stubs sit downstream of the JSON contract, so no `PIPELINE_VERSION` bump is needed. The template's `<main>` and script block mirror `player/index.html` with paths adjusted (`../` becomes `../../`, `./` becomes `../`). Keep the two in step.
 
 #### History
 
@@ -3669,7 +3674,7 @@ A missing field is left out. With `match_count` 0 the last segment is `"no match
 
 ### 15.5 Pre-gen invariants
 
-- `MAP_TEMPLATE_VERSION` (26, in `scripts/generate_map_pages.py`) changes only when the stub HTML changes. A bump re-renders every stub on the next run. It is independent of `PIPELINE_VERSION`.
+- `MAP_TEMPLATE_VERSION` (27, in `scripts/generate_map_pages.py`) changes only when the stub HTML changes. A bump re-renders every stub on the next run. It is independent of `PIPELINE_VERSION`.
 - A stub is written only when the rendered HTML differs from the file on disk, so a run with no changes writes nothing. Same as `_render_player_stubs()`.
 - `write_map_stats()` compares with `_stable_equals`, which ignores `generated_at`, so a new timestamp alone never rewrites `map_stats.json`.
 - Stubs are never deleted, even when a map leaves the registry. The URL stays valid and the page renders whatever data remains.
@@ -3955,14 +3960,14 @@ The page is `noindex`, has no nav item and sets `data-vt-who-prompt="off"`. The 
 
 ### 16.14 Topnav canon
 
-Every shell and both pre-gen templates (`PLAYER_TEMPLATE_VERSION` 36, `MAP_TEMPLATE_VERSION` 26) carry the same destination cluster, in this order:
+Every shell and both pre-gen templates (`PLAYER_TEMPLATE_VERSION` 37, `MAP_TEMPLATE_VERSION` 27) carry the same destination cluster, in this order:
 
 1. **Upload** (`bi-cloud-arrow-up`): a filled `.vt-nav-icon-btn--primary` link to the session upload portal `https://upload.vsr.bz/`, same tab. It comes first everywhere, ahead of the ODF Browser's View ODF Guide button too. From 768 to 1199 px it shows only its icon and the menu gap drops from 8 to 4 px. The ODF Browser hides its count pill and its Guide / Compare labels up to 1399 px.
 2. **Matches ▾**: Browse matches, Most recent.
 3. **ODF ▾**: ODF Browser, Build Trees, ODF Guide, Weapons.
 4. **Models ▾**: Game Models, LEGO, Game Explorer.
 5. **Maps**.
-6. **Players ▾** (`bi-people`): Players, ELO, Meta. The Players, ELO and Meta pages mark the toggle `active`. The critique at `elo/analysis/` has no nav item.
+6. **Players ▾** (`bi-people`): Players, ELO, Meta, Wrapped (`bi-gift`, `wrapped/`, which forwards to the newest year; §20). The Players, ELO and Meta pages mark the toggle `active`. Wrapped has its own look and carries no topnav. The critique at `elo/analysis/` has no nav item.
 7. **Tools ▾** (`bi-controller`), one flat list with no divider: Live Lobby (the `tools/` page, carrying `data-vt-tools-item`), Game Watch (`bi-broadcast-pin`, `gw/`, a plain link), Discord Time, YouTube (`bi-youtube`, `youtube/`), Discord Invite (`bi-discord`, `discord/`), Record Stats (the `record/` how-to), Beta Versions (`bi-steam`, `beta/`) and Port Forwarding (`bi-router`, `ports/`). Every page in this menu marks the Tools toggle `aria-current`. The dashboard's `#vt-active-game` LIVE pill and GameWatch button are separate and stay dashboard-only.
 8. The palette icon.
 9. The Settings gear: About, the page's own controls, Custom cursor, all left-aligned.
@@ -4193,3 +4198,153 @@ The script fetches `yt-dlp` metadata for inbox URLs only, caching raw JSON in th
 - **Match links.** Confirmation calls `confirm_parsed` in `scripts/process_extvids.py` (same date floor and map-less cap as the scan). A single survivor goes into `match_videos.json` through `map_match_video.py --yes`. The gallery shows **View match data** only once that video id is in the store. Ledger-only hits stay in `f9_video_links.json` with no match link.
 
 Name typos not already in `steamid_to_name.txt` or `f9_name_map.json` go in `data/external/youtube_aliases.json`, not the F9 ledger files. F9bomber remains the only scanned channel.
+
+---
+
+## 20. Wrapped (`wrapped/<year>/`)
+
+A year in review: one story for the player this browser follows ("Your 2026"), one for the whole community, and every board behind them. Plan and decisions: `.cursor/plans/wrapped_2026.plan.md`. Look and copy rules: the "Wrapped exception" in `.cursor/rules/styling.mdc`. File fields: `docs/DATA_DICTIONARY.md` §22.
+
+### 20.1 Pages
+
+| Path | What it is |
+|---|---|
+| `wrapped/index.html` | Forwards to the newest year and keeps any `#card`. Kept by hand. The Players menu links here. |
+| `wrapped/<year>/index.html` | The year page, kept by hand. Two decks behind one title card. |
+| `wrapped/<year>/<name>/index.html` | One link page per player, written by `scripts/generate_wrapped_pages.py` from the year page. Never edit one by hand. |
+| `wrapped/<year>/og.png` | The 1200 x 630 link preview picture, one per year. |
+
+The page loads `css/wrapped.css`, `js/data-root.js` and `js/wrapped/main.js`, and nothing else from the site. The hash is the card id. Community card ids start with `c-`, and `#boards/<board id>` opens a board. Moving card to card replaces the hash; jumping between decks or into board mode adds a history entry, so Back returns.
+
+**The frame** (`js/wrapped/stage.js`) is everything around the card:
+
+- Next and Previous buttons on the screen's edges (bottom corners on a phone), in the card's colour. Taps, swipes, the wheel and the arrow keys still work.
+- A pin in the top bar that says whose story is on screen: the player's name and faction logo, or "The whole community".
+- A Contents button. Its panel lists the other places to go (the other story, every board, the site) and every card of the current story by chapter. Escape closes it.
+- In board mode the pin becomes "Back to <card>", the card the reader left. Opened from a link, it goes to the start of the community story.
+
+The browser does no arithmetic. Every total, median, rank and ratio is in the JSON; `js/wrapped/boards.js` only turns a stat's rows into places (ties share a place).
+
+### 20.2 Numbers
+
+Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, except general totals such as hours and games played, which use every recorded match. The page calls that scope "3v3s and up". The year is 1 January to 31 December UTC. Games, roles and wins come from recorded matches plus the F9bomber sheet; combat numbers come from recorded matches only. Void matches are left out.
+
+| Script | Does |
+|---|---|
+| `scripts/wrapped_corpus.py` | Reads the processed files into one list of games and player rows. |
+| `scripts/wrapped_stats.py` | Per-player stats, boards, minimums and the story picks. |
+| `scripts/build_wrapped.py` | Writes `community.json`, `index.json` and `players/<key>.json`. `--year N --all` also runs the next two. |
+| `scripts/wrapped_terrain.py` | Contour plates for the maps played, from `data/render/<map>.3d.json`. |
+| `scripts/generate_wrapped_pages.py` | The link pages. |
+| `scripts/wrapped_hits.py` | Accuracy top-up (below). Manual, about 90 s. |
+| `scripts/wrapped_loadouts.py` | The raw-recordings pass: weapon combos proven on one ship (Loadouts, below), seconds each weapon was in use, and building damage split into extractors and the rest. Manual, about 150 s, needs `data/sessions/`. |
+| `scripts/build_wrapped_og.mjs` | Draws `og.png` from `scripts/wrapped_og.html`. Manual, needs Playwright. |
+
+**Accuracy** is shots that hit anything over shots fired. Recordings before 2026-10-17 log only hits on players, so `wrapped_hits.py` learns, on the later recordings that log every hit, how many hits each silent ordnance lands unseen, and tops up the older ones into `hit_topup.json`. It is a calibration, not part of a pipeline run: rerun it by hand if the hit model changes. The top-up is Wrapped-only; the rest of the site still shows the pipeline's own estimate.
+
+**VSR-T** appears as a band and a ladder place only, as everywhere else (§13.8).
+
+**Rates first.** Where a count grows with games played (kills, shots, snipes, steals, pods, awards), the board with the plain id ranks the rate (`grim_reaper` is kills per match) and the total is a second board named "…, all year" (`grim_reaper_total`). Cards lead with the rate and print the total beside it.
+
+**Players or everything.** `kills` and `deaths` on a match row count every target, so The Grim Reaper is kills on players, AI units and buildings together. It has a players-only board (`pkills_pg`) and an AI-only board (`aikills_pg`), and the card prints the player share. Where a board could be read either way, `COUNTS` in `build_wrapped.py` holds one sentence saying what it counts; the page prints it under the board (`board.counts`). Add the sentence with any new board on kills, deaths or damage.
+
+**What the recordings miss.** A weapon with no ordnance leaves no shot and no damage event. The Sonic Wave is one (its other mode, the Sonic Blast, is logged), so a player who uses it does less recorded damage in the Warrior than they did in the game. `SHIP_CAVEATS` in `build_wrapped.py` holds a sentence per affected ship; it is printed on that ship's damage and kill boards, on its ship file and on a player's own card for the ship (`gear.ships[].caveat`).
+
+**Ship boards.** A ship's label always names its faction (`ISDF Tank`, `Scion Warrior`, `Hadean Xares`), on every board, table and card. Damage a minute, deaths an hour and hours need an hour in the ship (`MIN_SHIP_SEC`); kills per death needs two (`MIN_SHIP_KD_SEC`), so one long clean game cannot top it. The two ends of damage a minute are `Ace of the <ship>` and `Peacekeeper of the <ship>` ("The Pacifist" is already a personal card). `SHIP_DAMAGE_UNSEEN` in `wrapped_stats.py` lists players whose damage in a ship the recordings cannot see: they are left out of that ship's damage ranking, the board says so, and the ship is never picked as their "Stay Out of That One" card. It is a ruling per player, not a calculation.
+
+**Kills per death with no deaths.** A ship's kills-per-death stat divides by at least one death, so a player who never died in the ship gets their kill count as the value. Those rows carry `k` and `d`, and the page prints "29 kills, no deaths" instead of a ratio (`tradeOf()` in `boards.js`).
+
+**Accuracy boards** (Sharpshooter, Stormtrooper) need `MIN_ACC_GAMES` (40) games as a thug, twice the usual floor, so a player's first few weeks do not top the year. The Sharpshooter card shows the hit rate in its two parts beside the whole, for the top five: `acc_pvp` (shots that hit a player) and `acc_pve` (shots that hit an AI unit or a building), each a share of every shot fired, so the two add up to `acc`. A hit rate earned on extractors and one earned on players are different years. A miss has no target, so there is no hit rate against players alone.
+
+**Ships stolen a match** (Grand Theft HoverCraft, `steals_pg`) needs `MIN_STEAL_GAMES` (40) games with position data. 137 ships were stolen all year, so at twenty games a handful of steals topped the board.
+
+**Seat tables.** Winner's Circle and Boots on the Ground show the combined number with the same number as commander and as thug beside it (`split()` in `story-all.js`). A seat's cell is blank when the player is under that seat's floor.
+
+**Movemint** ranks the year's average of the match dashboard's activity score (`activity`), the same 0 to 100 number as the Movemint tab. Distance per minute and distance for the year are its side boards (`movemint_dist`, `movemint_total`).
+
+**The calendar and the recorder.** `counters.recording` in `community.json` holds the first and last recorded day, every stretch of `MIN_GAP_DAYS` (14) or more with nothing recorded, and `dark_months`: months where the recorder covered less than half the days. The Calendar card hatches those months and says the dips are gaps in collection. For 2026 that is January to March (no recorder yet), June to August (nothing recorded 7 June to 23 August) and December (nothing after 20 November).
+
+**The Closer** counts last hits on shared kills: kill-feed rows with at least one assist, credited to the killer (`closer_pg`, `closer_total`). The kill that ends a game is a separate board and card, The Last Word (`enders_pg`, `enders_total`).
+
+**The Last Word** is the last enemy kill on a Recycler or Factory (`ENDER_ROLES` in `wrapped_corpus.py`, the same buildings as `RECYCLER_ODFS` and `FACTORY_ODFS`), counted only when the recording ends within `ENDER_WINDOW_SEC` (60 s) of it and the building did not belong to the winner. It is read off `kills.feed`, so every recording with a kill feed counts, not only the ones with a storyline block. A game that ends on a forfeit has none: in 2026, 166 of 303 recorded 3v3s and up had one, 18 of them landed by an AI unit (no player is credited). The rate is over the player's games with a kill feed (`kf_games`). `counters.last_word` carries the year's counts and the board's note prints them. First blood is read off the same feed.
+
+**Pods and crates** are counted apart (`wrapped_corpus.pickup_kind`). Pod Goblin is service pods only. Powerup crates, which hold a weapon or a special, feed Crate Expectations, the `crates` list in `community.json` and one `crate_<name>` board for each crate type picked up `MIN_CRATE_PICKUPS` times. An empty ship boarded off the ground is logged as a pickup and counts as neither.
+
+**The opening.** Nearly every commander opens with scavs, a constructor and an upgrade, so the boards rank small differences: scavs built before anything else (`lead_scavs`), time to the first extractor (`pool1_avg`, First Plant), time to three pools (`pools3_avg`), time to the first upgrade (`upg_avg`) and loose scrap collected in the first four minutes (`open_loose`, the site's `ECON_OPENING_WINDOW_SEC`). Times replaced a count of extractors by 4:00: measured over 2026, that count ran from 2.5 to 3.7 across commanders and a longer window squeezed it further (3.0 to 3.9 by 6:00), while time to the first extractor (1:08 to 1:35) and to three pools (2:56 to 4:52) separate commanders more reliably. Time to four pools is not ranked: only 69% of commander games get there.
+
+**Loadouts** are weapon combos read off the raw recordings, never off a game's totals. A match file has damage per weapon per player for the whole game and cannot say which ship a weapon was on, so `scripts/wrapped_loadouts.py` reads `data/sessions/` and writes `loadouts.json`:
+
+- A stint is one unbroken stay in one ship. It ends when the player's ship ODF changes in the update ticks (20 a second), when the player dies, or after a 5 second gap in the samples.
+- Inside a stint a weapon is known to be mounted from its first shot to its last (`bullet_init`; first to last damage event for a weapon with no logged shots).
+- Two weapons on different hardpoint types whose spans overlap were mounted together for the overlap. The combo's damage is what each did inside it.
+
+`wrapped_stats.weapon_cuts` then keeps a stint only when the hull has both hardpoint types (`can_pair`, from `data/odf.min.json` with the mount rule in `scripts/odf_fit.py`; this drops a shot still in the air after a ship change), and counts a game when each weapon did `COMBO_DAMAGE_FLOOR` (2,000) or more in the overlaps. Cannon, gun, rocket and mortar hardpoints count (`PAIR_SLOTS`); specials and hand weapons do not. A combo gets boards (damage per game, most games) when `MIN_LOADOUT_POOL` players ran it in `MIN_LOADOUT_GAMES` games, the `TOP_PAIRINGS` widest kept. Limits to state rather than paper over: a weapon that never fires is invisible, so mounted time and games are lower bounds, and there is no kills-per-death board because the kill feed does not name the weapon. The scan checks itself by comparing its per-weapon damage totals with the match files (`total_damage_off_by`, 0.2% for 2026).
+
+**Map records** carry three win-loss records per player and map: all games, as commander, as a thug.
+
+**Pool Hitter and Base Hitter.** A match file has one number for damage to enemy buildings, extractors included. The raw pass splits it: a damage event counts as building damage by the pipeline's own rule (victim ODF in the building list, victim on the other faction, every building in a mirror match), and the building is an extractor or it is not (`loadouts.json` `buildings{}`). Pool Hitter ranks enemy extractors destroyed per match (`extractors_pg`, from the kill feed) with damage to them as a side board (`ext_dmg_pg`); Base Hitter ranks damage per match to every other enemy building (`base_dmg_pg`). April 2026 recordings (schema v1) do not name the building hit, so the two damage stats run over `built_games`. All three are thug stats: the commanded-games versions are computed but never listed as a lowlight (`NOT_A_LOWLIGHT` in `build_wrapped.py`), since a commander is not out hitting pools.
+
+**Starting ships.** Every game starts in the faction's scout (`STARTING_SHIPS` in `wrapped_stats.py`), so the most-driven ship is a scout for nearly everyone. The personal card therefore features `ships.choice`, the most-driven ship that is not a starting ship (30 minutes or more, `MIN_CHOICE_SEC`), and prints `ships.starter` beside it; a player with no such ship keeps the plain most-driven card. The community table marks starting ships (`gear.ships[].starter`) and its headline names the most-driven of the rest.
+
+**Weapon damage a minute.** A weapon's year total grows with games played, so weapons are ranked by damage per minute the weapon was in use (`wpn:<w>:dpm`). In use means first shot to last shot in one stay in a ship, summed (`loadouts.json` `use{}`); the damage is the weapon's damage in the games that have such a span. The personal Weapon of Choice card prints the rate and its place beside each weapon's total, and `weapons.hardest` is the weapon the player ranks best with.
+
+**Gun boards.** Both of a weapon's boards rank the players who fired it in `WEAPON_MIN_GAMES` (20) games or more: a few good nights with a gun are not a year with it. Damage a minute also needs an hour in use (`WEAPON_USE_MIN_SEC`), the hit rate enough counted shots (`WEAPON_FLOOR_*`, since hits are only complete from 17 October). The stat's `min` is `{basis: "games_with_weapon", n, sec | shots}` and a row's `n` is games with the weapon. In 2026 twelve guns have a damage board; a rarely used gun (Slicer, Shell Gun, Arc Cannon, Gauss Gun and others) has none because fewer than five players clear the floor. The Armoury card lists the most fired guns with the leader and runner-up on damage a minute, then the best shot.
+
+**Crate drawings.** A card about a weapon or a crate draws the game's powerup crate for it. `crate_models()` in `wrapped_corpus.py` reads each powerup ODF's `geometryName` from `data/odf.min.json` (one model per hardpoint type, `CRATE_MODELS`): `weapons{}.crate` and `weapon_crates{}` name a weapon's crate, `crates[].model` and `crate_models{}` a picked-up crate's. A weapon with no crate of its own (Plasma Stream, the Plasma Cannon's second mode) takes the crate for its hardpoint.
+
+**Stock loadouts.** `weapon_pairs{}.stock` marks a combo that is the pair one hull is built with (`ship_stock` in `wrapped_corpus.py`, from the hull ODF's `weaponName<n>`). FAF Msl + Minigun is the ISDF Scout's, so every ISDF player starts a game on it and it leads on games played. It stays on the Loadouts table, marked "stock loadout", and the headline goes to the most run combo that is not stock.
+
+**Records** carry `unit`, what the number counts (`RECORD_UNITS` in `build_wrapped.py`), printed under the value on each plate. The gate fails a record without one.
+
+**Small print.** Every card says in one plain sentence what its number measures (Sev: "in case anyone ever questions what a highlight or card is depicting"). The sentences live with the copy: `STAT_WHAT` and `CUT_WHAT` in `js/wrapped/copy.js` (one per stat, used by the personal cards and by every board through `whatOf()`), `what` on each `SPECIAL` entry and on each `ALL` and `PAIR_WORDS` entry in `copy-all.js`. A card's note is that sentence, then the minimum to qualify, then any `counts` sentence from the builder. A new stat, card or board needs its sentence: the gate fails without one.
+
+### 20.3 Pipeline, freeze and publishing
+
+`process_stats.py` calls `build_wrapped.run()` near the end of every run. It rebuilds every open year: a year with a `wrapped/<year>/index.html` whose date window, 1 January of that year to 7 January of the next (UTC), holds today. After that the files are left alone. That is the freeze. `community.json` carries `final: true` once the year has ended. To change a frozen year, run `python scripts/build_wrapped.py --year N --all` by hand.
+
+The step is post-processing: it reads processed files only, does not touch the pipeline cache and needs no `PIPELINE_VERSION` bump. It soft-fails with a `WARN` line. It also runs without `data/models/` (the publishing workflow does not check it out): the ship model names then carry over from the file already on disk.
+
+`scripts/ci_uploads.py` lists the Wrapped outputs in `OUTPUT_PATTERNS` and checks every link page against the year page with its own copy of the stub template (`wrapped_stub_template`). The pipeline run never deletes a Wrapped file, and the publish job would refuse the deletion. `hit_topup.json`, the year page, the forwarder and `og.png` are not pipeline outputs.
+
+### 20.4 Gate
+
+`python scripts/check_wrapped.py --year 2026` (about 12 s, needs `data/`). Run it after touching any file in §20.2, the year page, or the Wrapped entries in `ci_uploads.py`. It recounts a few headline numbers straight from the processed files, checks the committed files are what the builder writes today, that every board and link page is whole, that no VSR-T number is written, that every pipeline-written file would pass the publish checks, that every game model a card asks for exists, that the link preview tags and picture are in place, that every loadout on file fits a ship, that the copy keeps to the wording rules (`WORDING` in the script; `.cursor/rules/styling.mdc` has the list), that no card is left without a colour, and that every stat, card and board has its sentence of small print (§20.2).
+
+### 20.5 Look, motion and sound
+
+Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, with the timings named in `js/wrapped/kit.js`; `prefers-reduced-motion` cuts every card to its final frame. Game models are plotted as line drawings by `js/wrapped/ship-plate.js` (three.js) from `data/models/geometry/<stem>.glb`.
+
+**Every card has a colour** (`js/wrapped/signal.js`). A lowlight wears a warm ink (Hadean red-orange, amber) and nothing else does. Every other card, highlight or plain, wears one of seven cool inks (ISDF blue, Scion lime, purple, teal, green, violet, mint). `dealer()` hands them out in story order, so a card never repeats its neighbour's colour; a player's story starts the walk at a point picked from their id. The shutter between cards takes the incoming card's ink. The cover and the poster wear the player's faction colour, whichever it is. Inside a chart the three faction inks still mean the factions. In board mode a loserboard is warm and every other board cool (`toneSig()`). In a personal story `ctx.sig` is the ink of the card being built and `ctx.facSig` the player's faction ink. Bone is never a card's colour; the gate fails on one.
+
+**Models and logos.** A card whose subject is a ship shows that ship. A card with nothing of its own to show is dressed from `decorRota()` in `signal.js`, which hands out a different ship or building to each card, the three factions in turn. The ISDF Scout is left out of the rota because most players drive it most. Faction logos are flat paths in `js/wrapped/logos.js` (`factionMark`, `factionLogo` in `marks.js`).
+
+**Label notes.** A label that uses a word worth explaining gets a "?" beside it that opens a short note (`labelEl()` in `kit.js`, `GLOSSARY` in `copy.js`). The Tardigrade is the only one so far. Add a term there, not a tooltip of your own.
+
+**The title card fits any window.** Its head is a CSS size container, so the year takes the height the footer leaves (`--yr` in `css/wrapped.css`), and short screens drop the tape caption, the extra numbers and then the tape.
+
+**Sound** is on unless the visitor has switched it off with the footer's Sound button (`localStorage` `vt.wrapped.sound`, `0` = off). `js/wrapped/sound.js` synthesizes the interface noises with Web Audio: a card change, a counter's ticks, a menu choice (`CUES`, the "Glass" set Sev picked by ear from three). The stamp is a file, the Prox Mine's drop sound (`data/audio/mmine01.wav`, the `fireSound` of `gproxminvsr.odf` in `data/odf.min.json`), fetched through `window.vsrData` and decoded once; until it loads, or if it cannot, the synthesized stamp plays. The last card of each story (the card `main.js` marks `finale`) plays `data/audio/bombgen02.wav`, a unit's `killedMsg`, when the visitor walks forward onto it (`sound.finale()`, called from `stage.js`); with no file there is no sign-off. No audio context exists while sound and music are both off.
+
+**The first press.** A browser plays nothing before the visitor's first tap or key. On a first visit the page opens on a note (`soundNote()` in `js/wrapped/main.js`, `.wr-hush`): it says the page has sound and that the two small buttons at the bottom turn it off, and its only button, OK, is the press that starts sound and music (`audio.hold()` / `audio.start()`). The note shows once per browser (`vt.wrapped.soundnote`) and never when both switches are off. On later visits the first tap or key starts things (`arm()`, on `pointerup`, `click` and `keydown`, since a touch counts when the finger lifts). Nothing is scheduled before that press, so sounds never pile up and play late.
+
+**Music** has its own footer button (`vt.wrapped.music`, on by default). It plays the game's soundtrack from `data/audio/music/` (11 tracks, OGG with an MP3 copy for browsers without Ogg Vorbis), low-passed and quiet. The stage reports each card's chapter; a new chapter cross-fades to the next track, at most every three cards, and a long chapter changes it after eight. It pauses while the tab is hidden. The audio elements set `crossOrigin` because the files come from the data host (§9.1).
+
+**Save card.** The footer's third button saves the card on screen as a PNG (`js/wrapped/snap.js`). It loads html-to-image on the first press, redraws the page frame at twice its size (held under about eight megapixels), leaves out the turn buttons and the footer buttons, and prints the page's address where the buttons were (a player's own page for their story, the year's page otherwise). Four things it depends on: the page colour is passed in; `<noscript>` is filtered out; `ship-plate.js` creates its WebGL renderer with `preserveDrawingBuffer` so the models are still on the canvas when it is read; and `pinSvg()` writes each SVG shape's computed style onto the shape for the length of the capture, because the library copies an `<svg>` whole without the styles its shapes take from `css/wrapped.css`. Checked in Chromium only, by comparing saved pictures with the screen; Safari and Firefox are not checked. The 1.11 line is vendored on purpose: it is 20 KB, has been stable since early 2025 and can be read in one sitting. The 2.x rewrite handles SVG styles itself but is 17 times the size.
+
+### 20.6 A new year
+
+1. Copy `wrapped/<year>/` to the new year without the link pages and change the year in `index.html` (title, description, canonical, `og:` tags, `<body data-year>`, the home link text).
+2. Run `python scripts/wrapped_hits.py --year N` if older recordings need the top-up and `python scripts/wrapped_loadouts.py --year N` for the weapon combos, then `python scripts/build_wrapped.py --year N --all`.
+3. Run `node scripts/build_wrapped_og.mjs --year N`.
+4. Point `wrapped/index.html` at the new year (the year appears six times).
+5. Run `python scripts/check_wrapped.py --year N`.
+
+The builder needs at least one recorded match in the year. Until there is one, `build_wrapped.py --year N` ends with "nothing to build" and the pipeline skips the year, so a new year's page can be added early without holding up the year before it.
+
+What a new year does not get for free:
+
+- **One copy of the code serves every year.** `js/wrapped/`, `css/wrapped.css` and the builder are shared, and a closed year's JSON is frozen. After changing the builder's output or a card, either keep the old shape readable or rebuild the older years by hand (`build_wrapped.py --year N --all`), then run the gate with `--no-rebuild` and walk the page for each older year. Bump `WRAPPED_SCHEMA_VERSION` when the shape changes.
+- **Ratings are today's.** `wrapped_stats.ratings()` takes each player's rating, band and ladder place from the `elo_*_current.json` files as they stand when the builder runs; only the year's journey (start, peak, low, end) comes from the history. A year freezes on 7 January with that day's ladder. Rebuilding a closed year later replaces those with the ladder of the day, which is also why the full gate (the rebuild comparison) fails on a closed year once ratings have moved. To rebuild a closed year without that drift, the ratings would first have to be read from the history as of 31 December.
+- **Two inputs are made by hand.** `loadouts.json` (weapon combos, time a weapon was in use, building damage) and `hit_topup.json` are written by `wrapped_loadouts.py` and `wrapped_hits.py` from the raw recordings, not by the pipeline. While a year is open, new recordings join every other number at once but not the combos; rerun `wrapped_loadouts.py --year N` before the year closes. `og.png` is also made by hand.
+- **Rulings made for one year live in the code.** Review them for the new year: `SHIP_DAMAGE_UNSEEN` and `SHIP_CAVEATS` (the Sonic Wave is not in the 2026 recordings), the floors at the top of `wrapped_stats.py` (set against 2026's volume: 389 recorded matches), and `GRACE_DAYS`. The calendar's gap notes, the "recorder off" months and the credits need no edit: they are read from the data.
+
+Card copy lives in `js/wrapped/copy.js` and `js/wrapped/copy-all.js`. A line roasts or praises the number on the card and nothing else.
