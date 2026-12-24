@@ -10,7 +10,8 @@
 .wr-gc { padding: 0; --gc-ally: var(--teal); --gc-enemy: var(--amber); --gc-target: var(--hadean); }
 .wr-gc-view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.4s linear; }
 .wr-gc[data-state="loading"] .wr-gc-view, .wr-gc[data-state="failed"] .wr-gc-view { opacity: 0; }
-.wr-gc[data-state="ended"] .wr-gc-view, .wr-gc[data-state="still"] .wr-gc-view { opacity: 0.5; }
+.wr-gc[data-state="ended"] .wr-gc-view { opacity: 0.5; }
+.wr-gc[data-state="still"] .wr-gc-view { opacity: 0.8; }
 
 /* Scrims so the words read over the wire. */
 .wr-gc::before, .wr-gc::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
@@ -34,7 +35,7 @@
 /* ---------- Marks pinned to the scene ---------- */
 .wr-gc-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .wr-gc[data-state="loading"] .wr-gc-marks, .wr-gc[data-state="failed"] .wr-gc-marks { visibility: hidden; }
-.wr-gc[data-state="ended"] .wr-gc-marks, .wr-gc[data-state="still"] .wr-gc-marks { opacity: 0.55; }
+.wr-gc[data-state="ended"] .wr-gc-marks { opacity: 0.55; }
 .wr-gc-lb {
   position: absolute; left: 0; top: 0; display: grid; gap: 0.1rem; white-space: nowrap; opacity: 0;
   font-size: 0.54rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2;

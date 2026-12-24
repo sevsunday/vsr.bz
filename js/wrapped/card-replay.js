@@ -78,7 +78,6 @@ export function replayCard(ctx, o) {
   let labels = [];
   let bursts = [];
   let radarDots = [];
-  let killsSeen = 0;
 
   const nameOf = (pi) => clip.players[pi].name;
   const tokens = () => {
@@ -272,10 +271,6 @@ export function replayCard(ctx, o) {
       b.el.style.opacity = 1 - k;
       b.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${(0.3 + k * 1.5).toFixed(3)})`;
     });
-    let seen = 0;
-    clip.kills.forEach((k) => { if (k.k === clip.focus && t >= k.t) seen += 1; });
-    if (seen > killsSeen && playing) sound.stamp();
-    killsSeen = seen;
 
     // Radar.
     const idx = Math.floor(path.tracks.idx(t));
@@ -299,7 +294,7 @@ export function replayCard(ctx, o) {
   function loop(now) {
     raf = 0;
     if (gone) return;
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
     if (playing) {
       tau += dt;
@@ -311,13 +306,12 @@ export function replayCard(ctx, o) {
   function seek(x, keepGoing) {
     tau = Math.max(0, Math.min(path.line.dur, x));
     if (ended) { ended = false; endEl.hidden = true; setState('playing'); }
-    killsSeen = clip.kills.filter((k) => k.k === clip.focus && path.line.tAt(tau) >= k.t).length;
     if (keepGoing) setPlaying(true); else frame();
   }
   function finish() {
     ended = true;
     setPlaying(false);
-    setState('ended');
+    setState(REDUCED ? 'still' : 'ended');
     endEl.hidden = false;
     const kids = [...endEl.querySelectorAll('.wr-gc-end-body > *')];
     const mark = endEl.querySelector('.wr-stamp');
@@ -361,6 +355,8 @@ export function replayCard(ctx, o) {
     const base = inkOf('--k0');
     scene = mod.replayScene(canvas, clip, path, {
       modelUrl: (stem) => window.vsrData(`models/geometry/${stem}.glb`),
+      // A model that arrives while nothing is moving (paused, ended, reduced motion) still gets drawn.
+      onModel: () => { if (!playing && !gone && radarApi) frame(); },
       inks: { base, grid: mixInk(base, inkOf('--dust'), 0.36), gridHi: mixInk(base, inkOf('--dust'), 0.68),
         focus: sig, ally: inkOf('--teal'), enemy: inkOf('--amber'), target: inkOf('--hadean') },
     });

@@ -79,7 +79,8 @@ function footModel() {
   return { solid, lines, size: new THREE.Vector3(FOOT_SIZE, FOOT_SIZE * 2, FOOT_SIZE) };
 }
 
-/* opts: { inks: { base, grid, focus, ally, enemy, target }, modelUrl(stem) }
+/* opts: { inks: { base, grid, gridHi, focus, ally, enemy, target }, modelUrl(stem),
+ *         onModel() called each time a game model arrives }
  * path: cameraPath(clip) from replay-camera.js */
 export function replayScene(canvas, clip, path, opts) {
   const inks = opts.inks;
@@ -271,7 +272,8 @@ export function replayScene(canvas, clip, path, opts) {
   const pending = [];
   const want = (stem, use) => {
     if (!stem) return;
-    pending.push(loadModel(opts.modelUrl(stem)).then((model) => { if (!gone) use(model); }).catch(() => { /* the stand-in stays */ }));
+    pending.push(loadModel(opts.modelUrl(stem)).then((model) => { if (gone) return; use(model); if (opts.onModel) opts.onModel(); })
+      .catch(() => { /* the stand-in stays */ }));
   };
   const hullStems = new Set();
   clip.players.forEach((p) => p.ship.forEach((row) => { if (row[3]) hullStems.add(row[3]); }));
