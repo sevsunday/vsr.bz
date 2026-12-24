@@ -113,6 +113,9 @@ export const ALL = {
     fixNote: 'The recorder logs no position for AI units, so the {target} is placed from the range of {hits} recorded hits, to within {within} m.',
     hullNote: 'A player’s hull is recorded. The {target}’s is its full hull less the damage logged against it.',
     baseNote: 'Inside a base means within {radius} m of the middle of its buildings.',
+    loadNote: 'The loadout is what the recording shows the {ride} firing: for each hardpoint, the weapon fired last. A weapon that never fired is not listed.',
+    takenNote: 'The recording does not say which ship a player boards. The {ride} counts as {owner}’s because {name} was driving one {takenAfter} seconds after the snipe, {takenWithin} m from where it stood.',
+    load: { title: 'Loadout', taken: 'Sniped from {owner} at {takenAt}', crate: '{fac} crate at {at}', crateAny: 'Crate at {at}' },
     kind: 'Gun camera', loading: 'Loading the recording', failed: 'Clip unavailable',
     realTime: 'Real time', fast: 'Playback ×{x}', slow: 'Slow ×{x}', paused: 'Paused', done: 'End of clip',
     play: 'Play the clip', pause: 'Pause the clip', scrub: 'Clip position',
@@ -120,6 +123,7 @@ export const ALL = {
     allies: 'Same team', enemies: 'Other team', targetKey: 'Target',
     again: 'Replay', full: 'Full 3D replay', match: 'Open the match',
     beats: {
+      any: { startTaken: ['{name}', '{ride}, sniped from {owner} at {takenAt}'] },
       denied_build: {
         start: ['{name}', '{ship}'],
         queued: ['{cmd} queues {build}', 'A job for the {targetFac} {target}'],
@@ -139,6 +143,11 @@ export const ALL = {
       },
     },
     end: {
+      any: {
+        takenOdd: '{ride}, {crateFac} {gun}: {name} sniped {owner} out of the hull at {takenAt} and picked up the {gun} crate at {crateAt}.',
+        taken: '{name} sniped {owner} out of the {ride} at {takenAt}.',
+        odd: '{ride}, {crateFac} {gun}: {name} picked up the crate at {crateAt}.',
+      },
       denied_build: {
         stamp: { never: 'Denied', late: 'Delayed' },
         line: { never: 'The {build} was never built.', late: 'The {build} had to wait.' },

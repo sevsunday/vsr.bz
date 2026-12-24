@@ -27,6 +27,20 @@
 .wr-gc .wr-gc-head .wr-label { font-size: clamp(2.3rem, 5.4vw, 4.8rem); }
 .wr-gc .wr-gc-head .wr-label[data-len="l"] { font-size: clamp(2.1rem, 4.6vw, 4rem); }
 .wr-gc .wr-gc-head .wr-label[data-len="xl"] { font-size: clamp(1.9rem, 3.8vw, 3.3rem); }
+/* The loadout: the ship, then what the recording shows it firing. A stolen
+ * hull or another faction's weapon is called out in the card's colour. */
+.wr-gc-load {
+  list-style: none; margin: 0.3rem 0 0; padding: 0.1rem 0 0.1rem 0.7rem; display: grid; gap: 0.22rem;
+  font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.25;
+  box-shadow: inset 2px 0 0 var(--sig); text-shadow: 0 0 3px var(--k0), 0 0 6px var(--k0);
+}
+.wr-gc-load[hidden] { display: none; }
+.wr-gc-load li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8em; }
+.wr-gc-load .hd { color: var(--dust); font-weight: 700; letter-spacing: 0.2em; }
+.wr-gc-load b { font-weight: 700; color: var(--bone); }
+.wr-gc-load span { color: var(--dust); font-weight: 500; }
+.wr-gc-load .is-odd span { color: var(--sig); font-weight: 700; }
+.wr-gc[data-state="loading"] .wr-gc-load, .wr-gc[data-state="failed"] .wr-gc-load { visibility: hidden; }
 .wr-gc-clock { text-align: right; flex: none; }
 .wr-gc-time { margin: 0; font-size: clamp(2rem, 4.6vw, 4rem); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; letter-spacing: 0.01em; }
 .wr-gc-speed { margin: 0.25rem 0 0; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dust); }
@@ -152,6 +166,13 @@
   .wr-gc-lb.is-focus b { font-size: 1rem; }
   .wr-gc-end { align-items: end; justify-items: stretch; background: linear-gradient(180deg, rgba(10, 11, 9, 0) 8%, rgba(10, 11, 9, 0.9) 46%); }
   .wr-gc-end-body { gap: 0.7rem; }
+}
+
+/* Short phones: the plate gives up its small print before it covers the loadout. */
+@media (max-width: 720px) and (max-height: 700px) {
+  .wr-gc-end .wr-note { display: none; }
+  .wr-gc-end-body { gap: 0.5rem; }
+  .wr-gc-end .wr-stamp { margin-bottom: 0.1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

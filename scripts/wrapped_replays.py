@@ -32,6 +32,21 @@ What a recording can and cannot give a clip:
     point of damage the recording logged against it, and the clip carries
     it only when that damage adds up to the full hull by the kill
     (nothing repaired it, nothing went unlogged).
+  * Nothing logs what a ship has mounted. A clip's loadout is what the
+    recording shows the picked player's ship doing: every shot is logged
+    with its ordnance, so for each hardpoint type the loadout names the
+    weapon fired last during the player's unbroken stay in that ship (a
+    stay ends when the ship changes, the player dies or drops out of the
+    update ticks). A jump device fires no shot, so it is listed only when
+    the clip caught the jump (see fast_kill). A weapon that never fired
+    is not listed. A crate the player picked up during the
+    stay, named for the weapon and picked up before its first shot, is
+    where that weapon came from, and the crate's owner gives its faction.
+  * Nothing says which ship a player boards either. A ship counts as
+    taken from an enemy when the picked player sniped that enemy out of
+    the same kind of ship no more than TAKEN_WINDOW_SEC before the stay
+    began, no more than TAKEN_RADIUS_M from where the stay began. The
+    clip carries both numbers.
 
 Three kinds of clip:
 
@@ -75,7 +90,7 @@ import process_stats as ps  # noqa: E402
 import match_format  # noqa: E402
 from wrapped_corpus import (  # noqa: E402
     BASE_RADIUS_MAX, BASE_RADIUS_MIN, BASE_RADIUS_SHARE, FACTION_NAMES, ShipNames, canon_id,
-    is_pilot_odf, stem, weapon_family,
+    crate_name, is_pilot_odf, stem, weapon_family, weapon_slot_map,
 )
 
 PROCESSED = ps.PROJECT_ROOT / "data" / "processed"
@@ -101,6 +116,10 @@ CANCEL_AT_DEATH_SEC = 1.5 # a cancel this close to the kill is the kill, not an 
 LETHAL_WINDOW_SEC = 5.0   # damage this close before a kill names the weapon
 LETHAL_SHARE = 0.8        # ... when one weapon did this share of it
 CONSTRUCTOR_STEMS = {"ivcons_vsr", "fvcons_vsr", "evcons_vsr"}
+RIDE_GAP_SEC = 5.0        # a player missing from the update ticks this long starts a new stay in a ship
+RIDE_SLOTS = ("CANN", "GUN", "ROCK", "MORT", "SPEC", "SHIE")   # hardpoint types a loadout lists, in this order
+TAKEN_WINDOW_SEC = 10.0   # a ship boarded this soon after the player sniped its driver ...
+TAKEN_RADIUS_M = 25.0     # ... and this near where the driver was sniped is that driver's ship
 
 
 class PickError(Exception):
@@ -178,7 +197,7 @@ def fix_target(shots: list[tuple[float, float, float]]) -> tuple[float, float, s
     return x, z, "least_squares", round(max(rms, 1.0), 1)
 
 
-def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict, straight, full_hull) -> dict:
+def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict, straight, full_hull, slot_of) -> dict:
     doc = _load(PROCESSED / f"{pick['match']}.json")
     m = doc["match"]
     rate, tick0 = float(m["tick_rate"]), int(m["tick_range"][0])
@@ -217,11 +236,42 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
     damage, hits, deaths, shots_fired = [], [], [], []
     fine: dict[int, list] = defaultdict(list)       # every update tick: (second, hull, ship, x, y, z), alive only
     before: dict[int, float] = defaultdict(float)   # damage logged on each unit before the window opens
+    # The picked player's story from the start of the game to the end of the window: ships
+    # boarded, shots, snipes, crates and deaths. The loadout is read from it further down.
+    story: list[tuple] = []
+    stood: dict[int, tuple[float, float, float]] = {}   # where each player last was
+    riding, ride_seen = None, -1e9
     for ev in session.event_stream:
         kind = ev.WhichOneof("event_type")
         if kind is None:
             continue
         x = getattr(ev, kind)
+        if x.tick <= b_tick:
+            ts = sec(x.tick)
+            if kind == "update_tick":
+                for p in x.players:
+                    s = who(p.player)
+                    if s not in by_s64 or abs(p.position.x) + abs(p.position.z) < 1e-3:
+                        continue
+                    stood[s] = (p.position.x, p.position.y, p.position.z)
+                    if s == focus_s64:
+                        if stem(p.odf) != riding or ts - ride_seen > RIDE_GAP_SEC:
+                            riding = stem(p.odf)
+                            story.append(("ship", ts, riding, stood[s]))
+                        ride_seen = ts
+            elif kind == "bullet_init":
+                if who(getattr(x, "shooter", 0)) == focus_s64:
+                    story.append(("fired", ts, x.ordnance_odf))
+            elif kind == "unit_sniped":
+                if who(x.shooter) == focus_s64:
+                    story.append(("sniped", ts, who(x.victim), stem(x.victim_odf), stood.get(who(x.victim))))
+            elif kind == "pickup_powerup":
+                if who(x.picker) == focus_s64:
+                    story.append(("crate", ts, stem(x.powerup_odf), x.powerup_team))
+            elif kind == "unit_destroyed":
+                if who(x.victim) == focus_s64:
+                    story.append(("died", ts))
+                    riding = None
         if x.tick < a_tick:
             if kind == "damage_dealt":
                 before[x.victim_handle] += x.amount
@@ -492,6 +542,44 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
     else:
         raise PickError(f"unknown kind {pick['kind']}")
 
+    # ---- the loadout: the stay in a ship that holds the clip's last key moment
+    loadout = None
+    boarded = [e for e in story if e[0] == "ship" and e[1] <= keys[-1]]
+    ride = ships.family(boarded[-1][2]) if boarded else None
+    if ride:
+        since, began = boarded[-1][1], boarded[-1][3]
+        left = next((e[1] for e in story if e[1] > since and e[0] in ("ship", "died")), t1 + 1)
+        stay = [e for e in story if since <= e[1] < left]
+        guns: dict[str, dict] = {}
+        used = [(e[1], weapon_family(resolve(e[2]))) for e in stay if e[0] == "fired"]
+        # A jump device fires no shot; the jump beat already holds the proof that the ship used it.
+        used += [(b["t"], b["device"]) for b in beats if b["key"] == "jump" and since <= b["t"] < left]
+        for ut, name in sorted(used):
+            slot = slot_of(name)
+            if slot:
+                guns.setdefault(name, {"name": name, "slot": slot, "first_sec": round(ut, 2)})["last_sec"] = round(ut, 2)
+        weapons = []
+        for slot in RIDE_SLOTS:
+            on = [g for g in guns.values() if g["slot"] == slot]
+            if not on:
+                continue
+            gun = max(on, key=lambda g: g["last_sec"])
+            got = [e for e in stay if e[0] == "crate" and e[1] <= gun["first_sec"]
+                   and crate_name(odf_name.get(e[2])) == gun["name"]]
+            gun["crate"] = ({"sec": round(got[-1][1], 2), "fac": fac.get(match_format.slot_side(got[-1][3]))}
+                            if got else None)
+            weapons.append(gun)
+        taken = None
+        for e in story:
+            if e[0] != "sniped" or not (since - TAKEN_WINDOW_SEC <= e[1] < since):
+                continue
+            _k, st, victim, vodf, vpos = e
+            if victim in by_s64 and side_of[victim] != focus_side and ships.family(vodf) == ride and vpos \
+                    and math.dist(vpos, began) <= TAKEN_RADIUS_M:
+                taken = {"how": "snipe", "from": by_s64[victim]["name"], "sec": round(st, 2),
+                         "after_sec": round(since - st, 1), "within_m": round(math.dist(vpos, began))}
+        loadout = {"ship": ride[1], "fac": ride[0][:1], "since_sec": round(since, 2), "weapons": weapons, "taken": taken}
+
     # Every kill between two players in the window, where the victim last stood.
     for kt, ktick, killer, victim, vodf, vhandle in deaths:
         if victim not in by_s64 or not fed(ktick, vhandle, victim):
@@ -604,7 +692,7 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
         "focus": idx[focus_s64], "focus_side": focus_side,
         "terrain": crop, "bases": bases, "players": players, "structs": structs, "kills": kills_out, "fire": fire_out,
         "aim": aim_out, "watch": [result["victim"]] if pick["kind"] == "fast_kill" else [],
-        "target": target, "beats": beats, "result": result, "cut": cut_of(t0, t1, keys),
+        "loadout": loadout, "target": target, "beats": beats, "result": result, "cut": cut_of(t0, t1, keys),
     }
 
 
@@ -722,6 +810,13 @@ def run(year: int, log=print) -> list[dict]:
             key = str(row.get("classLabel") or "").strip('"').lower() + ".odf"
         return None
 
+    slots = weapon_slot_map(odf_db)
+
+    def slot_of(name: str) -> str | None:
+        """The hardpoint type a weapon (by display name) mounts on, or None
+        for anything a ship does not carry (a pilot's rifle, a splash)."""
+        return next((s for s in RIDE_SLOTS if s in slots.get(name, ())), None)
+
     ships = ShipNames((_load(PROCESSED / "ship_names.json") or {}).get("names") or {})
     raw_paths: dict = {}
     for p in sorted(ps.SESSIONS_DIR.rglob("*.binpb.gz")):
@@ -732,7 +827,7 @@ def run(year: int, log=print) -> list[dict]:
     index = []
     for pick in picks:
         try:
-            clip = build_clip(pick, year, ships, resolve, raw_paths, straight, full_hull)
+            clip = build_clip(pick, year, ships, resolve, raw_paths, straight, full_hull, slot_of)
         except PickError as err:
             raise SystemExit(f"{pick['id']}: {err}")
         out = dest / f"{pick['id']}.json"

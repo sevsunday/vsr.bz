@@ -24,7 +24,14 @@ fails if the match file does not say the same:
    adjudicated), and the seconds to the end are the game's.
 6. Ranges. A streak kill's range is the distance between the two ships in
    the clip's own tracks.
-7. Camera. scripts/wrapped_replay_camera_check.mjs runs the card's camera
+7. Loadout. The ship is the one the player's track shows at the clip's
+   last key moment. Every weapon listed is one the match file has the
+   player firing or dealing damage with. A crate is in the pickup feed at
+   that second, picked up by the player in that ship, named for the
+   weapon and owned by the side the clip says. "Sniped from" is in the
+   snipe feed: that player, that victim, that kind of ship, no more than
+   ten seconds before the player's stay in the ship began.
+8. Camera. scripts/wrapped_replay_camera_check.mjs runs the card's camera
    code and fails if the picture is upside down, mirrored, underground or
    loses the player (the proof clip shipped upside down once). Needs node.
 """
@@ -53,6 +60,9 @@ TICK_SLACK_SEC = 0.06        # a clip rounds times to hundredths; the feed is in
 RANGE_SLACK_M = 3.0
 LETHAL_DAMAGE_SHARE = 0.8    # the player's damage must cover this share of the hull a fast kill took
 CONSTRUCTOR_STEMS = {"ivcons_vsr", "fvcons_vsr", "evcons_vsr"}
+RIDE_SLOTS = ("CANN", "GUN", "ROCK", "MORT", "SPEC", "SHIE")
+TAKEN_WINDOW_SEC = 10.0      # a ship boarded this soon after its driver was sniped ...
+TAKEN_RADIUS_M = 25.0        # ... and this near where the driver was sniped is that driver's ship
 
 
 def _load(path: Path):
@@ -154,6 +164,8 @@ def _clip(clip: dict, bad) -> None:
     if key_t is not None and result.get("over_after_sec") != round(m["duration_sec"] - key_t):
         bad(f"over_after_sec is {result.get('over_after_sec')}, the game ran {round(m['duration_sec'] - key_t)} s past the kill")
 
+    _loadout(clip, doc, sec, near, focus, row, side_of_name, bad)
+
     if clip["kind"] == "streak":
         _streak(clip, doc, feed, focus, row, side_of_name, mine, bad)
     elif clip["kind"] == "denied_build":
@@ -162,6 +174,67 @@ def _clip(clip: dict, bad) -> None:
         _fast(clip, feed, focus, row, mine, bad)
     else:
         bad(f"unknown kind {clip['kind']}")
+
+
+def _loadout(clip, doc, sec, near, focus, row, side_of_name, bad) -> None:
+    """The ship the clip follows and what is on it. A clip of a player on
+    foot at its last key moment carries no loadout."""
+    from wrapped_corpus import ShipNames, crate_name
+    lo = clip.get("loadout")
+    if lo is None:
+        return
+    ships = ShipNames((_load(PROCESSED / "ship_names.json") or {}).get("names") or {})
+    label = lambda odf: (ships.family(odf) or (None, None))[1]  # noqa: E731
+    m = doc["match"]
+    key_t = clip["beats"][-1]["t"]
+    k = min(len(focus["x"]) - 1, int(math.floor((key_t - clip["t0"]) * clip["hz"] + 1e-6)))
+    stint = [r for r in focus["ship"] if r[0] <= k][-1]
+    if stint[2] != lo["ship"] or (stint[1] or "")[:1] != lo["fac"]:
+        bad(f"the loadout is for a {lo['ship']} ({lo['fac']}), the player's track has a {stint[2]} at {key_t} s")
+    if not (0 <= lo["since_sec"] <= key_t):
+        bad("the loadout's stay in the ship begins after the clip's last key moment")
+    used = {name.split(" (")[0] for name, w in (row.get("weapon_breakdown") or {}).items()
+            if (w or {}).get("shots", 0) > 0 or (w or {}).get("dealt", 0) > 0}
+    slots = [w["slot"] for w in lo["weapons"]]
+    if len(set(slots)) != len(slots) or any(s not in RIDE_SLOTS for s in slots):
+        bad(f"the loadout lists hardpoint types {slots}: one weapon for each type a ship carries, no more")
+    factions = m.get("team_factions") or {}
+    pickups = [dict(p, sec=sec(p["tick"])) for p in (doc.get("pickups") or {}).get("feed") or []]
+    for w in lo["weapons"]:
+        if w["name"] not in used:
+            bad(f"the loadout lists {w['name']}, which {focus['name']} neither fired nor dealt damage with in the match file")
+        if not (lo["since_sec"] <= w["first_sec"] <= w["last_sec"] <= clip["t1"]):
+            bad(f"{w['name']} is on the loadout outside the player's stay in the ship")
+        crate = w.get("crate")
+        if not crate:
+            continue
+        hit = next((p for p in pickups if near(p["sec"], crate["sec"]) and p.get("picker") == focus["name"]
+                    and crate_name(p.get("powerup_name")) == w["name"]), None)
+        if hit is None:
+            bad(f"no {w['name']} crate picked up by {focus['name']} at {crate['sec']} s in the pickup feed")
+            continue
+        if label(hit.get("picker_odf")) != lo["ship"]:
+            bad(f"the {w['name']} crate was picked up in a {label(hit.get('picker_odf'))}, not the {lo['ship']}")
+        owner = (factions.get(str(match_format.slot_side(hit.get("powerup_team")))) or {}).get("code")
+        if crate.get("fac") != owner:
+            bad(f"the {w['name']} crate is marked {crate.get('fac')}, its owner in the pickup feed played {owner}")
+        if not (lo["since_sec"] <= crate["sec"] <= w["first_sec"]):
+            bad(f"the {w['name']} crate was not picked up during the stay, before the weapon first fired")
+    taken = lo.get("taken")
+    if taken:
+        snipes = [dict(s, sec=sec(s["tick"])) for s in (doc.get("snipes") or {}).get("feed") or []]
+        hit = next((s for s in snipes if near(s["sec"], taken["sec"]) and s.get("sniper") == focus["name"]
+                    and s.get("victim") == taken["from"]), None)
+        if hit is None:
+            bad(f"no snipe of {taken['from']} by {focus['name']} at {taken['sec']} s in the snipe feed")
+        elif label(hit.get("victim_odf")) != lo["ship"]:
+            bad(f"{taken['from']} was sniped out of a {label(hit.get('victim_odf'))}, not a {lo['ship']}")
+        if side_of_name.get(taken["from"]) in (None, clip["focus_side"]):
+            bad(f"the ship is said to be taken from {taken['from']}, who is not on the other side")
+        if taken.get("after_sec") != round(lo["since_sec"] - taken["sec"], 1) or not (0 < taken["after_sec"] <= TAKEN_WINDOW_SEC):
+            bad(f"the ship was boarded {round(lo['since_sec'] - taken['sec'], 1)} s after the snipe, the clip says {taken.get('after_sec')}")
+        if not (0 <= taken.get("within_m", -1) <= TAKEN_RADIUS_M):
+            bad(f"the ship was boarded {taken.get('within_m')} m from the snipe: too far to call it the same ship")
 
 
 def _fast(clip, feed, focus, row, mine, bad) -> None:

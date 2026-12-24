@@ -909,4 +909,6 @@ Rules that came out of it: a caption states what the match file holds and never 
 
 Sev's notes on the preview (Dec 23, evening): a ship firing straight shots faces its target; the camera must not let terrain hide the action; slower playback; the M.S clip is a base defence and is worded as one; enemy targets under fire show their hull.
 
+Sev, later the same evening: "Let's show the loadout for the highlights replays", and if VTrider's Warrior carried a MAG, "highlight as that's a scion warrior with a critical ISDF weapon implying it was sniped or stolen". The recording shows it: VTrider, on the ISDF side, sniped F9bomber out of a Scion Warrior at 17:36, was driving one 4.1 s later 8 m away, picked up an ISDF MAG crate in it at 19:45 and destroyed F9bomber's Scout with it at 25:05. Every clip now lists the followed ship's loadout (per hardpoint type, the weapon it fired last), and a taken ship or another faction's weapon is called out.
+
 Not yet confirmed by Sev: the card labels ("Denied", "Quad Kill", "Get Off My Lawn"), the inks (mint, violet, green, with teal allies, amber enemies and a red target), and the stamp sound playing only on the end plate.

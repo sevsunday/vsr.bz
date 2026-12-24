@@ -48,6 +48,8 @@ export function replayCard(ctx, o) {
     h('p', { class: 'wr-tag' }, h('b', { text: `${copy.kind} ${String(o.serial || 1).padStart(2, '0')}` }), h('span', { text: o.scope })),
     h('p', { class: 'wr-q', text: o.q }),
     h('h2', { class: 'wr-label', data: { len: len > 18 ? 'xl' : len > 13 ? 'l' : len > 9 ? 'm' : 's' }, text: o.label }));
+  const loadEl = h('ul', { class: 'wr-gc-load', hidden: '' });
+  head.append(loadEl);
   const clockEl = h('p', { class: 'wr-num wr-gc-time', text: '00:00.0' });
   const speedEl = h('p', { class: 'wr-gc-speed', text: copy.loading });
   const hud = h('div', { class: 'wr-gc-clock', 'aria-hidden': 'true' }, clockEl, speedEl);
@@ -113,13 +115,29 @@ export function replayCard(ctx, o) {
       deaths: r.scan ? fmt.int(r.scan.deaths) : '',
       games: r.scan ? fmt.int(r.scan.games) : '',
       next: r.scan ? String(r.scan.next_sec) : '',
+      ...rideTokens(),
     };
+  };
+  /* The ship the clip follows: whose it was, and the weapon on it that another faction made. */
+  const oddGun = () => {
+    const lo = clip.loadout;
+    return lo ? lo.weapons.find((w) => w.crate && w.crate.fac && w.crate.fac !== lo.fac) || null : null;
+  };
+  const rideTokens = () => {
+    const lo = clip.loadout;
+    if (!lo) return {};
+    const tk = { ride: lo.ship };
+    if (lo.taken) Object.assign(tk, { owner: lo.taken.from, takenAt: fmt.clock(lo.taken.sec), takenAfter: fmt.dec(lo.taken.after_sec, 1), takenWithin: fmt.int(lo.taken.within_m) });
+    const odd = oddGun();
+    if (odd) Object.assign(tk, { gun: odd.name, crateFac: FAC[odd.crate.fac] || '', crateAt: fmt.clock(odd.crate.sec) });
+    return tk;
   };
 
   /* The caption for a beat: [title, sub]. */
   function beatWords(beat) {
     const base = tokens();
-    const pair = copy.beats[clip.kind][beat ? beat.key : 'start'];
+    const taken = !beat && clip.loadout && clip.loadout.taken;
+    const pair = (taken && copy.beats.any.startTaken) || copy.beats[clip.kind][beat ? beat.key : 'start'];
     const extra = {
       ship: (beat && beat.ship) || path.tracks.ship(clip.focus, beat ? beat.t : clip.t0)[2],
       range: beat ? beat.range_m : '', weapon: (beat && beat.weapon) || base.weapon || '', n: beat ? beat.n : '',
@@ -213,6 +231,23 @@ export function replayCard(ctx, o) {
       row('is-ally', FAC[fp.fac] || copy.allies),
       foe ? row('is-enemy', FAC[foe.fac] || copy.enemies) : null,
       clip.target ? row('is-target', copy.targetKey) : null].filter(Boolean));
+  }
+
+  /* The loadout under the label: the ship, then each weapon the recording shows on it. */
+  function buildLoad() {
+    const lo = clip.loadout;
+    if (!lo) return;
+    const tk = tokens();
+    const row = (cls, name, tag) => h('li', { class: cls }, ...[h('b', { text: name }), tag ? h('span', { text: tag }) : null].filter(Boolean));
+    loadEl.replaceChildren(
+      h('li', { class: 'hd', text: copy.load.title }),
+      row(lo.taken ? 'is-ship is-odd' : 'is-ship', lo.ship, lo.taken ? say(copy.load.taken, tk) : null),
+      ...lo.weapons.map((w) => {
+        const odd = w.crate && w.crate.fac && w.crate.fac !== lo.fac;
+        const tag = !w.crate ? null : say(w.crate.fac ? copy.load.crate : copy.load.crateAny, { fac: FAC[w.crate.fac] || '', at: fmt.clock(w.crate.sec) });
+        return row(odd ? 'is-odd' : '', w.name, tag);
+      }));
+    loadEl.hidden = false;
   }
 
   function buildBar() {
@@ -379,11 +414,16 @@ export function replayCard(ctx, o) {
     const key = clip.kind === 'denied_build' ? (r.never_built ? 'never' : 'late')
       : quick ? (r.full_to_dead_sec <= r.tick_sec + 1e-9 ? 'tick' : 'any')
       : home ? (r.as_commander ? 'homeCmd' : 'home') : r.as_commander ? 'cmd' : !r.confirmed ? 'open' : r.won ? 'won' : 'lost';
+    // The ship itself, when it was taken from an enemy or carries another faction's weapon.
+    const lo = clip.loadout;
+    const odd = oddGun();
+    const rideFact = !lo ? null : lo.taken && odd ? copy.end.any.takenOdd : lo.taken ? copy.end.any.taken : odd ? copy.end.any.odd : null;
     const facts = [...(words.facts[key] || []), ...(away ? words.facts.away || [] : []),
-      ...(quick ? [...words.facts.blow, ...(r.scan ? words.facts.scan : [])] : []),
+      ...(quick ? words.facts.blow : []), ...(rideFact ? [rideFact] : []), ...(quick && r.scan ? words.facts.scan : []),
       ...(r.confirmed ? words.facts.result : []), ...(r.own_deaths === 0 ? words.facts.clean || [] : [])]
       .map((tpl) => tell(tpl, tk));
-    const notes = [clip.target ? copy.fixNote : null, clip.target && clip.target.hull ? copy.hullNote : null, home || away ? copy.baseNote : null]
+    const notes = [clip.target ? copy.fixNote : null, clip.target && clip.target.hull ? copy.hullNote : null, home || away ? copy.baseNote : null,
+      lo ? copy.loadNote : null, lo && lo.taken ? copy.takenNote : null]
       .filter(Boolean).map((tpl) => say(tpl, tk));
     const replay3d = new URL(`_map-analysis/render/replay.html?match=${encodeURIComponent(clip.game)}&t=${Math.floor(clip.t0)}&focus=${encodeURIComponent(clip.players[clip.focus].name)}`, ctx.href.site()).href;
     endEl.replaceChildren(h('div', { class: 'wr-gc-end-body' },
@@ -420,6 +460,7 @@ export function replayCard(ctx, o) {
     const fp = clip.players[clip.focus];
     radarApi.pts = fp.x.map((x, i) => (x == null ? null : radarApi.at(x / 10, fp.z[i] / 10).map((v) => v.toFixed(1)).join(',')));
     buildLegend();
+    buildLoad();
     buildBar();
     buildEnd();
     wire();
