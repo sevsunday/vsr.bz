@@ -8,6 +8,10 @@
  * z. Nothing else in the card converts coordinates. With that flip a camera
  * south of a target and looking north has east on its right, the way the
  * game shows it.
+ *
+ * Facing. A recording holds no facing, so a ship points along its travel.
+ * While its straight shots are landing (clip.aim) its nose is on what it
+ * is hitting instead: facing() blends between the two.
  */
 
 /* Game coordinates to three.js coordinates. */
@@ -36,10 +40,16 @@ export const CAMERA = {
   playerBelow: 0.145, // radians the player sits below the centre of the picture
   minDown: 0.1,       // the camera always looks at least this far below level
   clear: 14,          // the camera never sits closer than this to the ground
+  sight: 8,           // the sight lines to the player and the subject clear the ground by this much at the camera
+  sightTo: 0.9,       // ... checked along this share of the way from the camera
+  sightHold: 1.0,     // playback seconds the camera starts to rise ahead of ground that would block it
+  aimIn: 0.35,        // game seconds a ship takes to bring its nose onto what it fires at
+  aimOut: 0.6,        // ... and to fall back to its direction of travel
   smooth: 0.55,       // seconds of playback the camera takes to settle
   step: 1 / 30,       // playback seconds between camera samples
 };
 const JUMP_M = 30;    // a move this long in one sample is a respawn, not travel
+export const SIGHT_OVER_M = 3;   // a sight line ends this far above a unit's recorded position
 
 /* Height of the clip's terrain at a point, in metres. */
 export function heightAt(terrain, x, z) {
@@ -51,6 +61,30 @@ export function heightAt(terrain, x, z) {
   const kz = fz - iz;
   const at = (i, j) => terrain.h[j * terrain.nx + i] / 10;
   return lerp(lerp(at(ix, iz), at(ix + 1, iz), kx), lerp(at(ix, iz + 1), at(ix + 1, iz + 1), kx), kz);
+}
+
+/* A site model's nose is at -Z, which after toView() is north. This is the
+ * turn about the up axis that points it along a game direction on the ground. */
+export const yawOf = (dx, dz) => Math.atan2(-dx, dz);
+
+/* From angle a toward angle b by share k, the short way round. */
+function turn(a, b, k) {
+  const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  return a + d * k;
+}
+const ease = (k) => k * k * (3 - 2 * k);
+
+/* The lowest a camera over (eye x, z) can sit and still see the point p:
+ * the height at which the straight line down to p just clears the ground. */
+export function sightFloor(terrain, eye, p) {
+  const n = Math.max(12, Math.ceil(Math.hypot(p[0] - eye[0], p[2] - eye[2]) / (terrain.step * 0.5)));
+  let need = -Infinity;
+  for (let i = 1; i <= n; i++) {
+    const k = (i / n) * CAMERA.sightTo;
+    const ground = heightAt(terrain, lerp(eye[0], p[0], k), lerp(eye[2], p[2], k));
+    need = Math.max(need, (ground - p[1] * k) / (1 - k));
+  }
+  return need;
 }
 
 export function boxOf(terrain) {
@@ -98,7 +132,36 @@ export function tracksOf(clip) {
     for (const row of rows) if (row[0] <= i) cur = row;
     return cur;
   };
-  return { n, idx, pos, last, heading, ship };
+  /* What a player's straight shots are landing on at t: where it is and
+   * how far the nose has come round to it (0 to 1). Null when not aiming. */
+  const aims = clip.players.map(() => []);
+  (clip.aim || []).forEach((row) => { if (aims[row[0]]) aims[row[0]].push(row); });
+  function aim(pi, t) {
+    let best = null;
+    for (const [, vi, from, to] of aims[pi] || []) {
+      if (t < from - CAMERA.aimIn || t > to + CAMERA.aimOut) continue;
+      const w = t < from ? ease((t - (from - CAMERA.aimIn)) / CAMERA.aimIn) : t > to ? ease(1 - (t - to) / CAMERA.aimOut) : 1;
+      const at = vi < 0 ? (clip.target ? [clip.target.x, clip.target.y, clip.target.z] : null) : last(vi, clamp(t, from, to));
+      if (at && (!best || w > best.w)) best = { at, w };
+    }
+    return best;
+  }
+  /* Which way a ship points at t: { yaw, travel }. travel is the yaw of
+   * its direction of travel (the caller's last one when it stands still),
+   * yaw the same turned toward whatever it is firing at. */
+  function facing(pi, t, lastTravel = null) {
+    const hd = heading(pi, t);
+    const travel = hd ? yawOf(hd[0], hd[1]) : lastTravel;
+    const a = aim(pi, t);
+    const me = a && pos(pi, t);
+    if (!me) return { yaw: travel, travel };
+    const dx = a.at[0] - me[0];
+    const dz = a.at[2] - me[2];
+    if (Math.hypot(dx, dz) < 1) return { yaw: travel, travel };
+    const onTarget = yawOf(dx, dz);
+    return { yaw: travel == null ? onTarget : turn(travel, onTarget, a.w), travel };
+  }
+  return { n, idx, pos, last, heading, ship, aim, facing };
 }
 
 /* Playback: the clip's cut list says how fast each stretch runs.
@@ -198,7 +261,38 @@ export function cameraPath(clip) {
     const floor = heightAt(clip.terrain, eye[i * 3], eye[i * 3 + 2]) + CAMERA.clear;
     if (eye[i * 3 + 1] < floor) eye[i * 3 + 1] = floor;
   }
-  return { count, eye, look, line, tracks, subject };
+  // Nothing between the camera and the player, or what the player is
+  // after. Where the ground would block either sight line the camera
+  // rises over it, starting early and settling late so it never jumps.
+  const need = new Float64Array(count);
+  const over = (p) => [p[0], p[1] + SIGHT_OVER_M, p[2]];
+  for (let i = 0; i < count; i++) {
+    const t = line.tAt(i * CAMERA.step);
+    const at = [eye[i * 3], eye[i * 3 + 1], eye[i * 3 + 2]];
+    const f = tracks.pos(clip.focus, t) || tracks.last(clip.focus, t);
+    const s = subject(t);
+    let floor = sightFloor(clip.terrain, at, over(f));
+    if (s) floor = Math.max(floor, sightFloor(clip.terrain, at, over(s)));
+    need[i] = Math.max(0, floor + CAMERA.sight - at[1]);
+  }
+  // The rise is the need held over a window and then averaged twice over
+  // half that window, which is smooth and never falls below the need.
+  const half = Math.max(1, Math.round(CAMERA.sightHold / 2 / CAMERA.step));
+  let lift = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    for (let j = Math.max(0, i - half * 2); j <= Math.min(count - 1, i + half * 2); j++) lift[i] = Math.max(lift[i], need[j]);
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const next = new Float64Array(count);
+    for (let i = 0; i < count; i++) {
+      let sum = 0;
+      for (let j = i - half; j <= i + half; j++) sum += lift[clamp(j, 0, count - 1)];
+      next[i] = sum / (half * 2 + 1);
+    }
+    lift = next;
+  }
+  for (let i = 0; i < count; i++) eye[i * 3 + 1] += lift[i];
+  return { count, eye, look, line, tracks, subject, lift };
 }
 
 /* Camera position and aim at a playback second, in game coordinates. */

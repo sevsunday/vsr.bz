@@ -14,7 +14,11 @@ What a recording can and cannot give a clip:
     player's position reads as the map origin until the respawn, so those
     samples are dropped.
   * The orientation field is empty in every recording. A clip carries no
-    facing; the page points a ship along its direction of travel.
+    facing; the page points a ship along its direction of travel. The one
+    exception is a ship landing straight shots: those leave along the
+    nose, so while its hits arrive the nose was on what it hit (`aim`).
+    Guided missiles and mines find their own way and say nothing about
+    the nose, and neither does the splash of an explosion.
   * An AI unit (a constructor) has no position. Every hit on it carries
     the range from the shooter, and that range is within about a metre of
     the truth, so the target is fixed where the ranges close: at the
@@ -73,6 +77,12 @@ HZ = 10                   # track samples a second kept in a clip
 TERRAIN_PAD_M = 380.0     # terrain kept around everything the clip shows
 TERRAIN_MAX_CELLS = 160   # a side of the terrain grid is never longer than this
 FIRE_GAP_SEC = 0.6        # damage events closer than this are one burst of fire
+AIM_GAP_SEC = 1.5         # straight-shot hits on one victim closer than this are one stretch of aiming
+AIM_LEAD_SEC = 0.3        # the nose was on the victim this long before the first hit landed (the shot's flight)
+# Ordnance classes that steer themselves or are left lying: a hit by one
+# does not say where the ship's nose pointed.
+SELF_GUIDED = {"thermalmissile", "imagemissile", "radarmissile", "lasermissile",
+               "popper", "radarpopper", "laserpopper", "seismic"}
 CLOSE_FIX_M = 15.0        # a hit this close fixes the target at the shooter
 RANGE_MAX_M = 450.0       # a hit range past this is not a hit on a live unit
 CANCEL_AT_DEATH_SEC = 1.5 # a cancel this close to the kill is the kill, not an order
@@ -156,7 +166,7 @@ def fix_target(shots: list[tuple[float, float, float]]) -> tuple[float, float, s
     return x, z, "least_squares", round(max(rms, 1.0), 1)
 
 
-def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict) -> dict:
+def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict, straight) -> dict:
     doc = _load(PROCESSED / f"{pick['match']}.json")
     m = doc["match"]
     rate, tick0 = float(m["tick_rate"]), int(m["tick_range"][0])
@@ -404,6 +414,35 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
             fire.append((key, cur))
     fire_out = [[k[0], k[1], round(c[0], 2), round(c[1] + 0.15, 2)] for k, c in fire]
 
+    # Aim: while a ship's straight shots are landing on one victim its nose
+    # is on that victim. One stretch at a time per shooter.
+    aiming: dict[int, list] = {}
+    aim = []
+    for dt, sh, vic, vodf, vh, ordn, _amt in damage:
+        if sh not in idx or not straight(ordn):
+            continue
+        if vic in idx and vic != sh:
+            at_whom = idx[vic]
+        elif target and sh == focus_s64 and vodf in CONSTRUCTOR_STEMS and dt <= target["kill_sec"] + 0.05:
+            at_whom = -1
+        else:
+            continue
+        cur = aiming.get(sh)
+        if cur and cur[1] == at_whom and dt - cur[3] <= AIM_GAP_SEC:
+            cur[3] = dt
+        else:
+            cur = [idx[sh], at_whom, dt, dt]
+            aiming[sh] = cur
+            aim.append(cur)
+    aim_out, free_from = [], {}
+    for sh_i, at_whom, first, last_hit in aim:
+        if last_hit <= first:
+            continue    # a single hit is no stretch
+        # The lead never reaches back into the shooter's stretch before it.
+        start = max(t0, first - AIM_LEAD_SEC, free_from.get(sh_i, t0))
+        aim_out.append([sh_i, at_whom, round(start, 2), round(last_hit, 2)])
+        free_from[sh_i] = last_hit
+
     # ---- what the plate shows ----
     players = []
     for s in order:
@@ -452,6 +491,7 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
         "format": f"{n1}v{n2}", "t0": t0, "t1": t1, "hz": HZ, "duration_sec": m["duration_sec"],
         "focus": idx[focus_s64], "focus_side": focus_side,
         "terrain": crop, "bases": bases, "players": players, "structs": structs, "kills": kills_out, "fire": fire_out,
+        "aim": aim_out,
         "target": target, "beats": beats, "result": result, "cut": cut_of(t0, t1, keys),
     }
 
@@ -491,7 +531,7 @@ def _map_title(name: str) -> str:
 
 # Playback speed. A clip runs fast between the moments that matter and
 # slows into each one; the last of them plays at real speed.
-CUT_FAST, CUT_NEAR, CUT_KEY, CUT_LAST, CUT_TAIL = 6.0, 2.0, 1.0, 1.0, 0.6
+CUT_FAST, CUT_NEAR, CUT_KEY, CUT_LAST, CUT_TAIL = 4.0, 1.5, 0.75, 0.5, 0.75
 CUT_LEAD_SEC, CUT_NEAR_SEC, CUT_AFTER_SEC = 2.5, 7.0, 0.8
 
 
@@ -526,6 +566,22 @@ def run(year: int, log=print) -> list[dict]:
     picks = (_load(PICKS).get(str(year)) or [])
     odf_db = _load(ps.ODF_PATH)
     resolve = ps.build_weapon_name_resolver(odf_db)
+    ordnance = {k.lower(): v for k, v in (odf_db.get("Ordnance") or {}).items()}
+
+    def straight(odf: str) -> bool:
+        """True for ordnance that leaves along the nose and flies straight.
+        An ODF's classLabel is either the engine class or a parent ODF;
+        walk up to the class. Anything not on file as ordnance (the splash
+        of an explosion, a mine) is not a straight shot."""
+        key, label = stem(odf).lower() + ".odf", ""
+        for _ in range(8):
+            row = ordnance.get(key)
+            if row is None:
+                break
+            label = str((row.get("OrdnanceClass") or {}).get("classLabel") or "").strip('"').lower()
+            key = label + ".odf"
+        return bool(label) and label not in SELF_GUIDED
+
     ships = ShipNames((_load(PROCESSED / "ship_names.json") or {}).get("names") or {})
     raw_paths: dict = {}
     for p in sorted(ps.SESSIONS_DIR.rglob("*.binpb.gz")):
@@ -536,7 +592,7 @@ def run(year: int, log=print) -> list[dict]:
     index = []
     for pick in picks:
         try:
-            clip = build_clip(pick, year, ships, resolve, raw_paths)
+            clip = build_clip(pick, year, ships, resolve, raw_paths, straight)
         except PickError as err:
             raise SystemExit(f"{pick['id']}: {err}")
         out = dest / f"{pick['id']}.json"

@@ -103,6 +103,21 @@ def _clip(clip: dict, bad) -> None:
     if not cut or cut[0][0] != clip["t0"] or [c[0] for c in cut] != sorted(c[0] for c in cut) or any(c[1] <= 0 for c in cut):
         bad("the cut list does not start at the window, is out of order or holds a speed of zero")
 
+    # ---- aim: a ship is turned onto a victim only while the clip also
+    # holds its fire on that victim, and never past the target's death
+    count = len(clip["players"])
+    for sh, vi, a0, a1 in clip.get("aim") or []:
+        who = f"aim {sh}>{vi} at {a0}"
+        if not (0 <= sh < count) or not (-1 <= vi < count) or sh == vi:
+            bad(f"{who}: no such shooter or victim")
+            continue
+        if not (clip["t0"] <= a0 < a1 <= clip["t1"]):
+            bad(f"{who}: outside the window or of no length")
+        if not any(f[0] == sh and f[1] == vi and f[2] - 0.01 <= a1 <= f[3] + 0.01 for f in clip["fire"]):
+            bad(f"{who}: no fire on that victim when the stretch ends")
+        if vi == -1 and (not clip.get("target") or sh != clip["focus"] or a1 > clip["target"]["kill_sec"] + 0.1):
+            bad(f"{who}: aims at a target that is not there")
+
     # ---- kills
     feed = [dict(k, sec=sec(k["tick"])) for k in doc["kills"]["feed"]]
     mine = [k for k in clip["kills"] if k["k"] == clip["focus"]]

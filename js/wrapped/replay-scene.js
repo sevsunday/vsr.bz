@@ -330,9 +330,10 @@ export function replayScene(canvas, clip, path, opts) {
       pl.group.visible = !!pos;
       if (!pos) return;
       pl.group.position.set(...toView(pos));
-      const hd = tracks.heading(pi, t);
-      if (hd) pl.yaw = Math.atan2(-hd[0], hd[1]);   // the models' nose is -Z, which is north here
-      if (pl.yaw != null) pl.group.rotation.y = pl.yaw;
+      // Along its travel, or nose on what its straight shots are landing on.
+      const face = tracks.facing(pi, t, pl.yaw);
+      pl.yaw = face.travel;
+      if (face.yaw != null) pl.group.rotation.y = face.yaw;
       const stem = tracks.ship(pi, t)[3];
       const hull = stem ? pl.hulls.get(stem) : null;
       pl.hulls.forEach((obj) => { obj.visible = obj === hull; });
