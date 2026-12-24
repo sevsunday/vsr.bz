@@ -16,6 +16,8 @@ import { cameraPath, radarUV, boxOf } from './replay-camera.js';
 const FAC = { i: 'ISDF', f: 'Scion', e: 'Hadean' };
 const PLOT_MS = 900;            // the terrain draws itself in before the clip runs
 const BURST_SEC = 1.3;          // playback seconds a kill ring stays up
+const HULL_LEAD_SEC = 0.3;      // game seconds before the player's fire lands that an enemy's hull comes up
+const HULL_HOLD_SEC = 1.5;      // ... and that it stays up after the fire stops
 const END_HOLD_SEC = 0.5;       // playback seconds the last frame holds before the plate
 
 const inkOf = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -101,6 +103,7 @@ export function replayCard(ctx, o) {
       map: clip.map.title,
       hits: tg ? fmt.int(tg.fix.hits) : '',
       within: tg ? fmt.dec(tg.fix.within_m, 0) : '',
+      radius: r.base_radius_m != null ? fmt.int(r.base_radius_m) : '',
     };
   };
 
@@ -120,18 +123,29 @@ export function replayCard(ctx, o) {
   function buildLabels() {
     const mk = (cls, ...kids) => { const n = h('div', { class: `wr-gc-lb ${cls}` }, ...kids); marksEl.append(n); return n; };
     labels = [];
+    // A hull readout: the number and, where the full hull is known, a bar.
+    const gauge = () => {
+      const fill = h('i');
+      const num = h('span', { class: 'sub' });
+      const barEl = h('i', { class: 'hp', 'aria-hidden': 'true' }, fill);
+      return { num, bar: barEl, fill };
+    };
     clip.players.forEach((p, pi) => {
       const mine = pi === clip.focus;
-      const hull = mine ? h('span', { class: 'sub' }) : null;
-      labels.push({ kind: 'player', pi, rank: mine ? 0 : p.side === clip.focus_side ? 3 : 2, hull,
-        el: mk(mine ? 'is-focus' : p.side === clip.focus_side ? 'is-ally' : 'is-enemy', h('b', { text: p.name }), hull) });
+      const foe = p.side !== clip.focus_side;
+      // The player's own hull is always up; an enemy's shows while the player is firing on them.
+      const g = mine || foe ? gauge() : null;
+      const under = foe ? clip.fire.filter((f) => f[0] === clip.focus && f[1] === pi) : null;
+      labels.push({ kind: 'player', pi, rank: mine ? 0 : foe ? 2 : 3, gauge: g, under,
+        el: mk(mine ? 'is-focus' : foe ? 'is-enemy' : 'is-ally', h('b', { text: p.name }), ...(g ? [g.num, mine ? null : g.bar].filter(Boolean) : [])) });
     });
     if (clip.target) {
       const tg = clip.target;
       const rng = h('span', { class: 'sub' });
-      labels.push({ kind: 'target', rank: 1, rng,
+      const g = tg.hull ? gauge() : null;
+      labels.push({ kind: 'target', rank: 1, rng, gauge: g,
         el: mk('is-target', h('i', { class: 'bk' }), h('b', { text: `${copy.tgt} ${FAC[tg.fac] || ''} ${tg.name}` }),
-          h('span', { class: 'sub', text: `${copy.queuedTag} ${tg.queued.name}` }), rng) });
+          h('span', { class: 'sub', text: `${copy.queuedTag} ${tg.queued.name}` }), rng, ...(g ? [g.num, g.bar] : [])) });
     }
     clip.structs.forEach((st, si) => {
       if (!st.main) return;
@@ -223,17 +237,29 @@ export function replayCard(ctx, o) {
     }
 
     // Labels: pinned to their thing, the less important ones give way.
+    // An enemy the player is firing on moves up to just under the player.
     const placed = [];
+    const showHull = (g, v, full) => {
+      g.num.textContent = v == null ? '' : `${copy.hull} ${fmt.int(v)}`;
+      g.bar.hidden = v == null || !full;
+      if (v != null && full) g.fill.style.width = `${Math.max(0, Math.min(1, v / full)) * 100}%`;
+    };
     labels.forEach((lb) => {
+      lb.hot = !!lb.under && lb.under.some((f) => t >= f[2] - HULL_LEAD_SEC && t <= f[3] + HULL_HOLD_SEC);
+      lb.order = lb.hot ? 0.5 : lb.rank;
+    });
+    [...labels].sort((a, b) => a.order - b.order).forEach((lb) => {
       let p = null;
       let lift = 14;
       if (lb.kind === 'player') {
         const pos = path.tracks.pos(lb.pi, t);
         p = pos ? scene.project([pos[0], pos[1] + 5, pos[2]]) : null;
-        if (lb.hull && pos) {
-          const hp = clip.players[lb.pi].hp;
-          const v = hp ? hp[Math.floor(path.tracks.idx(t))] : null;
-          lb.hull.textContent = v == null ? '' : `${copy.hull} ${fmt.int(v)}`;
+        lb.el.classList.toggle('is-hit', lb.hot);
+        if (lb.gauge && pos) {
+          const pl = clip.players[lb.pi];
+          const on = lb.rank === 0 || lb.hot;
+          const v = on && pl.hp ? pl.hp[Math.floor(path.tracks.idx(t))] : null;
+          showHull(lb.gauge, v, path.tracks.ship(lb.pi, t)[4]);
         }
       } else if (lb.kind === 'target') {
         const tg = clip.target;
@@ -243,6 +269,11 @@ export function replayCard(ctx, o) {
         let rng = null;
         for (const [rt, m] of tg.range) if (rt <= t) rng = m;
         lb.rng.textContent = !alive ? copy.destroyed : rng == null ? '' : `${copy.range} ${String(Math.round(rng)).padStart(3, '0')} M`;
+        if (lb.gauge) {
+          let left = null;
+          for (const [ht, v] of tg.hull.left) if (ht <= t) left = v;
+          showHull(lb.gauge, alive ? left : null, tg.hull.max);
+        }
         lift = 0;
       } else {
         const st = clip.structs[lb.si];
@@ -256,7 +287,7 @@ export function replayCard(ctx, o) {
       const rect = lb.kind === 'target'
         ? { l: p.x - w - 26, r: p.x + 26, t: p.y - hh / 2, b: p.y + hh / 2 }
         : { l: p.x + 10, r: p.x + 10 + w, t: p.y - lift - hh, b: p.y - lift };
-      const clash = lb.rank > 1 && placed.some((q) => boxesHit(rect, q));
+      const clash = lb.order > 1 && placed.some((q) => boxesHit(rect, q));
       lb.el.style.opacity = clash ? 0 : 1;
       if (!clash) placed.push(rect);
     });
@@ -326,20 +357,26 @@ export function replayCard(ctx, o) {
     const tk = tokens();
     const words = copy.end[clip.kind];
     // Which wording: what the recording shows and nothing past it. A result is only named when the host confirmed it.
+    // A streak whose every ship fell inside the player's own base is a defence, and is worded as one.
+    const home = clip.kind === 'streak' && r.kills > 0 && r.in_own_base === r.kills;
+    const away = clip.kind === 'streak' && r.kills > 0 && r.in_enemy_base === r.kills;
     const key = clip.kind === 'denied_build' ? (r.never_built ? 'never' : 'late')
-      : r.as_commander ? 'cmd' : !r.confirmed ? 'open' : r.won ? 'won' : 'lost';
-    const facts = [...(words.facts[key] || []), ...(r.confirmed ? words.facts.result : []), ...(r.own_deaths === 0 ? words.facts.clean || [] : [])]
+      : home ? (r.as_commander ? 'homeCmd' : 'home') : r.as_commander ? 'cmd' : !r.confirmed ? 'open' : r.won ? 'won' : 'lost';
+    const facts = [...(words.facts[key] || []), ...(away ? words.facts.away || [] : []), ...(r.confirmed ? words.facts.result : []),
+      ...(r.own_deaths === 0 ? words.facts.clean || [] : [])]
       .map((tpl) => tell(tpl, tk));
+    const notes = [clip.target ? copy.fixNote : null, clip.target && clip.target.hull ? copy.hullNote : null, home || away ? copy.baseNote : null]
+      .filter(Boolean).map((tpl) => say(tpl, tk));
     const replay3d = new URL(`_map-analysis/render/replay.html?match=${encodeURIComponent(clip.game)}&t=${Math.floor(clip.t0)}&focus=${encodeURIComponent(clip.players[clip.focus].name)}`, ctx.href.site()).href;
     endEl.replaceChildren(h('div', { class: 'wr-gc-end-body' },
-      h('p', { class: 'wr-stamp', text: say(words.stamp[key] || words.stamp.any, tk) }),
+      h('p', { class: 'wr-stamp', text: say((home && words.stamp.home) || words.stamp[key] || words.stamp.any, tk) }),
       h('p', { class: 'wr-quip', text: say(words.line[key], tk) }),
       h('ul', { class: 'wr-gc-facts' }, facts.map((text) => h('li', { text }))),
       h('div', { class: 'wr-cta' },
         h('button', { class: 'wr-btn', type: 'button', text: copy.again, onclick: stop(() => seek(0, true)) }),
         h('a', { class: 'wr-btn wr-btn--line', href: replay3d, text: copy.full }),
         h('a', { class: 'wr-link', href: ctx.href.match(clip.game), text: copy.match })),
-      smallPrint({ what: say(copy.what, tk), note: clip.target ? say(copy.fixNote, tk) : null })));
+      smallPrint({ what: say(copy.what, tk), note: notes.length ? notes.join(' ') : null })));
   }
 
   /* ---------- Loading ---------- */

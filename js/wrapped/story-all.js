@@ -505,11 +505,12 @@ export function buildCommunity(ctx) {
   (D.replays || []).forEach((r, n) => {
     const denied = r.kind === 'denied_build';
     const words = denied ? ALL.gun_denied : ALL.gun_streak;
-    const label = denied ? words.label : (r.as_commander ? words.label.cmd : words.label[r.kills]) || words.label.any;
+    const home = r.where === 'own_base';   // every ship fell inside the player's own base: a defence
+    const label = denied ? words.label : (home ? words.label.home : r.as_commander ? words.label.cmd : words.label[r.kills]) || words.label.any;
     const scope = `${r.map}, ${r.format}, ${fmt.day(r.night)}`;
     add(r.id, 'records', GUN_INKS[n % GUN_INKS.length], `${ALL.gun.kind}: ${nameOf(r.p)}`, scope, (i, ink) => replayCard(ctx, {
       sig: ink, tone: 'hi', number: i, serial: n + 1, clip: r.id, copy: ALL.gun, label, scope,
-      q: say(words.q, { kills: r.kills, span: r.span_sec != null ? fmt.dec(r.span_sec, 1) : '' }),
+      q: say(home ? words.qHome : words.q, { kills: r.kills, span: r.span_sec != null ? fmt.dec(r.span_sec, 1) : '' }),
     }));
   });
 

@@ -901,9 +901,11 @@ Built as one card per clip after The Records:
 | Clip | Player | Game | What the files show |
 | --- | --- | --- | --- |
 | `gc-01` | judgeguns | Excavation 5v5, Nov 13 | Kills the Scion Builder 36.9 s after an Extractor+ was queued. It was never built. Game over 2:13 later, that side won |
-| `gc-02` | HappyOtter | Strategy Arena 5v5, Nov 17 | Four ISDF Scouts in 8.2 s. That side lost |
-| `gc-03` | M.S | Terron 4v4, Nov 13 | Six ships in 62.4 s while commanding. Game over 27 s later, that side won |
+| `gc-02` | HappyOtter | Strategy Arena 5v5, Nov 17 | Four ISDF Scouts in 8.2 s, all inside the enemy base. That side lost |
+| `gc-03` | M.S | Terron 4v4, Nov 13 | Six ships in 62.4 s while commanding, all inside M.S's own base: worded as a defence. Game over 27 s later, that side won |
 
 Rules that came out of it: a caption states what the match file holds and never that a kill won a game; the camera is a stock three.js camera behind one axis conversion, and the gate tests that the picture is the right way up. Reference: DEVELOPER_GUIDE §20.7, DATA_DICTIONARY §22.7.
 
-Not yet confirmed by Sev: the card labels ("Denied", "Quad Kill", "Hands-On Management"), the inks (mint, violet, green, with teal allies, amber enemies and a red target), and the stamp sound playing only on the end plate.
+Sev's notes on the preview (Dec 23, evening): a ship firing straight shots faces its target; the camera must not let terrain hide the action; slower playback; the M.S clip is a base defence and is worded as one; enemy targets under fire show their hull.
+
+Not yet confirmed by Sev: the card labels ("Denied", "Quad Kill", "Get Off My Lawn"), the inks (mint, violet, green, with teal allies, amber enemies and a red target), and the stamp sound playing only on the end plate.

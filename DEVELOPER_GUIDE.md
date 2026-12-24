@@ -4350,13 +4350,14 @@ A gun camera card replays 35 to 80 seconds of one game: the terrain as a wire gr
 Two kinds:
 
 - `denied_build`: the player kills an enemy constructor while that side has a building queued and not started. The build feed gives what was queued, when, and whether it was ever built.
-- `streak`: the player's kills on enemy players' ships inside the window, each with its range.
+- `streak`: the player's kills on enemy players' ships inside the window, each with its range. The builder counts how many fell inside each base (`in_own_base`, `in_enemy_base`), using the radius the base-time stats use round the middle of a side's buildings. When every one fell inside the player's own base the card words the clip as a defence (Sev, 2026-12-23): label "Get Off My Lawn", stamp "Base defended". When every one fell inside the enemy base the end plate says so.
 
 **What a recording cannot give.** Four limits shape the card:
 
 - No facing. The orientation field is all zeros, so a ship points along its direction of travel. The exception (Sev, 2026-12-23): a ship landing straight shots has its nose on what it is hitting, because those shots leave along the nose. `aim[]` holds those stretches, built from damage events whose ordnance is on file and not self-guided (`SELF_GUIDED` in `wrapped_replays.py`: heat, image, radar and laser missiles, poppers). Splash from an explosion and mines say nothing about the nose. `facing()` in `replay-camera.js` blends from travel to target over 0.35 s and back over 0.6 s.
 - No positions for AI units. A constructor is placed where the ranges of the hits on it close (`target.fix` says how, and to within how many metres). The card's small print says so.
 - A dead player reads as the map origin until the respawn. The builder drops those samples.
+- Hull is recorded for players and not for AI units. The card shows an enemy player's hull while the followed player is firing on them (`hp[]`, with the ship's full hull from its ODF for the bar). The constructor's hull is its ODF `maxHealth` less every point of damage logged against it since the game began, and the builder keeps it only when that damage adds up to the full hull by the kill (97% to 115%, the last hit overshoots). Otherwise `target.hull` is null and the card shows none.
 - Constructor deaths are in the kill feed only from 2026-11-11, so a `denied_build` clip needs a game from that date on. A streak needs only the kill feed (2026-04-17 on).
 
 **Captions state what the files hold.** A clip says "The Extractor+ was never built. Game over 2:13 later." It never says a kill won a game. `result.won` is the player's side winning, printed as its own fact.

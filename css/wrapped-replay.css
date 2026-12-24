@@ -44,6 +44,12 @@
 }
 .wr-gc-lb b { font-weight: 700; }
 .wr-gc-lb .sub { color: var(--bone); font-weight: 500; }
+.wr-gc-lb .sub:empty { display: none; }
+/* Hull bar: an outline the full hull wide, filled as far as what is left. */
+.wr-gc-lb .hp { display: block; width: 3.4rem; height: 4px; box-shadow: inset 0 0 0 1px currentColor; }
+.wr-gc-lb .hp[hidden] { display: none; }
+.wr-gc-lb .hp i { display: block; height: 100%; background: currentColor; }
+.wr-gc-lb.is-hit b { font-weight: 800; }
 .wr-gc-lb.is-ally { color: var(--gc-ally); }
 .wr-gc-lb.is-enemy { color: var(--gc-enemy); }
 .wr-gc-lb.is-struct { opacity: 0.8; }

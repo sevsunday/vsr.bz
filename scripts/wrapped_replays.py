@@ -27,6 +27,11 @@ What a recording can and cannot give a clip:
     which and how far off it can be.
   * Hits keep arriving for a few seconds after a unit is destroyed, with
     ranges measured to the map origin. Hits after the kill are dropped.
+  * A player's hull is in every update tick. An AI unit's is not: the
+    constructor's hull is its full hull from the game files less every
+    point of damage the recording logged against it, and the clip carries
+    it only when that damage adds up to the full hull by the kill
+    (nothing repaired it, nothing went unlogged).
 
 Two kinds of clip:
 
@@ -81,6 +86,7 @@ AIM_GAP_SEC = 1.5         # straight-shot hits on one victim closer than this ar
 AIM_LEAD_SEC = 0.3        # the nose was on the victim this long before the first hit landed (the shot's flight)
 # Ordnance classes that steer themselves or are left lying: a hit by one
 # does not say where the ship's nose pointed.
+HULL_SUM_LOW, HULL_SUM_HIGH = 0.97, 1.15   # logged damage over full hull at the kill: the last hit overshoots
 SELF_GUIDED = {"thermalmissile", "imagemissile", "radarmissile", "lasermissile",
                "popper", "radarpopper", "laserpopper", "seismic"}
 CLOSE_FIX_M = 15.0        # a hit this close fixes the target at the shooter
@@ -166,7 +172,7 @@ def fix_target(shots: list[tuple[float, float, float]]) -> tuple[float, float, s
     return x, z, "least_squares", round(max(rms, 1.0), 1)
 
 
-def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict, straight) -> dict:
+def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict, straight, full_hull) -> dict:
     doc = _load(PROCESSED / f"{pick['match']}.json")
     m = doc["match"]
     rate, tick0 = float(m["tick_rate"]), int(m["tick_range"][0])
@@ -203,11 +209,17 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
     n = int(round((t1 - t0) * HZ)) + 1
     track = {s: {"x": [None] * n, "y": [None] * n, "z": [None] * n, "hp": [None] * n, "odf": [None] * n} for s in order}
     damage, hits, deaths = [], [], []
+    before: dict[int, float] = defaultdict(float)   # damage logged on each unit before the window opens
     for ev in session.event_stream:
         kind = ev.WhichOneof("event_type")
         if kind is None:
             continue
         x = getattr(ev, kind)
+        if x.tick < a_tick:
+            if kind == "damage_dealt":
+                before[x.victim_handle] += x.amount
+            elif kind == "unit_destroyed":
+                before.pop(x.victim_handle, None)
         if not (a_tick <= x.tick <= b_tick):
             continue
         t = sec(x.tick)
@@ -322,6 +334,19 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
                        "by": canon_id((m["team_leaders"].get(str(victim_side)) or {}).get("s64"), None)},
             "range": _thin([(round(ht, 2), round(d, 1)) for ht, d in on_it], 0.2),
         }
+        # Its hull: full hull less everything logged against it, if that adds up.
+        full = full_hull(kodf)
+        taken = before.get(khandle, 0.0)
+        steps = [(t0, taken)]
+        for dt, _sh, _vic, _vo, vh, _ordn, amt in damage:
+            if vh == khandle and dt <= kt + 0.05:
+                taken += amt
+                steps.append((dt, taken))
+        if full and HULL_SUM_LOW * full <= taken <= HULL_SUM_HIGH * full:
+            left = _thin([(round(t, 2), max(0, round(full - got))) for t, got in steps if t < kt - 0.05], 0.1)
+            target["hull"] = {"max": round(full), "left": left + [[round(kt, 2), 0]]}
+        else:
+            target["hull"] = None
         show_pts.append((tx, tz))
         first_t, first_d = on_it[0]
         weapon = weapon_of(kt, handle=khandle)
@@ -354,7 +379,7 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
     elif pick["kind"] == "streak":
         terrain = Terrain(m["map"])
         own_deaths = sum(1 for d in deaths if d[3] == focus_s64)
-        streak = []
+        streak, fell = [], []
         for kt, ktick, killer, victim, vodf, vhandle in deaths:
             if killer != focus_s64 or victim not in by_s64 or side_of[victim] == focus_side or is_pilot_odf(vodf):
                 continue
@@ -364,6 +389,7 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
             kp, vp = at(focus_s64, kt), at(victim, kt, 0.1)
             if not kp or not vp:
                 raise PickError(f"no position for the kill at {kt:.1f}s")
+            fell.append((kt, vp))
             fam = ships.family(vodf)
             streak.append({"t": round(kt, 2), "v": idx[victim], "ship": fam[1] if fam else odf_name.get(vodf),
                            "range_m": round(math.dist(kp[:3], vp[:3])), "weapon": weapon_of(kt, victim_s64=victim)})
@@ -371,8 +397,16 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
             raise PickError(f"{len(streak)} kills on enemy players' ships in the window")
         for i, k in enumerate(streak):
             beats.append({"key": "kill", "n": i + 1, **k})
+        # Where the ships fell: inside a base is inside the radius the site's
+        # base-time stats use, round the middle of that side's buildings.
+        rad = base_radius(float(doc["positioning"].get("base_separation") or 0.0))
+        inside = {}
+        for side in (1, 2):
+            c = (doc["positioning"]["team_base"].get(str(side)) or {}).get("centroid")
+            inside[side] = sum(1 for kt, victim in fell if c and math.hypot(victim[0] - c["x"], victim[2] - c["z"]) <= rad)
         hp = [v for v in track[focus_s64]["hp"] if v is not None]
         result.update({
+            "in_own_base": inside[focus_side], "in_enemy_base": inside[3 - focus_side], "base_radius_m": round(rad),
             "kills": len(streak), "span_sec": round(streak[-1]["t"] - streak[0]["t"], 1), "own_deaths": own_deaths,
             "as_commander": bool(focus_row.get("is_commander")),
             "over_after_sec": round(m["duration_sec"] - streak[-1]["t"]),
@@ -457,12 +491,11 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
             prev = o
             fam = ships.family(o)
             stints.append([k, fam[0] if fam else None, fam[1] if fam else ("On foot" if is_pilot_odf(o) else odf_name.get(o)),
-                           None if is_pilot_odf(o) else model_of(o)])
+                           None if is_pilot_odf(o) else model_of(o), None if is_pilot_odf(o) else full_hull(o)])
         q = lambda arr: [None if v is None else round(v * 10) for v in arr]  # noqa: E731
         row = {"p": canon_id(r["steam64"], r["name"]), "name": r["name"], "side": side_of[s], "fac": fac[side_of[s]],
                "cmd": bool(r.get("is_commander")), "x": q(tr["x"]), "y": q(tr["y"]), "z": q(tr["z"]), "ship": stints}
-        if s == focus_s64:
-            row["hp"] = [None if v is None else round(v) for v in tr["hp"]]
+        row["hp"] = [None if v is None else round(v) for v in tr["hp"]]
         row["i"] = idx[s]
         players.append(row)
         if s == focus_s64 or any(f[0][0] == idx[s] or f[0][1] == idx[s] for f in fire if idx[focus_s64] in f[0]):
@@ -562,6 +595,16 @@ def cut_of(t0: float, t1: float, keys: list[float]) -> list[list[float]]:
     return sorted(out)
 
 
+def where_of(result: dict) -> str | None:
+    """own_base or enemy_base when every kill of a streak fell inside it."""
+    kills = result.get("kills")
+    if kills and result.get("in_own_base") == kills:
+        return "own_base"
+    if kills and result.get("in_enemy_base") == kills:
+        return "enemy_base"
+    return None
+
+
 def run(year: int, log=print) -> list[dict]:
     picks = (_load(PICKS).get(str(year)) or [])
     odf_db = _load(ps.ODF_PATH)
@@ -582,6 +625,24 @@ def run(year: int, log=print) -> list[dict]:
             key = label + ".odf"
         return bool(label) and label not in SELF_GUIDED
 
+    vehicles = {k.lower(): v for k, v in (odf_db.get("Vehicle") or {}).items()}
+
+    def full_hull(odf: str) -> int | None:
+        """A unit's full hull from its ODF (maxHealth), walking up to the
+        parent ODF when its own file does not set one."""
+        key = stem(odf).lower() + ".odf"
+        for _ in range(8):
+            row = (vehicles.get(key) or {}).get("GameObjectClass")
+            if not row:
+                return None
+            if row.get("maxHealth") is not None:
+                try:
+                    return round(float(str(row["maxHealth"]).strip('"')))
+                except ValueError:
+                    return None
+            key = str(row.get("classLabel") or "").strip('"').lower() + ".odf"
+        return None
+
     ships = ShipNames((_load(PROCESSED / "ship_names.json") or {}).get("names") or {})
     raw_paths: dict = {}
     for p in sorted(ps.SESSIONS_DIR.rglob("*.binpb.gz")):
@@ -592,7 +653,7 @@ def run(year: int, log=print) -> list[dict]:
     index = []
     for pick in picks:
         try:
-            clip = build_clip(pick, year, ships, resolve, raw_paths, straight)
+            clip = build_clip(pick, year, ships, resolve, raw_paths, straight, full_hull)
         except PickError as err:
             raise SystemExit(f"{pick['id']}: {err}")
         out = dest / f"{pick['id']}.json"
@@ -601,6 +662,7 @@ def run(year: int, log=print) -> list[dict]:
                       "map": clip["map"]["title"], "format": clip["format"],
                       "kills": clip["result"].get("kills"), "span_sec": clip["result"].get("span_sec"),
                       "as_commander": bool(clip["result"].get("as_commander")),
+                      "where": where_of(clip["result"]),
                       "p": clip["players"][0]["p"] if clip["players"][0]["i"] == clip["focus"] else
                            next(p["p"] for p in clip["players"] if p["i"] == clip["focus"])})
         log(f"  {clip['id']}: {clip['kind']}, {clip['map']['title']} {clip['format']}, "

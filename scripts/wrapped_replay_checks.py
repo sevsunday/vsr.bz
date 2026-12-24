@@ -181,6 +181,20 @@ def _streak(clip, doc, feed, focus, row, side_of_name, mine, bad) -> None:
         bad(f"own_deaths is {result.get('own_deaths')}, the kill feed has {len(died)} in the window")
     if bool(result.get("as_commander")) != bool(row.get("is_commander")):
         bad(f"as_commander is {result.get('as_commander')}, the match file says {row.get('is_commander')}")
+    # Where the ships fell: counted again from the kill marks, the match
+    # file's base centres and the site's base radius.
+    from wrapped_corpus import BASE_RADIUS_MAX, BASE_RADIUS_MIN, BASE_RADIUS_SHARE
+    pos = doc["positioning"]
+    rad = max(BASE_RADIUS_MIN, min(BASE_RADIUS_MAX, BASE_RADIUS_SHARE * float(pos.get("base_separation") or 0.0)))
+    marks = {round(k["t"], 2): k for k in clip["kills"] if k["k"] == clip["focus"]}
+    for name, side in (("in_own_base", clip["focus_side"]), ("in_enemy_base", 3 - clip["focus_side"])):
+        c = (pos["team_base"].get(str(side)) or {}).get("centroid")
+        n = sum(1 for b in kill_beats if c and round(b["t"], 2) in marks
+                and math.hypot(marks[round(b["t"], 2)]["x"] - c["x"], marks[round(b["t"], 2)]["z"] - c["z"]) <= rad)
+        if result.get(name) != n:
+            bad(f"{name} is {result.get(name)}, {n} of the kills fell within {rad:.0f} m of side {side}'s base")
+    if result.get("base_radius_m") != round(rad):
+        bad(f"base_radius_m is {result.get('base_radius_m')}, the site's base radius for this map is {rad:.0f} m")
     # Range: the two ships in the clip's own tracks, the victim where it was last seen.
     hz, t0 = clip["hz"], clip["t0"]
     def at(pi: int, t: float):
@@ -202,6 +216,14 @@ def _denied(clip, doc, sec, near, m, bad) -> None:
     if not tg:
         bad("a denied build without a target")
         return
+    # The target's hull only ever falls, from no more than full to nothing at the kill.
+    hull = tg.get("hull")
+    if hull:
+        left = hull["left"]
+        if not left or hull["max"] <= 0 or left[0][1] > hull["max"] or left[-1] != [tg["kill_sec"], 0]:
+            bad("the target's hull does not start within its full hull or does not end at nothing on the kill")
+        if any(b[1] > a[1] or b[0] < a[0] for a, b in zip(left, left[1:])):
+            bad("the target's hull rises or runs backwards")
     victim_side = 3 - clip["focus_side"]
     q = tg["queued"]
     builds = [dict(b, sec=sec(b["tick"])) for b in doc["builds"]["feed"]
@@ -269,6 +291,11 @@ def check(year: int, community: dict, problems: list[str]) -> None:
                 bad(f"the index says {key} {row.get(key)}, the clip says {clip.get(key)}")
         if row.get("map") != clip["map"]["title"] or row.get("p") != clip["players"][clip["focus"]]["p"]:
             bad("the index names another map or player than the clip")
+        res = clip["result"]
+        where = ("own_base" if res.get("kills") and res.get("in_own_base") == res["kills"]
+                 else "enemy_base" if res.get("kills") and res.get("in_enemy_base") == res["kills"] else None)
+        if row.get("where") != where:
+            bad(f"the index says where {row.get('where')}, the clip's kills say {where}")
         try:
             _clip(clip, bad)
         except (KeyError, TypeError, ValueError, OSError) as err:

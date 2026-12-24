@@ -4160,7 +4160,7 @@ Scope: boards and ratings count even 3v3, 4v4 and 5v5 games; general totals (gam
 | `axes_median{}` | Median of each performance axis, by role, for the personal radar. |
 | `ship_models{}` | Ship key to model stem under `data/models/geometry/`. |
 | `starting_ships[]` | Ship keys every game starts in (the faction scouts). `gear.ships[]` rows for them carry `starter: true`. |
-| `replays[]` | The gun camera clips on file, copied from `replays/index.json` (§22.7): `{id, kind, game, night, map, format, p, kills, span_sec, as_commander}`. Empty when the year has none. Optional and additive, so `schema_version` did not change for it. |
+| `replays[]` | The gun camera clips on file, copied from `replays/index.json` (§22.7): `{id, kind, game, night, map, format, p, kills, span_sec, as_commander, where}`. Empty when the year has none. Optional and additive, so `schema_version` did not change for it. |
 
 ### 22.2 `wrapped/<year>/index.json`
 
@@ -4188,7 +4188,7 @@ Schema 2 adds two tables from the same pass. `use{<match id>: {<steam64>: {<weap
 
 Written by hand with `scripts/wrapped_replays.py` from the raw recordings, for the moments listed in `scripts/wrapped_replay_picks.json` (DEVELOPER_GUIDE §20.7). Not a pipeline output. Unlike `loadouts.json` the page reads these, one file per gun camera card.
 
-`index.json` is `{schema_version, year, clips[]}`, one row per clip: `{id, kind, game, night, map, format, p, kills, span_sec, as_commander}`. `kills`, `span_sec` are null for a `denied_build` clip.
+`index.json` is `{schema_version, year, clips[]}`, one row per clip: `{id, kind, game, night, map, format, p, kills, span_sec, as_commander, where}`. `kills`, `span_sec` are null for a `denied_build` clip. `where` is `own_base` or `enemy_base` when every kill of a streak fell inside that base, else null.
 
 A clip file:
 
@@ -4200,12 +4200,12 @@ A clip file:
 | `focus`, `focus_side` | Index into `players[]` of the player the camera follows, and their side (1 or 2). |
 | `terrain{x0, z0, step, nx, nz, h[]}` | Heights around the action on a square grid, row by row from the south-west corner, in decimetres. `step` is metres per cell. |
 | `bases{1, 2}` | Each side's base `{x, z}`, for the radar. |
-| `players[]` | Everyone in the game: `{i, p, name, side, fac, cmd, x[], y[], z[], hp[], ship[]}`. `x`, `y`, `z` hold one sample per tick in decimetres, game axes (x east, y up, z north), `null` while the player is dead. `hp` is hull, on the focus player only. `ship[]` rows are `[first sample, ship key, label, model stem]`, one per ship the player was in; the stem is null on foot. |
+| `players[]` | Everyone in the game: `{i, p, name, side, fac, cmd, x[], y[], z[], hp[], ship[]}`. `x`, `y`, `z` hold one sample per tick in decimetres, game axes (x east, y up, z north), `null` while the player is dead. `hp` is the recorded hull, one value per sample. `ship[]` rows are `[first sample, ship key, label, model stem, full hull]`, one per ship the player was in; the stem and the full hull (the ODF's `maxHealth`) are null on foot. |
 | `structs[]` | Buildings standing in the window: `{side, name, odf, main, model, x, y, z, t0, t1}`. `main` marks a Recycler. `t1` is null if it outlived the clip. |
 | `kills[]` | Kills in the window: `{t, k, v, foot, x, y, z}`. `k` and `v` index `players[]`; `v` is -1 for the clip's target. |
 | `fire[]` | `[shooter, victim, from, to]`: stretches where one player was hitting another, for the tracers. |
 | `aim[]` | `[shooter, victim, from, to]`: stretches where a ship's straight shots were landing on one victim, so its nose was on that victim. `victim` is -1 for the target. Guided missiles, mines and explosion splash are left out. One stretch at a time per shooter; `from` leads the first hit by up to 0.3 s for the shot's flight. |
-| `target` | `denied_build` only, else null: the constructor. `{name, fac, model, x, y, z, kill_sec}`, `fix{method, within_m, hits}` (how the position was fixed and how far off it can be), `queued{name, odf, sec, by}` (the building on its list, when it was queued and the commander who queued it) and `range[]` (`[second, metres]` for each hit on it). |
+| `target` | `denied_build` only, else null: the constructor. `{name, fac, model, x, y, z, kill_sec}`, `fix{method, within_m, hits}` (how the position was fixed and how far off it can be), `queued{name, odf, sec, by}` (the building on its list, when it was queued and the commander who queued it), `range[]` (`[second, metres]` for each hit on it) and `hull{max, left[]}`: its full hull and `[second, hull left]` after each logged hit from any shooter, ending at 0 on the kill. `hull` is null when the logged damage does not add up to the full hull. |
 | `beats[]` | The captioned moments, in order: `{t, key}` plus what the caption prints. Keys: `queued`, `left_base` (`travel_sec`), `first_hit` (`range_m`, `weapon`), `kill` (for a streak: `n`, `v`, `ship`, `range_m`, `weapon`). `weapon` is set only when one weapon did most of the damage. |
-| `result` | What the match file says happened: `won` (the focus player's side), `confirmed` (the host recorded the winner), `winner_fac`, `over_after_sec` (seconds from the last beat to the end of the game). `denied_build` adds `never_built`, `queue_to_kill_sec`, `rebuilt_after_sec`, `next_constructor_build_after_sec`. `streak` adds `kills`, `span_sec`, `own_deaths` (inside the window), `as_commander`, `hull[first, last]`. |
+| `result` | What the match file says happened: `won` (the focus player's side), `confirmed` (the host recorded the winner), `winner_fac`, `over_after_sec` (seconds from the last beat to the end of the game). `denied_build` adds `never_built`, `queue_to_kill_sec`, `rebuilt_after_sec`, `next_constructor_build_after_sec`. `streak` adds `kills`, `span_sec`, `own_deaths` (inside the window), `as_commander`, `hull[first, last]`, and `in_own_base`, `in_enemy_base` (kills that fell within `base_radius_m` of that side's base centre). |
 | `cut[]` | `[second, speed]`: playback speed from that game second on. |
