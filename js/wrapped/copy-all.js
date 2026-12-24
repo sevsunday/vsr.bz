@@ -106,6 +106,8 @@ export const ALL = {
     label: { 3: 'Triple Kill', 4: 'Quad Kill', 5: 'Penta Kill', 6: 'Hexa Kill', cmd: 'Hands-On Management', home: 'Get Off My Lawn', any: 'On a Roll' },
     q: 'What do {kills} kills in {span} seconds look like?',
     qHome: 'Who shot down {kills} ships inside their own base in {span} seconds?' },
+  gun_fast: { what: 'One recorded game: an enemy player’s ship taken from a full-hull reading to destroyed. The recorder reads every hull 20 times a second.',
+    label: 'Deleted', q: 'What is the fastest anyone lost a full-hull ship all year?' },
   gun: {
     what: 'Replayed from the recording: every player’s position, logged 20 times a second, sped up between the moments that matter. Ships and buildings are the game’s own models.',
     fixNote: 'The recorder logs no position for AI units, so the {target} is placed from the range of {hits} recorded hits, to within {within} m.',
@@ -129,6 +131,12 @@ export const ALL = {
         start: ['{name}', '{ship}'],
         kill: ['Kill {n}: {victim}', '{ship} at {range} m, {weapon}'],
       },
+      fast_kill: {
+        start: ['{name}', '{ship}'],
+        jump: ['{device}: {dist} m', '{name} lands {lead} seconds before the kill'],
+        fired: ['{weapon} fired at {range} m', '{foe}: hull {full} of {full}'],
+        kill: ['{foe} destroyed', '{ship}, {full} hull, {blows}'],
+      },
     },
     end: {
       denied_build: {
@@ -137,6 +145,16 @@ export const ALL = {
         facts: {
           never: ['{cmd} queued it at {queued}.', '{name} killed the {target} at {killed}.'],
           late: ['{cmd} queued it at {queued}.', '{name} killed the {target} at {killed}.'],
+          result: ['Game over {after} later. {winner} won.'],
+        },
+      },
+      fast_kill: {
+        stamp: { any: '{sec} s' },
+        line: { tick: 'Full hull on one reading. Gone on the next.', any: 'Full hull to destroyed in {sec} seconds.' },
+        facts: {
+          tick: ['The readings are {sec} seconds apart.'],
+          blow: ['Damage from the {weapon}: {damage} in {blows}, on a hull of {full}.'],
+          scan: ['The fastest of {deaths} ship losses to enemy players across {games} recorded 3v3s and up. Next fastest: {next} seconds.'],
           result: ['Game over {after} later. {winner} won.'],
         },
       },

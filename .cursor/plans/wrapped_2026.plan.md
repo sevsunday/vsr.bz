@@ -896,13 +896,14 @@ The plan also assumes the following. Each one stands unless Sev says otherwise.
 
 Sev asked on Dec 24 for two or three sped-up, Ace Combat style replay excerpts: a kill streak, and a kill that denied a queued building. Sev approved three clips the same day and caught the proof clip's upside-down camera.
 
-Built as one card per clip after The Records:
+Built as one card per clip after The Records (the fourth was added the same evening):
 
 | Clip | Player | Game | What the files show |
 | --- | --- | --- | --- |
 | `gc-01` | judgeguns | Excavation 5v5, Nov 13 | Kills the Scion Builder 36.9 s after an Extractor+ was queued. It was never built. Game over 2:13 later, that side won |
 | `gc-02` | HappyOtter | Strategy Arena 5v5, Nov 17 | Four ISDF Scouts in 8.2 s, all inside the enemy base. That side lost |
 | `gc-03` | M.S | Terron 4v4, Nov 13 | Six ships in 62.4 s while commanding, all inside M.S's own base: worded as a defence. Game over 27 s later, that side won |
+| `gc-04` | VTrider | Oasis 5v5, Nov 6 | Blinks 365 m, then one MAG hit takes F9bomber's Scion Scout from a full 1,200 hull to nothing between two readings 0.05 s apart. The fastest of 8,170 ship losses in 312 recordings. Sev asked for this one as a "fastest death" |
 
 Rules that came out of it: a caption states what the match file holds and never that a kill won a game; the camera is a stock three.js camera behind one axis conversion, and the gate tests that the picture is the right way up. Reference: DEVELOPER_GUIDE §20.7, DATA_DICTIONARY §22.7.
 

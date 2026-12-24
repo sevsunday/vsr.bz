@@ -51,6 +51,7 @@ MODELS = ROOT / "data" / "models" / "geometry"
 
 TICK_SLACK_SEC = 0.06        # a clip rounds times to hundredths; the feed is in ticks
 RANGE_SLACK_M = 3.0
+LETHAL_DAMAGE_SHARE = 0.8    # the player's damage must cover this share of the hull a fast kill took
 CONSTRUCTOR_STEMS = {"ivcons_vsr", "fvcons_vsr", "evcons_vsr"}
 
 
@@ -157,8 +158,64 @@ def _clip(clip: dict, bad) -> None:
         _streak(clip, doc, feed, focus, row, side_of_name, mine, bad)
     elif clip["kind"] == "denied_build":
         _denied(clip, doc, sec, near, m, bad)
+    elif clip["kind"] == "fast_kill":
+        _fast(clip, feed, focus, row, mine, bad)
     else:
         bad(f"unknown kind {clip['kind']}")
+
+
+def _fast(clip, feed, focus, row, mine, bad) -> None:
+    """One ship from full hull to destroyed. The kill is in the feed (checked
+    above); here the clip's own tracks must show the ship at its full hull
+    when the clip says it was, and every number on the plate must hang
+    together. That it is the year's fastest rests on the scan the pick
+    carries (scripts/wrapped_replay_scan.py), which only a pass over every
+    raw recording can repeat."""
+    result = clip["result"]
+    kill_beats = [b for b in clip["beats"] if b["key"] == "kill"]
+    if len(mine) != 1 or len(kill_beats) != 1 or (kill_beats[0]["t"], kill_beats[0]["v"]) != (mine[0]["t"], mine[0]["v"]):
+        bad("a fast kill needs exactly one kill by the player, captioned once")
+        return
+    kt, vi = mine[0]["t"], mine[0]["v"]
+    victim = clip["players"][vi]
+    if result.get("victim") != vi or victim["side"] == clip["focus_side"] or clip.get("watch") != [vi]:
+        bad("the result, the watch list and the kill do not name the same enemy player")
+    hit = next((f for f in feed if abs(f["sec"] - kt) <= TICK_SLACK_SEC and f.get("victim") == victim["name"]), None)
+    if hit and hit.get("is_pilot_victim"):
+        bad("the kill feed says the victim was on foot")
+    # The ship and its full hull, from the victim's own track in the clip.
+    hz, t0 = clip["hz"], clip["t0"]
+    k = min(len(victim["hp"]) - 1, int(math.floor((kt - result["full_to_dead_sec"] - t0) * hz + 1e-6)))
+    stint = [r for r in victim["ship"] if r[0] <= k][-1]
+    if stint[4] != result.get("full_hull") or stint[2] != result.get("ship") or kill_beats[0].get("ship") != stint[2]:
+        bad(f"the clip says a {result.get('ship')} with {result.get('full_hull')} hull, the victim's track has a {stint[2]} with {stint[4]}")
+    if victim["hp"][k] is None or victim["hp"][k] < result["full_hull"] - 1:
+        bad(f"the victim's hull reads {victim['hp'][k]} at {t0 + k / hz:.1f} s, not the full {result['full_hull']}")
+    tick = result.get("tick_sec") or 0
+    if not (tick > 0 and result["full_to_dead_sec"] >= tick - 1e-9):
+        bad("full_to_dead_sec is shorter than the gap between two readings")
+    if result.get("hits", 0) < 1 or result.get("damage", 0) < LETHAL_DAMAGE_SHARE * result["full_hull"]:
+        bad(f"{result.get('hits')} hits for {result.get('damage')} damage do not account for a hull of {result['full_hull']}")
+    if result.get("weapon") != kill_beats[0].get("weapon"):
+        bad("the plate and the kill caption name different weapons")
+    died = [f for f in feed if f.get("victim") == focus["name"] and clip["t0"] <= f["sec"] <= clip["t1"]]
+    if result.get("own_deaths") != len(died):
+        bad(f"own_deaths is {result.get('own_deaths')}, the kill feed has {len(died)} in the window")
+    if bool(result.get("as_commander")) != bool(row.get("is_commander")):
+        bad(f"as_commander is {result.get('as_commander')}, the match file says {row.get('is_commander')}")
+    scan = result.get("scan")
+    if scan is not None and not (scan.get("games", 0) > 0 and scan.get("deaths", 0) > 0 and scan.get("next_sec", 0) >= result["full_to_dead_sec"]):
+        bad("the scan says another ship was lost faster, or counts nothing")
+    # A jump caption: the player's own track moves that far between two samples.
+    me = clip["players"][clip["focus"]]
+    for b in clip["beats"]:
+        if b["key"] != "jump":
+            continue
+        j = int(round((b["t"] - t0) * hz))
+        far = max((math.dist((me["x"][a] / 10, me["y"][a] / 10, me["z"][a] / 10), (me["x"][a + 1] / 10, me["y"][a + 1] / 10, me["z"][a + 1] / 10))
+                   for a in range(max(0, j - 2), min(len(me["x"]) - 1, j + 1)) if me["x"][a] is not None and me["x"][a + 1] is not None), default=0)
+        if abs(far - b["dist_m"]) > 15:
+            bad(f"the jump at {b['t']} s is captioned {b['dist_m']} m, the track moves {far:.0f} m")
 
 
 def _streak(clip, doc, feed, focus, row, side_of_name, mine, bad) -> None:

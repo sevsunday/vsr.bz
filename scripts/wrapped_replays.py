@@ -33,7 +33,7 @@ What a recording can and cannot give a clip:
     it only when that damage adds up to the full hull by the kill
     (nothing repaired it, nothing went unlogged).
 
-Two kinds of clip:
+Three kinds of clip:
 
   denied_build  the picked player kills an enemy constructor while that
                 side has a building queued and not yet started. The build
@@ -41,6 +41,11 @@ Two kinds of clip:
                 built afterwards.
   streak        the picked player's kills on enemy players' ships inside
                 the window, each with the range it was made at.
+  fast_kill     one enemy player's ship taken from a full-hull reading to
+                destroyed by the picked player, timed between the two
+                (update ticks are a twentieth of a second apart). The pick
+                carries what scripts/wrapped_replay_scan.py found for the
+                year, so the card can say where the kill ranks.
 
 Output: data/processed/wrapped/<year>/replays/<id>.json and an index.json
 beside them. Like wrapped_loadouts.py this is a one-shot that needs the
@@ -86,6 +91,7 @@ AIM_GAP_SEC = 1.5         # straight-shot hits on one victim closer than this ar
 AIM_LEAD_SEC = 0.3        # the nose was on the victim this long before the first hit landed (the shot's flight)
 # Ordnance classes that steer themselves or are left lying: a hit by one
 # does not say where the ship's nose pointed.
+JUMP_MIN_M = 100.0        # a live ship that moves this far in one tick used a jump device
 HULL_SUM_LOW, HULL_SUM_HIGH = 0.97, 1.15   # logged damage over full hull at the kill: the last hit overshoots
 SELF_GUIDED = {"thermalmissile", "imagemissile", "radarmissile", "lasermissile",
                "popper", "radarpopper", "laserpopper", "seismic"}
@@ -208,7 +214,8 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
     a_tick, b_tick = tick0 + int(t0 * rate), tick0 + int(math.ceil(t1 * rate))
     n = int(round((t1 - t0) * HZ)) + 1
     track = {s: {"x": [None] * n, "y": [None] * n, "z": [None] * n, "hp": [None] * n, "odf": [None] * n} for s in order}
-    damage, hits, deaths = [], [], []
+    damage, hits, deaths, shots_fired = [], [], [], []
+    fine: dict[int, list] = defaultdict(list)       # every update tick: (second, hull, ship, x, y, z), alive only
     before: dict[int, float] = defaultdict(float)   # damage logged on each unit before the window opens
     for ev in session.event_stream:
         kind = ev.WhichOneof("event_type")
@@ -224,6 +231,9 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
             continue
         t = sec(x.tick)
         if kind == "update_tick":
+            for p in x.players:
+                if who(p.player) in track and abs(p.position.x) + abs(p.position.z) >= 1e-3:
+                    fine[who(p.player)].append((t, p.health, stem(p.odf), p.position.x, p.position.y, p.position.z))
             k = (t - t0) * HZ
             if abs(k - round(k)) > 1e-6:
                 continue
@@ -240,6 +250,8 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
         elif kind == "damage_dealt":
             damage.append((t, who(x.shooter), who(x.victim), stem(x.victim_odf), x.victim_handle,
                            x.ordnance_odf, x.amount))
+        elif kind == "bullet_init":
+            shots_fired.append((t, who(x.shooter), x.ordnance_odf))
         elif kind == "bullet_hit":
             hits.append((t, who(x.shooter), who(x.victim), stem(x.victim_odf), x.distance_to_target))
         elif kind == "unit_destroyed":
@@ -258,12 +270,17 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
 
     # ---- the story ----
     feed = {(k["tick"], k.get("victim_handle")): k for k in doc["kills"]["feed"]}
+    # Recordings before 2026-11-11 carry no unit handles: there a kill is found by tick and victim.
+    feed_named = {(k["tick"], k.get("victim")): k for k in doc["kills"]["feed"]}
+
+    def fed(ktick: int, vhandle: int, victim_s64: int):
+        return feed.get((ktick, vhandle)) or feed_named.get((ktick, (by_s64.get(victim_s64) or {}).get("name")))
     winner = (m.get("winner") or {})
     result = {"won": None, "confirmed": bool(winner.get("attested") or winner.get("adjudicated"))}
     if winner.get("team") in (1, 2):
         result["won"] = winner["team"] == focus_side
         result["winner_fac"] = fac[winner["team"]]
-    beats, target, show_pts = [], None, []
+    beats, target, show_pts, lone_aim = [], None, [], None
     focus_row = by_s64[focus_s64]
     kills_out = []
 
@@ -383,7 +400,7 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
         for kt, ktick, killer, victim, vodf, vhandle in deaths:
             if killer != focus_s64 or victim not in by_s64 or side_of[victim] == focus_side or is_pilot_odf(vodf):
                 continue
-            row = feed.get((ktick, vhandle))
+            row = fed(ktick, vhandle, victim)
             if not row or row.get("killer") != focus_row["name"] or row.get("victim") != by_s64[victim]["name"]:
                 raise PickError(f"kill at {kt:.1f}s is not in the match file's kill feed")
             kp, vp = at(focus_s64, kt), at(victim, kt, 0.1)
@@ -413,12 +430,71 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
             "hull": [round(hp[0]), round(hp[-1])] if hp else None,
         })
         keys = [k["t"] for k in streak]
+    elif pick["kind"] == "fast_kill":
+        terrain = Terrain(m["map"])
+        mine = [d for d in deaths if d[2] == focus_s64 and d[3] in by_s64 and side_of[d[3]] != focus_side
+                and not is_pilot_odf(d[4])]
+        if len(mine) != 1:
+            raise PickError(f"{len(mine)} kills on enemy players' ships by the player in the window, wanted exactly 1")
+        kt, ktick, _k, victim, vodf, vhandle = mine[0]
+        row = fed(ktick, vhandle, victim)
+        if not row or row.get("killer") != focus_row["name"] or row.get("victim") != by_s64[victim]["name"]:
+            raise PickError("the kill is not in the match file's kill feed")
+        full = full_hull(vodf)
+        # The last reading at full hull, in the ship that was lost.
+        full_at = None
+        for ft, hp, odf, *_pos in fine[victim]:
+            if ft >= kt:
+                break
+            full_at = ft if (odf == vodf and full and hp >= full - 0.5) else (full_at if odf == vodf else None)
+        if full_at is None:
+            raise PickError("the ship has no full-hull reading in the window before it was lost")
+        blows = [d for d in damage if d[2] == victim and d[3] == vodf and full_at <= d[0] <= kt + 0.05]
+        own = [d for d in blows if d[1] == focus_s64]
+        if not own or sum(d[6] for d in own) < LETHAL_SHARE * sum(d[6] for d in blows):
+            raise PickError("the player did not do the damage that took the ship from full hull")
+        weapon = weapon_of(kt, victim_s64=victim)
+        here = lambda s64, t: next((r for r in reversed(fine[s64]) if r[0] <= t + 1e-6), None)  # noqa: E731
+        apart = lambda t: (math.dist(here(focus_s64, t)[3:], here(victim, t)[3:])  # noqa: E731
+                           if here(focus_s64, t) and here(victim, t) else None)
+        # A jump: the player's own ship moves further in one tick than it can drive, and the
+        # recording names the device in a hit the ship does to itself on that tick.
+        for a, b in zip(fine[focus_s64], fine[focus_s64][1:]):
+            far = math.dist(a[3:], b[3:])
+            if not (b[0] < kt and b[0] - a[0] < 0.11 and a[2] == b[2] and far >= JUMP_MIN_M):
+                continue
+            device = next((weapon_family(resolve(d[5])) for d in damage
+                           if d[1] == focus_s64 and d[2] == focus_s64 and a[0] - 0.01 <= d[0] <= b[0] + 0.01), None)
+            if device:
+                beats.append({"t": round(b[0], 2), "key": "jump", "dist_m": round(far), "device": device,
+                              "to_kill_sec": round(kt - b[0], 2)})
+        # The shot: the player's last straight shot with the lethal weapon before the first blow.
+        shot = next((sf for sf in reversed(shots_fired) if sf[1] == focus_s64 and sf[0] <= own[0][0] and straight(sf[2])
+                     and weapon_family(resolve(sf[2])) == weapon), None)
+        if shot and apart(shot[0]) is not None:
+            beats.append({"t": round(shot[0], 2), "key": "fired", "weapon": weapon, "range_m": round(apart(shot[0]))})
+        fam = ships.family(vodf)
+        beats.append({"t": round(kt, 2), "key": "kill", "v": idx[victim], "ship": fam[1] if fam else odf_name.get(vodf),
+                      "range_m": round(apart(kt - 0.05)) if apart(kt - 0.05) is not None else None, "weapon": weapon})
+        result.update({
+            "victim": idx[victim], "ship": fam[1] if fam else odf_name.get(vodf), "full_hull": round(full),
+            "full_to_dead_sec": round(kt - full_at, 2), "tick_sec": round(1.0 / rate, 3),
+            "damage": round(sum(d[6] for d in own)), "hits": len(own), "weapon": weapon,
+            "own_deaths": sum(1 for d in deaths if d[3] == focus_s64),
+            "as_commander": bool(focus_row.get("is_commander")),
+            "over_after_sec": round(m["duration_sec"] - kt),
+            "scan": pick.get("scan"),
+        })
+        keys = [kt]
+        # One hit is no stretch of fire, but the shot that landed left along the nose.
+        if shot:
+            lone_aim = [idx[focus_s64], idx[victim], round(max(t0, shot[0] - AIM_LEAD_SEC), 2), round(kt, 2)]
     else:
         raise PickError(f"unknown kind {pick['kind']}")
 
     # Every kill between two players in the window, where the victim last stood.
     for kt, ktick, killer, victim, vodf, vhandle in deaths:
-        if victim not in by_s64 or (ktick, vhandle) not in feed:
+        if victim not in by_s64 or not fed(ktick, vhandle, victim):
             continue
         vp = at(victim, kt, 0.1)
         if not vp:
@@ -476,6 +552,9 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
         start = max(t0, first - AIM_LEAD_SEC, free_from.get(sh_i, t0))
         aim_out.append([sh_i, at_whom, round(start, 2), round(last_hit, 2)])
         free_from[sh_i] = last_hit
+    if lone_aim and not any(a[0] == lone_aim[0] and a[2] <= lone_aim[3] and lone_aim[2] <= a[3] for a in aim_out):
+        aim_out.append(lone_aim)
+        aim_out.sort(key=lambda a: a[2])
 
     # ---- what the plate shows ----
     players = []
@@ -524,7 +603,7 @@ def build_clip(pick: dict, year: int, ships: ShipNames, resolve, raw_paths: dict
         "format": f"{n1}v{n2}", "t0": t0, "t1": t1, "hz": HZ, "duration_sec": m["duration_sec"],
         "focus": idx[focus_s64], "focus_side": focus_side,
         "terrain": crop, "bases": bases, "players": players, "structs": structs, "kills": kills_out, "fire": fire_out,
-        "aim": aim_out,
+        "aim": aim_out, "watch": [result["victim"]] if pick["kind"] == "fast_kill" else [],
         "target": target, "beats": beats, "result": result, "cut": cut_of(t0, t1, keys),
     }
 

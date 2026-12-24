@@ -103,7 +103,16 @@ export function replayCard(ctx, o) {
       map: clip.map.title,
       hits: tg ? fmt.int(tg.fix.hits) : '',
       within: tg ? fmt.dec(tg.fix.within_m, 0) : '',
+      weapon: r.weapon || '',
       radius: r.base_radius_m != null ? fmt.int(r.base_radius_m) : '',
+      foe: r.victim != null ? clip.players[r.victim].name : '',
+      full: r.full_hull != null ? fmt.int(r.full_hull) : '',
+      sec: r.full_to_dead_sec != null ? String(r.full_to_dead_sec) : '',
+      damage: r.damage != null ? fmt.int(r.damage) : '',
+      blows: r.hits === 1 ? 'one hit' : r.hits != null ? `${r.hits} hits` : '',
+      deaths: r.scan ? fmt.int(r.scan.deaths) : '',
+      games: r.scan ? fmt.int(r.scan.games) : '',
+      next: r.scan ? String(r.scan.next_sec) : '',
     };
   };
 
@@ -113,8 +122,10 @@ export function replayCard(ctx, o) {
     const pair = copy.beats[clip.kind][beat ? beat.key : 'start'];
     const extra = {
       ship: (beat && beat.ship) || path.tracks.ship(clip.focus, beat ? beat.t : clip.t0)[2],
-      range: beat ? beat.range_m : '', weapon: (beat && beat.weapon) || '', n: beat ? beat.n : '',
+      range: beat ? beat.range_m : '', weapon: (beat && beat.weapon) || base.weapon || '', n: beat ? beat.n : '',
       victim: beat && beat.v != null ? nameOf(beat.v) : '',
+      dist: beat && beat.dist_m != null ? fmt.int(beat.dist_m) : '', device: (beat && beat.device) || '',
+      lead: beat && beat.to_kill_sec != null ? fmt.dec(beat.to_kill_sec, 1) : '',
     };
     return pair.map((tpl) => tell(tpl, { ...base, ...extra }));
   }
@@ -135,7 +146,9 @@ export function replayCard(ctx, o) {
       const foe = p.side !== clip.focus_side;
       // The player's own hull is always up; an enemy's shows while the player is firing on them.
       const g = mine || foe ? gauge() : null;
-      const under = foe ? clip.fire.filter((f) => f[0] === clip.focus && f[1] === pi) : null;
+      // ... or for the whole clip when the clip is about their ship (clip.watch).
+      const under = !foe ? null : (clip.watch || []).includes(pi) ? [[clip.focus, pi, clip.t0, clip.t1]]
+        : clip.fire.filter((f) => f[0] === clip.focus && f[1] === pi);
       labels.push({ kind: 'player', pi, rank: mine ? 0 : foe ? 2 : 3, gauge: g, under,
         el: mk(mine ? 'is-focus' : foe ? 'is-enemy' : 'is-ally', h('b', { text: p.name }), ...(g ? [g.num, mine ? null : g.bar].filter(Boolean) : [])) });
     });
@@ -258,8 +271,10 @@ export function replayCard(ctx, o) {
         if (lb.gauge && pos) {
           const pl = clip.players[lb.pi];
           const on = lb.rank === 0 || lb.hot;
-          const v = on && pl.hp ? pl.hp[Math.floor(path.tracks.idx(t))] : null;
-          showHull(lb.gauge, v, path.tracks.ship(lb.pi, t)[4]);
+          // A ship's hull, never a player on foot.
+          const stint = path.tracks.ship(lb.pi, t);
+          const v = on && pl.hp && (lb.rank === 0 || stint[3]) ? pl.hp[Math.floor(path.tracks.idx(t))] : null;
+          showHull(lb.gauge, v, stint[4]);
         }
       } else if (lb.kind === 'target') {
         const tg = clip.target;
@@ -360,10 +375,13 @@ export function replayCard(ctx, o) {
     // A streak whose every ship fell inside the player's own base is a defence, and is worded as one.
     const home = clip.kind === 'streak' && r.kills > 0 && r.in_own_base === r.kills;
     const away = clip.kind === 'streak' && r.kills > 0 && r.in_enemy_base === r.kills;
+    const quick = clip.kind === 'fast_kill';
     const key = clip.kind === 'denied_build' ? (r.never_built ? 'never' : 'late')
+      : quick ? (r.full_to_dead_sec <= r.tick_sec + 1e-9 ? 'tick' : 'any')
       : home ? (r.as_commander ? 'homeCmd' : 'home') : r.as_commander ? 'cmd' : !r.confirmed ? 'open' : r.won ? 'won' : 'lost';
-    const facts = [...(words.facts[key] || []), ...(away ? words.facts.away || [] : []), ...(r.confirmed ? words.facts.result : []),
-      ...(r.own_deaths === 0 ? words.facts.clean || [] : [])]
+    const facts = [...(words.facts[key] || []), ...(away ? words.facts.away || [] : []),
+      ...(quick ? [...words.facts.blow, ...(r.scan ? words.facts.scan : [])] : []),
+      ...(r.confirmed ? words.facts.result : []), ...(r.own_deaths === 0 ? words.facts.clean || [] : [])]
       .map((tpl) => tell(tpl, tk));
     const notes = [clip.target ? copy.fixNote : null, clip.target && clip.target.hull ? copy.hullNote : null, home || away ? copy.baseNote : null]
       .filter(Boolean).map((tpl) => say(tpl, tk));
