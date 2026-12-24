@@ -4160,6 +4160,7 @@ Scope: boards and ratings count even 3v3, 4v4 and 5v5 games; general totals (gam
 | `axes_median{}` | Median of each performance axis, by role, for the personal radar. |
 | `ship_models{}` | Ship key to model stem under `data/models/geometry/`. |
 | `starting_ships[]` | Ship keys every game starts in (the faction scouts). `gear.ships[]` rows for them carry `starter: true`. |
+| `replays[]` | The gun camera clips on file, copied from `replays/index.json` (§22.7): `{id, kind, game, night, map, format, p, kills, span_sec, as_commander}`. Empty when the year has none. Optional and additive, so `schema_version` did not change for it. |
 
 ### 22.2 `wrapped/<year>/index.json`
 
@@ -4182,3 +4183,28 @@ Contour lines of a map's heightmap as SVG path data, for card backdrops: `{map, 
 Written by hand with `scripts/wrapped_loadouts.py`, not by the pipeline, and not published (the page never reads it). `matches{<match id>: {<steam64>: [{ship, a, b, sec, dmg: [a, b], stints}]}}`: for one player in one recording, two weapons the raw events show on one ship at once. `ship` is the ODF stem, `sec` the seconds between the later first shot and the earlier last shot summed over `stints` stays in that ship, and `dmg` each weapon's damage inside those spans (scaled by the match's `event_calibration.damage_scale`). Top level: `rule`, `slots` (the hardpoint types read), `recordings`, `recordings_without_raw[]`, and `total_damage_off_by` (the scan's per-weapon damage against the match files, as a share). `wrapped_stats.weapon_cuts` applies the hull check and the per-game damage floor.
 
 Schema 2 adds two tables from the same pass. `use{<match id>: {<steam64>: {<weapon family>: seconds}}}` is the time a weapon was in use: first shot to last shot in each stay in a ship, summed (`use_rule`). `buildings{<match id>: {<steam64>: [extractor damage, other building damage]}}` splits damage to enemy buildings by the pipeline's own rule for what an enemy building is (`buildings_rule`); a schema v1 recording, which does not name the building hit, has no entry. `building_damage_off_by` is the split's total against the match files. The keys are the recording's Steam64s, so `wrapped_corpus.raw_block()` also looks a player up under the ids folded into them (`STEAM64_ALIASES`).
+
+### 22.7 `wrapped/<year>/replays/<id>.json` and `replays/index.json`
+
+Written by hand with `scripts/wrapped_replays.py` from the raw recordings, for the moments listed in `scripts/wrapped_replay_picks.json` (DEVELOPER_GUIDE §20.7). Not a pipeline output. Unlike `loadouts.json` the page reads these, one file per gun camera card.
+
+`index.json` is `{schema_version, year, clips[]}`, one row per clip: `{id, kind, game, night, map, format, p, kills, span_sec, as_commander}`. `kills`, `span_sec` are null for a `denied_build` clip.
+
+A clip file:
+
+| Field | Meaning |
+|---|---|
+| `schema_version`, `id`, `kind`, `year` | Clip schema (1), the id (`gc-01`), and `denied_build` or `streak`. |
+| `game`, `night`, `map{key, title}`, `format` | The match id, the night it was played (US evening, so often the day before the UTC date in the id), the map and the format (`5v5`). |
+| `t0`, `t1`, `hz`, `duration_sec` | The window in seconds from the start of the recording, samples per second (10), and the length of the whole game. |
+| `focus`, `focus_side` | Index into `players[]` of the player the camera follows, and their side (1 or 2). |
+| `terrain{x0, z0, step, nx, nz, h[]}` | Heights around the action on a square grid, row by row from the south-west corner, in decimetres. `step` is metres per cell. |
+| `bases{1, 2}` | Each side's base `{x, z}`, for the radar. |
+| `players[]` | Everyone in the game: `{i, p, name, side, fac, cmd, x[], y[], z[], hp[], ship[]}`. `x`, `y`, `z` hold one sample per tick in decimetres, game axes (x east, y up, z north), `null` while the player is dead. `hp` is hull, on the focus player only. `ship[]` rows are `[first sample, ship key, label, model stem]`, one per ship the player was in; the stem is null on foot. |
+| `structs[]` | Buildings standing in the window: `{side, name, odf, main, model, x, y, z, t0, t1}`. `main` marks a Recycler. `t1` is null if it outlived the clip. |
+| `kills[]` | Kills in the window: `{t, k, v, foot, x, y, z}`. `k` and `v` index `players[]`; `v` is -1 for the clip's target. |
+| `fire[]` | `[shooter, victim, from, to]`: stretches where one player was hitting another, for the tracers. |
+| `target` | `denied_build` only, else null: the constructor. `{name, fac, model, x, y, z, kill_sec}`, `fix{method, within_m, hits}` (how the position was fixed and how far off it can be), `queued{name, odf, sec, by}` (the building on its list, when it was queued and the commander who queued it) and `range[]` (`[second, metres]` for each hit on it). |
+| `beats[]` | The captioned moments, in order: `{t, key}` plus what the caption prints. Keys: `queued`, `left_base` (`travel_sec`), `first_hit` (`range_m`, `weapon`), `kill` (for a streak: `n`, `v`, `ship`, `range_m`, `weapon`). `weapon` is set only when one weapon did most of the damage. |
+| `result` | What the match file says happened: `won` (the focus player's side), `confirmed` (the host recorded the winner), `winner_fac`, `over_after_sec` (seconds from the last beat to the end of the game). `denied_build` adds `never_built`, `queue_to_kill_sec`, `rebuilt_after_sec`, `next_constructor_build_after_sec`. `streak` adds `kills`, `span_sec`, `own_deaths` (inside the window), `as_commander`, `hull[first, last]`. |
+| `cut[]` | `[second, speed]`: playback speed from that game second on. |

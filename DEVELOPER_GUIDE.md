@@ -4238,6 +4238,7 @@ Scope, by Sev's decision: everything counts even 3v3, 4v4 and 5v5 games only, ex
 | `scripts/generate_wrapped_pages.py` | The link pages. |
 | `scripts/wrapped_hits.py` | Accuracy top-up (below). Manual, about 90 s. |
 | `scripts/wrapped_loadouts.py` | The raw-recordings pass: weapon combos proven on one ship (Loadouts, below), seconds each weapon was in use, and building damage split into extractors and the rest. Manual, about 150 s, needs `data/sessions/`. |
+| `scripts/wrapped_replays.py` | Gun camera clips (§20.7), cut from the raw recordings for the moments listed in `scripts/wrapped_replay_picks.json`. Manual, about 3 s, needs `data/sessions/`. |
 | `scripts/build_wrapped_og.mjs` | Draws `og.png` from `scripts/wrapped_og.html`. Manual, needs Playwright. |
 
 **Accuracy** is shots that hit anything over shots fired. Recordings before 2026-10-17 log only hits on players, so `wrapped_hits.py` learns, on the later recordings that log every hit, how many hits each silent ordnance lands unseen, and tops up the older ones into `hit_topup.json`. It is a calibration, not part of a pipeline run: rerun it by hand if the hit model changes. The top-up is Wrapped-only; the rest of the site still shows the pipeline's own estimate.
@@ -4308,7 +4309,7 @@ The step is post-processing: it reads processed files only, does not touch the p
 
 ### 20.4 Gate
 
-`python scripts/check_wrapped.py --year 2026` (about 12 s, needs `data/`). Run it after touching any file in §20.2, the year page, or the Wrapped entries in `ci_uploads.py`. It recounts a few headline numbers straight from the processed files, checks the committed files are what the builder writes today, that every board and link page is whole, that no VSR-T number is written, that every pipeline-written file would pass the publish checks, that every game model a card asks for exists, that the link preview tags and picture are in place, that every loadout on file fits a ship, that the copy keeps to the wording rules (`WORDING` in the script; `.cursor/rules/styling.mdc` has the list), that no card is left without a colour, and that every stat, card and board has its sentence of small print (§20.2).
+`python scripts/check_wrapped.py --year 2026` (about 12 s, needs `data/`). Run it after touching any file in §20.2, the year page, or the Wrapped entries in `ci_uploads.py`. It recounts a few headline numbers straight from the processed files, checks the committed files are what the builder writes today, that every board and link page is whole, that no VSR-T number is written, that every pipeline-written file would pass the publish checks, that every game model a card asks for exists, that the link preview tags and picture are in place, that every loadout on file fits a ship, that the copy keeps to the wording rules (`WORDING` in the script; `.cursor/rules/styling.mdc` has the list), that no card is left without a colour, that every stat, card and board has its sentence of small print (§20.2), and that every gun camera clip says only what its match file holds and is drawn the right way up (§20.7, needs Node).
 
 ### 20.5 Look, motion and sound
 
@@ -4333,9 +4334,47 @@ Fonts: Big Shoulders Stencil, Big Shoulders and Martian Mono. Motion: anime.js, 
 ### 20.6 A new year
 
 1. Copy `wrapped/<year>/` to the new year without the link pages and change the year in `index.html` (title, description, canonical, `og:` tags, `<body data-year>`, the home link text).
-2. Run `python scripts/wrapped_hits.py --year N` if older recordings need the top-up and `python scripts/wrapped_loadouts.py --year N` for the weapon combos, then `python scripts/build_wrapped.py --year N --all`.
+2. Run `python scripts/wrapped_hits.py --year N` if older recordings need the top-up and `python scripts/wrapped_loadouts.py --year N` for the weapon combos. For gun camera clips, write the year's picks and run `python scripts/wrapped_replays.py --year N` (§20.7). Then run `python scripts/build_wrapped.py --year N --all`.
 3. Run `node scripts/build_wrapped_og.mjs --year N`.
 4. Point `wrapped/index.html` at the new year.
 5. Run `python scripts/check_wrapped.py --year N`.
 
 Card copy lives in `js/wrapped/copy.js` and `js/wrapped/copy-all.js`. A line roasts or praises the number on the card and nothing else.
+
+### 20.7 Gun camera clips
+
+A gun camera card replays 35 to 80 seconds of one game: the terrain as a wire grid, every player's ship as its game model, a chase camera behind one player, and captions on the beats. Sev asked for two or three per year. 2026 has three, after The Records in the community story (`c-gc-01` to `c-gc-03`).
+
+**Picking.** A person picks the moments. `scripts/wrapped_replay_picks.json` lists each one: clip id, kind, match id, player, start and end second, and for a streak the number of kills. `scripts/wrapped_replays.py --year N` reads the raw recording for each pick and writes `data/processed/wrapped/<year>/replays/<id>.json` plus `index.json` (DATA_DICTIONARY §22.7). It refuses a pick the recording does not back. `build_wrapped.py` copies the index rows into `community.json` as `replays[]`, and the story adds one card per row. With no index the key is an empty list and the story has no such card.
+
+Two kinds:
+
+- `denied_build`: the player kills an enemy constructor while that side has a building queued and not started. The build feed gives what was queued, when, and whether it was ever built.
+- `streak`: the player's kills on enemy players' ships inside the window, each with its range.
+
+**What a recording cannot give.** Four limits shape the card:
+
+- No facing. The orientation field is all zeros, so a ship points along its direction of travel.
+- No positions for AI units. A constructor is placed where the ranges of the hits on it close (`target.fix` says how, and to within how many metres). The card's small print says so.
+- A dead player reads as the map origin until the respawn. The builder drops those samples.
+- Constructor deaths are in the kill feed only from 2026-11-11, so a `denied_build` clip needs a game from that date on. A streak needs only the kill feed (2026-04-17 on).
+
+**Captions state what the files hold.** A clip says "The Extractor+ was never built. Game over 2:13 later." It never says a kill won a game. `result.won` is the player's side winning, printed as its own fact.
+
+**Page.** Three modules. The scene, and three.js with it, loads when a gun camera card first enters:
+
+| File | Does |
+|---|---|
+| `js/wrapped/replay-camera.js` | Pure maths, no three.js: tracks, the cut (game seconds to playback seconds), the chase camera path, the radar mapping. |
+| `js/wrapped/replay-scene.js` | The three.js scene: terrain, models from `data/models/geometry/`, trails, tracers, kill marks. |
+| `js/wrapped/card-replay.js` | The card: captions, labels, radar, scrub bar, end plate, sound. |
+
+Styles are in `css/wrapped-replay.css`, copy in `ALL.gun`, `ALL.gun_denied` and `ALL.gun_streak` (`copy-all.js`).
+
+**Axes.** The game is left-handed (x east, y up, z north) and three.js is right-handed. `toView()` in `replay-camera.js` is the only conversion: `[x, y, -z]`. Everything is placed in game coordinates and passed through it, and the camera is a stock three.js camera with up `+y`. Do not hand-write a view matrix: the first mock-up did, built its up vector as right x forward, and drew the world upside down. The models' noses point at `-z`, so a ship's yaw is `atan2(-dx, dz)` of its game travel direction. Buildings have no recorded facing and face east, as the full 3D replay draws them.
+
+**Playback.** `cut[]` sets the speed per stretch of game time: 6x for the approach, 2x and 1x near a beat, 0.6x on the last one. The scrub bar and the clock show game time. With `prefers-reduced-motion` the card shows one still, 0.4 s before the last beat, and the end plate. The end plate links to the full 3D replay at the clip's start and to the match.
+
+**Gate.** `scripts/wrapped_replay_checks.py` runs inside `check_wrapped.py`. For every clip it re-reads the match file and compares each printed fact: player, side, format, night, every kill and its time, weapons, the winner and whether the host confirmed it, seconds to the end of the game, and per kind the queue entry and never-built flag or the kill count, span and deaths in the window. It checks the model files exist. Then it runs `scripts/wrapped_replay_camera_check.mjs` under Node, which builds the real camera for wide and phone frames at the start, the end, every beat and nine times between, and fails if a point above the ground is not drawn higher, if farther ground is not nearer the top, if a point to the right is drawn left, if the camera is under the terrain, or if the player (or the target on its beats) is out of frame. The radar must put north up and east right against the recorded bases.
+
+**Publishing.** The clip files are hand-run outputs, like `hit_topup.json`: `ci_uploads.py` does not list them and a pipeline run never rewrites them. They reach the data host through `data-sync.yml` when committed.
