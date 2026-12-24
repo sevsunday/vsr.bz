@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T03:17:21Z",
+  "generated_at": "2026-12-24T18:58:42Z",
   "maps": {
     "beyond": {
       "avg_duration_sec": 0.0,
@@ -701,7 +701,7 @@
     },
     "havenvsr": {
       "avg_duration_sec": 2062.3,
-      "community_games": 11,
+      "community_games": 12,
       "first_played": "2026-04-16T01:27:48.447651+00:00",
       "insights": {
         "best_commanders": [
@@ -735,8 +735,8 @@
           },
           {
             "decided": 3,
-            "name": "Nomad",
-            "steam64": "76561199066952713",
+            "name": "Muerte",
+            "steam64": "76561198005099553",
             "win_rate": 0.333,
             "wins": 1
           }
@@ -781,27 +781,27 @@
         "factions": {
           "by_side": {
             "1": {
-              "e": 2,
+              "e": 3,
               "f": 6,
               "i": 12
             },
             "2": {
               "e": 5,
               "f": 5,
-              "i": 10
+              "i": 11
             }
           },
           "win_rate": {
             "e": {
-              "decided": 6,
-              "wins": 3
+              "decided": 7,
+              "wins": 4
             },
             "f": {
               "decided": 10,
               "wins": 4
             },
             "i": {
-              "decided": 22,
+              "decided": 23,
               "wins": 12
             }
           }
@@ -812,7 +812,7 @@
             "players": 6
           },
           {
-            "matches": 5,
+            "matches": 6,
             "players": 8
           },
           {
@@ -854,9 +854,29 @@
       "last_played": "2026-10-26T01:00:00.164613+00:00",
       "map_file": "havenvsr",
       "match_count": 9,
-      "play_count": 20,
+      "play_count": 21,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            },
+            "2": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            }
+          },
+          "date": "2026-12-18T00:00:00+00:00",
+          "duration_sec": 1743,
+          "f9_row": 1490,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 1
+        },
         {
           "commanders": {
             "1": {
@@ -1024,24 +1044,6 @@
           "player_count": 6,
           "winner_decided_by": "adjudicated",
           "winner_team": 1
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Sev",
-              "s64": "76561199653748651"
-            },
-            "2": {
-              "name": "blue",
-              "s64": "76561198043392032"
-            }
-          },
-          "date": "2026-04-27T00:31:28.251452+00:00",
-          "duration_sec": 782.1,
-          "id": "2026-04-27T00-31-28",
-          "player_count": 10,
-          "winner_decided_by": "unclear",
-          "winner_team": null
         }
       ],
       "top_commanders": [
@@ -1120,8 +1122,8 @@
         {
           "losses": 2,
           "matches_commanded": 3,
-          "name": "Nomad",
-          "steam64": "76561199066952713",
+          "name": "Muerte",
+          "steam64": "76561198005099553",
           "win_rate": 0.333,
           "wins": 1
         }
@@ -13514,10 +13516,17 @@
     },
     "vsrebola": {
       "avg_duration_sec": 1001.3,
-      "community_games": 10,
+      "community_games": 11,
       "first_played": "2026-04-21T22:34:34.974202+00:00",
       "insights": {
         "best_commanders": [
+          {
+            "decided": 5,
+            "name": "DraconisMarch",
+            "steam64": "76561198048896649",
+            "win_rate": 0.8,
+            "wins": 4
+          },
           {
             "decided": 5,
             "name": "F9bomber",
@@ -13527,23 +13536,16 @@
           },
           {
             "decided": 4,
-            "name": "DraconisMarch",
-            "steam64": "76561198048896649",
-            "win_rate": 0.75,
-            "wins": 3
-          },
-          {
-            "decided": 4,
             "name": "VTrider",
             "steam64": "76561197974548434",
             "win_rate": 0.75,
             "wins": 3
           },
           {
-            "decided": 6,
-            "name": "mort",
+            "decided": 7,
+            "name": "Muerte",
             "steam64": "76561198005099553",
-            "win_rate": 0.667,
+            "win_rate": 0.571,
             "wins": 4
           },
           {
@@ -13594,19 +13596,19 @@
         "factions": {
           "by_side": {
             "1": {
-              "e": 4,
+              "e": 5,
               "f": 2,
               "i": 21
             },
             "2": {
               "e": 7,
               "f": 2,
-              "i": 18
+              "i": 19
             }
           },
           "win_rate": {
             "e": {
-              "decided": 11,
+              "decided": 12,
               "wins": 6
             },
             "f": {
@@ -13614,8 +13616,8 @@
               "wins": 4
             },
             "i": {
-              "decided": 35,
-              "wins": 15
+              "decided": 36,
+              "wins": 16
             }
           }
         },
@@ -13645,7 +13647,7 @@
             "players": 7
           },
           {
-            "matches": 7,
+            "matches": 8,
             "players": 8
           },
           {
@@ -13691,9 +13693,29 @@
       "last_played": "2026-11-14T05:16:01.272302+00:00",
       "map_file": "vsrebola",
       "match_count": 17,
-      "play_count": 27,
+      "play_count": 28,
       "popular": true,
       "recent_matches": [
+        {
+          "commanders": {
+            "1": {
+              "name": "Muerte",
+              "s64": "76561198005099553"
+            },
+            "2": {
+              "name": "DraconisMarch",
+              "s64": "76561198048896649"
+            }
+          },
+          "date": "2026-12-18T00:00:00+00:00",
+          "duration_sec": 893,
+          "f9_row": 1489,
+          "id": "",
+          "player_count": 8,
+          "source": "f9",
+          "winner_decided_by": "f9",
+          "winner_team": 2
+        },
         {
           "commanders": {
             "1": {
@@ -13855,27 +13877,17 @@
           "player_count": 6,
           "winner_decided_by": "attested",
           "winner_team": 2
-        },
-        {
-          "commanders": {
-            "1": {
-              "name": "Vivify",
-              "s64": "76561198345909972"
-            },
-            "2": {
-              "name": "mort",
-              "s64": "76561198005099553"
-            }
-          },
-          "date": "2026-09-19T03:13:28.501501+00:00",
-          "duration_sec": 311.8,
-          "id": "2026-09-19T03-13-28",
-          "player_count": 6,
-          "winner_decided_by": "attested",
-          "winner_team": 2
         }
       ],
       "top_commanders": [
+        {
+          "losses": 1,
+          "matches_commanded": 5,
+          "name": "DraconisMarch",
+          "steam64": "76561198048896649",
+          "win_rate": 0.8,
+          "wins": 4
+        },
         {
           "losses": 1,
           "matches_commanded": 5,
@@ -13885,20 +13897,12 @@
           "wins": 4
         },
         {
-          "losses": 2,
-          "matches_commanded": 6,
-          "name": "mort",
+          "losses": 3,
+          "matches_commanded": 7,
+          "name": "Muerte",
           "steam64": "76561198005099553",
-          "win_rate": 0.667,
+          "win_rate": 0.571,
           "wins": 4
-        },
-        {
-          "losses": 1,
-          "matches_commanded": 4,
-          "name": "DraconisMarch",
-          "steam64": "76561198048896649",
-          "win_rate": 0.75,
-          "wins": 3
         },
         {
           "losses": 1,
@@ -29815,7 +29819,7 @@
       "total_duration_sec": 2527.2
     },
     "vsrvegan": {
-      "avg_duration_sec": 1762.5,
+      "avg_duration_sec": 1762.6,
       "community_games": 18,
       "first_played": "2026-04-17T04:09:54.937274+00:00",
       "insights": {

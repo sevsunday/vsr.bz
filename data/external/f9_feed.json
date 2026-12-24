@@ -5,8 +5,8 @@
     "page": "https://bz2stats.us/pages/vsr.html",
     "section": "vsr"
   },
-  "sha256": "a722d6021dd779c12a5d340dd27151a8fbdcbc99fe8314527cb0c2d3cd34f3f2",
-  "game_count": 1487,
+  "sha256": "34909c2031f286e8ba53cf73b78395d2779834d332cfdeaf634e2fbbb95bd1f2",
+  "game_count": 1490,
   "games": [
     {
       "key": "3.20.24/Aztec",
@@ -34713,6 +34713,82 @@
       "team_two_straggler": [],
       "late_joiners": [],
       "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "12.18.26/Ebola",
+      "date": "12.18.26",
+      "map": "Ebola",
+      "commanders": "Muerte vs DraconisMarch",
+      "factions": "[Hadean, I.S.D.F]",
+      "winner": "DraconisMarch",
+      "winning_faction": "I.S.D.F",
+      "time": "14:53",
+      "team_one": [
+        "F9bomber",
+        "Darkvale",
+        "Herp McDerperson"
+      ],
+      "team_two": [
+        "Domakus",
+        "Econchump",
+        "Judgeguns"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "12.18.26/Haven",
+      "date": "12.18.26",
+      "map": "Haven",
+      "commanders": "Muerte vs DraconisMarch",
+      "factions": "[Hadean, I.S.D.F]",
+      "winner": "Muerte",
+      "winning_faction": "Hadean",
+      "time": "29:03",
+      "team_one": [
+        "F9bomber",
+        "Darkvale",
+        "Herp McDerperson"
+      ],
+      "team_two": [
+        "Domakus",
+        "Econchump",
+        "Judgeguns"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [],
+      "comment": null
+    },
+    {
+      "key": "12.18.26/Terron",
+      "date": "12.18.26",
+      "map": "Terron",
+      "commanders": "DraconisMarch vs Muerte",
+      "factions": "[I.S.D.F, I.S.D.F]",
+      "winner": "Muerte",
+      "winning_faction": "I.S.D.F",
+      "time": "1:06:36",
+      "team_one": [
+        "loldylan2463",
+        "Judgeguns",
+        "F9bomber"
+      ],
+      "team_two": [
+        "Darkvale",
+        "Monkey"
+      ],
+      "team_one_straggler": [],
+      "team_two_straggler": [],
+      "late_joiners": [],
+      "cameras": [
+        "Nomad"
+      ],
       "comment": null
     }
   ]

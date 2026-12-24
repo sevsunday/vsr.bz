@@ -5,10 +5,10 @@
     "url": "https://f9bomber.com"
   },
   "generated_at": null,
-  "duel_count": 550,
+  "duel_count": 552,
   "date_range": [
     "2025-01-02",
-    "2026-12-04"
+    "2026-12-18"
   ],
   "play_dates": [
     "2025-01-02",
@@ -560,15 +560,17 @@
     "2026-12-04",
     "2026-12-04",
     "2026-12-04",
-    "2026-12-04"
+    "2026-12-04",
+    "2026-12-18",
+    "2026-12-18"
   ],
   "thug_records": [
     {
       "steam64": "76561198026325621",
       "name": "F9bomber",
-      "team_wins": 200,
-      "team_losses": 199,
-      "games": 399
+      "team_wins": 201,
+      "team_losses": 200,
+      "games": 401
     },
     {
       "steam64": "76561199066952713",
@@ -580,9 +582,9 @@
     {
       "steam64": "76561198058690608",
       "name": "judgeguns",
-      "team_wins": 132,
-      "team_losses": 116,
-      "games": 248
+      "team_wins": 133,
+      "team_losses": 117,
+      "games": 250
     },
     {
       "steam64": "76561198088149233",
@@ -601,9 +603,9 @@
     {
       "steam64": "76561198136459671",
       "name": "Darkvale",
-      "team_wins": 95,
-      "team_losses": 83,
-      "games": 178
+      "team_wins": 96,
+      "team_losses": 84,
+      "games": 180
     },
     {
       "steam64": "76561198345909972",
@@ -622,9 +624,9 @@
     {
       "steam64": "76561198006115793",
       "name": "Domakus",
-      "team_wins": 81,
-      "team_losses": 74,
-      "games": 155
+      "team_wins": 82,
+      "team_losses": 75,
+      "games": 157
     },
     {
       "steam64": "76561199653748651",
@@ -636,16 +638,16 @@
     {
       "steam64": "76561197962996353",
       "name": "Herp McDerperson",
-      "team_wins": 63,
-      "team_losses": 55,
-      "games": 118
+      "team_wins": 64,
+      "team_losses": 56,
+      "games": 120
     },
     {
       "steam64": "76561198068133931",
       "name": "econchump",
-      "team_wins": 46,
-      "team_losses": 56,
-      "games": 102
+      "team_wins": 47,
+      "team_losses": 57,
+      "games": 104
     },
     {
       "steam64": "76561198284800778",
@@ -1210,11 +1212,25 @@
       "games": 22
     },
     {
+      "steam64": "76561198005099553",
+      "name": "mort",
+      "wins": 11,
+      "losses": 8,
+      "games": 19
+    },
+    {
       "steam64": "76561198088036138",
       "name": "dd",
       "wins": 12,
       "losses": 6,
       "games": 18
+    },
+    {
+      "steam64": "76561198048896649",
+      "name": "DraconisMarch",
+      "wins": 4,
+      "losses": 13,
+      "games": 17
     },
     {
       "steam64": "76561198820311491",
@@ -1224,24 +1240,10 @@
       "games": 17
     },
     {
-      "steam64": "76561198005099553",
-      "name": "mort",
-      "wins": 10,
-      "losses": 7,
-      "games": 17
-    },
-    {
       "steam64": "76561198824607769",
       "name": "Cyber",
       "wins": 11,
       "losses": 4,
-      "games": 15
-    },
-    {
-      "steam64": "76561198048896649",
-      "name": "DraconisMarch",
-      "wins": 3,
-      "losses": 12,
       "games": 15
     },
     {
@@ -1422,12 +1424,12 @@
   ],
   "faction_stats": {
     "i": {
-      "picks": 636,
-      "wins": 302
+      "picks": 638,
+      "wins": 303
     },
     "e": {
-      "picks": 196,
-      "wins": 124
+      "picks": 198,
+      "wins": 125
     },
     "f": {
       "picks": 268,
@@ -1486,13 +1488,18 @@
       "games": 12
     },
     {
+      "map_key": "havenvsr",
+      "title": "Haven",
+      "games": 12
+    },
+    {
       "map_key": "vsrtwinpeaks",
       "title": "Twin Peaks",
       "games": 12
     },
     {
-      "map_key": "havenvsr",
-      "title": "Haven",
+      "map_key": "vsrebola",
+      "title": "Ebola",
       "games": 11
     },
     {
@@ -1518,11 +1525,6 @@
     {
       "map_key": "stancientvsr",
       "title": "Ancient Hills",
-      "games": 10
-    },
-    {
-      "map_key": "vsrebola",
-      "title": "Ebola",
       "games": 10
     },
     {
@@ -1908,6 +1910,6 @@
   ],
   "sources": {
     "sheet_sha256": "9e3b5812db200407c3321023fc7ff4878124bc8e45039517daca229794874e3b",
-    "feed_sha256": "a722d6021dd779c12a5d340dd27151a8fbdcbc99fe8314527cb0c2d3cd34f3f2"
+    "feed_sha256": "34909c2031f286e8ba53cf73b78395d2779834d332cfdeaf634e2fbbb95bd1f2"
   }
 }

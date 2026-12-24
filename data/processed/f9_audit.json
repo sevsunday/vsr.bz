@@ -8,22 +8,22 @@
     "section": "vsr"
   },
   "feed": {
-    "sha256": "a722d6021dd779c12a5d340dd27151a8fbdcbc99fe8314527cb0c2d3cd34f3f2",
-    "game_count": 1487,
+    "sha256": "34909c2031f286e8ba53cf73b78395d2779834d332cfdeaf634e2fbbb95bd1f2",
+    "game_count": 1490,
     "sheet_era": 1309,
-    "feed_era": 178,
+    "feed_era": 181,
     "sheet_rows_absent": []
   },
   "funnel": {
-    "FINAL": 41,
-    "g6_pre_overlap": 152,
+    "FINAL": 43,
+    "g6_pre_overlap": 154,
     "g7_overlap": 111,
-    "rows_total": 178,
+    "rows_total": 181,
     "x_late_joiner": 1,
     "x_no_rosters": 4,
     "x_nodur": 1,
     "x_size": 6,
-    "x_uneven": 14,
+    "x_uneven": 15,
     "note_cmdr_in_thugs": 2
   },
   "reasons": {
@@ -2188,6 +2188,37 @@
       "duration_sec": 6193,
       "fate": "excluded",
       "reason": "x_uneven"
+    },
+    {
+      "row": 1489,
+      "key": "12.18.26/Ebola",
+      "date": "12.18.26",
+      "map": "Ebola",
+      "commanders": "Muerte vs DraconisMarch",
+      "winner": "DraconisMarch",
+      "duration_sec": 893,
+      "fate": "rated"
+    },
+    {
+      "row": 1490,
+      "key": "12.18.26/Haven",
+      "date": "12.18.26",
+      "map": "Haven",
+      "commanders": "Muerte vs DraconisMarch",
+      "winner": "Muerte",
+      "duration_sec": 1743,
+      "fate": "rated"
+    },
+    {
+      "row": 1491,
+      "key": "12.18.26/Terron",
+      "date": "12.18.26",
+      "map": "Terron",
+      "commanders": "DraconisMarch vs Muerte",
+      "winner": "Muerte",
+      "duration_sec": 3996,
+      "fate": "excluded",
+      "reason": "x_uneven"
     }
   ],
   "edits_ignored": [
@@ -2430,5 +2461,5 @@
     ]
   },
   "recordings_labelled": 216,
-  "games_listed": 549
+  "games_listed": 551
 }

@@ -13,14 +13,14 @@
   "comeback_games_required": 3,
   "command_stale_window_days": 90,
   "corpus_latest_date": "2026-11-20",
-  "computed_at": "2026-12-16T07:08:49Z",
+  "computed_at": "2026-12-24T18:58:40Z",
   "rated_match_count": 292,
   "matches_skipped_undetermined": 0,
   "matches_skipped_draw": 0,
   "matches_skipped_missing_commander": 0,
   "matches_skipped_duplicate_recording": 0,
   "k_external_scale": 1.0,
-  "external_duels_rated": 549,
+  "external_duels_rated": 551,
   "external_skipped_overlap_runtime": 1,
   "external_provider": {
     "name": "F9bomber",
@@ -61892,6 +61892,108 @@
         "t1_thug_mean": 1654.28,
         "t2_thug_mean": 1814.97,
         "diff": -160.7,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1489,
+      "date": "2026-12-18",
+      "map": "Ebola",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team2",
+      "commanders": {
+        "1": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1512.99,
+          "after": 1500.1,
+          "delta": -12.89,
+          "expected": 0.6445,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        },
+        "2": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1341.38,
+          "after": 1354.27,
+          "delta": 12.89,
+          "expected": 0.3555,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1650.4,
+        "t2_thug_mean": 1718.66,
+        "diff": -68.26,
+        "lambda": 1.0
+      },
+      "performance": {
+        "available": false
+      }
+    },
+    {
+      "match_id": "",
+      "source": "f9",
+      "external_row": 1490,
+      "date": "2026-12-18",
+      "map": "Haven",
+      "decided_by": "external",
+      "adjudicated": false,
+      "outcome": "team1",
+      "commanders": {
+        "1": {
+          "steam64": "76561198005099553",
+          "name": "mort",
+          "before": 1500.1,
+          "after": 1507.9,
+          "delta": 7.8,
+          "expected": 0.6098,
+          "k": 20.0,
+          "score": 1.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 1.0,
+            "s_blended": 1.0
+          }
+        },
+        "2": {
+          "steam64": "76561198048896649",
+          "name": "DraconisMarch",
+          "before": 1354.27,
+          "after": 1346.46,
+          "delta": -7.8,
+          "expected": 0.3902,
+          "k": 20.0,
+          "score": 0.0,
+          "score_blend": {
+            "alpha_c": 1.0,
+            "s_raw": 0.0,
+            "s_blended": 0.0
+          }
+        }
+      },
+      "team_handicap": {
+        "t1_thug_mean": 1650.4,
+        "t2_thug_mean": 1718.66,
+        "diff": -68.26,
         "lambda": 1.0
       },
       "performance": {
