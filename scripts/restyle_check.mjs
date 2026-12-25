@@ -343,6 +343,10 @@ async function main() {
     for (const m of MODES) for (const w of WIDTHS) jobs.push([p, m, w]);
   }
   fs.mkdirSync(OUT, { recursive: true });
+  // A stopped run leaves partial.json; set it aside before this run overwrites it.
+  const left = path.join(OUT, 'partial.json');
+  const PRIOR = fs.existsSync(left) && !fs.existsSync(path.join(OUT, 'report.json')) ? path.join(OUT, 'partial.prev.json') : null;
+  if (PRIOR) fs.copyFileSync(left, PRIOR);
   const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   const results = [];
   let next = 0;
@@ -353,6 +357,8 @@ async function main() {
       // The static server sometimes refuses a connection under load. That is the server, not the page: try once more.
       if (r.errors.some((e) => /CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET/.test(e))) { await sleep(1500); r = await runOne(browser, ...j); }
       results.push(r);
+      // Keep what is done so far, so a stopped run can be finished with --only.
+      fs.writeFileSync(path.join(OUT, 'partial.json'), JSON.stringify({ results }));
     }
   }));
   await browser.close();
@@ -361,10 +367,13 @@ async function main() {
   // A partial run (--only) merges into the label's existing report.
   const file = path.join(OUT, 'report.json');
   let merged = results;
-  if (only && fs.existsSync(file)) {
-    const prev = JSON.parse(fs.readFileSync(file, 'utf8')).results.filter((r) => !only.has(r.name));
+  const partial = path.join(OUT, 'partial.json');
+  const prior = fs.existsSync(file) ? file : (only && PRIOR ? PRIOR : null);
+  if (only && prior) {
+    const prev = JSON.parse(fs.readFileSync(prior, 'utf8')).results.filter((r) => !only.has(r.name));
     merged = [...prev, ...results].sort((x, y) => order.get(x.name) - order.get(y.name) || x.mode.localeCompare(y.mode) || y.width - x.width);
   }
+  for (const f of [partial, path.join(OUT, 'partial.prev.json')]) if (fs.existsSync(f)) fs.rmSync(f);
   fs.writeFileSync(file, JSON.stringify({ label: LABEL, base: BASE, at: new Date().toISOString(), results: merged }, null, 1));
   const sum = summarize(merged);
   fs.writeFileSync(path.join(OUT, 'summary.txt'), sum);

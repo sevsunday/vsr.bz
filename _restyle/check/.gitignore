@@ -1,2 +1,3 @@
 # Screenshots from scripts/restyle_check.mjs are local only; the reports are kept.
 *.png
+*.log
