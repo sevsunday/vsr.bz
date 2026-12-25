@@ -592,3 +592,10 @@ html body .lego-hero-title .bi { display: none; }
 html body .lego-hero { align-items: flex-end; }
 .vt-models-title { margin-bottom: 6px; }
 .vt-models-title { max-width: 1320px; width: 100%; margin-left: auto; margin-right: auto; }
+
+/* ===== Raw and the small pages (B11, B12) ===== */
+html body.vt-small-page h1 { font-family: var(--f-stencil); font-weight: 800; font-size: clamp(34px, 4.8vw, 58px) !important; line-height: .94; letter-spacing: 0; text-transform: uppercase; color: var(--ink); }
+html body.vt-small-page h1 .bi { font-size: .5em; vertical-align: .22em; }
+html body.vt-small-page .card-header:has(> h1) { padding-top: 18px; padding-bottom: 14px; }
+html body.vt-small-page .vt-time-step-title .vt-mono { font-family: var(--f-stencil) !important; font-weight: 800; font-size: 24px; line-height: 1; color: var(--kb-primary); vertical-align: -.12em; }
+html body.vt-small-page .card-body ol > li::marker { font-family: var(--f-stencil); font-weight: 800; font-size: 1.35em; color: var(--kb-primary); }

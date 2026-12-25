@@ -5,7 +5,7 @@ Title: VSR — Raw Data Browser
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b5-12` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b12` (dark and light, 1440 and 390 wide).
 Every line has a home.
 
 ## Menus
@@ -24,3 +24,8 @@ Every line has a home.
 
 - [x] controls: 8
 - [x] heading: Raw Data Browser
+
+## Rework (package B11)
+
+- Page title: reworked to a stencil hero.
+- Match picker plates and the three data layers (wire, JSON, processed): kept. It is a data inspector; trees and code are the right form.

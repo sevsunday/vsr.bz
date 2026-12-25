@@ -28,3 +28,7 @@ Every line has a home.
 - [x] heading: Finished
 - [x] chart: xp-canvas
 - [x] chart: vt-xp-radar
+
+## Rework (package B10)
+
+- Untouched by rule: a 3D scene with the game's own HUD.

@@ -24,3 +24,7 @@ Every line has a home.
 
 - [x] controls: 8
 - [x] heading: Game Watch
+
+## Rework (package B10)
+
+- Kept. GameWatch only fills from the live lobby feed, which a local preview cannot reach; the empty state carries the base coat.

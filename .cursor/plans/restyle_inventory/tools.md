@@ -5,7 +5,7 @@ Title: Lobby Tools — VSR
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b5-12` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b12` (dark and light, 1440 and 390 wide).
 Every line has a home.
 
 ## Menus
@@ -85,3 +85,7 @@ Every line has a home.
 - [x] heading: Verify a roll
 - [x] heading: Session log
 - [x] heading: Heads up — this page doesn't persist
+
+## Rework, section by section (package B10)
+
+- Lobby, Team balance, Drand verification, ShitWheel, Coinflip, Map Picker: kept as the control panel they are. Every state past the empty one needs a live lobby, which a local preview does not have, so reshaping them could not be checked by eye. They carry the flat look, poster heads and mono controls of the base coat.
