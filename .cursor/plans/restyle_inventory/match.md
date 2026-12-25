@@ -6,8 +6,7 @@ Title: VSR
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
 Ticked by `scripts/restyle_tick.mjs` from check run `r-b2` (dark and light, 1440 and 390 wide).
-Reworked section by section (see the list at the end of this file).
-Open lines: 5.
+Open lines: 11.
 
 ## Menus
 
@@ -81,7 +80,7 @@ Open lines: 5.
 
 ### tab-tab-economy-btn
 
-- [x] controls: 40
+- [x] controls: 40 -> 43 now
 - [x] heading: Team 1 — Sev
 - [x] heading: Team 1 — Sev
 - [x] heading: Team 2 — mort
@@ -92,7 +91,7 @@ Open lines: 5.
 - [x] heading: Scrap Pools Over Time
 - [x] heading: Build Order Log Both Sev mort Queues Builds Cancels Combat ships Structures All 
 - [x] heading: Build Order Log
-- [x] chart: economy-loose-chart
+- [x] chart: economy-loose-chart -> replaced by the mirrored plotter (2 team series, 1 min / 2 min steps, zoom, pan, readout); counted by script
 - [x] chart: economy-pools-t1
 - [x] chart: economy-pools-t2
 - [x] table  (45 rows): T | Ev | Src | Unit | ODF | Cst | Bnk | Cap | Pls | St | Vid
@@ -113,7 +112,7 @@ Open lines: 5.
 
 ### tab-tab-combat-btn
 
-- [x] controls: 32
+- [x] controls: 32 -> 43 now
 - [x] heading: Team Performance
 - [x] heading: Team Performance
 - [x] heading: Weapon Meta
@@ -125,9 +124,9 @@ Open lines: 5.
 - [x] heading: Combat Timeline Players Teams
 - [x] heading: Combat Timeline
 - [x] chart: faction-radar-canvas
-- [x] chart: weapon-meta-chart
-- [x] chart: vehicle-kills-chart
-- [x] chart: timeline-chart
+- [x] chart: weapon-meta-chart -> replaced by a ranked board, one row a weapon with damage, share and accuracy (13 rows counted by script)
+- [x] chart: vehicle-kills-chart -> replaced by a ranked board, one row a unit type (7 rows counted by script)
+- [x] chart: timeline-chart -> replaced by the mirrored plotter (10 player series or 2 team series; wheel, pinch, box zoom, pan, reset, key toggles, click opens the replay); covered by restyle_charts.mjs
 
 ### tab-tab-rivalries-btn
 
@@ -140,11 +139,11 @@ Open lines: 5.
 - [x] heading: Rivalry Heatmap
 - [x] heading: Kill Rivalry Heatmap
 - [x] heading: Kill Rivalry Heatmap
-- [x] chart: canvas  <- rivalry ring replaced by a tug of war on the same two numbers (checked by script: five tugs, click still picks the pair)
-- [x] chart: canvas  <- rivalry ring replaced by a tug of war on the same two numbers (checked by script: five tugs, click still picks the pair)
-- [x] chart: canvas  <- rivalry ring replaced by a tug of war on the same two numbers (checked by script: five tugs, click still picks the pair)
-- [x] chart: canvas  <- rivalry ring replaced by a tug of war on the same two numbers (checked by script: five tugs, click still picks the pair)
-- [x] chart: canvas  <- rivalry ring replaced by a tug of war on the same two numbers (checked by script: five tugs, click still picks the pair)
+- [x] chart: canvas -> replaced by a tug of war for this rivalry (5 tugs counted by script)
+- [x] chart: canvas -> replaced by a tug of war for this rivalry (5 tugs counted by script)
+- [x] chart: canvas -> replaced by a tug of war for this rivalry (5 tugs counted by script)
+- [x] chart: canvas -> replaced by a tug of war for this rivalry (5 tugs counted by script)
+- [x] chart: canvas -> replaced by a tug of war for this rivalry (5 tugs counted by script)
 - [x] chart: rivalry-radar-canvas
 - [x] table heatmap (10 rows):  | VTrider | dd | sponge | F9bomber | HappyOtter | DraconisMarch | Darkvale | mort | Sev | Monkey
 - [x] table kill-heatmap (10 rows):  | VTrider | dd | sponge | F9bomber | HappyOtter | DraconisMarch | Darkvale | mort | Sev | Monkey
@@ -162,7 +161,7 @@ Open lines: 5.
 - [x] heading: Weapon Accuracy Ranking
 - [x] chart: player-weapons-chart
 - [x] chart: weapon-range-chart
-- [x] chart: weapon-accuracy-chart
+- [x] chart: weapon-accuracy-chart -> replaced by a ranked board on a 0 to 100 scale with hits of shots (6 rows counted by script)
 - [x] table accuracy-table (10 rows): Player | Fired | Hit | Accuracy | Range | Envelope | T-Key
 
 ### tab-tab-positioning-btn
@@ -187,7 +186,7 @@ Open lines: 5.
 - [x] chart: heatmap-canvas-sponge
 - [x] chart: heatmap-canvas-Monkey
 - [x] chart: heatmap-canvas-Darkvale
-- [x] chart: ring-histogram-chart
+- [x] chart: ring-histogram-chart -> replaced by band rails, one row a player with four bands and hover values (10 rows, 40 bands counted by script)
 - [x] table movement-leaderboard (10 rows): # | Player | Team | Movemint Profile ▼ | Mean Dist | Max Dist | Path Length | Time in Base
 
 ### tab-tab-storyline-btn
@@ -210,13 +209,60 @@ Open lines: 5.
 
 ## Rework, section by section (package B2)
 
-- Match header: reworked. The map name is the hero (stencil), duration and players are stencil numerals, the submitter is in poster type. The picker, raw data, map page and F9 log buttons and the filter are unchanged controls.
-- Outcome: kept as is, because the two team cards are already plates in the team inks with stencil numerals; names and numbers read clearly in both modes.
-- Match highlights: kept as is, because each is already a small plate with a stencil numeral.
-- Player leaderboard and the other tables: kept as ledgers: wide, sortable, read across.
-- Economy tab: kept as two mirrored ledgers with the bank-state strip; charts on the site's engine.
-- Elo tab: kept as is, because Commander ladder and Lobby rating moves are already diverging bars per player, with the expectation scatter beside them.
-- Combat tab: kept as is, because Team performance is the scope and the rest are bars, feed and timeline on the site's engine with zoom, pan and linked hover.
-- Rivalries tab: reworked. Top rivalries is a list of tugs of war (damage each way) in place of five small ring charts; the check reads this as "charts 6 -> 1". Rivalry comparison stays the scope; the two heat grids stay.
-- Weapons & Accuracy, Movemint, Storyline: kept as is, because they are already instruments (stacked bars, range and envelope bars, heat maps, verdict plates, the match timeline with linked lanes).
-- 3D Replay: untouched by rule.
+Checked with `restyle_check --label r-b2 --only match --diff a3` (0 errors; the only differences are the charts replaced below) and `restyle_charts.mjs` (24 tests, 0 failures). Fullscreen views of the replaced charts still draw the chart-engine version.
+
+### Page frame
+- Match header: reworked. Map name as stencil hero, duration and players as stencil numerals, the map's own contour lines behind (from `data/maps/contours/<map>.json`). Picker, raw data, map page, F9 log and the filter are the same controls.
+- Phone first screen: reworked. World clocks slide in one row and the header packs to five short rows, so the tabs and the first card start on the first screen.
+
+### For you
+- Result: reworked. Adds a line plate of the ship driven longest and its proper name.
+- Rivalries: reworked. A rope under each rival: what you dealt against what they dealt.
+- Rating, Combat, Economy, Movement, Weapons: kept, because each is already a plate of stencil numerals with its facts strip.
+
+### Overview
+- Outcome: reworked. Under the two team plates, five ropes set team against team: damage dealt, player on player, damage to bases and units, scrap generated, loose collected. Shown for the whole match only. The What-if switch and Balance & Elo fold are unchanged.
+- Match highlights: kept, because each is already a small plate with a stencil numeral and its runner-up line.
+- Player leaderboard: kept as a ledger (16 sortable columns read across), with a rail added under Dealt (team ink) and Received.
+- Single-player view: reworked. Facts strip, a Dealt against Received rope in place of the ring chart, the ship line plate with a ranked board of ships driven, a rope on the top rival, proper ship names in the per-ship ledger. The scope against the match median stays. Per-ship and weapon ledgers stay as ledgers.
+
+### Economy
+- Team against team: new. Seven ropes: scrap generated, from pools, loose collected, scrap spent, units, combat ships and structures built.
+- Team ledgers: kept, because they are aligned line-by-line ledgers with nested thug rows and help marks; a rope cannot carry them.
+- Loose collected over time: reworked to the mirrored plotter (Team 1 above the line, Team 2 below), with the 1 min / 2 min switch.
+- Scrap pools over time: kept, because it is already two linked lanes on the site's engine, covered by the tests.
+- Build order log: kept, because it is a timed, filterable log.
+
+### Elo
+- Commander ladder, Lobby rating moves: kept as diverging bars per player (they already read as tugs from the middle); type moved to poster and stencil, tracks flat.
+- Selected player and Over / under scatter: kept, because the scatter is the one true two-axis picture on the page and it selects players on click (tested).
+
+### Combat
+- Team performance: kept as the two-shape scope. The kit scope draws one shape against a median; this one overlays both teams with hover values.
+- Weapon meta: reworked to a ranked board.
+- Kill feed: kept, because it is a timed, filterable log.
+- Vehicle destruction breakdown: reworked to a ranked board.
+- Combat timeline: reworked to the mirrored plotter. Players or Teams, zoom by wheel, pinch or box, pan, reset, key toggles, readout, click a moment to open it in the 3D replay.
+
+### Rivalries
+- Top rivalries: reworked to tugs of war (first pass).
+- Rivalry comparison scope and the two heat grids: kept, because the scope overlays two chosen players and the grids are already cell grids.
+
+### Weapons & Accuracy
+- Per-player weapon breakdown: kept, because a stacked bar a player is the one form that shows the mix and the total together.
+- Accuracy & Range: kept as a ledger with its inline range and envelope bars.
+- Weapon engagement range: kept, because it is a range strip with a median mark and three switches.
+- Weapon accuracy ranking: reworked to a ranked board on a 0 to 100 scale.
+
+### Movemint
+- Heat maps (team and one a player): kept, because they are already cell grids on the map.
+- Movemint leaderboard: kept as a ledger.
+- Time by distance band: reworked to band rails, one row a player.
+
+### Storyline
+- The verdict: reworked. Flat plates, stencil values, a rope under each of the five team comparisons.
+- Match timeline lanes: kept, because they are already linked lanes on the site's engine, covered by the tests.
+- Key moments: kept, because it is a timed log that links into the lanes and the replay.
+
+### 3D Replay
+- Frame: square corners and a ruled edge. The replay and its HUD are untouched by rule. Opened live on 2026-11-18T05-43-51 in dark and light, 1440 and 390: the quality dialog shows, the scene loads, play advances the clock.

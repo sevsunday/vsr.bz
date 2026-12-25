@@ -717,12 +717,19 @@
     const f = sl.facts;
     const cells = [];
 
-    function cell(label, icon, bodyHtml, tip, flip, caption) {
+    // `tug` is the pair of values behind the two chips: the rope under them
+    // shows the split, Team 1 from the left.
+    function cell(label, icon, bodyHtml, tip, flip, caption, tug) {
+      let rope = '';
+      if (tug && (Number(tug[0]) || 0) + (Number(tug[1]) || 0) > 0) {
+        const a = Number(tug[0]) || 0; const b = Number(tug[1]) || 0;
+        rope = `<span class="ink-tug-rope vt-story-vtug" aria-hidden="true"><i style="--w:${(a / (a + b)).toFixed(4)}"></i></span>`;
+      }
       cells.push(
         `<div class="col-6 col-md-4 col-xl-2"><div class="vt-story-vcell${flip ? ' vt-story-vcell--flip' : ''}" ` +
         `data-bs-toggle="tooltip" data-bs-placement="top" title="${esc(tip)}">` +
         `<div class="vt-story-vlabel"><i class="bi ${icon} me-1"></i>${label}</div>` +
-        `<div class="vt-story-vbody">${bodyHtml}</div>` +
+        `<div class="vt-story-vbody">${bodyHtml}</div>` + rope +
         (caption ? `<div class="vt-story-vcap">${caption}</div>` : '') +
         `</div></div>`);
     }
@@ -732,14 +739,14 @@
     cell('Scrap income', 'bi-cash-stack',
       teamChip(ctx, 1, `${fmtInt(inc['1'])} scrap`, incWinner === 1) + teamChip(ctx, 2, `${fmtInt(inc['2'])} scrap`, incWinner === 2),
       'Total scrap earned across the match (pool regen + collected loose + refunds) — the flow-complete income measure.', false,
-      'total earned');
+      'total earned', [inc['1'], inc['2']]);
 
     const ex = f.extractor_war || {};
     const exWinner = (ex['1'] || 0) === (ex['2'] || 0) ? null : ((ex['1'] || 0) > (ex['2'] || 0) ? 1 : 2);
     cell('Extractor war', 'bi-gem',
       teamChip(ctx, 1, String(ex['1'] || 0), exWinner === 1) + teamChip(ctx, 2, String(ex['2'] || 0), exWinner === 2),
       'How hard each team hit the other&#39;s mining: enemy extractors and pool upgrades destroyed, counted from the kill feed.', false,
-      'enemy extractors + upgrades destroyed');
+      'enemy extractors + upgrades destroyed', [ex['1'], ex['2']]);
 
     const fm = f.front_mean || {};
     if (fm['1'] != null && fm['2'] != null) {
@@ -750,7 +757,7 @@
       cell('Field control', 'bi-geo-alt-fill',
         teamChip(ctx, 1, pushPct(push1), holder === 1) + teamChip(ctx, 2, pushPct(push2), holder === 2),
         'How far each team&#39;s average front line pushed toward the enemy base along the base-to-base axis (100% = at their base). From 1 Hz position trails.', false,
-        'avg push toward enemy base');
+        'avg push toward enemy base', [push1, push2]);
     } else {
       cell('Field control', 'bi-geo-alt-fill',
         '<span class="vt-story-vmuted">—</span>',
@@ -763,13 +770,13 @@
     cell('Materiel lost', 'bi-heartbreak',
       teamChip(ctx, 1, `${fmtInt(lost['1'])} scrap`, lostWinner === 1) + teamChip(ctx, 2, `${fmtInt(lost['2'])} scrap`, lostWinner === 2),
       'Combat-ship scrap destroyed — every hull including AI-owned ships (the Economy tab&#39;s thug rows count human-piloted losses only). Lower is better.', true,
-      'combat ships destroyed · lower is better');
+      'combat ships destroyed · lower is better', [lost['1'], lost['2']]);
 
     const ss = f.structure_spend || {};
     cell('Structure investment', 'bi-bank',
       teamChip(ctx, 1, `${fmtInt(ss['1'])} scrap`, false) + teamChip(ctx, 2, `${fmtInt(ss['2'])} scrap`, false),
       'Scrap sent to structure orders (towers, silos, upgrades). Where it went — base defense vs field — arrives with structure-location telemetry in newer recordings.', true,
-      'sent to structure orders');
+      'sent to structure orders', [ss['1'], ss['2']]);
 
     const w = f.winner || {};
     const dc = decidedByCopy(w.decided_by);
