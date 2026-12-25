@@ -1,8 +1,404 @@
 {
  "label": "r-b3",
  "base": "http://127.0.0.1:8770",
- "at": "2026-12-25T10:17:39.201Z",
+ "at": "2026-12-25T10:24:09.938Z",
  "results": [
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 33,
+     "textLen": 1603
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 1530
+    }
+   },
+   "shots": 8,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 33,
+     "textLen": 1603
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 1530
+    }
+   },
+   "shots": 8,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "home-you",
+   "url": "/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "VSR-C",
+      "VSR-T",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 33,
+     "textLen": 1538
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home-you",
+   "url": "/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "VSR-C",
+      "VSR-T",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 1489
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home-you",
+   "url": "/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "VSR-C",
+      "VSR-T",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 33,
+     "textLen": 1538
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "home-you",
+   "url": "/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "VSR-C",
+      "VSR-T",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 1489
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
   {
    "name": "players",
    "url": "/player/",
@@ -223,7 +619,7 @@
       "vt-hub-faction-picks"
      ],
      "controls": 30,
-     "textLen": 5402
+     "textLen": 5447
     },
     "tab-vt-hub-tab-trends": {
      "heads": [
@@ -519,7 +915,7 @@
       "vt-hub-faction-picks"
      ],
      "controls": 24,
-     "textLen": 5357
+     "textLen": 5402
     },
     "tab-vt-hub-tab-trends": {
      "heads": [
@@ -815,7 +1211,7 @@
       "vt-hub-faction-picks"
      ],
      "controls": 30,
-     "textLen": 5402
+     "textLen": 5447
     },
     "tab-vt-hub-tab-trends": {
      "heads": [
@@ -1111,7 +1507,7 @@
       "vt-hub-faction-picks"
      ],
      "controls": 24,
-     "textLen": 5357
+     "textLen": 5402
     },
     "tab-vt-hub-tab-trends": {
      "heads": [
@@ -1285,7 +1681,7 @@
       "vt-player-overview-radar"
      ],
      "controls": 14,
-     "textLen": 1353
+     "textLen": 1409
     },
     "tab-vt-player-tab-overview": {
      "heads": [
@@ -1310,7 +1706,7 @@
       "vt-player-overview-radar"
      ],
      "controls": 14,
-     "textLen": 1353
+     "textLen": 1409
     },
     "tab-vt-player-tab-performance": {
      "heads": [
@@ -1407,7 +1803,7 @@
       "vt-cmdr-rating-chart"
      ],
      "controls": 19,
-     "textLen": 7912
+     "textLen": 7969
     },
     "tab-vt-player-tab-highlights": {
      "heads": [
@@ -1439,9 +1835,11 @@
        "rows": 35
       }
      ],
-     "charts": [],
+     "charts": [
+      "canvas"
+     ],
      "controls": 14,
-     "textLen": 2655
+     "textLen": 2692
     }
    },
    "shots": 13,
@@ -1547,7 +1945,7 @@
       "vt-player-overview-radar"
      ],
      "controls": 8,
-     "textLen": 1308
+     "textLen": 1364
     },
     "tab-vt-player-tab-overview": {
      "heads": [
@@ -1572,7 +1970,7 @@
       "vt-player-overview-radar"
      ],
      "controls": 8,
-     "textLen": 1308
+     "textLen": 1364
     },
     "tab-vt-player-tab-performance": {
      "heads": [
@@ -1669,7 +2067,7 @@
       "vt-cmdr-rating-chart"
      ],
      "controls": 13,
-     "textLen": 7867
+     "textLen": 7924
     },
     "tab-vt-player-tab-highlights": {
      "heads": [
@@ -1701,9 +2099,11 @@
        "rows": 35
       }
      ],
-     "charts": [],
+     "charts": [
+      "canvas"
+     ],
      "controls": 8,
-     "textLen": 2610
+     "textLen": 2647
     }
    },
    "shots": 14,
@@ -1809,7 +2209,7 @@
       "vt-player-overview-radar"
      ],
      "controls": 14,
-     "textLen": 1353
+     "textLen": 1409
     },
     "tab-vt-player-tab-overview": {
      "heads": [
@@ -1834,7 +2234,7 @@
       "vt-player-overview-radar"
      ],
      "controls": 14,
-     "textLen": 1353
+     "textLen": 1409
     },
     "tab-vt-player-tab-performance": {
      "heads": [
@@ -1931,7 +2331,7 @@
       "vt-cmdr-rating-chart"
      ],
      "controls": 19,
-     "textLen": 7912
+     "textLen": 7969
     },
     "tab-vt-player-tab-highlights": {
      "heads": [
@@ -1963,9 +2363,11 @@
        "rows": 35
       }
      ],
-     "charts": [],
+     "charts": [
+      "canvas"
+     ],
      "controls": 14,
-     "textLen": 2655
+     "textLen": 2692
     }
    },
    "shots": 13,
@@ -2071,7 +2473,7 @@
       "vt-player-overview-radar"
      ],
      "controls": 8,
-     "textLen": 1308
+     "textLen": 1364
     },
     "tab-vt-player-tab-overview": {
      "heads": [
@@ -2096,7 +2498,7 @@
       "vt-player-overview-radar"
      ],
      "controls": 8,
-     "textLen": 1308
+     "textLen": 1364
     },
     "tab-vt-player-tab-performance": {
      "heads": [
@@ -2193,7 +2595,7 @@
       "vt-cmdr-rating-chart"
      ],
      "controls": 13,
-     "textLen": 7867
+     "textLen": 7924
     },
     "tab-vt-player-tab-highlights": {
      "heads": [
@@ -2225,9 +2627,11 @@
        "rows": 35
       }
      ],
-     "charts": [],
+     "charts": [
+      "canvas"
+     ],
      "controls": 8,
-     "textLen": 2610
+     "textLen": 2647
     }
    },
    "shots": 14,
@@ -2314,7 +2718,7 @@
       "vt-compare-ts"
      ],
      "controls": 30,
-     "textLen": 8560
+     "textLen": 8609
     }
    },
    "shots": 7,
@@ -2401,7 +2805,7 @@
       "vt-compare-ts"
      ],
      "controls": 24,
-     "textLen": 8515
+     "textLen": 8564
     }
    },
    "shots": 8,
@@ -2488,7 +2892,7 @@
       "vt-compare-ts"
      ],
      "controls": 30,
-     "textLen": 8560
+     "textLen": 8609
     }
    },
    "shots": 7,
@@ -2575,7 +2979,7 @@
       "vt-compare-ts"
      ],
      "controls": 24,
-     "textLen": 8515
+     "textLen": 8564
     }
    },
    "shots": 8,

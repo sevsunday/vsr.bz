@@ -1,4 +1,20 @@
 diff a3 -> r-b3
 
+home dark 1440
+  first: charts 1 -> 0
+home dark 390
+  first: charts 1 -> 0
+home light 1440
+  first: charts 1 -> 0
+home light 390
+  first: charts 1 -> 0
+home-you dark 1440
+  first: charts 1 -> 0
+home-you dark 390
+  first: charts 1 -> 0
+home-you light 1440
+  first: charts 1 -> 0
+home-you light 390
+  first: charts 1 -> 0
 
-0 differences to review
+8 differences to review

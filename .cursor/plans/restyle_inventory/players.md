@@ -6,7 +6,7 @@ Title: VSR — Players
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
 Ticked by `scripts/restyle_tick.mjs` from check run `r-b3` (dark and light, 1440 and 390 wide).
-Reworked: hub hero with a ruled facts strip; player page name as the hero; rating plate split into band and form on the left and four ruled facts on the right
+Reworked section by section (see the list at the end of this file).
 Every line has a home.
 
 ## Menus
@@ -111,3 +111,14 @@ Every line has a home.
 - [x] heading: Global rivalries
 - [x] heading: Global rivalries
 - [x] table  (10 rows): # | Pair | A → B | B → A | Total | Tilt
+
+## Rework, section by section (package B3)
+
+- Hero: reworked. Stencil title with players, tier counts and rated matches as a ruled facts strip.
+- Filter bar and tabs: kept as is, because they are controls; they wear the kit's segmented and tab styles.
+- Players tab, cards: kept as is, because each card is already a small instrument plate (VSR-C numeral, VSR-T band bar, two form strips, role and ship tags, verdict chip).
+- Players tab, table view: kept as a ledger: one row per player, many sortable columns.
+- Leaderboards tab: kept as ledgers, because every board is a wide sortable table (12 and more columns) and a ranked board would drop columns.
+- Commanders tab: reworked. Cohort record carries pips; Head-to-head is a list of tugs on wins. Commander leaderboard and Economy leaders stay ledgers (sortable, many columns). Faction picks stays a stacked bar chart on the site's engine.
+- Trends tab: kept as is, because the charts are time lines on the site's own engine.
+- Highlights tab: kept as is, because the cards are winner plates and Global rivalries already has a tilt bar per pair.

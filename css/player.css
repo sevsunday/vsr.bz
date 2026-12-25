@@ -2125,3 +2125,36 @@
   .vt-player-hero-card .vt-player-single-stat { padding: 12px 12px; }
   .vt-player-hero-card .vt-player-single-stat-value .vt-verdict-chip { font-size: 13px; padding: 3px 6px; white-space: normal; }
 }
+
+/* Rivalry plates carry a tug of war: damage dealt against damage taken. */
+.vt-rival-tile { background: var(--panel-2); border: 1px solid var(--rule); padding: 14px 16px; display: grid; gap: 4px; }
+.vt-rival-tile-name { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 28px; line-height: 1; text-transform: none; }
+.vt-rival-tile-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.9; }
+.vt-rival-tile .ink-tug { margin-top: 10px; }
+.vt-rival-tile .ink-tug-ends { font-size: 14px; }
+/* Awards cabinet: stencil counts on flat plates. */
+.vt-award-tile { background: var(--panel-2); border: 1px solid var(--rule); }
+.vt-award-tile-count { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.9; color: var(--amber); }
+.vt-award-tile--runnerup-only .vt-award-tile-count { color: var(--dim); }
+.vt-award-tile-head { font-family: var(--f-poster); font-stretch: normal; font-size: 17px; font-weight: 700; letter-spacing: 0.03em; }
+
+/* Hub head-to-head: each pairing is a tug of war on wins. */
+.vt-h2h-row { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.vt-h2h-row:last-child { border-bottom: 0; }
+.vt-h2h-names { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: baseline; font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 20px; line-height: 1; }
+.vt-h2h-names b { font-family: var(--f-stencil); font-weight: 800; font-size: 30px; }
+.vt-h2h-a b { color: var(--violet); margin-left: 6px; }
+.vt-h2h-b { text-align: right; }
+.vt-h2h-b b { color: var(--teal); margin-right: 6px; }
+.vt-h2h-names .text-secondary { font-family: var(--f-mono); font-stretch: 75%; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 400; }
+.vt-h2h-sub { display: flex; justify-content: space-between; gap: 12px; font-size: 10px; letter-spacing: 0.08em; color: var(--dim); }
+
+/* Compare: a mirrored board. Each cell carries a bar in its player's ink. */
+.vt-compare-stat-grid td { position: relative; padding-bottom: 12px !important; }
+.vt-compare-bar { position: absolute; left: 8px; bottom: 4px; height: 4px; width: calc(var(--w) * (100% - 16px)); background: var(--c); }
+.vt-compare-bar.is-neg { background: none; outline: 1px solid var(--c); outline-offset: -1px; }
+.vt-compare-stat-grid .num { font-size: 13px; }
+.vt-compare-cell-best .num { color: var(--green); font-weight: 700; }
+.vt-compare-cell-worst .num { color: var(--hadean); }
+.vt-compare-stat-section th { font-family: var(--f-poster); font-stretch: normal; font-size: 15px; letter-spacing: 0.06em; color: var(--ink); }
+.vt-compare-slot-name, .vt-compare-card-name { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 30px; line-height: 1; }

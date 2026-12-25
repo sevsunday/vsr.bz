@@ -521,6 +521,22 @@
     if (m === 0) return h + 'h';
     return h + 'h ' + m + 'm';
   }
+  // Kit instruments as HTML strings (classes from css/ink.css).
+  // Pips: one square per decided game; wins inked, losses hollow, draws dim.
+  function inkPipsHtml(w, l, d) {
+    const n = (w || 0) + (l || 0) + (d || 0);
+    if (!n || n > 32) return '';
+    return `<span class="ink-pips vt-ink-pips" role="img" aria-label="${w} wins, ${l} losses${d ? `, ${d} draws` : ''}">${'<i class="is-w"></i>'.repeat(w || 0)}${'<i class="is-l"></i>'.repeat(l || 0)}${'<i class="is-d"></i>'.repeat(d || 0)}</span>`;
+  }
+  // Tug of war: two sides on one rope, the centre mark is an even split.
+  function inkTugHtml(a, b) {
+    const total = (a.value + b.value) || 1;
+    return `<div class="ink-tug" style="--a:var(${a.ink});--b:var(${b.ink})" role="img" aria-label="${escapeHtml(a.name)} ${escapeHtml(a.shown)}, ${escapeHtml(b.name)} ${escapeHtml(b.shown)}">
+      <div class="ink-tug-ends"><span>${escapeHtml(a.name)} ${escapeHtml(a.shown)}</span><span>${escapeHtml(b.shown)} ${escapeHtml(b.name)}</span></div>
+      <div class="ink-tug-rope"><i style="--w:${(a.value / total).toFixed(4)}"></i></div>
+    </div>`;
+  }
+
   function escapeHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -3507,7 +3523,7 @@
               return `<tr>
                 <td><a href="${playerHref(o.steam64)}"${steamAttr(o.steam64)}><strong>${escapeHtml(o.name)}</strong></a>${tag}</td>
                 <td class="text-end vt-matchlog-num">${o.faced}</td>
-                <td class="text-end vt-matchlog-num ${recCls}">${det ? `${o.wins}-${o.losses}-${o.draws}` : '\u2014'}</td>
+                <td class="text-end vt-matchlog-num ${recCls}">${det ? `${inkPipsHtml(o.wins, o.losses, o.draws)}${o.wins}-${o.losses}-${o.draws}` : '\u2014'}</td>
                 <td class="text-end vt-matchlog-num">${tv != null ? tv : '\u2014'}</td>
               </tr>`;
             }).join('')}
@@ -3905,7 +3921,7 @@
               return `<tr>
                 <td><a href="${href}">${escapeHtml(mapDisplayTitle(r.stem))}</a></td>
                 <td class="text-end vt-matchlog-num">${r.n}</td>
-                <td class="text-end vt-matchlog-num">${det ? `${r.wins}-${r.losses}-${r.draws}` : '\u2014'}</td>
+                <td class="text-end vt-matchlog-num">${det ? `${inkPipsHtml(r.wins, r.losses, r.draws)}${r.wins}-${r.losses}-${r.draws}` : '\u2014'}</td>
                 <td class="text-end vt-matchlog-num">${winPct != null ? winPct + '%' : '\u2014'}</td>
               </tr>`;
             }).join('')}
@@ -4374,6 +4390,7 @@
                   Diversity: ${loadout.ship_diversity} ship${loadout.ship_diversity === 1 ? '' : 's'}
                   &middot; Total active: ${formatPlayTime(loadout.active_seconds)}.
                 </p>
+                <div class="vt-ship-plate" data-sig="teal" data-ink-ship="${escapeHtml(String(loadout.primary_ship.odf || ''))}" data-ink-name="${escapeHtml(shipLabel(loadout.primary_ship.odf, loadout.primary_ship.name))}"></div>
                 <div>
                   ${ships.map((s, i) => {
                     const pct = (s.share || 0) * 100;
@@ -4722,6 +4739,9 @@
         <div class="vt-rival-tile-name">${r ? link(r.name) : '\u2014'}</div>
         <div class="vt-rival-tile-value vt-mono">${value}</div>
         <div class="vt-rival-tile-sub text-secondary small">${sub}</div>
+        ${r && (r.dealt + r.received) > 0 ? inkTugHtml(
+          { name: 'Dealt', shown: formatNumber(Math.round(r.dealt)), value: r.dealt, ink: '--teal' },
+          { name: 'Taken', shown: formatNumber(Math.round(r.received)), value: r.received, ink: '--hadean' }) : ''}
       </div>`;
     return `
       <div class="vt-rival-tiles">
@@ -5501,13 +5521,18 @@
           worstVal = Math.min(...numericVals);
         }
       }
-      const tds = cells.map((c) => {
+      // Mirrored board: every cell carries a bar in its player's ink, scaled
+      // to the row's largest value (a negative value is drawn hollow).
+      const rowMax = Math.max(...numericVals.map(v => Math.abs(v)), 0);
+      const tds = cells.map((c, ci) => {
         const classes = [];
         if (numericVals.length >= 2 && c.v != null) {
           if (c.v === bestVal && bestVal !== worstVal) classes.push('vt-compare-cell-best');
           else if (c.v === worstVal && bestVal !== worstVal) classes.push('vt-compare-cell-worst');
         }
-        return `<td class="${classes.join(' ')}"><span class="num">${c.display}</span></td>`;
+        const bar = c.v != null && rowMax > 0
+          ? `<i class="vt-compare-bar${c.v < 0 ? ' is-neg' : ''}" style="--w:${(Math.abs(c.v) / rowMax).toFixed(4)};--c:${found[ci].color};" aria-hidden="true"></i>` : '';
+        return `<td class="${classes.join(' ')}"><span class="num">${c.display}</span>${bar}</td>`;
       }).join('');
       const section = rowDef.section
         ? `<tr class="vt-compare-stat-section"><th scope="row" colspan="${found.length + 1}">${escapeHtml(rowDef.section)}</th></tr>`

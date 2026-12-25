@@ -6,7 +6,7 @@ Title: VSR — Players
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
 Ticked by `scripts/restyle_tick.mjs` from check run `r-b3` (dark and light, 1440 and 390 wide).
-Reworked: hub hero with a ruled facts strip; player page name as the hero; rating plate split into band and form on the left and four ruled facts on the right
+Reworked section by section (see the list at the end of this file).
 Every line has a home.
 
 ## Menus
@@ -33,3 +33,12 @@ Every line has a home.
 - [x] chart: vt-compare-ts
 - [x] table  (26 rows):  | Sev | Domakus
 - [x] table  (105 rows): Map | Date | Winner | Sev | Domakus
+
+## Rework, section by section (package B3)
+
+- Hero: reworked. Stencil COMPARE title.
+- Player slots: kept as is, because each slot is a plate in its player's ink with band bar and tags.
+- Performance profile: kept as is, because it is the scope with one polygon per player.
+- VSR-T band over time: kept as is, because it is a time line on the site's engine.
+- Stat-by-stat: reworked into a mirrored board. Each cell carries a bar in its player's ink scaled to the row's largest value (hollow when negative); best and worst stay marked.
+- Common matches: kept as a ledger: one row per match with each player's verdict.

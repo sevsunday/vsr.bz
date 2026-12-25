@@ -6,7 +6,7 @@ Title: Sev — VSR
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
 Ticked by `scripts/restyle_tick.mjs` from check run `r-b3` (dark and light, 1440 and 390 wide).
-Reworked: hub hero with a ruled facts strip; player page name as the hero; rating plate split into band and form on the left and four ruled facts on the right
+Reworked section by section (see the list at the end of this file).
 Every line has a home.
 
 ## Menus
@@ -99,3 +99,16 @@ Every line has a home.
 - [x] heading: Career loadout
 - [x] heading: Per-ship combat
 - [x] table  (35 rows): Ship | Time | K-D | Dealt | Accuracy
+
+## Rework, section by section (package B3)
+
+- Title strip: reworked. The name is the hero (stencil, up to 96px).
+- Rating plate: reworked. Band, peak, season and form spark on the left; four ruled facts on the right.
+- Career snapshot: reworked. Ruled tile plate with stencil values.
+- Performance profile (radar): kept as is, because it is already the hand-built scope drawn by `js/ink/chart.js` (player polygon against the dashed median).
+- Rivalries: reworked. Nemesis and Favorite target carry a tug of war (damage dealt against damage taken); the top-5 table stays a ledger behind its fold.
+- Performance tab: kept as is, because each axis card is already an instrument (position bar, percentile chip, per-match strip).
+- Trends tab: kept as is, because every chart is drawn by the site's own engine with zoom, pan and linked hover; the charts are time lines and that is their best form.
+- Commander tab: reworked. W-L-D cells in Opposing commanders and Favorite maps carry pips (one square per decided game); the stat strips are ruled tile plates. The tables stay ledgers: many columns, read across.
+- Highlights tab: reworked. Awards cabinet tiles are flat plates with stencil counts. Career highlights cards kept: each is already a winner / runner-up plate.
+- Loadout tab: reworked. The primary ship is drawn as a ship line plate (`js/ink/ship.js`, the Wrapped schematic). Career loadout stays a ranked board of bars; Per-ship combat stays a ledger (five columns, sortable reading).

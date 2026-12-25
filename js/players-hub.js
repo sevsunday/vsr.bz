@@ -733,6 +733,17 @@
     return PL() ? PL().cmdrLadderEligible(rating, cmdr) : !!(rating && rating.leaderboard_eligible);
   }
 
+  // Kit instruments as HTML (classes from css/ink.css).
+  function pipsHtml(w, l) {
+    const n = (w || 0) + (l || 0);
+    if (!n || n > 32) return '';
+    return `<span class="ink-pips vt-ink-pips" role="img" aria-label="${w} wins, ${l} losses">${'<i class="is-w"></i>'.repeat(w || 0)}${'<i class="is-l"></i>'.repeat(l || 0)}</span>`;
+  }
+  function tugRopeHtml(a, b) {
+    const total = (a + b) || 1;
+    return `<div class="ink-tug" style="--a:var(--violet);--b:var(--teal)" aria-hidden="true"><div class="ink-tug-rope"><i style="--w:${(a / total).toFixed(4)}"></i></div></div>`;
+  }
+
   function commanderStandingsHtml(agg) {
     const s = st();
     const cmdr = s && s.cmdrElo;
@@ -744,7 +755,7 @@
       <thead><tr><th>#</th><th>Commander</th><th class="text-end">VSR-C</th><th class="text-end">Recorded W\u2013L (scope)</th></tr></thead>
       <tbody>${eligible.map((r, i) => {
         const row = rec.get(String(r.steam64 || ''));
-        const wl = row && (row.determined_as_commander || 0) > 0 ? `<span class="num">${row.wins_as_commander}\u2013${row.losses_as_commander}</span>` : '<span class="text-secondary">\u2014</span>';
+        const wl = row && (row.determined_as_commander || 0) > 0 ? `${pipsHtml(row.wins_as_commander, row.losses_as_commander)}<span class="num">${row.wins_as_commander}\u2013${row.losses_as_commander}</span>` : '<span class="text-secondary">\u2014</span>';
         return `<tr><td class="text-secondary">${i + 1}</td><td>${link(r.name, r.steam64)}${r.provisional ? ' <span class="vt-cohort-prov" title="Provisional">Prov</span>' : ''}</td><td class="text-end num">${Math.round(r.vtsr_c || 0)}</td><td class="text-end">${wl}</td></tr>`;
       }).join('')}</tbody></table></div>
       <p class="text-secondary small mb-0">VSR-C is corpus-wide (recorded duels + <a href="https://f9bomber.com" target="_blank" rel="noopener">F9bomber</a>'s ledger). The W\u2013L column follows the hub filter.</p>`;
@@ -837,9 +848,10 @@
     return pairs.slice(0, 10).map(p => {
       const det = (p.a_wins || 0) + (p.b_wins || 0);
       const sub = det > 0 ? `${p.a_wins || 0}\u2013${p.b_wins || 0} (${det} decided${p.contested ? `, ${p.contested} contested` : ''})` : `${p.matches} matches \u00b7 no decided outcomes yet`;
-      return `<div class="d-flex justify-content-between align-items-center p-2 mb-2 rounded" style="background: color-mix(in oklab, var(--kb-text-muted) 8%, transparent);">
-        <div><div class="fw-bold">${link(p.a, p.a_steam64)} <span class="text-secondary">vs</span> ${link(p.b, p.b_steam64)}</div><div class="small text-secondary">${sub}</div></div>
-        <div class="text-end text-secondary small">${p.matches} match${p.matches === 1 ? '' : 'es'}</div>
+      return `<div class="vt-h2h-row">
+        <div class="vt-h2h-names"><span class="vt-h2h-a">${link(p.a, p.a_steam64)} <b>${p.a_wins || 0}</b></span><span class="text-secondary">vs</span><span class="vt-h2h-b"><b>${p.b_wins || 0}</b> ${link(p.b, p.b_steam64)}</span></div>
+        ${det > 0 ? tugRopeHtml(p.a_wins || 0, p.b_wins || 0) : ''}
+        <div class="vt-h2h-sub"><span>${sub}</span><span>${p.matches} match${p.matches === 1 ? '' : 'es'}</span></div>
       </div>`;
     }).join('');
   }

@@ -1,9 +1,11 @@
 /* Bridge for the classic page scripts: puts the kit's instruments on
- * window.Ink and starts the kit's tooltips ([data-ink-tip]). Loaded as a
+ * window.Ink, starts the kit's tooltips ([data-ink-tip]) and draws a ship
+ * line plate in any element with data-ink-ship (js/ink/ship.js). Loaded as a
  * module, so it runs after the page is parsed; a script that may run first
  * waits for the "ink:ready" event on document. */
 import * as instruments from './instruments.js';
 import { plotter, timeLink } from './plotter.js';
+import * as ship from './ship.js';
 
 function tips() {
   let tip = null;
@@ -29,6 +31,7 @@ function tips() {
   window.addEventListener('scroll', hide, { passive: true, capture: true });
 }
 
-window.Ink = { ...instruments, plotter, timeLink };
+window.Ink = { ...instruments, plotter, timeLink, ship };
 tips();
+ship.watch();
 document.dispatchEvent(new CustomEvent('ink:ready'));

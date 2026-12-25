@@ -31,3 +31,13 @@ Open lines: 1.
 - [x] heading: Rising thugs
 - [x] heading: Meta
 - [x] chart: vt-home-hour-canvas -> replaced by the hand-built cell histogram `#vt-home-hour-plot` (same 24 hours, peak hour inked, hover readout per hour)
+
+## Rework, section by section (package B1)
+
+- Doors strip: kept as is, because the five links are cut plates with poster titles.
+- Hero band: reworked. Stencil VSR title and the six numbers as one ruled facts strip.
+- Online now: kept as is, because the lobby cards are live plates filled by the Game Watch poller.
+- Latest matches: kept as is, because each row is a match plate with the map picture, the two commanders and the facts line.
+- When we play: reworked. Hand-built cell histogram in place of the canvas bar chart.
+- Rising commanders, Rising thugs: kept as is, because each is already a ranked board with a row of pips per player.
+- Meta: kept as is, because the three faction win rates are ruled bars in faction inks and the map list is a ledger.
