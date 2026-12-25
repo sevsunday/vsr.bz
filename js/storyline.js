@@ -928,7 +928,7 @@
         return (f && f.name) || '';
       },
       // Side colors mirror the Economy tab's pools-lane convention.
-      color: (side) => (side === 2 || side === '2' ? t.success : t.primary),
+      color: (side) => (side === 2 || side === '2' ? t.team2 : t.team1),
     };
 
     // Reset per-render chart state (previous instances are destroyed per

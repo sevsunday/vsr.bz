@@ -31,6 +31,8 @@ function getThemeColors() {
   return {
     primary: getCSSVar('--kb-primary') || '#6366f1',
     accent: getCSSVar('--kb-accent') || '#8b5cf6',
+    team1: getCSSVar('--team-a') || getCSSVar('--kb-primary') || '#6366f1',
+    team2: getCSSVar('--team-b') || getCSSVar('--kb-accent') || '#8b5cf6',
     info: getCSSVar('--kb-info') || '#22d3ee',
     text: getCSSVar('--kb-text-primary') || '#e5e5e5',
     textMuted: getCSSVar('--kb-text-muted') || '#999',
@@ -184,12 +186,12 @@ function withAlpha(color, alpha) {
   return hex + aa;
 }
 
-const SERIES_STOPS = ['primary', 'accent', 'info', 'warning', 'success', 'danger'];
+// One ink per series. No faction ink here: those only ever mean a faction.
+const SERIES_INKS = ['--violet', '--teal', '--amber', '--green', '--purple', '--mint', '--ink', '--dim'];
 
 function getPlayerColor(index) {
-  const t = getThemeColors();
-  const i = Math.abs(Number(index) || 0) % SERIES_STOPS.length;
-  return normalizeHex(t[SERIES_STOPS[i]]);
+  const i = Math.abs(Number(index) || 0) % SERIES_INKS.length;
+  return normalizeHex(getCSSVar(SERIES_INKS[i]) || getThemeColors().primary);
 }
 
 function buildPlayerColorMap(names) {
@@ -255,7 +257,7 @@ function applyThemeDefaults() {
   Chart.defaults.borderColor = t.border;
   Chart.defaults.animation.duration = chartMotionMs();
   Chart.defaults.animation.easing = 'easeOutQuart';
-  Chart.defaults.font.family = "'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  Chart.defaults.font.family = "'Martian Mono', ui-monospace, monospace";
 }
 
 // --- Stacked Area: Combat Timeline ---
@@ -267,7 +269,7 @@ function renderTimeline(canvasId, timeline, allNames, mode) {
 
   let datasets;
   if (mode === 'faction') {
-    const factionColors = { '1': t.primary, '2': t.success };
+    const factionColors = { '1': t.team1, '2': t.team2 };
     datasets = Object.entries(timeline.by_faction).map(([fNum, data]) => ({
       label: `Team ${fNum}`,
       data: data,
@@ -375,7 +377,7 @@ function renderEconomyScrapChart(canvasId, economy, matchMeta) {
     return `${m}:${String(s).padStart(2, '0')}`;
   });
 
-  const teamColors = { '1': t.primary, '2': t.success };
+  const teamColors = { '1': t.team1, '2': t.team2 };
   const datasets = [];
   for (const side of ['1', '2']) {
     const team = (economy.teams || {})[side];
@@ -509,7 +511,7 @@ function renderEconomyPoolsChart(canvasId, economy, matchMeta, opts) {
   const showX = !!(opts && opts.showX);
   const link = (opts && opts.link) || null;
   const team = ((economy && economy.teams) || {})[side] || {};
-  const teamColor = side === '2' ? t.success : t.primary;
+  const teamColor = side === '2' ? t.team2 : t.team1;
   const cmdr = (team.commander && team.commander.name) ? team.commander.name : `Team ${side}`;
 
   const tickRate = (matchMeta && matchMeta.tick_rate) || 20;
@@ -750,7 +752,7 @@ function renderEconomyLooseChart(canvasId, economy, matchMeta, windowSec) {
   const ctx = el.getContext('2d');
   const windows = looseCollectedWindows(economy, matchMeta, windowSec);
   const labels = windows.map(w => fmtMatchClock(w.start));
-  const teamColors = { '1': t.primary, '2': t.success };
+  const teamColors = { '1': t.team1, '2': t.team2 };
   const datasets = [];
   for (const side of ['1', '2']) {
     const team = ((economy && economy.teams) || {})[side] || {};
@@ -966,7 +968,7 @@ function renderRivalryDoughnut(container, rivalry, size) {
       labels: [rivalry.a, rivalry.b],
       datasets: [{
         data: [rivalry.a_to_b, rivalry.b_to_a],
-        backgroundColor: [t.primary + 'cc', t.accent + 'cc'],
+        backgroundColor: [t.team1 + 'cc', t.team2 + 'cc'],
         borderWidth: 0,
       }],
     },

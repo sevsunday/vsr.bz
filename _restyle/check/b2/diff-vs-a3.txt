@@ -1,0 +1,72 @@
+diff a3 -> b2
+
+map dark 390
+  first: heading gone: Map 7 pools · 2 bases · 390 loose
+map light 1440
+  first: heading gone: Map 7 pools · 2 bases · 390 loose
+map light 390
+  first: heading gone: Map Spawn layout
+odf light 1440
+  NEW ERROR check: page.goto: Timeout 45000ms exceeded.
+  LOST TAB Vehicle
+  LOST TAB Weapon
+  LOST TAB Pilot
+  LOST TAB Building
+  LOST TAB Ordnance
+  LOST TAB Powerup
+  LOST TAB Explosion
+  LOST TAB Mine
+  LOST TAB Spawn
+  LOST TAB Misc
+  LOST TAB Config
+  LOST TAB Effect
+  LOST TAB Renders
+  LOST TAB All
+  LOST TAB GameObject
+  LOST TAB Craft
+  LOST TAB HoverCraft
+  LOST TAB MorphTank
+  LOST TAB Deployable
+  LOST MENU Matches
+  LOST MENU ODF
+  LOST MENU Models
+  LOST MENU Players
+  LOST MENU Tools
+  LOST MENU Settings
+  LOST STATE first
+  LOST STATE tab-sidebar-tab-vehicle
+  LOST STATE tab-sidebar-tab-weapon
+  LOST STATE tab-sidebar-tab-pilot
+  LOST STATE tab-sidebar-tab-building
+  LOST STATE tab-sidebar-tab-ordnance
+  LOST STATE tab-sidebar-tab-powerup
+  LOST STATE tab-sidebar-tab-explosion
+  LOST STATE tab-sidebar-tab-mine
+  LOST STATE tab-sidebar-tab-spawn
+  LOST STATE tab-sidebar-tab-misc
+  LOST STATE tab-sidebar-tab-config
+  LOST STATE tab-sidebar-tab-effect
+  LOST STATE tab-content-tab-renders
+  LOST STATE tab-content-tab-all
+  LOST STATE tab-content-tab-gameobject
+  LOST STATE tab-content-tab-craft
+  LOST STATE tab-content-tab-hovercraft
+  LOST STATE tab-content-tab-morphtank
+  LOST STATE tab-content-tab-deployable
+docs dark 390
+  LOST MENU Matches
+  LOST MENU ODF
+  LOST MENU Models
+  LOST MENU Players
+  LOST MENU Tools
+  LOST MENU Settings
+tools dark 1440
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 1.4s
+tools dark 390
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 0.2s
+tools light 1440
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 0.9s
+tools light 390
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 2.1s
+
+59 differences to review

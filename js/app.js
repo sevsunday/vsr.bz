@@ -4484,7 +4484,7 @@
     const winnerTrophy = (String(winnerTeam) === String(side))
       ? ' <i class="bi bi-trophy-fill vt-faction-winner-icon" title="Match winner"></i>'
       : '';
-    const teamColor = side === '1' ? 'var(--kb-primary)' : 'var(--kb-success)';
+    const teamColor = side === '1' ? 'var(--team-a)' : 'var(--team-b)';
     const rows = spec.map(econRowHtml).join('');
 
     el.innerHTML = `
@@ -4877,7 +4877,7 @@
     const teamHead = (side) => {
       const bt = ((currentData.builds || {}).teams || {})[String(side)] || {};
       const c = bt.commander;
-      const teamColor = side === 1 ? 'var(--kb-primary)' : 'var(--kb-success)';
+      const teamColor = side === 1 ? 'var(--team-a)' : 'var(--team-b)';
       const rows = byTeam[side];
       const scrapTip = 'Scrap cost of these rows';
       return `<div class="vt-econ-log-head"><span class="vt-econ-team-dot" style="background:${teamColor}"></span>
@@ -5500,7 +5500,7 @@
     title.textContent = player.name;
 
     const ps = player.personal;
-    const borderColor = player.faction === 1 ? 'var(--kb-primary)' : 'var(--kb-accent)';
+    const borderColor = player.faction === 1 ? 'var(--team-a)' : 'var(--team-b)';
     const fBadge = player.faction === 1 ? 'badge-f1' : 'badge-f2';
     const ratioStr = ps.ratio === null ? '∞' : Number(ps.ratio).toFixed(2);
     const kdStr = player.kd_ratio === null ? (player.kills > 0 ? '∞' : '—') : Number(player.kd_ratio).toFixed(2);

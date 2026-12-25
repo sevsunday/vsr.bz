@@ -809,18 +809,29 @@
     var ticks = [];
     for (var v = min; v <= max + 1e-9 && ticks.length < 50; v += step) ticks.push({ value: tidy(v) });
     var W = box.r - box.l, H = box.b - box.t, cx = box.l + W / 2, cy = box.t + H / 2;
-    this._font(fs);
-    var R = Math.min(W, H) / 2;
-    var labs = labels.map(function (l, i) {
-      var ls = lines(l), w = 0;
-      ls.forEach(function (s) { w = Math.max(w, self._textW(s)); });
-      var a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, n);
-      var sx = Math.abs(Math.cos(a)), sy = Math.abs(Math.sin(a)), lh = ls.length * fs * 1.2;
-      if (sx > 0.05) R = Math.min(R, (W / 2 - w - 8) / sx);
-      else R = Math.min(R, H / 2 - lh - 8);
-      if (sy > 0.05) R = Math.min(R, (H / 2 - lh - 6) / sy);
-      return { lines: ls, w: w, a: a };
-    });
+    // Fit the spokes inside their labels. In a small box, drop to a smaller
+    // face and one word per line before giving up radius.
+    var R, labs;
+    function fit(size, wrap) {
+      self._font(size);
+      var r = Math.min(W, H) / 2;
+      var out = labels.map(function (l, i) {
+        var ls = lines(l);
+        if (wrap) ls = ls.reduce(function (acc, s) { return acc.concat(String(s).split(/\s+/)); }, []);
+        var w = 0;
+        ls.forEach(function (s) { w = Math.max(w, self._textW(s)); });
+        var a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, n);
+        var sx = Math.abs(Math.cos(a)), sy = Math.abs(Math.sin(a)), lh = ls.length * size * 1.2;
+        if (sx > 0.05) r = Math.min(r, (W / 2 - w - 8) / sx);
+        else r = Math.min(r, H / 2 - lh - 8);
+        if (sy > 0.05) r = Math.min(r, (H / 2 - lh - 6) / sy);
+        return { lines: ls, w: w, a: a };
+      });
+      R = r; labs = out;
+    }
+    fit(fs, false);
+    if (R < Math.min(W, H) * 0.24) { fs = Math.min(fs, 9); fit(fs, true); }
+    R = Math.max(R, Math.min(W, H) * 0.2);
     R = Math.max(12, R);
     var sc = { id: 'r', min: min, max: max, ticks: ticks, options: o, xCenter: cx, yCenter: cy, drawingArea: R,
       getDistanceFromCenterForValue: function (x) { return (x - min) / (max - min) * R; } };

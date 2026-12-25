@@ -1,0 +1,243 @@
+/* Ink site: the shared page furniture (cards, tab strips, tiles, team
+ * panels, readouts) drawn in the ink look.
+ *
+ * Loaded on every page after css/ink.css and css/ink-alias.css, and before
+ * the page's own stylesheet. Rules here replace what the old glass layer
+ * (css/vtstats-theme.css) drew; that layer is deleted in the cleanup package.
+ */
+
+:root {
+  /* Two teams, two inks. Never a faction ink: both teams can fly ISDF. */
+  --team-a: var(--violet);
+  --team-b: var(--teal);
+  --kb-accent: var(--team-b);
+  --kb-accent-hover: color-mix(in srgb, var(--team-b) 78%, var(--ink));
+  --kb-accent-muted: color-mix(in srgb, var(--team-b) 22%, var(--panel));
+  --vt-heatmap-team1: var(--team-a);
+  --vt-heatmap-team2: var(--team-b);
+}
+
+/* ---------- Page ---------- */
+
+/* The old soft colour wash behind every page. */
+body::before { content: none !important; }
+
+/* ---------- Plates (every .card) ---------- */
+
+.card {
+  position: relative;
+  background: var(--panel) !important;
+  border: 1px solid var(--rule) !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+.card:hover { transform: none; border-color: var(--rule) !important; box-shadow: none !important; }
+/* One filed-off corner, as on a record card. Drawn as a flat wedge so
+ * menus that hang out of a card are not clipped. */
+.card:not(.vt-no-cut)::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to bottom left, var(--page) calc(50% - 0.5px), var(--rule) calc(50% - 0.5px), var(--rule) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  pointer-events: none;
+}
+.card .card::after, .modal .card::after, .card.h-100.border-0::after { content: none; }
+.card-header {
+  background: none;
+  border-bottom: 1px solid var(--rule);
+  padding: 11px 14px 10px;
+}
+.card-header :is(h5, h6, .h5, .h6) {
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.card-header :is(h5, h6) > .bi:first-child { color: var(--sig, var(--kb-primary)); }
+.card-body { padding: 14px; }
+.card-footer { background: none; border-top: 1px solid var(--rule); }
+
+/* ---------- Tab strips ---------- */
+
+#match-tabs, #all-tabs {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  padding: 0;
+  gap: 0;
+  scrollbar-width: none;
+}
+#match-tabs .nav-link, #all-tabs .nav-link,
+.nav-pills .nav-link {
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 10px 15px 9px;
+  transition: none;
+}
+#match-tabs .nav-link:hover, #all-tabs .nav-link:hover,
+.nav-pills .nav-link:hover { color: var(--ink); background: none; }
+#match-tabs .nav-link.active, #all-tabs .nav-link.active,
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+  background: var(--ink) !important;
+  color: var(--page) !important;
+  box-shadow: none;
+}
+.nav-pills .nav-link .bi { font-size: 0.8em; }
+
+/* ---------- Small labels and big numbers ---------- */
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.stat-value { line-height: 0.9; }
+
+/* ---------- Rows ---------- */
+
+.table > tbody > tr { transition: none; }
+.table > tbody > tr::after { content: none; }
+.table > tbody > tr:hover > * { background-color: var(--panel-2); }
+
+/* ---------- Menus, dialogs, readouts ---------- */
+
+.dropdown-menu, .popover, .toast { background: var(--page); border: 1px solid var(--ink); box-shadow: none; }
+.modal-content, .offcanvas { background: var(--page); border: 1px solid var(--ink); box-shadow: none; }
+.modal-header, .offcanvas-header { border-bottom: 1px solid var(--rule); }
+.modal-footer { border-top: 1px solid var(--rule); }
+.modal-backdrop, .offcanvas-backdrop { background: var(--page); }
+.modal-backdrop.show, .offcanvas-backdrop.show { opacity: 0.82; }
+
+/* The hover readout every chart shares. */
+.vt-chart-tooltip {
+  background: var(--page) !important;
+  border: 1px solid var(--ink) !important;
+  box-shadow: none !important;
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-stretch: 75%;
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.vt-chart-tooltip-title, .vt-chart-tooltip .vt-tt-title {
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ---------- Team panels (match Overview, community pages) ---------- */
+
+.vt-faction-panel {
+  padding: 14px 14px 14px 18px;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-left: 6px solid var(--vt-faction-ink);
+  color: var(--ink);
+  transition: none;
+  --vt-faction-fg: var(--ink);
+}
+.vt-faction-panel--t1 { background: var(--panel-2); color: var(--ink); --vt-faction-fg: var(--ink); --vt-faction-ink: var(--team-a); }
+.vt-faction-panel--t2 { background: var(--panel-2); color: var(--ink); --vt-faction-fg: var(--ink); --vt-faction-ink: var(--team-b); }
+.vt-faction-panel:hover { box-shadow: none; }
+.vt-faction-heading { font-size: 24px; line-height: 1; letter-spacing: 0.04em; color: var(--vt-faction-ink); }
+.vt-faction-subset-note, .vt-faction-avg, .vt-faction-roster-empty { color: var(--dim); }
+.vt-faction-player-chip {
+  padding: 5px 10px;
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+}
+.vt-faction-player-chip--cmdr { background: var(--vt-faction-ink); border-color: var(--vt-faction-ink); color: var(--on-sig); }
+.vt-faction-player-chip .vt-nick-inline,
+.vt-faction-elo, .vt-faction-elo--t { font-family: var(--f-mono); font-stretch: 75%; font-size: 10px; font-weight: 400; letter-spacing: 0; color: var(--dim); }
+.vt-faction-player-chip--cmdr :is(.vt-nick-inline, .vt-faction-elo, .vt-faction-elo--t) { color: color-mix(in srgb, var(--on-sig) 72%, var(--vt-faction-ink)); }
+.vt-faction-stats { gap: 1px; }
+.vt-faction-stats + .vt-faction-stats { padding-top: 1px; }
+.vt-faction-stat { padding: 8px 10px 7px; background: var(--panel); outline: 1px solid var(--rule); gap: 3px; }
+.vt-faction-stat-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.vt-faction-stat-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 26px; line-height: 0.9; color: var(--ink); font-variant-numeric: tabular-nums; }
+.vt-faction-winner-icon { filter: none; }
+
+/* ---------- Highlight tiles ---------- */
+
+.vt-highlight-tile {
+  padding: 12px 12px 10px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: none;
+  transition: none;
+}
+.vt-highlight-tile:hover { transform: none; border-color: var(--faint); }
+.vt-highlight-tile--dominant { border-color: var(--kb-primary); box-shadow: none; }
+.vt-highlight-tile--dominant:hover { border-color: var(--kb-primary); }
+.vt-highlight-tile-head { font-size: 10px; font-weight: 400; letter-spacing: 0.14em; color: var(--dim); }
+.vt-highlight-tile-winner { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 18px; letter-spacing: 0.03em; text-transform: none; }
+.vt-highlight-tile-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 38px; line-height: 0.9; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.vt-highlight-tile-value-unit { font-family: var(--f-mono); font-stretch: 75%; }
+
+/* ---------- Rivalry cards ---------- */
+
+.rivalry-card { background: var(--panel) !important; border: 1px solid var(--rule) !important; transition: none; }
+.rivalry-card:hover { transform: none; box-shadow: none; border-color: var(--faint) !important; }
+
+/* Small switch rows inside a plate head (log filters, What-if, chart modes). */
+.vt-econ-log-pills { background: none; border: 1px solid var(--rule); padding: 0; gap: 0; }
+.vt-econ-log-pills .nav-link, .nav-pills.vt-econ-log-pills .nav-link {
+  font-family: var(--f-mono);
+  font-stretch: 75%;
+  font-weight: 400;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  padding: 6px 11px;
+  border-left: 1px solid var(--rule);
+}
+.vt-econ-log-pills .nav-item:first-child .nav-link { border-left: 0; }
+.vt-highlight-tile-value-unit { font-size: 11px; font-weight: 400; letter-spacing: 0.06em; color: var(--dim); vertical-align: 0; margin-left: 6px; }
+
+/* Team 2 wears its own ink wherever the old sheet borrowed the "good" green. */
+.vt-story-vchip--t2 { border-left-color: var(--team-b); }
+.vt-story-beat-side--t2 { color: var(--team-b); border-color: var(--team-b); }
+.vt-econ-team-dot--t2, .vt-player-picker .vt-team-dot--t2 { background: var(--team-b); }
+
+/* ---------- Match: For You ---------- */
+
+.vt-you-head-name { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 44px; line-height: 0.9; }
+.vt-you-grid { gap: 12px; }
+.vt-you-card { padding: 12px 14px; background: var(--panel); border: 1px solid var(--rule); }
+.vt-you-jump { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.vt-you-jump:hover { color: var(--ink); text-decoration: none; }
+.vt-you-jump::before { content: ""; display: inline-block; width: 7px; height: 0.72em; margin-right: 8px; background: var(--kb-primary); }
+.vt-you-outcome { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 56px; line-height: 0.86; letter-spacing: 0; text-transform: uppercase; }
+.vt-you-stat-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 34px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.vt-you-stat-label, .vt-you-rate-k, .vt-you-rival-k, .vt-you-meter-band { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.vt-you-meter-score { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 34px; line-height: 0.9; }
+
+/* ---------- Match: one player's panel ---------- */
+
+.vt-profile-panel { border-left-width: 6px; }
+.vt-profile-name { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 44px; line-height: 0.9; }
+.vt-profile-panel .stat-card { text-align: left; align-self: flex-start; padding: 8px 12px 7px; background: var(--panel); outline: 1px solid var(--rule); }
+.vt-profile-panel .stat-value { font-size: 34px; }
+.vt-profile-radar-wrap { width: 320px; height: 280px; }
+.vt-profile-rival { background: var(--panel); border: 1px solid var(--rule); }
+.vt-profile-panel .vt-kd-split { font-family: var(--f-mono); font-stretch: 75%; font-size: 11px; font-weight: 400; color: var(--dim); }

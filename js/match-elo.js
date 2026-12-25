@@ -520,7 +520,7 @@
     if (!el || !joined.rated || !joined.rated.length) return;
     if (typeof applyThemeDefaults === 'function') applyThemeDefaults();
     const t = getThemeColors();
-    const teamColor = (faction) => (faction === 2 ? t.accent : t.primary);
+    const teamColor = (faction) => (faction === 2 ? t.team2 : t.team1);
 
     function pointsFor(faction) {
       return joined.rated
