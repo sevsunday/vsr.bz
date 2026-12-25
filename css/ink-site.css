@@ -306,7 +306,3 @@ body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-we
 .vt-ink-pips i { width: 7px; height: 7px; }
 .vt-ink-pips i.is-l { border-color: var(--hadean); }
 .vt-ink-pips i.is-d { border-color: var(--faint); background: var(--faint); }
-/* Ruled tile plate: a group of stat tiles shares its rules, no gaps. */
-.vt-player-single-stats { gap: 0; border: 1px solid var(--rule); border-right: 0; border-bottom: 0; }
-.vt-player-single-stats > .vt-player-single-stat { border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: none; }
-.vt-player-hero-card .vt-player-single-stats { border: 0; }
