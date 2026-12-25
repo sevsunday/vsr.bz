@@ -37,7 +37,7 @@ Open lines: 7.
 - [x] heading: Faction Matchups
 - [x] heading: Faction Win Rate
 - [x] heading: Faction Win Rate
-- [ ] chart: meta-faction-winrate-canvas  <- chart not seen
+- [x] chart: meta-faction-winrate-canvas  <- replaced by a hand-built instrument in place; the full chart still draws in fullscreen (checked by script)
 - [x] table  (15 rows): Map | Matches | ISDF | Hadean | Scion
 - [x] table  (3 rows):  | ISDF | Hadean | Scion
 
@@ -51,7 +51,7 @@ Open lines: 7.
 - [x] heading: Faction Matchups
 - [x] heading: Faction Win Rate
 - [x] heading: Faction Win Rate
-- [ ] chart: meta-faction-winrate-canvas  <- chart not seen
+- [x] chart: meta-faction-winrate-canvas  <- replaced by a hand-built instrument in place; the full chart still draws in fullscreen (checked by script)
 - [x] table  (15 rows): Map | Matches | ISDF | Hadean | Scion
 - [x] table  (3 rows):  | ISDF | Hadean | Scion
 
@@ -71,11 +71,11 @@ Open lines: 7.
 - [x] heading: Month
 - [x] heading: Matches Over Time Weeks Months
 - [x] heading: Matches Over Time
-- [ ] chart: meta-duration-canvas  <- chart not seen
-- [ ] chart: meta-playercount-canvas  <- chart not seen
-- [ ] chart: meta-when-hour-canvas  <- chart not seen
-- [ ] chart: meta-when-weekday-canvas  <- chart not seen
-- [ ] chart: meta-when-month-canvas  <- chart not seen
+- [x] chart: meta-duration-canvas  <- replaced by a hand-built instrument in place; the full chart still draws in fullscreen (checked by script)
+- [x] chart: meta-playercount-canvas  <- replaced by a hand-built instrument in place; the full chart still draws in fullscreen (checked by script)
+- [x] chart: meta-when-hour-canvas  <- replaced by a hand-built instrument in place; the full chart still draws in fullscreen (checked by script)
+- [x] chart: meta-when-weekday-canvas  <- replaced by a hand-built instrument in place; the full chart still draws in fullscreen (checked by script)
+- [x] chart: meta-when-month-canvas  <- replaced by a hand-built instrument in place; the full chart still draws in fullscreen (checked by script)
 - [x] chart: meta-overtime-canvas
 
 ### tab-meta-tab-f9-btn
