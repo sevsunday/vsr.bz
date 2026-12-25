@@ -585,3 +585,10 @@ body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-we
 html body .vt-wpn-range-weave-ttk-value { font-family: var(--f-stencil) !important; font-weight: 800; font-size: clamp(44px, 6vw, 72px) !important; line-height: .9; letter-spacing: 0; color: var(--ink); }
 html body td.vt-wpn-stat-lead { font-family: var(--f-stencil) !important; font-weight: 800; font-size: 26px !important; line-height: 1; color: var(--ink); }
 html body th.vt-wpn-stat-lead { font-family: var(--f-poster); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+
+/* ===== Models and LEGO (B9) ===== */
+html body .vt-models-title, html body .lego-hero-title { font-family: var(--f-stencil); font-weight: 800; font-size: clamp(38px, 5vw, 64px); line-height: .92; letter-spacing: 0; text-transform: uppercase; color: var(--ink); }
+html body .lego-hero-title .bi { display: none; }
+html body .lego-hero { align-items: flex-end; }
+.vt-models-title { margin-bottom: 6px; }
+.vt-models-title { max-width: 1320px; width: 100%; margin-left: auto; margin-right: auto; }

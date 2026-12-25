@@ -5,7 +5,7 @@ Title: LEGO Models — VSR
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b5-12` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b9` (dark and light, 1440 and 390 wide).
 Every line has a home.
 
 ## Menus
@@ -127,3 +127,9 @@ Every line has a home.
 - [x] heading: Xares
 - [x] heading: Zeus
 - [x] heading: Zeus
+
+## Rework, section by section (package B9)
+
+- Page title: reworked. Stencil hero title (Models, LEGO Models, Studio renders) above the filters; the Models gallery had no title before.
+- Gallery of picture plates, search, faction and type chips, sort: kept, because it is already a plate grid with its facts under each picture.
+- 3D viewer and its panels: untouched by rule (3D scene). In light mode the viewer keeps its own backdrop.
