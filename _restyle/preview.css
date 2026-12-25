@@ -1,0 +1,17 @@
+/* Preview-only layout. The look itself lives in css/ink.css. */
+.pv-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: 1320px; margin: 0 auto; padding: 12px var(--gut) 0; }
+.pv-pane { display: grid; gap: 16px; }
+.pv-pane[hidden] { display: none; }
+.pv-stack { display: grid; gap: 14px; align-content: start; }
+.pv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pv-how { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.pv-how ul { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 4px; }
+.pv-how > p { grid-column: 1 / -1; margin: 0; color: var(--sig); }
+.pv-form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+.pv-form .pv-row { grid-column: 1 / -1; }
+.pv-spec-1 { font-size: 76px; margin-top: 4px; }
+.pv-spec-2 { font-size: 30px; margin-top: 4px; }
+.pv-ship { min-height: 190px; }
+.pv-ship-cap { position: absolute; right: 0; bottom: 0; }
+.pv-rec { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pv-rec .ink-stencil { font-size: 54px; color: var(--sig); }
