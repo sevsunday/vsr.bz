@@ -242,6 +242,14 @@ def models(community: dict, problems: list[str]) -> str | None:
     props = (ROOT / "js" / "wrapped" / "prop.js").read_text(encoding="utf-8")
     block = props[props.index("const PROPS = {"):props.index("};", props.index("const PROPS = {"))]
     stems |= set(re.findall(r"[ife]: '([A-Za-z0-9_]+)'", block))
+    # The decorative models (cover pool, rota) that the year's ship_models may not name.
+    signal = (ROOT / "js" / "wrapped" / "signal.js").read_text(encoding="utf-8")
+    stock = signal[signal.index("const STOCK = {"):signal.index("};", signal.index("const STOCK = {"))]
+    stems |= set(re.findall(r"'[ife]:[^']+': '([A-Za-z0-9_]+)'", stock))
+    named = set(re.findall(r"'([ife]:[^']+)'", signal[signal.index("const DECOR = {"):signal.index("const STOCK = {")]))
+    unknown = sorted(named - set(re.findall(r"'([ife]:[^']+)': '", stock)))
+    if unknown:
+        problems.append(f"models: signal.js names a model with no stem in STOCK: {unknown}")
     gone = sorted(s for s in stems if not (geometry / f"{s}.glb").is_file())
     if gone:
         problems.append(f"models: no file for {gone}")

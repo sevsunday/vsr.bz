@@ -10,11 +10,11 @@ import { RANKED, SPECIAL, CHAPTERS, MID_LINES, say, fill, statWords, whatOf, fac
 import { statCard, duoCard, tugCard, barsCard, calendarCard, turfCard, scopeCard, ratingCard, listCard, gridCard, coverCard, verdictCard } from './cards-you.js';
 import { rideCard } from './card-ride.js';
 import { axisName } from './instruments.js';
-import { propStem } from './prop.js';
+import { propStem, propName, withCorner } from './prop.js';
 import { posterCard } from './card-poster.js';
 import { scopeOf, noteOf } from './boards.js';
 import { factionMark } from './marks.js';
-import { dealer, decorRota } from './signal.js';
+import { dealer, decorRota, coverModel } from './signal.js';
 
 const TARGET = 24;
 const SPINE = ['cover', 'clocked', 'calendar', 'turf', 'role', 'record', 'ride', 'weapon', 'nemesis', 'climb', 'shape', 'verdict', 'poster'];
@@ -151,7 +151,13 @@ export function buildStory(ctx) {
 
   /* ---------- Special cards ---------- */
   const S = SPECIAL;
-  const special = (id, score, mood, label, make, serial, decor) => add(id, S[id].ch, score, mood, label, make, serial || 'service file', decor);
+  /* Cards with no instrument to put a model beside get a small one in a corner (CORNER); bars and
+   * grids have a place for one already and take it through dress() (BAY). Either way the model is
+   * decoration, dealt with the rest once the story is picked. */
+  const CORNER = new Set(['streak', 'marathon', 'role', 'record', 'streaks', 'nights', 'bosses', 'bogey', 'verdict']);
+  const BAY = new Set(['colours', 'lobby', 'trophies', 'loadout', 'truecolours', 'regulars']);
+  const special = (id, score, mood, label, make, serial, decor) => add(id, S[id].ch, score, mood, label,
+    CORNER.has(id) ? (n) => withCorner(make(n), dressed.get(id), ctx.sig) : make, serial || 'service file', decor || CORNER.has(id) || BAY.has(id));
   const base = (id, tone, tokens, lines, extra) => ({
     tone, label: say(S[id].label, tok(tokens)), q: ask(S[id].q, tokens),
     quip: lines ? pickLine(lines, id, tokens) : null,
@@ -272,7 +278,7 @@ export function buildStory(ctx) {
     if (total >= 5) {
       special('colours', 0.5, 'mid', 'Colours', (n) => barsCard(ctx, {
         layout: 'bars', ...base('colours', 'file', { top: factionName(fs[0][0]), share: pct(fs[0][1].g / total), games: fs[0][1].g }, S.colours.lines),
-        scope: '3v3s and up · as commander', number: n,
+        scope: '3v3s and up · as commander', number: n, ...dress('colours'),
         rows: fs.map(([f, v], i) => ({ label: factionName(f), v: v.g, show: String(v.g), sig: SIG[f], hot: i === 0,
           note: v.w + v.l ? `${v.w}–${v.l} · won ${pct(v.w / (v.w + v.l))}` : 'no decided games', pips: [v.w, v.l] })),
       }));
@@ -287,7 +293,7 @@ export function buildStory(ctx) {
       const top = rows.reduce((a, b) => (b.v > a.v ? b : a));
       top.hot = true;
       special('lobby', 0.3, 'mid', 'Lobby Size', (n) => barsCard(ctx, {
-        layout: 'bars', ...base('lobby', 'file', { top: top.label, n: top.v }, S.lobby.lines), scope: 'Every game of the year', number: n, rows,
+        layout: 'bars', ...base('lobby', 'file', { top: top.label, n: top.v }, S.lobby.lines), scope: 'Every game of the year', number: n, rows, ...dress('lobby'),
       }));
     }
   }
@@ -310,7 +316,7 @@ export function buildStory(ctx) {
       const total = won.reduce((n, [, v]) => n + v, 0);
       if (won.length >= 3) {
         special('trophies', 0.55, 'hi', 'Trophy Shelf', (n) => barsCard(ctx, {
-          layout: 'bars', ...base('trophies', 'hi', { total, top: D.awards.labels[won[0][0]], n: won[0][1] }, S.trophies.lines), scope: '3v3s and up', number: n,
+          layout: 'bars', ...base('trophies', 'hi', { total, top: D.awards.labels[won[0][0]], n: won[0][1] }, S.trophies.lines), scope: '3v3s and up', number: n, ...dress('trophies'),
           rows: won.slice(0, 8).map(([k, v], i) => ({ label: D.awards.labels[k] || k, v, show: String(v), hot: i === 0, note: cards[`award:${k}`] ? place(cards[`award:${k}`]) : '' })),
           extras: [cards.awards_total ? ['All awards', fmt.int(total), place(cards.awards_total)] : null, never.length ? ['Never won', never.slice(0, 2).join(', '), never.length > 2 ? `and ${never.length - 2} more` : ''] : null].filter(Boolean),
         }));
@@ -413,7 +419,7 @@ export function buildStory(ctx) {
       const cut = (k) => (P.cuts || {})[`pair:${sg.pair}:${k}`];
       special('loadout', 0.45, 'mid', 'Signature Loadout', (n) => gridCard(ctx, {
         layout: 'grid', ...base('loadout', 'file', { pair: sg.pair, games: sg.games }, S.loadout.lines), scope: '3v3s and up', number: n,
-        heroTag: 'Most used combo', hero: sg.pair,
+        heroTag: 'Most used combo', hero: sg.pair, ...dress('loadout'),
         cells: [['Games together', String(sg.games), place(cut('games'))], ['Damage per match', fmt.int(sg.dmg_pg), place(cut('dmg_pg'))], ['Run in', sg.ship, '']],
         note: `A game counts when the recording shows both weapons doing damage from the same ship in the same stretch, ${fmt.int(D.minimums.loadout_damage)} or more each. Damage is what the two did in those stretches.`,
       }));
@@ -435,7 +441,7 @@ export function buildStory(ctx) {
         }
         special('truecolours', 0.4, 'mid', 'True Colours', (n) => gridCard(ctx, {
           layout: 'grid', ...base('truecolours', 'file', { top: factionName(top) }, S.truecolours.lines), scope: '3v3s and up · as a thug', number: n,
-          heroTag: 'Fights best as', hero: factionName(top), cells, note: 'Each faction needs ten or more thug games.',
+          heroTag: 'Fights best as', hero: factionName(top), cells, ...dress('truecolours'), note: 'Each faction needs ten or more thug games.',
         }));
       }
     }
@@ -480,7 +486,7 @@ export function buildStory(ctx) {
       const rows = Q.regulars.slice(0, 5).map((x, i) => ({ label: name(x.p), v: x.g, show: String(x.g), hot: i === 0, note: 'lobbies' }));
       const mt = first(Q.most_teamed);
       special('regulars', hasRec ? 0.45 : 1, 'mid', 'Regulars', (n) => barsCard(ctx, {
-        layout: 'bars', ...base('regulars', 'file', { them: name(Q.regulars[0].p), g: Q.regulars[0].g }, S.regulars.lines), scope: 'Every game of the year', number: n, rows,
+        layout: 'bars', ...base('regulars', 'file', { them: name(Q.regulars[0].p), g: Q.regulars[0].g }, S.regulars.lines), scope: 'Every game of the year', number: n, rows, ...dress('regulars'),
         extras: [['Different teammates', String(Q.distinct_teammates || 0), ''], ['Different opponents', String(Q.distinct_opponents || 0), ''],
           mt ? ['Most teamed with', name(mt.p), `${mt.g} games · ${mt.w}–${mt.l}`] : null].filter(Boolean),
       }));
@@ -626,8 +632,21 @@ export function buildStory(ctx) {
 
   // Dress the bare cards. The ship on the player's own ride cards is left out, so it is only seen where it is the subject.
   const taken = new Set([ships0.ride, ships0.choice, ships0.ace, ships0.avoid].filter(Boolean).map((x) => x.key));
-  const rota = decorRota(D, ctx.fac, taken);
-  chosen.filter((c) => c.decor).forEach((c, i) => { if (rota.length) dressed.set(c.id, rota[i % rota.length]); });
+  // The cover draws from all three factions by the player's id (signal.js), so covers differ from player to player.
+  const cover = coverModel(D, ctx.subject.id, taken);
+  if (cover) { dressed.set('cover', cover); taken.add(cover.key); }
+  const drawn = new Set(cover ? [cover.stem] : []);
+  // A few cards have a model that suits what they say: the commander's own constructor, a turret for the bogey.
+  const THEME = { role: P.roles.commanded > P.roles.thugged ? 'constructor' : null, bosses: 'constructor', bogey: 'turret' };
+  const bare = chosen.filter((c) => c.decor && !dressed.has(c.id));
+  for (const c of bare) {
+    const stem = THEME[c.id] ? propStem(THEME[c.id], ctx.fac) : null;
+    if (!stem || drawn.has(stem)) continue;
+    drawn.add(stem);
+    dressed.set(c.id, { stem, name: propName(THEME[c.id], ctx.fac) });
+  }
+  const rota = decorRota(D, ctx.fac, taken, ctx.subject.id).filter((m) => !drawn.has(m.stem));
+  bare.filter((c) => !dressed.has(c.id)).forEach((c, i) => { if (rota.length) dressed.set(c.id, rota[i % rota.length]); });
 
   // Colours, dealt in story order (signal.js). The cover and the poster wear the faction colour; no card repeats its neighbour's.
   const FIXED = new Set(['cover', 'poster']);

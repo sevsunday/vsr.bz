@@ -2,7 +2,7 @@
  * want a prop from the game beside their numbers (a pilot, a scavenger, a
  * recycler, the ship a player is best in). The plotter itself is
  * ship-plate.js; it is loaded only when a card with a model is opened. */
-import { animate, h, fmt, REDUCED } from './kit.js';
+import { animate, h, fmt, tracker, REDUCED } from './kit.js';
 
 /* Stock models by role and faction (stems under data/models/geometry). */
 const PROPS = {
@@ -19,6 +19,12 @@ const PROPS = {
   scrap: { i: 'npscr200', f: 'npscr200', e: 'npscr200' },
 };
 export const propStem = (kind, fac) => (PROPS[kind] ? PROPS[kind][fac] || PROPS[kind].i : null);
+/* What the game calls a stock model, where the three factions differ. */
+const NAMES = {
+  constructor: { i: 'Constructor', f: 'Builder', e: 'Creator' },
+  turret: { i: 'Turret', f: 'Guardian', e: 'Xyr Guard' },
+};
+export const propName = (kind, fac) => (NAMES[kind] ? NAMES[kind][fac] || NAMES[kind].i : null);
 
 const ink = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -38,7 +44,8 @@ export function modelBay(stem, sig, o = {}) {
     });
     if (gone) { made.dispose(); return; }
     plate = made;
-    if (cap) cap.textContent = `${o.name ? o.name + ' · ' : ''}${stem.toUpperCase()} · ${fmt.int(plate.triangles)} triangles`;
+    // A corner model is too small for the full line: its caption is the name alone.
+    if (cap) cap.textContent = o.caption === 'name' ? (o.name || stem.toUpperCase()) : `${o.name ? o.name + ' · ' : ''}${stem.toUpperCase()} · ${fmt.int(plate.triangles)} triangles`;
     plate.resize();
     if (REDUCED || o.still) { plate.setPlot(1); plate.setFill(true); plate.draw(); if (o.onReady) o.onReady(plate); return; }
     plate.setPlot(0);
@@ -57,5 +64,22 @@ export function modelBay(stem, sig, o = {}) {
     },
     exit() { gone = true; if (plate) plate.dispose(); plate = null; },
     resize() { if (plate) plate.resize(); },
+  };
+}
+
+/* A small model in the corner of a card that has no instrument to put one
+ * beside: decoration only. `card` is what a layout returned; the result is
+ * the same card with the model's life tied to it. `model` is { stem, name }. */
+export function withCorner(card, model, sig) {
+  if (!card || !model || !model.stem) return card;
+  const bay = modelBay(model.stem, sig, { name: model.name, cls: 'wr-corner', caption: 'name', label: `Line drawing of a ${model.name || 'game model'}` });
+  const live = tracker();
+  card.el.classList.add('has-corner');
+  card.el.append(bay.el);
+  return {
+    ...card,
+    enter() { card.enter(); bay.enter(live, 700); },
+    exit() { live.stop(); bay.exit(); card.exit(); },
+    resize() { if (card.resize) card.resize(); bay.resize(); },
   };
 }

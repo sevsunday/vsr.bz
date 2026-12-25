@@ -17,7 +17,7 @@ import { rideCard } from './card-ride.js';
 import { duoCard, tugCard } from './cards-you.js';
 import { podiumCard, rollCard, yearCard, tallyCard, factionsCard, ledgerCard, platesCard, bandsCard, endCard } from './cards-all.js';
 import { replayCard } from './card-replay.js';
-import { propStem } from './prop.js';
+import { propStem, withCorner } from './prop.js';
 import { dealer, decorRota } from './signal.js';
 
 const SIG = { i: 'isdf', f: 'scion', e: 'hadean' };
@@ -41,7 +41,9 @@ export function buildCommunity(ctx) {
   const inkOf = (sig) => (TONES.has(sig) ? deal(sig) : sig);
   const add = (id, chapter, sig, name, serial, build) => {
     const ink = inkOf(sig);
-    cards.push({ id: `c-${id}`, name, chapter: CH[chapter], sig: ink, serial, build: (i) => { ctx.sig = ink; return build(i, ink); } });
+    // Cards with no model of their own get a small one in a corner, picked here so it is the same on every visit.
+    const corner = CORNER.has(id) ? spare(id) : null;
+    cards.push({ id: `c-${id}`, name, chapter: CH[chapter], sig: ink, serial, build: (i) => { ctx.sig = ink; return withCorner(build(i, ink), corner, ink); } });
   };
   const V = (id) => { const b = findBoard(D, id); return b ? viewOf(D, b) : null; };
   const line = (key, tokens, variant = 'line') => say(ALL[key][variant], { year, ...tokens });
@@ -64,6 +66,18 @@ export function buildCommunity(ctx) {
     return { kind: 'prop', stem: other.stem, name: other.name };
   };
   const stock = (kind, pid, name) => ({ kind: 'prop', stem: propStem(kind, facOf(pid)), name });
+  /* A model for a card that is not about a ship: one that suits the card where there is one (THEME),
+   * else the next unseen from the far end of the rota, which rideOf() reaches last. */
+  const CORNER = new Set(['veteran', 'grim_reaper', 'movemint', 'ladder', 'factions', 'owns', 'frenemies', 'duos', 'end']);
+  const THEME = { ladder: ['constructor', 'i', 'Constructor'], owns: ['constructor', 'f', 'Builder'], opening: ['scav', 'i', 'Scavenger'] };
+  const spare = (id) => {
+    const t = THEME[id];
+    const themed = t && { stem: propStem(t[0], t[1]), name: t[2] };
+    const m = themed && !shown.has(themed.stem) ? themed : decorRota(D, 'i').reverse().find((x) => !shown.has(x.stem));
+    if (!m) return null;
+    shown.add(m.stem);
+    return { stem: m.stem, name: m.name };
+  };
   const tokensOf = (view) => { const f = view.rows[0]; return { name: nameOf(f.p), v: view.show(f.v), n: f.n, tied: f.tied }; };
   // A player's number on another board, as printed there: the year's total behind a per-match rate.
   const onBoard = (id, pid) => { const view = V(id); const r = view && view.rows.find((x) => x.p === pid); return r ? { v: r.v, text: view.show(r.v) } : null; };
@@ -319,8 +333,9 @@ export function buildCommunity(ctx) {
       const f = view.rows[0];
       return { text: nameOf(f.p), sub: `${view.show(f.v)}${unit}`, you: f.p === youId, low };
     };
-    add('colours', 'hangar', 'mid', ALL.colours.label, '3v3s and up', (i) => ledgerCard(ctx, {
-      layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up', q: ALL.colours.q, label: ALL.colours.label, what: ALL.colours.what, number: i,
+    const beside = spare('colours');
+    add('colours', 'hangar', 'mid', ALL.colours.label, '3v3s and up', (i, sig) => ledgerCard(ctx, {
+      sig, prop: beside, layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up', q: ALL.colours.q, label: ALL.colours.label, what: ALL.colours.what, number: i,
       quip: line('colours', {}),
       note: `Net damage is an average per match, not a total. Thugs with ${D.minimums.faction_games} or more games on the faction.`,
       cols: [{ label: 'Faction', head: true }, { label: 'Hero' }, { label: 'Passenger' }, { label: 'Best shot', wide: true }, { label: 'Wins most as commander', wide: true }],
@@ -361,8 +376,9 @@ export function buildCommunity(ctx) {
     const pick = all.find((p) => !p.meta.stock) || all[0];
     const stock = all.find((p) => p.meta.stock);
     if (shown.length) {
-      add('loadouts', 'hangar', 'mid', ALL.loadouts.label, '3v3s and up', (i) => ledgerCard(ctx, {
-        layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up · read off the recordings', q: ALL.loadouts.q, label: ALL.loadouts.label, what: ALL.loadouts.what, number: i,
+      const beside = spare('loadouts');
+      add('loadouts', 'hangar', 'mid', ALL.loadouts.label, '3v3s and up', (i, sig) => ledgerCard(ctx, {
+        sig, prop: beside, layout: 'ledger', tone: 'file', kind: 'The hangar', scope: '3v3s and up · read off the recordings', q: ALL.loadouts.q, label: ALL.loadouts.label, what: ALL.loadouts.what, number: i,
         quip: line('loadouts', { pair: pick.name, games: fmt.int(pick.meta.games), stock: stock ? stock.name : '', ship: stock ? stock.meta.ship : '', sgames: stock ? fmt.int(stock.meta.games) : '' },
           stock && stock !== pick ? 'line' : 'plain'),
         note: `A game counts when the recording shows both doing damage from that ship in the same stretch, ${fmt.int(D.minimums.loadout_damage)} or more each. Damage is what the two did in those stretches.`,
@@ -417,8 +433,9 @@ export function buildCommunity(ctx) {
     if (book.length > 1) {
       const most = book[0];
       const least = book[book.length - 1];
-      add('opening', 'cmd', 'mid', ALL.opening.label, '3v3s and up', (i) => ledgerCard(ctx, {
-        layout: 'ledger', tone: 'file', kind: 'Opening book', scope: '3v3s and up · as commander', q: ALL.opening.q, label: ALL.opening.label, what: ALL.opening.what, number: i,
+      const beside = spare('opening');
+      add('opening', 'cmd', 'mid', ALL.opening.label, '3v3s and up', (i, sig) => ledgerCard(ctx, {
+        sig, prop: beside, layout: 'ledger', tone: 'file', kind: 'Opening book', scope: '3v3s and up · as commander', q: ALL.opening.q, label: ALL.opening.label, what: ALL.opening.what, number: i,
         quip: line('opening', { most: nameOf(most.p), hi: fmt.dec(most.lead_scavs, 1), least: nameOf(least.p), lo: fmt.dec(least.lead_scavs, 1) }),
         note: `Commanders with ${D.minimums.data_games} or more games with build data.`,
         cols: [{ label: 'Commander', head: true, w: 'minmax(0,1.1fr)' }, { label: 'Scavs first', num: true }, { label: 'Fewest to most', num: true, wide: true },

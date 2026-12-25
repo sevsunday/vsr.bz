@@ -1059,6 +1059,19 @@ body {
 .wr-prop { position: relative; width: 100%; aspect-ratio: 5 / 4; min-height: 0; }
 .wr-prop canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .wr-prop-cap { position: absolute; right: 0; bottom: -0.2rem; text-align: right; font-size: 0.5rem !important; }
+/* A small model in the corner of a card with no instrument to put one beside
+ * (prop.js withCorner). Decoration: it sits under the card's words. */
+.wr-corner { position: absolute; z-index: 1; left: var(--pad-x); top: var(--pad-top); width: clamp(8rem, 15vw, 13rem); pointer-events: none; }
+.wr-corner .wr-prop-cap { right: auto; left: 0; bottom: -0.9rem; text-align: left; white-space: nowrap; }
+.wr-verdict > .wr-corner, .wr-end > .wr-corner { left: auto; right: var(--pad-x); }
+.wr-verdict > .wr-corner .wr-prop-cap, .wr-end > .wr-corner .wr-prop-cap { left: auto; right: 0; text-align: right; }
+@media (max-aspect-ratio: 4/5), (max-width: 720px) {
+  .wr-corner { left: auto; right: var(--pad-x); width: 20vw; opacity: 0.75; }
+  .wr-corner .wr-prop-cap { display: none; }
+  /* The tag and the question stop short of it; the label under them is the only thing it may touch. */
+  .has-corner > .wr-pc-head > .wr-tag, .has-corner > .wr-pc-head > .wr-q,
+  .has-corner > .wr-board-head > .wr-tag, .has-corner > .wr-board-head > .wr-q { padding-right: 22vw; }
+}
 
 /* Tally and scrap gauge */
 .wr-tally-wrap { display: grid; gap: 0.4rem; justify-items: end; }
