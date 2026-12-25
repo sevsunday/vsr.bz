@@ -675,6 +675,155 @@ a { color: inherit; }
 .ink-dial .mid { font-family: var(--f-stencil); font-weight: 800; font-size: 44px; fill: var(--sig); text-anchor: middle; }
 .ink-dial .mid-u { font-family: var(--f-mono); font-stretch: 75%; font-size: 10px; letter-spacing: 0.14em; fill: var(--dim); text-anchor: middle; text-transform: uppercase; }
 
+/* Levels: five flat steps of the signal ink, shared by the calendar strip,
+ * the cell histogram and the heat grid. Level 0 is an empty cell. */
+.ink-lv0 { --cell: var(--panel-2); }
+.ink-lv1 { --cell: color-mix(in srgb, var(--sig) 28%, var(--panel-2)); }
+.ink-lv2 { --cell: color-mix(in srgb, var(--sig) 52%, var(--panel-2)); }
+.ink-lv3 { --cell: color-mix(in srgb, var(--sig) 76%, var(--panel-2)); }
+.ink-lv4 { --cell: var(--sig); }
+
+/* Calendar strip: one column per week, one cell per day. */
+.ink-cal { display: grid; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.ink-cal-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; gap: 2px; width: max-content; }
+.ink-cal-grid i { display: block; background: var(--cell); }
+.ink-cal-grid i.is-out { background: none; }
+.ink-cal-grid i.is-today { outline: 1px solid var(--ink); outline-offset: 0; }
+.ink-cal-grid i[tabindex]:focus-visible, .ink-cal-grid i[tabindex]:hover { outline: 1px solid var(--ink); }
+.ink-cal-months { display: grid; grid-auto-flow: column; grid-auto-columns: 11px; gap: 2px; width: max-content; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.ink-cal-months span { white-space: nowrap; overflow: visible; }
+.ink-scale { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.ink-scale i { display: block; width: 11px; height: 11px; background: var(--cell); }
+.ink-scale span:first-child { margin-right: 4px; }
+.ink-scale span:last-child { margin-left: 4px; }
+
+/* Cell histogram: each column is a stack of cells, so heights read as counts. */
+.ink-hist { display: grid; gap: 4px; }
+.ink-hist-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: var(--h, 132px); border-bottom: 1px solid var(--faint); }
+.ink-hist-col { display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; min-width: 0; padding: 0; border: 0; background: none; cursor: default; }
+.ink-hist-col i { display: block; flex: 0 0 calc((100% - (var(--n) - 1) * 2px) / var(--n)); background: var(--dim); }
+.ink-hist-col.is-peak i { background: var(--sig); }
+.ink-hist-col.is-mark i { background: var(--ink); }
+.ink-hist-col:hover i, .ink-hist-col:focus-visible i { background: var(--ink); }
+.ink-hist-col:focus-visible { outline: 0; }
+.ink-hist-axis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; font-size: 10px; color: var(--dim); text-align: center; font-variant-numeric: tabular-nums; }
+.ink-hist-axis span { overflow: visible; white-space: nowrap; text-align: left; }
+
+/* Heat grid: rows against columns, each cell one of the five levels. */
+.ink-heat-wrap { overflow-x: auto; }
+.ink-heat { border-collapse: separate; border-spacing: 2px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.ink-heat th { padding: 3px 6px; font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.ink-heat tbody th { text-align: right; color: var(--ink); }
+.ink-heat thead th.is-turned { height: 84px; vertical-align: bottom; padding: 3px 0; }
+.ink-heat thead th.is-turned span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); }
+.ink-heat td { min-width: 30px; height: 26px; padding: 0 5px; text-align: center; background: var(--cell); color: var(--ink); }
+.ink-heat td.ink-lv3, .ink-heat td.ink-lv4 { color: var(--on-sig); }
+.ink-heat td.is-none { background: none; outline: 1px dashed var(--rule); outline-offset: -1px; color: var(--faint); }
+.ink-heat td[tabindex]:hover, .ink-heat td[tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* ---------- Popover, collapse, side panel, toast ---------- */
+
+.ink-pop {
+  position: fixed;
+  z-index: 70;
+  width: max-content;
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 10px 12px 11px;
+  background: var(--page);
+  border: 1px solid var(--ink);
+  border-top: 4px solid var(--sig);
+  font-size: 12px;
+}
+.ink-pop h4 { margin: 0 0 6px; font-family: var(--f-poster); font-stretch: normal; font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase; }
+.ink-pop p { margin: 0 0 6px; }
+.ink-pop p:last-child { margin-bottom: 0; }
+
+.ink-fold-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.ink-fold-btn::before { content: "+"; width: 14px; font-family: var(--f-mono); font-size: 13px; font-weight: 400; color: var(--sig); }
+.ink-fold-btn[aria-expanded="true"]::before { content: "\2212"; }
+.ink-fold-btn:hover { color: var(--sig); }
+.ink-fold { padding: 2px 0 12px 22px; }
+
+.ink-side {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(420px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--ink);
+  background: var(--page);
+  color: var(--ink);
+  overflow: hidden;
+}
+.ink-side[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.ink-side.is-left { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid var(--ink); }
+.ink-side.is-bottom { inset: auto 0 0 0; width: 100vw; height: min(70dvh, 560px); border-left: 0; border-top: 1px solid var(--ink); }
+.ink-side::backdrop { background: color-mix(in srgb, var(--page) 78%, transparent); }
+.ink-side-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--rule); border-top: 6px solid var(--sig); }
+.ink-side-head h2 { margin: 0; font-family: var(--f-poster); font-stretch: normal; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; }
+.ink-side-body { padding: 14px; overflow-y: auto; overscroll-behavior: contain; }
+.ink-side-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--rule); }
+@media (prefers-reduced-motion: no-preference) {
+  .ink-side[open] { animation: ink-side-in var(--t-move) var(--e-snap) both; }
+  .ink-side.is-left[open] { animation-name: ink-side-in-left; }
+  .ink-side.is-bottom[open] { animation-name: ink-side-in-up; }
+  @keyframes ink-side-in { from { transform: translateX(100%); } }
+  @keyframes ink-side-in-left { from { transform: translateX(-100%); } }
+  @keyframes ink-side-in-up { from { transform: translateY(100%); } }
+}
+
+.ink-toasts {
+  position: fixed;
+  z-index: 90;
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  display: grid;
+  gap: 6px;
+  width: min(340px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.ink-toast {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 10px 9px 12px;
+  background: var(--page);
+  border: 1px solid var(--ink);
+  border-left: 6px solid var(--sig);
+  font-size: 12px;
+  pointer-events: auto;
+}
+.ink-toast b { color: var(--sig); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+.ink-toast span { flex: 1; min-width: 0; }
+.ink-toast button { all: unset; padding: 0 4px; color: var(--dim); cursor: pointer; }
+.ink-toast button:hover { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .ink-toast { animation: ink-toast-in var(--t-move) var(--e-snap) both; }
+  @keyframes ink-toast-in { from { transform: translateX(24px); opacity: 0; } }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

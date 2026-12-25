@@ -4,7 +4,7 @@ Started 2026-12-25. Owner: Sev. Branch `restyle/ink`, worktree `C:\Github\vt-sta
 
 ## Hard rules
 
-- Local only. Never push, never merge into main, never deploy, never open a pull request, never touch upload.vsr.bz. Sev approves the local preview before anything is published.
+- Local only. Never push, never merge into main, never deploy, never open a pull request. The live upload.vsr.bz service is never touched; its code is restyled locally in package U. Sev approves the local preview before anything is published.
 - Commit locally, on `restyle/ink` only.
 - Leave Sev's own checkout (`C:\Github\vt-stats`, its branch, its server on port 8765) alone.
 
@@ -54,6 +54,14 @@ Commit after each, with the inventory ticked.
   - B11 Raw browser
   - B12 YouTube, Discord Time, Discord, Join, Record, Beta, Ports, F9
   - B13 internal pages (colours and type only)
+- **U Upload site** (added by Sev, 2026-12-25: "add upload.vsr.bz to your plan as well"). upload.vsr.bz is a FastAPI app in its own repository, `sevsunday/stats-portal`, deployed on Render. Sev's copy sits in the gitignored folder `C:\Github\vt-stats\portal`; never work there. Work in a separate worktree of that repository (`C:\Github\stats-portal-restyle`, local branch `restyle/ink`, no upstream).
+  - Inventory every page, form, state and message first (templates: base, login, password, not_approved, upload, games, admin, selftest, error).
+  - Keep every function: Steam sign-in, password check, upload with checks and progress, outcome confirmation, My games, Admin, health panel.
+  - Swap the copied theme files (`static/css`, `static/js/theme.js`, `static/vendor/bootstrap`) for the ink kit. Point `tools/sync_site_theme.py` and its drift check at the new files.
+  - The shared `vsr_theme` cookie carries only dark or light on both sites. Keep the server-side allow-list.
+  - Run the portal's own tests (`pytest`).
+  - Testing never reaches the live service. Run only `tools/dev_server.py` on this computer (port 8800, test sign-in form, state in `.local/state`, uploads to the bare `.local/site.git`). No real GitHub App keys, tokens, inbox branch, workflow or Render. If it cannot run without real credentials, stop and report.
+  - Commit locally only. Never push, never deploy to Render, never open a pull request.
 - **C Cleanup.** Remove the `--kb` aliases, the Bootstrap-named stand-ins, the glass layer and Chart.js. Rewrite `.cursor/rules/styling.mdc` and the developer guide.
 
 ## Copy rules

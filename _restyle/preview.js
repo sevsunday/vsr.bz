@@ -1,8 +1,8 @@
 /* Preview wiring: fills the three mock pages from slim copies of real data.
  * The parts under test live in ../js/ink/ and ../css/ink.css. */
 import { plotter, timeLink, clock, short } from '../js/ink/plotter.js';
-import { h, rankedBoard, scope, pips, tug, clockDial, contours } from '../js/ink/instruments.js';
-import { start as startUi } from '../js/ink/ui.js';
+import { h, rankedBoard, scope, pips, tug, clockDial, contours, calendarStrip, cellHistogram, heatGrid, levelScale, hourName } from '../js/ink/instruments.js';
+import { start as startUi, toast } from '../js/ink/ui.js';
 
 const INK = { i: 'var(--isdf)', f: 'var(--scion)', e: 'var(--hadean)' };
 const SIG = { i: 'isdf', f: 'scion', e: 'hadean' };
@@ -145,6 +145,34 @@ async function playerPage() {
   }
   $('ships-host').append(rankedBoard(p.ships.map((s) => ({ name: s.label, note: `${int(s.kills)} kills`, value: s.hours, shown: `${s.hours.toFixed(1)} h` })), { label: 'Ships by hours driven' }));
   $('maps-host').append(rankedBoard(p.maps.slice(0, 8).map((x) => ({ name: x.title, note: `W/L ${x.w}-${x.l}`, value: x.g, shown: `${x.g} matches` })), { label: 'Maps by matches played' }));
+  kitCharts(p);
+}
+
+/* Style sheet charts, drawn from the same player file. The page only counts
+ * start times into days, hours and weekdays to have something to show. */
+function kitCharts(p) {
+  const perDay = new Map(); const hours = new Array(24).fill(0);
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const BLOCKS = ['12 AM', '4 AM', '8 AM', '12 PM', '4 PM', '8 PM'];
+  const grid = DAYS.map(() => BLOCKS.map(() => 0));
+  for (const t of p.starts) {
+    const d = new Date(t * 1000);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    perDay.set(key, (perDay.get(key) || 0) + 1);
+    hours[d.getHours()]++;
+    grid[(d.getDay() + 6) % 7][Math.floor(d.getHours() / 4)]++;
+  }
+  const plural = (n) => `${n} ${n === 1 ? 'match' : 'matches'}`;
+  const cal = calendarStrip([...perDay].map(([date, value]) => ({ date, value, shown: plural(value) })), {
+    unit: 'matches', onPick: (day) => { $('cal-pick').textContent = `${day.date}: ${plural(day.value || 0)}.`; },
+  });
+  $('cal-host').append(cal.el);
+  $('cal-note').textContent = `${cal.total} matches on ${cal.active} days`;
+  $('cal-scale').append(levelScale('Quiet', 'Busy'));
+  $('hist-host').append(cellHistogram(hours.map((n, hr) => ({ label: hourName(hr), axis: hr % 6 === 0 ? hourName(hr) : '', value: n, shown: plural(n) })), { every: 1, rows: 12, label: 'Matches by start hour' }).el);
+  $('heat-host').append(heatGrid({ rows: DAYS, cols: BLOCKS, values: grid }, { label: 'Matches by weekday and four-hour block' }).el);
+  $('heat-scale').append(levelScale('Few', 'Many'));
+  $('demo-toast').addEventListener('click', () => toast('Lithium joined the lobby.', { title: 'Lobby', sig: 'mint' }));
 }
 
 /* The ship drawing is three.js used as a pen plotter (js/wrapped/ship-plate.js).

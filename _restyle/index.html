@@ -244,6 +244,46 @@
         </form>
       </div>
     </section>
+
+    <section class="ink-plate c8" data-sig="mint">
+      <header class="ink-plate-head"><h2>Calendar strip</h2><span class="ink-label" id="cal-note"></span></header>
+      <div class="ink-plate-body pv-stack">
+        <p class="ink-what">One cell per day, one column per week. A darker cell is a busier day. Hover a day, or click it, for its count.</p>
+        <div id="cal-host"></div>
+        <div class="pv-row"><span id="cal-scale"></span><span class="ink-label" id="cal-pick">No day picked yet.</span></div>
+      </div>
+    </section>
+    <section class="ink-plate c4" data-sig="amber">
+      <header class="ink-plate-head"><h2>Cell histogram</h2></header>
+      <div class="ink-plate-body pv-stack">
+        <p class="ink-what">Matches by the hour they started. Each column is a stack of cells, and the tallest one wears the signal ink.</p>
+        <div id="hist-host"></div>
+      </div>
+    </section>
+    <section class="ink-plate c7" data-sig="teal">
+      <header class="ink-plate-head"><h2>Heat grid</h2></header>
+      <div class="ink-plate-body pv-stack">
+        <p class="ink-what">Matches by weekday and time of day. Five flat steps of one ink, never a fading gradient.</p>
+        <div id="heat-host"></div>
+        <div class="pv-row"><span id="heat-scale"></span></div>
+      </div>
+    </section>
+    <section class="ink-plate c5" data-sig="purple">
+      <header class="ink-plate-head"><h2>Panels and notices</h2></header>
+      <div class="ink-plate-body pv-stack">
+        <div class="pv-row">
+          <button class="ink-btn is-small" type="button" data-ink-pop="demo-pop" aria-expanded="false">Open a popover</button>
+          <button class="ink-btn is-small" type="button" data-ink-open="demo-side">Open a side panel</button>
+          <button class="ink-btn is-small" type="button" id="demo-toast">Show a toast</button>
+        </div>
+        <div>
+          <button class="ink-fold-btn" type="button" data-ink-collapse="demo-fold-1">The math</button>
+          <div class="ink-fold" id="demo-fold-1" hidden><p class="ink-what">A collapse keeps detail out of the way until someone asks for it.</p></div>
+          <button class="ink-fold-btn" type="button" data-ink-collapse="demo-fold-2">Which matches count</button>
+          <div class="ink-fold" id="demo-fold-2" hidden><p class="ink-what">3v3s and up count for the ladders. Every recorded match counts for totals.</p></div>
+        </div>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -259,6 +299,20 @@
     <label class="ink-field"><span>Your player</span><select class="ink-select" id="who-pick"><option>Sev</option><option>VTrider</option><option>Cloaket</option><option>Muffin</option></select></label>
   </div>
   <div class="ink-dialog-foot"><button class="ink-btn is-quiet" type="button" data-ink-close>Not now</button><button class="ink-btn is-solid" type="button" data-ink-close>Save</button></div>
+</dialog>
+
+<div class="ink-pop" id="demo-pop" data-sig="purple" hidden>
+  <h4>Top 18% of 42</h4>
+  <p>A popover holds more than a tooltip: a heading, a sentence or two, even a link.</p>
+  <p class="is-dim">Press Escape or click away to close it.</p>
+</div>
+<dialog class="ink-side" id="demo-side" data-sig="violet" aria-labelledby="demo-side-h">
+  <div class="ink-side-head"><h2 id="demo-side-h">Pick a ship</h2><button class="ink-btn is-quiet is-small" type="button" data-ink-close>Close</button></div>
+  <div class="ink-side-body pv-stack">
+    <p class="ink-what">A side panel slides in from the edge for pickers and long forms. On a phone it can rise from the bottom instead.</p>
+    <label class="ink-field"><span>Find a ship</span><input class="ink-input" type="search" placeholder="Scout, Tank, Sabre" autocomplete="off"></label>
+  </div>
+  <div class="ink-side-foot"><button class="ink-btn is-quiet" type="button" data-ink-close>Cancel</button><button class="ink-btn is-solid" type="button" data-ink-close>Use this ship</button></div>
 </dialog>
 
 <script type="module" src="preview.js"></script>
