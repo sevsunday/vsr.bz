@@ -32,6 +32,12 @@ const TECH = {
   e: [['arsenal', 'Arsenal'], ['mega', 'Mega Xenomator'], ['hedoux', 'First Hedoux']],
 };
 const FACTION = { i: 'ISDF', f: 'Scion', e: 'Hadean' };
+/* What each tech-up card draws above its table, in tree order: [model stem, name]. */
+const TECH_MODELS = {
+  i: [['ibarmo00', 'Armory'], ['ibcbun00', 'Relay Bunker'], ['ibtcen00', 'Tech Center']],
+  f: [['fbforg00', 'Forge'], ['fbdowe00', 'Dower'], ['fbover00', 'Overseer Array']],
+  e: [['ebarmo00', 'Arsenal'], ['ebfact02', 'Mega Xenomator'], ['evatank00', 'Hedoux']],
+};
 const SOUR_RECORDS = new Set(['most_deaths', 'worst_net', 'worst_accuracy', 'slowest_upgrade', 'most_cancels']);
 
 /* ctx: { data, year, terrain, href, nameOf, who, openBoard(id), goYou(),
@@ -472,7 +478,7 @@ export function buildCommunity(ctx) {
     const cell = (view, pid) => { const r = rowOf(view, pid); return r ? { text: view.show(r.v), sub: `${r.n} of ${r.g} games`, you: pid === youId } : { text: '–', low: true }; };
     const fac = FACTION[f];
     add(`techup_${f}`, 'cmd', SIG[f], `${fac} Tech-Up`, '3v3s and up', (i, sig) => ledgerCard(ctx, {
-      sig, prop: { stem: propStem('techup', f), name: propName('techup', f) }, layout: 'ledger', tone: 'file', kind: 'Tech-up', scope: `3v3s and up · commanding ${fac}`,
+      sig, props: TECH_MODELS[f].map(([stem, name]) => ({ stem, name })), layout: 'ledger', tone: 'file', kind: 'Tech-up', scope: `3v3s and up · commanding ${fac}`,
       q: say(ALL.techup.q, { fac }), label: `${fac} Tech-Up`, what: ALL.techup.what, number: i,
       quip: line('techup', { name: nameOf(lead.p), step: views[0].label.replace(' + ', ' and '), v: views[0].view.show(lead.v), fac }),
       note: `Averaged over the games where it got built, with ${D.minimums.tech_games} or more such games. Build times are in the recordings from September on.`,

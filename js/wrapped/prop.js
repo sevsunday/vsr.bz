@@ -13,8 +13,6 @@ const PROPS = {
   extractor: { i: 'ibscup01', f: 'fbscup00', e: 'ebscup00' },
   /* The plain extractor a scav deploys into, before its upgrade. */
   pool: { i: 'ibscav01', f: 'fbext00', e: 'ebscav00' },
-  /* The top of each faction's tech tree. */
-  techup: { i: 'ibtcen00', f: 'fbover00', e: 'ebfact02' },
   tower: { i: 'ibgtow01', f: 'fbspir00', e: 'ebgt2g00' },
   constructor: { i: 'ivcons_skel', f: 'fvconst_skel', e: 'evcon_skel' },
   turret: { i: 'ivturr00', f: 'fvturr_skel', e: 'evturr00' },
@@ -22,13 +20,16 @@ const PROPS = {
   crate: { i: 'apgun00', f: 'apgun00', e: 'apgun00' },
   scrap: { i: 'npscr200', f: 'npscr200', e: 'npscr200' },
 };
+/* Extractors are drawn standing on the ground and deployed: the plain one and the upgrade, every faction. */
+const DEPLOYS = new Set([...Object.values(PROPS.pool), ...Object.values(PROPS.extractor)]);
+/* The tech-up buildings stand on the ground too. */
+const GROUNDED = new Set([...DEPLOYS, 'ibarmo00', 'ibcbun00', 'ibtcen00', 'fbforg00', 'fbdowe00', 'fbover00', 'ebarmo00', 'ebfact02']);
 export const propStem = (kind, fac) => (PROPS[kind] ? PROPS[kind][fac] || PROPS[kind].i : null);
 /* What the game calls a stock model, where the three factions differ. */
 const NAMES = {
   constructor: { i: 'Constructor', f: 'Builder', e: 'Creator' },
   turret: { i: 'Turret', f: 'Guardian', e: 'Xyr Guard' },
   pool: { i: 'Extractor', f: 'Extractor', e: 'Refinery' },
-  techup: { i: 'Tech Center', f: 'Overseer Array', e: 'Mega Xenomator' },
 };
 export const propName = (kind, fac) => (NAMES[kind] ? NAMES[kind][fac] || NAMES[kind].i : null);
 
@@ -46,7 +47,7 @@ export function modelBay(stem, sig, o = {}) {
     const { shipPlate } = await import('./ship-plate.js');
     const made = await shipPlate(canvas, window.vsrData(`models/geometry/${stem}.glb`), {
       inks: { base: ink('--k0'), line: ink('--bone'), hatch: ink(`--${sig}`), dim: ink('--dim') },
-      fit: o.fit, heading: o.heading,
+      fit: o.fit, heading: o.heading, ground: GROUNDED.has(stem), deploy: DEPLOYS.has(stem),
     });
     if (gone) { made.dispose(); return; }
     plate = made;
@@ -56,9 +57,15 @@ export function modelBay(stem, sig, o = {}) {
     if (REDUCED || o.still) { plate.setPlot(1); plate.setFill(true); plate.draw(); if (o.onReady) o.onReady(plate); return; }
     plate.setPlot(0);
     plate.setFill(false);
+    // An extractor is plotted folded, then deploys once the drawing is done.
+    if (plate.deploys) plate.setDeploy(0);
     plate.start(o.onFrame);
     const pen = { t: 0 };
-    live.add(animate(pen, { t: 1, duration: 1500, delay, ease: 'inOutSine', onUpdate: () => plate.setPlot(pen.t), onComplete: () => plate.setFill(true) }));
+    const arm = { t: 0 };
+    live.add(animate(pen, { t: 1, duration: 1500, delay, ease: 'inOutSine', onUpdate: () => plate.setPlot(pen.t), onComplete: () => {
+      plate.setFill(true);
+      if (plate.deploys && !gone) live.add(animate(arm, { t: 1, duration: Math.max(900, Math.min(2600, plate.deploySec * 1000)), delay: 250, ease: 'inOutSine', onUpdate: () => { if (plate) plate.setDeploy(arm.t); } }));
+    } }));
     if (o.onReady) o.onReady(plate);
   }
 

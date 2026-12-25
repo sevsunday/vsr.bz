@@ -1502,6 +1502,10 @@ button.wr-link { padding: 0 0 0.1em; border: 0; border-bottom: 2px solid var(--s
 .wr-ledger.is-dense .wr-num { font-size: 1.3rem; }
 .wr-ledger-bay { justify-self: end; width: clamp(9rem, 19vw, 17rem); margin-bottom: 0.3rem; }
 .wr-pc--ledger .wr-label[data-len="s"] { font-size: clamp(2.7rem, 6.2vw, 5.4rem); }
+/* A row of models beside one table (the tech-up cards): the steps of the tree, in order. */
+.wr-ledger-bays { justify-self: end; display: flex; gap: 0.6rem; margin-bottom: 0.9rem; }
+.wr-ledger-bays .wr-prop { width: clamp(7rem, 13vw, 12rem); }
+.wr-ledger-bays .wr-prop-cap { right: auto; left: 0; bottom: -0.7rem; text-align: left; white-space: nowrap; }
 .wr-ledgerbody .wr-link { justify-self: start; }
 
 /* Plates */
@@ -1654,8 +1658,10 @@ button.wr-link { padding: 0 0 0.1em; border: 0; border-bottom: 2px solid var(--s
   .wr-ledger.is-dense .tx { font-size: 0.86rem; }
   .wr-ledger.is-dense .wr-num { font-size: 1rem; }
   .wr-ledger-bay { width: 34vw; margin-bottom: 0; }
+  .wr-ledger-bays { justify-self: stretch; justify-content: space-between; gap: 0.3rem; margin-bottom: 0.6rem; }
+  .wr-ledger-bays .wr-prop { width: calc((100% - 0.6rem) / var(--n, 3)); max-width: 30vw; }
   /* Short phones: a smaller crate, so the table's last row and its link clear the buttons. */
-  @media (max-height: 735px) { .wr-ledger-bay { width: 25vw; } }
+  @media (max-height: 735px) { .wr-ledger-bay { width: 25vw; } .wr-ledger-bays { justify-content: flex-start; gap: 0.8rem; } .wr-ledger-bays .wr-prop { max-width: 19vw; } }
   .wr-ledgerbody .wr-specs { display: none; }
 
   .wr-pc--plates { row-gap: 0.7rem; }
