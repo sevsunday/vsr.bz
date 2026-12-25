@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 9
+WRAPPED_SCHEMA_VERSION = 10
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -155,6 +155,8 @@ BOARDS = (
     ("commanders", "conveyor", "ships_pg:c", "top", "Conveyor Belt", "Whose factory never stops?"),
     ("commanders", "conveyor_value", "ship_value_pg:c", "top", "Conveyor Belt, by value", "Who puts the most scrap into ships?"),
     ("commanders", "pool_shark5", "pools5_share:c", "top", "Pool Shark, five pools", "Who reaches five pools most often?"),
+    ("commanders", "pool_hog", "pools3_held:c", "top", "Pool Hog", "Who spends the most time on three or more pools per match?"),
+    ("commanders", "pool_hog_share", "pools3_share:c", "top", "Pool Hog, by share of the game", "Who holds three or more pools for the largest share of a game?"),
     ("commanders", "puppeteer", "puppet_pm:c", "top", "Puppeteer", "Whose AI units do the most work?"),
     ("commanders", "frontline_boss", "pvp_dmg_pg:c", "top", "Front-Line Boss", "Which commander still does the fighting?"),
     ("commanders", "desk_job", "pvp_dmg_pg:c", "bottom", "Desk Job", "Which commander leaves the fighting to others?"),
@@ -208,6 +210,20 @@ PAIR_BOARDS = (
     ("joined_at_hip", "duo_games", "top", "Joined at the Hip", "Who is always on the same team?"),
     ("who_owns_whom", "cmd_h2h", "top", "Who Owns Whom", "Which commander has whose number?"),
 )
+
+# Tech-up boards: stat tail -> (what was built, as the label and the
+# question say it). Stats and steps are wrapped_stats.TECH_STEPS.
+TECH_BOARDS = {
+    "armory_avg": ("Armory", "an Armory"),
+    "relay_tech_avg": ("Relay Bunker and Tech Center", "a Relay Bunker and a Tech Center"),
+    "forge_dower_avg": ("Forge and Dower", "a Forge and a Dower"),
+    "overseer_avg": ("Overseer Array", "an Overseer Array"),
+    "arsenal_avg": ("Arsenal", "an Arsenal"),
+    "mega_avg": ("Mega Xenomator", "a Mega Xenomator"),
+    "hedoux_avg": ("first Hedoux", "the first Hedoux"),
+}
+TECH_COUNTS = ("The average over the games where it got built; games that never got there are left out. "
+               "Build times are in the recordings from September on.")
 
 RECORD_LABELS = {
     "longest_game": "Marathon", "shortest_game": "Blink",
@@ -430,6 +446,11 @@ def cut_boards(stats: dict, ship_labels: dict, weapon_meta: dict, crates: list[d
         add(f"fcmd_{f}_lose", f"fcmd:{f}:win", "bottom", f"{name}: wrong faction", f"Who should stop commanding {name}?", name)
         add(f"fcmd_{f}_income", f"fcmd:{f}:income_pm", "top", f"{name}: scrap income", f"Who runs the richest {name} economy?", name)
         add(f"fcmd_{f}_upg", f"fcmd:{f}:upg_avg", "bottom", f"{name}: first upgrade", f"Who upgrades fastest as {name}?", name)
+        for sid, _steps in ws.TECH_STEPS[f]:
+            what, a_what = TECH_BOARDS[sid]
+            add(f"fcmd_{f}_{sid[:-4]}", f"fcmd:{f}:{sid}", "bottom", f"{name}: time to {what}",
+                f"Who gets {a_what} up fastest commanding {name}?" if sid != "hedoux_avg"
+                else f"Who builds {a_what} fastest commanding {name}?", name, counts=TECH_COUNTS)
     for w, meta in sorted(weapon_meta["weapons"].items(), key=lambda kv: -kv[1]["shots"]):
         add(f"wpn_{w}_master", f"wpn:{w}:acc", "top", f"Master of the {w}", f"Who is the best shot with the {w}?", w)
         add(f"wpn_{w}_danger", f"wpn:{w}:acc", "bottom", f"Danger to Nobody: {w}", f"Who cannot hit with the {w}?", w)
@@ -854,7 +875,7 @@ def compute(year: int, log=print, today: date | None = None) -> dict:
                      "cut_pool": ws.MIN_CUT_POOL, "loadout_games": ws.MIN_LOADOUT_GAMES,
                      "loadout_pool": ws.MIN_LOADOUT_POOL, "loadout_damage": ws.COMBO_DAMAGE_FLOOR, "acc_games": ws.MIN_ACC_GAMES,
                      "weapon_use_sec": ws.WEAPON_USE_MIN_SEC, "weapon_games": ws.WEAPON_MIN_GAMES,
-                     "steal_games": ws.MIN_STEAL_GAMES, "choice_sec": ws.MIN_CHOICE_SEC},
+                     "steal_games": ws.MIN_STEAL_GAMES, "tech_games": ws.MIN_TECH_GAMES, "choice_sec": ws.MIN_CHOICE_SEC},
         "starting_ships": sorted(ws.STARTING_SHIPS),
         "counters": tally,
         "calendar": {"nights": dict(sorted(Y["nights"].items())), "starts": sorted(Y["starts"])},

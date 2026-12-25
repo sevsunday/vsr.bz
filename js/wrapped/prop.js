@@ -11,6 +11,10 @@ const PROPS = {
   recycler: { i: 'ibrecy00', f: 'fbrecy00', e: 'ebrecy00' },
   factory: { i: 'ibfact00', f: 'fbforg00', e: 'ebfact00' },
   extractor: { i: 'ibscup01', f: 'fbscup00', e: 'ebscup00' },
+  /* The plain extractor a scav deploys into, before its upgrade. */
+  pool: { i: 'ibscav01', f: 'fbext00', e: 'ebscav00' },
+  /* The top of each faction's tech tree. */
+  techup: { i: 'ibtcen00', f: 'fbover00', e: 'ebfact02' },
   tower: { i: 'ibgtow01', f: 'fbspir00', e: 'ebgt2g00' },
   constructor: { i: 'ivcons_skel', f: 'fvconst_skel', e: 'evcon_skel' },
   turret: { i: 'ivturr00', f: 'fvturr_skel', e: 'evturr00' },
@@ -23,6 +27,8 @@ export const propStem = (kind, fac) => (PROPS[kind] ? PROPS[kind][fac] || PROPS[
 const NAMES = {
   constructor: { i: 'Constructor', f: 'Builder', e: 'Creator' },
   turret: { i: 'Turret', f: 'Guardian', e: 'Xyr Guard' },
+  pool: { i: 'Extractor', f: 'Extractor', e: 'Refinery' },
+  techup: { i: 'Tech Center', f: 'Overseer Array', e: 'Mega Xenomator' },
 };
 export const propName = (kind, fac) => (NAMES[kind] ? NAMES[kind][fac] || NAMES[kind].i : null);
 

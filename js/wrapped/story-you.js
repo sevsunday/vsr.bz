@@ -101,6 +101,7 @@ export function buildStory(ctx) {
       return u ? [['Fastest', fmt.clock(u.fastest.sec), `${mapTitle(u.fastest.map)}, ${fmt.day(u.fastest.night)}`, matchHref(u.fastest.game)], ['Typical', fmt.clock(u.median), `${u.games} games`], ['Slowest', fmt.clock(u.slowest.sec), `${mapTitle(u.slowest.map)}, ${fmt.day(u.slowest.night)}`, matchHref(u.slowest.game)]] : [];
     },
     poolshark: () => [row('Games reaching five pools', 'pools5_share:c')],
+    poolhog: () => [row('Share of the game', 'pools3_share:c'), row('Time to three pools', 'pools3_avg:c')],
     second: () => [row('Scrap lost to those cancels, per match', 'sunk_pg:c')],
   };
 

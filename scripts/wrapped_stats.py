@@ -54,6 +54,7 @@ MIN_FACTION_GAMES = 10    # games on a faction, for a per-faction board
 # empty, commander-built twin folds into the same family).
 STARTING_SHIPS = frozenset({"i:Scout", "f:Scout", "e:Xypos"})
 MIN_CHOICE_SEC = 1800     # half an hour in a ship that is not a starting ship, to call it a choice
+MIN_TECH_GAMES = 3        # games reaching a tech-up step, for that step's board
 MIN_CUT_POOL = 5          # players clearing a cut's floor before it shows
 MIN_FOOT_BASE_SEC = 1800  # half an hour on foot in enemy bases, for steal rate
 MIN_STEAL_GAMES = 40      # games with position data, for ships stolen a match: 137 ships were
@@ -229,6 +230,10 @@ def accumulate(C: Corpus):
                         if e.get("time_to_first_upgrade_sec") is not None:
                             a["upg_n"] += 1
                             a["upg_sum"] += e["time_to_first_upgrade_sec"]
+                        if e.get("pools3_held_sec") is not None:
+                            a["held_games"] += 1
+                            a["held_sum"] += e["pools3_held_sec"]
+                            a["held_span"] += e["pool_series_sec"]
                     if e:
                         _list(a, "income_loose").append(e.get("income_loose") or 0)
                     if b:
@@ -329,6 +334,11 @@ CMD_SPECS = (
     ("pools5_share", "pct", "high", _per("pools5", "res_games"), "res_games", MIN_DATA_GAMES),
     ("pools3_avg", "sec", "low", _per("pools3_sum", "pools3_n"), "pools3_n", MIN_DATA_GAMES),
     ("upg_avg", "sec", "low", _per("upg_sum", "upg_n"), "upg_n", MIN_DATA_GAMES),
+    # Time holding three pools or more: the average per commanded game
+    # (a game that never got there counts as zero), and the same time as
+    # a share of the game, which a long game cannot inflate.
+    ("pools3_held", "sec", "high", _per("held_sum", "held_games"), "held_games", MIN_DATA_GAMES),
+    ("pools3_share", "pct", "high", _per("held_sum", "held_span"), "held_games", MIN_DATA_GAMES),
     ("ships_pg", "d1", "high", _med("ships_built"), "build_games", MIN_DATA_GAMES),
     ("ship_value_pg", "int", "high", _med("combat_ship_value"), "build_games", MIN_DATA_GAMES),
     ("scavs_p10", "d1", None, lambda a: _div(a["scavs_built"] * 10.0, a["build_min"]), "build_games", MIN_DATA_GAMES),
@@ -816,6 +826,15 @@ def ship_cuts(C: Corpus) -> tuple[dict, dict]:
     return stats, {"labels": labels, "flown": flown, "sums": S}
 
 
+# Tech-up boards, by faction: (stat id, steps that must all stand).
+# A step with two buildings is timed to the later of the two.
+TECH_STEPS = {
+    "i": (("armory_avg", ("armory",)), ("relay_tech_avg", ("relay", "tech"))),
+    "f": (("forge_dower_avg", ("forge", "dower")), ("overseer_avg", ("overseer",))),
+    "e": (("arsenal_avg", ("arsenal",)), ("mega_avg", ("mega",)), ("hedoux_avg", ("hedoux",))),
+}
+
+
 def faction_cuts(C: Corpus, Y) -> dict:
     T: dict[tuple[str, str], Counter] = defaultdict(Counter)
     K: dict[tuple[str, str], Counter] = defaultdict(Counter)
@@ -838,6 +857,13 @@ def faction_cuts(C: Corpus, Y) -> dict:
                     if e.get("time_to_first_upgrade_sec") is not None:
                         a["upg_n"] += 1
                         a["upg_sum"] += e["time_to_first_upgrade_sec"]
+                if side.get("builds"):
+                    a["build_games"] += 1
+                    tech = side.get("tech") or {}
+                    for sid, steps in TECH_STEPS[f]:
+                        if all(st in tech for st in steps):
+                            a[f"{sid}_n"] += 1
+                            a[f"{sid}_sum"] += max(tech[st] for st in steps)
                 continue
             a = T[(r["id"], f)]
             a["games"] += 1
@@ -890,6 +916,16 @@ def faction_cuts(C: Corpus, Y) -> dict:
                  for pid, a in kl if a["upg_n"] >= 5],
                 fmt="sec", better="low", layer="recorded", role="commander",
                 minimum={"basis": "res_games_on_faction", "n": 5})
+        # Tech-up: the average time to each step over the games that got
+        # there. `g` is the commander's games with build data on the
+        # faction, so a row can say "9 of 20".
+        for sid, _steps in TECH_STEPS[f]:
+            rows = [{"p": pid, "v": _r(a[f"{sid}_sum"] / a[f"{sid}_n"], 1), "n": int(a[f"{sid}_n"]),
+                     "g": int(a["build_games"])}
+                    for (pid, ff), a in K.items() if ff == f and a[f"{sid}_n"] >= MIN_TECH_GAMES]
+            if len(rows) >= MIN_CUT_POOL:
+                stats[f"fcmd:{f}:{sid}"] = make_stat(rows, fmt="sec", better="low", layer="recorded", role="commander",
+                                                     minimum={"basis": "tech_games", "n": MIN_TECH_GAMES})
     return stats
 
 

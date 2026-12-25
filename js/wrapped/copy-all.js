@@ -88,6 +88,10 @@ export const ALL = {
   opening: { what: 'How each commander opens: the scavs built before anything else, and the average time from the start of the game to the first extractor and to three pools.',
     label: 'The Playbook', q: 'How does each commander open?',
     line: 'On average {most} opens with {hi} scavs and {least} with {lo}.' },
+  pool_hog: { line: '{v} a match on three or more pools. That is {share} of the game.', plain: '{v} a match on three or more pools.' },
+  techup: { what: 'How fast each commander climbs the tech tree on this faction: the average time from the start of a game to each step standing. A step with two buildings is timed to the later one.',
+    q: 'How fast does each {fac} commander tech up?',
+    line: '{name}: {step} at {v} on average. Nobody commanding {fac} gets there sooner.' },
   hoarder: { line: '{name}’s scrap bank sat {v} full on average. The middle commander: {median}.' },
 
   frenemies: { line: '{total} damage traded between two people. Get a room, or a referee.' },

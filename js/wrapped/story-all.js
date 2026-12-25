@@ -17,7 +17,7 @@ import { rideCard } from './card-ride.js';
 import { duoCard, tugCard } from './cards-you.js';
 import { podiumCard, rollCard, yearCard, tallyCard, factionsCard, ledgerCard, platesCard, bandsCard, endCard } from './cards-all.js';
 import { replayCard } from './card-replay.js';
-import { propStem, withCorner } from './prop.js';
+import { propStem, propName, withCorner } from './prop.js';
 import { dealer, decorRota } from './signal.js';
 
 const SIG = { i: 'isdf', f: 'scion', e: 'hadean' };
@@ -25,6 +25,13 @@ const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 const FORMATS = [['5v5', '5v5'], ['4v4', '4v4'], ['3v3', '3v3'], ['2v2', '2v2'], ['1v1', '1v1'], ['uneven', 'Uneven'], ['other', 'Other']];
 /* The gun camera cards name their colour: teal, amber and Hadean red mark the two teams and the target on the scene. */
 const GUN_INKS = ['mint', 'violet', 'green'];
+/* Tech-up steps by faction, in tree order: [stat tail, column label]. The stats are wrapped_stats.TECH_STEPS. */
+const TECH = {
+  i: [['armory', 'Armory'], ['relay_tech', 'Relay Bunker + Tech Center']],
+  f: [['forge_dower', 'Forge + Dower'], ['overseer', 'Overseer Array']],
+  e: [['arsenal', 'Arsenal'], ['mega', 'Mega Xenomator'], ['hedoux', 'First Hedoux']],
+};
+const FACTION = { i: 'ISDF', f: 'Scion', e: 'Hadean' };
 const SOUR_RECORDS = new Set(['most_deaths', 'worst_net', 'worst_accuracy', 'slowest_upgrade', 'most_cancels']);
 
 /* ctx: { data, year, terrain, href, nameOf, who, openBoard(id), goYou(),
@@ -448,6 +455,33 @@ export function buildCommunity(ctx) {
       }));
     }
   }
+  podium('pool_hog', 'cmd', 'hi', (pid) => ({ kind: 'prop', stem: propStem('pool', facOf(pid)), name: propName('pool', facOf(pid)) }), 'pool_hog',
+    (first) => { const sh = onBoard('pool_hog_share', first.p); return { share: sh ? sh.text : null }; });
+  /* Tech-up: one table per faction, a column per step, fastest first on the first step. */
+  Object.entries(TECH).forEach(([f, steps]) => {
+    const views = steps.map(([tail, label]) => ({ view: V(`fcmd_${f}_${tail}`), label })).filter((x) => x.view && x.view.rows.length);
+    if (!views.length) return;
+    const rowOf = (view, pid) => view.rows.find((r) => r.p === pid);
+    // Everyone on any of the faction's boards, in the order of the first board they are on.
+    const order = [];
+    views.forEach(({ view }) => view.rows.forEach((r) => { if (!order.includes(r.p)) order.push(r.p); }));
+    const lead = views[0].view.rows[0];
+    // Ten rows fit a phone; the player keeps a row of their own, and the boards hold everyone.
+    const listed = order.slice(0, 10);
+    if (youId && order.includes(youId) && !listed.includes(youId)) listed.push(youId);
+    const cell = (view, pid) => { const r = rowOf(view, pid); return r ? { text: view.show(r.v), sub: `${r.n} of ${r.g} games`, you: pid === youId } : { text: '–', low: true }; };
+    const fac = FACTION[f];
+    add(`techup_${f}`, 'cmd', SIG[f], `${fac} Tech-Up`, '3v3s and up', (i, sig) => ledgerCard(ctx, {
+      sig, prop: { stem: propStem('techup', f), name: propName('techup', f) }, layout: 'ledger', tone: 'file', kind: 'Tech-up', scope: `3v3s and up · commanding ${fac}`,
+      q: say(ALL.techup.q, { fac }), label: `${fac} Tech-Up`, what: ALL.techup.what, number: i,
+      quip: line('techup', { name: nameOf(lead.p), step: views[0].label.replace(' + ', ' and '), v: views[0].view.show(lead.v), fac }),
+      note: `Averaged over the games where it got built, with ${D.minimums.tech_games} or more such games. Build times are in the recordings from September on.`,
+      cols: [{ label: 'Commander', head: true, w: 'minmax(0,1.1fr)' }, ...views.map(({ label }) => ({ label }))],
+      rows: listed.map((pid) => ({ you: pid === youId, hot: pid === lead.p, cells: [nameOf(pid), ...views.map(({ view }) => cell(view, pid))] })),
+      extras: views.map(({ view, label }) => [`Fastest: ${label.replace(' + ', ' and ')}`, nameOf(view.rows[0].p), `${view.show(view.rows[0].v)} on average`]),
+      more: more(views[0].view.board.id, order.length > listed.length ? `All ${order.length} commanders, on the boards` : `Every ${fac} board`),
+    }));
+  });
   shame('hoarder', (first) => ({ kind: 'gauge', cap: `How full ${nameOf(first.p)}’s scrap bank was on average, against the middle commander’s. Lower is better.` }), 'Hoarded', null, 'cmd',
     { shown: 3, tokens: (view) => ({ median: view.show(view.stat.median), pool: view.stat.pool }) });
 

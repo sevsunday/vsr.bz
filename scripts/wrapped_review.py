@@ -51,6 +51,7 @@ BASIS = {
     "lock_games": "games with lock data", "lowhp_games": "games", "snipe_games": "games with snipe data",
     "pk_games": "games with pickup data", "res_games": "commanded games with economy data",
     "build_games": "commanded games with build data", "pools3_n": "games reaching three pools",
+    "held_games": "commanded games with economy data", "tech_games": "games where it got built",
     "upg_n": "games with an upgrade", "factory_n": "games with a factory", "unit_n": "games with a factory-built ship",
     "decided": "decided games", "ebase_foot_sec": "seconds on foot in enemy bases",
     "sec_in_ship": "seconds in the ship", "games_on_faction": "games on the faction",
