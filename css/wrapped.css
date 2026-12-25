@@ -1316,6 +1316,9 @@ a.wr-btn { text-decoration: none; }
   .wr-cal { grid-template-columns: 1fr; }
   .wr-clock { justify-content: space-between; }
   .wr-dial { width: min(40vw, 22vh); }
+  /* Short phones: a smaller dial, so the weekday counts under it stay above the buttons
+     even when the headline takes a third line. */
+  @media (max-height: 735px) { .wr-dial { width: min(36vw, 17vh); width: min(36vw, 17dvh); } }
   .wr-week li i { width: 0.85rem; height: calc(var(--f) * 5rem + 2px); }
   .wr-cal .wr-specs.is-stack { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
   .wr-cal .wr-specs.is-stack .wr-num { font-size: 1.25rem; }
