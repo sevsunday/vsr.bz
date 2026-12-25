@@ -250,7 +250,11 @@ export function ledgerCard(ctx, o) {
   const rows = o.rows.map((r) => h('li', { class: [r.hot ? 'is-hot' : '', r.you ? 'is-you' : '', r.extra ? 'is-extra' : ''].join(' ').trim() || null,
     data: r.sig ? { sig: r.sig } : null }, r.cells.map((cell, i) => cellOf(cell, cols[i]))));
   const table = h('ol', { class: `wr-ledger${o.rows.length > 9 ? ' is-dense' : ''}`, style: `--tpl:${tpl};--tpl-n:${narrowTpl}` }, headRow, rows);
-  const bay = o.prop ? modelBay(o.prop.stem, o.sig || ctx.sig, { name: o.prop.name, cls: 'wr-ledger-bay' }) : null;
+  // o.prop: one model beside the table. o.props: a row of them, each captioned with its name alone.
+  const many = o.props && o.props.length > 1 ? o.props : null;
+  const bays = many ? many.map((m) => modelBay(m.stem, o.sig || ctx.sig, { name: m.name, caption: 'name', label: `Line drawing of a ${m.name}` }))
+    : o.prop ? [modelBay(o.prop.stem, o.sig || ctx.sig, { name: o.prop.name, cls: 'wr-ledger-bay' })] : [];
+  const bay = many ? { el: h('div', { class: 'wr-ledger-bays', style: `--n:${bays.length}` }, bays.map((x) => x.el)) } : bays[0] || null;
   const plateHost = o.plate ? h('div', { class: 'wr-turf-plate', 'aria-hidden': 'true' }) : null;
   const specs = specList(o.extras);
   const body = h('div', { class: `wr-pc-body wr-ledgerbody${bay ? ' has-bay' : ''}` }, bay ? bay.el : null, table, specs,
@@ -263,7 +267,7 @@ export function ledgerCard(ctx, o) {
     el: c.el,
     enter() {
       c.enterHead();
-      if (bay) bay.enter(c.live, 300);
+      bays.forEach((x, n) => x.enter(c.live, 300 + n * 350));
       if (plateHost) {
         ctx.terrain(o.plate).then((t) => {
           if (!t || gone) return;
@@ -276,8 +280,8 @@ export function ledgerCard(ctx, o) {
       c.live.add(animate(rows, { opacity: [0, 1], x: [18, 0], duration: T.snap, delay: stagger(Math.min(80, 720 / rows.length), { start: 420 }), ease: 'outExpo' }));
       showAll(c.live, specs ? [...specs.children] : [], 1200);
     },
-    exit() { gone = true; c.live.stop(); if (bay) bay.exit(); },
-    resize() { if (bay) bay.resize(); },
+    exit() { gone = true; c.live.stop(); bays.forEach((x) => x.exit()); },
+    resize() { bays.forEach((x) => x.resize()); },
   };
 }
 

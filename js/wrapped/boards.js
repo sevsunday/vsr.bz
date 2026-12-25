@@ -33,6 +33,8 @@ const BASIS = {
   factory_n: (n) => `${n} or more games with a factory`,
   unit_n: (n) => `${n} or more games with a factory-built ship`,
   pools3_n: (n) => `${n} or more games reaching three pools`,
+  held_games: (n) => `${n} or more games with economy data`,
+  tech_games: (n) => `${n} or more games where it got built`,
   pool1_n: (n) => `${n} or more games with an extractor down`,
   kf_games: (n) => `${n} or more games`,
   decided: (n) => `${n} or more decided games`,
@@ -69,6 +71,7 @@ export function countOf(stat, row) {
   if (row.n == null) return null;
   if (basis === 'sec_in_ship') return `${row.k != null ? `${tradeOf(row)} · ` : ''}${fmt.dec(row.n / 3600, 1)} h in it`;
   if (basis === 'games_with_weapon') return `${fmt.int(row.n)} game${row.n === 1 ? '' : 's'} with it`;
+  if (basis === 'tech_games') return `${fmt.int(row.n)} of ${fmt.int(row.g)} game${row.g === 1 ? '' : 's'}`;
   if (basis === 'ebase_foot_sec') return `${fmt.int(row.n / 60)} min on foot`;
   if (/duel/.test(basis)) return `${row.n} match${row.n === 1 ? '' : 'es'}`;
   return `${fmt.int(row.n)} game${row.n === 1 ? '' : 's'}`;

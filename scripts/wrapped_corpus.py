@@ -57,6 +57,21 @@ STEAL_RECENT_SEC = 30.0       # non-death re-board of a ship flown this recently
 STEAL_SAMPLE_GAP_SEC = 3.0    # trail sample must sit this close to the boarding
 
 FACTORY_STEMS = {"ibfact_vsr", "fbkiln_vsr", "ebfact_vsr"}
+# Tech-up steps: the buildings (and one ship) a commander's tech is timed
+# to. stem -> step key. The Forge and the Overseer Array are the upgraded
+# Kiln and Antenna, the Mega Xenomator the upgraded Xenomator; each
+# arrives as its own constructor BUILD. The Hedoux counts in any variant.
+TECH_STEMS = {
+    "ibarmo_vsr": "armory", "ibcbun_vsr": "relay", "ibtcen_vsr": "tech",
+    "fbforg_vsr": "forge", "fbdowe_vsr": "dower", "fbover_vsr": "overseer",
+    "ebarmo_vsr": "arsenal", "ebfact2_vsr": "mega", "ebfact4_vsr": "mega",
+    "evatanku_vsr": "hedoux", "evatankl_vsr": "hedoux", "evatanks_vsr": "hedoux",
+}
+# Steps that come off the constructor. Their BUILD rows exist only where
+# the side's structures_completion_source is "events".
+TECH_BUILDINGS = frozenset(TECH_STEMS.values()) - {"hedoux"}
+# Holding this many pools at once is the "on three pools" clock.
+POOLS_HELD = 3
 # The buildings whose loss ends a game: the same sets as RECYCLER_ODFS and
 # FACTORY_ODFS in process_stats.py (Recycler, Procreator, Matriarch; the
 # factories and their upgrades).
@@ -600,17 +615,34 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
             eticks = (d.get("economy") or {}).get("ticks") or []
             at = next((i for i, v in enumerate(series) if v and v >= 1), None)
             side["econ"]["first_pool_sec"] = eticks[at] / rate if at is not None and at < len(eticks) else None
+            # Time holding three pools or more, and the time the series
+            # covers: each sample stands for the gap to the next one.
+            held = seen = 0.0
+            for i in range(min(len(series), len(eticks)) - 1):
+                dt = (eticks[i + 1] - eticks[i]) / rate
+                seen += dt
+                if (series[i] or 0) >= POOLS_HELD:
+                    held += dt
+            side["econ"]["pools3_held_sec"] = held if seen > 0 else None
+            side["econ"]["pool_series_sec"] = seen if seen > 0 else None
         b = build_teams.get(str(s)) if g["flags"].get("has_build_data") else None
         side["builds"] = _scal(b) if b else None
         if b:
             # The opener: the side's first builds, in order.
             opener: list[str] = []
             first_factory = first_combat = None
+            # Tech-up: the second each step first stood. Buildings only
+            # where the constructor's BUILD rows were recorded.
+            tech: dict[str, float] = {}
+            real_builds = b.get("structures_completion_source") == "events"
             for x in feed:
                 if x.get("type") != "build" or x.get("team") != s:
                     continue
                 sec = (x["tick"] - t0) / rate
                 st_odf = stem(x.get("odf"))
+                step = TECH_STEMS.get(st_odf)
+                if step and step not in tech and (real_builds or step not in TECH_BUILDINGS):
+                    tech[step] = sec
                 if len(opener) < OPENER_BUILDS:
                     opener.append("Scav" if st_odf in SCAV_STEMS
                                   else (x.get("name") or st_odf).split(" (")[0])
@@ -618,9 +650,8 @@ def _recorded_game(entry: dict, d: dict, contrib: dict | None, ships: ShipNames,
                     first_factory = sec
                 if first_combat is None and x.get("producer_resolved") == "factory":
                     first_combat = sec
-                if first_factory is not None and first_combat is not None and len(opener) >= OPENER_BUILDS:
-                    break
             side["opener"] = opener
+            side["tech"] = tech
             side["first_factory_sec"] = first_factory
             side["first_factory_unit_sec"] = first_combat
         ts = thug.get(str(s)) or {}

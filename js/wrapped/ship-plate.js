@@ -42,7 +42,10 @@ const HATCH_FRAG = /* glsl */`
     gl_FragColor = vec4(mix(uBase, uInk, ink), 1.0);
   }`;
 
-function bake(scene) {
+/* `floor`: nothing is drawn under this height. A building's model keeps
+ * y = 0 at ground level and carries its footings below it; those are
+ * pressed flat onto the ground so the base sits level on the ring. */
+function bake(scene, floor) {
   scene.updateMatrixWorld(true);
   const out = [];
   const v = new THREE.Vector3();
@@ -51,13 +54,30 @@ function bake(scene) {
     const g = o.geometry;
     const count = g.index ? g.index.count : g.attributes.position.count;
     for (let i = 0; i < count; i++) {
-      o.getVertexPosition(g.index ? g.index.getX(i) : i, v);   // applies the skeleton's rest pose
+      o.getVertexPosition(g.index ? g.index.getX(i) : i, v);   // applies the skeleton's current pose
       v.applyMatrix4(o.matrixWorld);
-      out.push(v.x, v.y, v.z);
+      out.push(v.x, floor != null && v.y < floor ? floor : v.y, v.z);
     }
   });
   return new Float32Array(out);
 }
+
+/* Hard edges of a baked pose, sorted nose to tail so they can be plotted in order. */
+function hardEdges(flat, centre) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(flat.slice(), 3));
+  geo.translate(-centre.x, -centre.y, -centre.z);
+  const edges = new THREE.EdgesGeometry(geo, EDGE_ANGLE).attributes.position.array;
+  geo.dispose();
+  const segs = [];
+  for (let i = 0; i < edges.length; i += 6) segs.push(edges.subarray(i, i + 6));
+  segs.sort((a, b) => Math.min(a[2], a[5]) - Math.min(b[2], b[5]));
+  const sorted = new Float32Array(edges.length);
+  segs.forEach((seg, i) => sorted.set(seg, i * 6));
+  return sorted;
+}
+
+const DEPLOY_FRAMES = 24;
 
 function ring(radius, y, ticks) {
   const pts = [];
@@ -78,11 +98,31 @@ function ring(radius, y, ticks) {
 export async function shipPlate(canvas, url, opts = {}) {
   const inks = Object.assign({ base: '#0a0b09', line: '#ece6d3', hatch: '#4da3ff', dim: '#5f5d50' }, opts.inks);
   const gltf = await new GLTFLoader().loadAsync(url);
-  const flat = bake(gltf.scene);
+  // opts.ground: the model's y = 0 is the ground, and the ring lies on it.
+  // opts.deploy: the model's `deploy` clip is baked as a run of poses, folded
+  // first and deployed last. setDeploy() picks one; the plate starts deployed.
+  const floor = opts.ground ? 0 : null;
+  const clip = opts.deploy ? THREE.AnimationClip.findByName(gltf.animations || [], 'deploy') : null;
+  const poses = [];
+  if (clip && clip.duration > 0) {
+    const mixer = new THREE.AnimationMixer(gltf.scene);
+    const action = mixer.clipAction(clip);
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;   // stopping would put the folded pose back
+    action.play();
+    for (let i = 0; i < DEPLOY_FRAMES; i++) {
+      mixer.setTime((clip.duration * i) / (DEPLOY_FRAMES - 1));
+      poses.push(bake(gltf.scene, floor));
+    }
+  } else {
+    poses.push(bake(gltf.scene, floor));
+  }
+  const flat = poses[poses.length - 1];
   if (!flat.length) throw new Error('model has no triangles');
 
+  // Framed on the finished pose, so the drawing does not change size as it deploys.
   const solidGeo = new THREE.BufferGeometry();
-  solidGeo.setAttribute('position', new THREE.BufferAttribute(flat, 3));
+  solidGeo.setAttribute('position', new THREE.BufferAttribute(flat.slice(), 3));
   solidGeo.computeBoundingBox();
   const box = solidGeo.boundingBox.clone();
   const centre = box.getCenter(new THREE.Vector3());
@@ -90,13 +130,7 @@ export async function shipPlate(canvas, url, opts = {}) {
   solidGeo.translate(-centre.x, -centre.y, -centre.z);
   const radius = size.length() / 2;
 
-  // Hard edges, sorted nose to tail so they can be plotted in order.
-  const edges = new THREE.EdgesGeometry(solidGeo, EDGE_ANGLE).attributes.position.array;
-  const segs = [];
-  for (let i = 0; i < edges.length; i += 6) segs.push(edges.subarray(i, i + 6));
-  segs.sort((a, b) => Math.min(a[2], a[5]) - Math.min(b[2], b[5]));
-  const sorted = new Float32Array(edges.length);
-  segs.forEach((seg, i) => sorted.set(seg, i * 6));
+  const sorted = hardEdges(flat, centre);
 
   // preserveDrawingBuffer: Save card (snap.js) reads the canvas after the frame is on screen.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -127,16 +161,37 @@ export async function shipPlate(canvas, url, opts = {}) {
   hatch.uniforms.uBase.value.set(inks.base);
   hatch.uniforms.uInk.value.set(inks.hatch);
 
-  const lineGeo = new LineSegmentsGeometry().setPositions(sorted);
+  let lineGeo = new LineSegmentsGeometry().setPositions(sorted);
   const lineMat = new LineMaterial({ color: new THREE.Color(inks.line).getHex(), linewidth: 1.5 });
-  const total = segs.length;
+  let total = sorted.length / 6;
+  let plotted = 1;
 
   const turn = new THREE.Group();
-  turn.add(new THREE.Mesh(solidGeo, hatch), new LineSegments2(lineGeo, lineMat));
+  const lines = new LineSegments2(lineGeo, lineMat);
+  turn.add(new THREE.Mesh(solidGeo, hatch), lines);
   scene.add(turn);
 
-  // Turntable ring with degree ticks, fixed while the ship turns.
-  const deckY = -size.y / 2 - size.y * 0.18;
+  // One line drawing per pose, made the first time the pose is shown.
+  const lineGeos = poses.map(() => null);
+  lineGeos[poses.length - 1] = lineGeo;
+  let pose = poses.length - 1;
+  function showPose(i) {
+    if (i === pose || !poses[i]) return;
+    pose = i;
+    const at = solidGeo.attributes.position;
+    const src = poses[i];
+    for (let k = 0; k < src.length; k += 3) at.setXYZ(k / 3, src[k] - centre.x, src[k + 1] - centre.y, src[k + 2] - centre.z);
+    at.needsUpdate = true;
+    if (!lineGeos[i]) lineGeos[i] = new LineSegmentsGeometry().setPositions(hardEdges(src, centre));
+    lineGeo = lineGeos[i];
+    lines.geometry = lineGeo;
+    total = lineGeo.attributes.instanceStart.count;
+    lineGeo.instanceCount = Math.max(0, Math.min(total, Math.round(total * plotted)));
+  }
+
+  // Turntable ring with degree ticks, fixed while the ship turns. A grounded
+  // building stands on it; anything else floats a little above.
+  const deckY = opts.ground ? -centre.y : -size.y / 2 - size.y * 0.18;
   const deckGeo = new LineSegmentsGeometry().setPositions(ring(Math.max(size.x, size.z) * 0.56, deckY, 72));
   const deckMat = new LineMaterial({ color: new THREE.Color(inks.dim).getHex(), linewidth: 1 });
   scene.add(new LineSegments2(deckGeo, deckMat));
@@ -203,19 +258,23 @@ export async function shipPlate(canvas, url, opts = {}) {
   return {
     size: { length: size.z, width: size.x, height: size.y },
     triangles: flat.length / 9,
-    edges: total,
+    get edges() { return total; },
     has: (name) => !!anchors[name],
     project,
     resize() { resize(); draw(); },
     /* How much of the drawing is plotted, 0 to 1. */
-    setPlot(frac) { lineGeo.instanceCount = Math.max(0, Math.min(total, Math.round(total * frac))); },
+    setPlot(frac) { plotted = frac; lineGeo.instanceCount = Math.max(0, Math.min(total, Math.round(total * frac))); },
+    /* Whether the model has a deploy to play, and how far through it the drawing is: 0 folded, 1 deployed. */
+    deploys: poses.length > 1,
+    deploySec: clip ? clip.duration : 0,
+    setDeploy(frac) { showPose(Math.max(0, Math.min(poses.length - 1, Math.round(frac * (poses.length - 1))))); },
     setFill(on) { hatch.uniforms.uInk.value.set(on ? inks.hatch : inks.base); },
     draw,
     start(cb) { onFrame = cb || null; if (!raf) { last = 0; raf = requestAnimationFrame(loop); } },
     stop() { cancelAnimationFrame(raf); raf = 0; },
     dispose() {
       cancelAnimationFrame(raf); raf = 0;
-      solidGeo.dispose(); lineGeo.dispose(); deckGeo.dispose();
+      solidGeo.dispose(); lineGeos.forEach((g) => g && g.dispose()); deckGeo.dispose();
       hatch.dispose(); lineMat.dispose(); deckMat.dispose();
       renderer.dispose();
     },
