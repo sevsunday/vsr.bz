@@ -130,28 +130,8 @@
   // Chart.js Shadow Plugin
   // =========================================================================
 
-  if (typeof Chart !== 'undefined') {
-    const chartShadowPlugin = {
-      id: 'vtShadow',
-      beforeDatasetsDraw(chart) {
-        const ctx = chart.ctx;
-        ctx.save();
-        const blur = parseFloat(getCSSVar('--vt-chart-shadow-blur')) || 5;
-        const opacity = parseFloat(getCSSVar('--vt-chart-shadow-opacity')) || 0.12;
-        const primary = getCSSVar('--kb-primary') || '#6366f1';
-
-        ctx.shadowBlur = blur;
-        ctx.shadowColor = primary + Math.round(opacity * 255).toString(16).padStart(2, '0');
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 2;
-      },
-      afterDatasetsDraw(chart) {
-        chart.ctx.restore();
-      }
-    };
-
-    Chart.register(chartShadowPlugin);
-  }
+  // The chart glow that lived here is gone: charts are flat ink now
+  // (js/ink/chart.js).
 
   // =========================================================================
   // Preloader Lifecycle

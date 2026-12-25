@@ -411,6 +411,13 @@
     return s.length > MAP_TICK_NAME_MAX ? s.slice(0, MAP_TICK_NAME_MAX - 1) + '\u2026' : s;
   }
 
+  // Lanes without a right-hand axis keep the same 34px there, so every
+  // lane's plot starts and ends at the same x.
+  const laneSpacer = {
+    position: 'right', ticks: { display: false }, grid: { display: false }, border: { display: false },
+    afterFit: (scale) => { scale.width = 34; },
+  };
+
   function yFit(axis) {
     axis.width = Y_AXIS_WIDTH;
   }
@@ -635,6 +642,7 @@
             afterFit: yFit,
             title: { display: true, text: 'scrap', font: { size: 10 } },
           },
+          y2: laneSpacer,
         },
         plugins: Object.assign(baseLaneOptions(ctx).plugins, {
           tooltip: Object.assign({}, glassTooltipConfig, {
@@ -676,6 +684,7 @@
             ticks: { maxTicksLimit: 4, font: { size: 10 } },
             afterFit: yFit,
           },
+          y2: laneSpacer,
         },
         plugins: Object.assign(baseLaneOptions(ctx).plugins, {
           tooltip: Object.assign({}, glassTooltipConfig, {

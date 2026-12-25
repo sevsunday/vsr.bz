@@ -1586,16 +1586,14 @@
   </div>
 
   <script src="js/ink-bs.js"></script>
-  <script src="vendor/chartjs/chart.umd.min.js"></script>
+  <script src="js/ink/chart.js"></script>
   <!-- Hammer.js: gesture lib required by chartjs-plugin-zoom for click-drag
        pan and pinch-zoom. Wheel-zoom alone would work without it, but
        drag-pan needs it. ~21KB. -->
-  <script src="vendor/chartjs/hammer.min.js"></script>
   <!-- chartjs-plugin-zoom v2.2.0: enables wheel-zoom + drag-pan on charts
        that opt in via options.plugins.zoom. The plugin self-registers
        (Chart.register at the bottom of the UMD bundle). Currently wired
        only on the Combat Timeline; see js/charts.js renderTimeline(). -->
-  <script src="vendor/chartjs/chartjs-plugin-zoom.umd.min.js"></script>
   <script src="js/data-root.js"></script>
   <script src="js/theme.js"></script>
   <!-- Live world-clock pills above the navbar. Dashboard only. -->
