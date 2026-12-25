@@ -170,10 +170,10 @@ export const RANKED = [
     q: 'How fast {do} {you} make scrap?',
     hi: ['{v} scrap a minute. Printing money.', '{place} of {pool} at getting paid.', 'The economy is fine. For {you}.'],
     lo: ['{v} a minute. Broke.', '{place} of {pool} for income.', 'The scrap came slowly, when it came.'] },
-  { id: 'loose', ch: 'cmd', stat: 'loose_pg', cmd: true, label: ['Loose Collector', 'Left It Lying'], unit: 'loose scrap {your} team collected, in a typical match as commander', prop: 'scrap',
+  { id: 'loose', ch: 'cmd', stat: 'loose_pm', cmd: true, label: ['Loose Collector', 'Left It Lying'], unit: 'loose scrap {your} team collected per minute, as commander', prop: 'scrap',
     q: 'How much loose scrap does {your} team collect when {you} command{s}?',
-    hi: ['{v} loose scrap a match. Nothing left lying.', '{place} of {pool} at collecting loose scrap.', 'Not a scrap left on the floor.'],
-    lo: ['{v} loose scrap a match. The rest stayed there.', '{place} of {pool} for loose scrap collected.', 'Free scrap, left on the ground.'] },
+    hi: ['{v} loose scrap a minute. Nothing left lying.', '{place} of {pool} at collecting loose scrap.', 'Not a scrap left on the floor.'],
+    lo: ['{v} loose scrap a minute. The rest stayed there.', '{place} of {pool} for loose scrap collected.', 'Free scrap, left on the ground.'] },
   { id: 'conveyor', ch: 'cmd', stat: 'ships_pg', cmd: true, label: ['Conveyor Belt', 'Short Run'], unit: 'ships built, per match', prop: 'factory',
     q: 'How many ships came off {your} line?',
     hi: ['{v} ships a match off the line.', '{place} of {pool}. The factory never slept.', 'Built an army. Every match.'],
@@ -297,7 +297,7 @@ export const SPECIAL = {
     what: 'The commanders {you} {have} the best and the worst win-loss record against, commander against commander.',
     lines: ['{bw} and {bl} against {best}. {ww} and {wl} against {worst}.', 'Owns {best}. Owned by {worst}.', '{best} is free. {worst} is a problem.'] },
   opening: { ch: 'cmd', label: 'Opening Book', q: 'How {do} {you} start a game?',
-    what: 'How {you} open{s} a game as commander: the scavs built before anything else, then the average time to each first step.',
+    what: 'How {you} open{s} a game as commander: the scavs built before anything else, then the average time to each first step. Each number is averaged over the games that got that far.',
     lines: ['{lead} scavs before anything else, on average.', '{lead} scavs first, over {games} games.', 'Opens with {lo} to {hi} scavs.'] },
   climb: { ch: 'verdict', label: 'The Climb', q: 'Where did {you} start and finish?',
     what: 'VSR-T is the thug rating. This is the band {you} started and finished {year} in, and {your} place on the thug ladder.',
@@ -339,11 +339,11 @@ const STAT_WORDS = {
   first_bloods_pg: 'share of matches with the first player kill', first_bloods_total: 'first player kills of a match',
   first_unit_avg: 'average time to the first factory-built ship', float_avg: 'share of scrap capacity left unspent',
   foot_sec_total: 'time on foot', foot_share: 'share of game time on foot', games_all: 'games played',
-  hit_players: 'share of hits that landed on players', home_pct: 'share of game time inside own base', hours_all: 'hours played',
+  hit_players: 'of shots that hit, how many hit a player', home_pct: 'share of game time inside own base', hours_all: 'hours played',
   income_pm: 'scrap income per minute', kd_pvp: 'player kills per death to a player',
   kills_pg: 'kills per match, players and AI together', kills_total: 'kills, players and AI together', km_total: 'distance covered',
   lead_scavs: 'scavs built before anything else', lock_pct: 'share of game time with a target locked', longest_gap: 'longest break between games, in days',
-  loose_pg: 'loose scrap collected by the team per match', loss_streak: 'longest losing streak', lowhp_pct: 'share of game time at low health',
+  loose_pm: 'loose scrap collected by the team per minute', loss_streak: 'longest losing streak', lowhp_pct: 'share of game time at low health',
   min_per_death: 'minutes of play per death', net_pg: 'damage dealt minus damage taken, per match', night_streak: 'most days played in a row',
   nights_all: 'game nights', open_loose: 'loose scrap collected in the first four minutes', path_pm: 'metres covered per minute',
   pilot_kills_pg: 'players killed on foot per match', pilot_kills_total: 'players killed on foot', pkills_pg: 'player kills per match',
@@ -351,7 +351,7 @@ const STAT_WORDS = {
   pods_pg: 'service pods picked up per match', pods_total: 'service pods picked up',
   pool1_avg: 'average time to the first extractor', pools3_avg: 'average time to three pools', pools5_share: 'share of games reaching five pools',
   puppet_pm: 'damage done by their AI units per minute', pvp_dmg_pg: 'damage dealt to players per match', pvp_kills_total: 'player kills',
-  reach: 'share of damage to players dealt from long range', scavs_pg: 'scavs built per match',
+  reach: 'share of damage to players dealt from long range', scavs_p10: 'scavs built per ten minutes',
   self_dmg_pg: 'damage to self per match', self_kills_pg: 'self kills per match', self_kills_total: 'self kills',
   ship_value_pg: 'scrap value of combat ships built per match', ships_pg: 'ships built per match',
   shots_pg: 'shots fired per match', shots_pm: 'shots fired per minute', shots_total: 'shots fired',
@@ -418,7 +418,7 @@ const STAT_WHAT = {
   lead_scavs: 'How many scavs {you} build{s} as commander before building anything else, on average.',
   lock_pct: 'The share of game time with a target locked.',
   longest_gap: 'The most days in a row without a game.',
-  loose_pg: 'Loose scrap {your} team collected in a typical match as commander.',
+  loose_pm: 'Loose scrap {your} team collected per minute of play as commander, over every game with economy data. A rate, so long games and short ones count alike.',
   loss_streak: 'The most decided games lost in a row.',
   lowhp_pct: 'The share of game time spent below a quarter health.',
   min_per_death: 'Minutes of play for each death, whoever or whatever fired.',
@@ -441,7 +441,7 @@ const STAT_WHAT = {
   pvp_dmg_pg: 'Damage dealt to other players in an average match.',
   pvp_kills_total: 'Kills on other players over the year.',
   reach: 'Of the damage dealt to players, the share dealt from long range.',
-  scavs_pg: 'Scavs built in a typical match as commander.',
+  scavs_p10: 'Scavs {your} side finished building per ten minutes of play as commander, replacements included. A rate, so long games and short ones count alike.',
   self_dmg_pg: 'Damage {your} own shots did to {yourself} in an average match.',
   self_kills_pg: 'Times {you} killed {yourself} in an average match.',
   self_kills_total: 'Times {you} killed {yourself} over the year.',
@@ -527,7 +527,7 @@ export function statWords(id, data, withSeat) {
 }
 
 /* What a stat measures, as one sentence. "ship:i:Tank:kd" reads off the
- * cut's pattern; "loose_pg:c" off the stat's own entry. */
+ * cut's pattern; "loose_pm:c" off the stat's own entry. */
 export function whatOf(id, data, w) {
   // A board speaks of "the player"; a personal card of "you" or the name.
   const who = w ? { you: w.you, your: w.your, s: w.s, yourself: w.you === 'you' ? 'yourself' : 'themselves' }

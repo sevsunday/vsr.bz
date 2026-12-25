@@ -233,6 +233,7 @@ def accumulate(C: Corpus):
                         _list(a, "income_loose").append(e.get("income_loose") or 0)
                     if b:
                         a["build_games"] += 1
+                        a["build_min"] += mins
                         for f in ("ships_built", "combat_ship_value", "scavs_built",
                                   "units_cancelled", "cancel_sunk_cost"):
                             a[f] += b.get(f) or 0
@@ -314,11 +315,14 @@ ROLE_SPECS = (
 )
 
 # Commander seat only: the economy and the build queue. Counts per game
-# are medians: a two-hour game builds ten games' worth of scavs, and a
+# are medians: a two-hour game builds ten games' worth of ships, and a
 # commander with one of those in twenty would lead every board by mean.
+# Loose scrap and scavs are rates over minutes played instead: both keep
+# growing for as long as a game lasts, so a per-game count ranked the
+# commanders by how long their games ran.
 CMD_SPECS = (
     ("income_pm", "d1", "high", _per("scrap_income", "res_min"), "res_games", MIN_DATA_GAMES),
-    ("loose_pg", "int", "high", _med("income_loose"), "res_games", MIN_DATA_GAMES),
+    ("loose_pm", "d1", "high", _per("income_loose", "res_min"), "res_games", MIN_DATA_GAMES),
     ("open_loose", "d1", "high", _per("open_loose", "res_games"), "res_games", MIN_DATA_GAMES),
     ("pool1_avg", "sec", "low", _per("pool1_sum", "pool1_n"), "pool1_n", MIN_DATA_GAMES),
     ("float_avg", "pct", "low", _per("float_sum", "res_games"), "res_games", MIN_DATA_GAMES),
@@ -327,7 +331,7 @@ CMD_SPECS = (
     ("upg_avg", "sec", "low", _per("upg_sum", "upg_n"), "upg_n", MIN_DATA_GAMES),
     ("ships_pg", "d1", "high", _med("ships_built"), "build_games", MIN_DATA_GAMES),
     ("ship_value_pg", "int", "high", _med("combat_ship_value"), "build_games", MIN_DATA_GAMES),
-    ("scavs_pg", "d1", None, _med("scavs_built"), "build_games", MIN_DATA_GAMES),
+    ("scavs_p10", "d1", None, lambda a: _div(a["scavs_built"] * 10.0, a["build_min"]), "build_games", MIN_DATA_GAMES),
     ("cancels_pg", "d1", "low", _med("units_cancelled"), "build_games", MIN_DATA_GAMES),
     ("sunk_pg", "int", "low", _med("cancel_sunk_cost"), "build_games", MIN_DATA_GAMES),
     ("factory_avg", "sec", "low", _per("factory_sum", "factory_n"), "factory_n", MIN_DATA_GAMES),
