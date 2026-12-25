@@ -31,6 +31,8 @@ function getThemeColors() {
   return {
     primary: getCSSVar('--kb-primary') || '#6366f1',
     accent: getCSSVar('--kb-accent') || '#8b5cf6',
+    team1: getCSSVar('--team-a') || getCSSVar('--kb-primary') || '#6366f1',
+    team2: getCSSVar('--team-b') || getCSSVar('--kb-accent') || '#8b5cf6',
     info: getCSSVar('--kb-info') || '#22d3ee',
     text: getCSSVar('--kb-text-primary') || '#e5e5e5',
     textMuted: getCSSVar('--kb-text-muted') || '#999',
@@ -184,12 +186,12 @@ function withAlpha(color, alpha) {
   return hex + aa;
 }
 
-const SERIES_STOPS = ['primary', 'accent', 'info', 'warning', 'success', 'danger'];
+// One ink per series. No faction ink here: those only ever mean a faction.
+const SERIES_INKS = ['--violet', '--teal', '--amber', '--green', '--purple', '--mint', '--ink', '--dim'];
 
 function getPlayerColor(index) {
-  const t = getThemeColors();
-  const i = Math.abs(Number(index) || 0) % SERIES_STOPS.length;
-  return normalizeHex(t[SERIES_STOPS[i]]);
+  const i = Math.abs(Number(index) || 0) % SERIES_INKS.length;
+  return normalizeHex(getCSSVar(SERIES_INKS[i]) || getThemeColors().primary);
 }
 
 function buildPlayerColorMap(names) {
@@ -255,7 +257,7 @@ function applyThemeDefaults() {
   Chart.defaults.borderColor = t.border;
   Chart.defaults.animation.duration = chartMotionMs();
   Chart.defaults.animation.easing = 'easeOutQuart';
-  Chart.defaults.font.family = "'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  Chart.defaults.font.family = "'Martian Mono', ui-monospace, monospace";
 }
 
 // --- Stacked Area: Combat Timeline ---
@@ -267,7 +269,7 @@ function renderTimeline(canvasId, timeline, allNames, mode) {
 
   let datasets;
   if (mode === 'faction') {
-    const factionColors = { '1': t.primary, '2': t.success };
+    const factionColors = { '1': t.team1, '2': t.team2 };
     datasets = Object.entries(timeline.by_faction).map(([fNum, data]) => ({
       label: `Team ${fNum}`,
       data: data,
@@ -356,6 +358,44 @@ function renderTimeline(canvasId, timeline, allNames, mode) {
   return chart;
 }
 
+// --- Hand-built boards and plots (kit: js/ink/instruments.js, js/ink/plotter.js) ---
+// The in-page view of a ranked list is a ranked board, and a team time line is
+// the mirrored plotter. The fullscreen view still draws the chart, so nothing
+// the chart could do is lost.
+function vtWhenInk(fn) {
+  if (window.Ink) fn(); else document.addEventListener('ink:ready', fn, { once: true });
+}
+// The plot host beside a chart's canvas. `flow` hosts take their own height.
+function vtInkHost(canvas, flow) {
+  const host = canvas.parentNode;
+  let plot = host.querySelector(':scope > .vt-ink-plot');
+  if (!plot) {
+    plot = document.createElement('div');
+    host.appendChild(plot);
+  }
+  plot.className = 'vt-ink-plot' + (flow ? ' vt-ink-flow' : '');
+  return plot;
+}
+// rows: [{ name, note, value, shown, color, title }] already in order.
+function vtInkBoard(canvasId, rows, o) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return null;
+  vtWhenInk(() => {
+    if (!canvas.isConnected) return;
+    const plot = vtInkHost(canvas, true);
+    plot.setAttribute('data-sig', (o && o.sig) || 'violet');
+    const el = window.Ink.rankedBoard(rows, { label: o && o.label });
+    rows.forEach((r, i) => {
+      const li = el.children[i];
+      if (!li) return;
+      if (r.color) { li.classList.add('has-ink'); li.style.setProperty('--row', r.color); }
+      if (r.title) li.setAttribute('data-ink-tip', r.title);
+    });
+    plot.replaceChildren(el);
+  });
+  return null;
+}
+
 // --- Line: Team Scrap Over Time (Economy tab, proto v4 matches only) ---
 // Renders the per-team scrap bank series (left axis) + stepped pool-count
 // series (right axis) from the match-global `economy` block. `matchMeta`
@@ -375,7 +415,7 @@ function renderEconomyScrapChart(canvasId, economy, matchMeta) {
     return `${m}:${String(s).padStart(2, '0')}`;
   });
 
-  const teamColors = { '1': t.primary, '2': t.success };
+  const teamColors = { '1': t.team1, '2': t.team2 };
   const datasets = [];
   for (const side of ['1', '2']) {
     const team = (economy.teams || {})[side];
@@ -509,7 +549,7 @@ function renderEconomyPoolsChart(canvasId, economy, matchMeta, opts) {
   const showX = !!(opts && opts.showX);
   const link = (opts && opts.link) || null;
   const team = ((economy && economy.teams) || {})[side] || {};
-  const teamColor = side === '2' ? t.success : t.primary;
+  const teamColor = side === '2' ? t.team2 : t.team1;
   const cmdr = (team.commander && team.commander.name) ? team.commander.name : `Team ${side}`;
 
   const tickRate = (matchMeta && matchMeta.tick_rate) || 20;
@@ -750,7 +790,7 @@ function renderEconomyLooseChart(canvasId, economy, matchMeta, windowSec) {
   const ctx = el.getContext('2d');
   const windows = looseCollectedWindows(economy, matchMeta, windowSec);
   const labels = windows.map(w => fmtMatchClock(w.start));
-  const teamColors = { '1': t.primary, '2': t.success };
+  const teamColors = { '1': t.team1, '2': t.team2 };
   const datasets = [];
   for (const side of ['1', '2']) {
     const team = ((economy && economy.teams) || {})[side] || {};
@@ -807,11 +847,26 @@ function renderWeaponMeta(canvasId, weaponMeta, limit) {
     if (container) container.innerHTML = '<p style="color:var(--kb-text-muted)">No weapon data for selection.</p>';
     return null;
   }
-  applyThemeDefaults();
-  const ctx = document.getElementById(canvasId).getContext('2d');
   const data = weaponMeta.slice(0, limit || 15);
   const labels = data.map(w => w.weapon);
   const values = data.map(w => w.total_damage);
+  if (canvasId === 'weapon-meta-chart' || canvasId === 'modal-chart-canvas') {
+    // In the page: a ranked board. Every rail shares one scale.
+    const total = values.reduce((s, v) => s + v, 0);
+    return vtInkBoard(canvasId, data.map((w) => {
+      const acc = w.accuracy_est != null ? w.accuracy_est : w.accuracy;
+      const mark = w.accuracy_est != null ? '~' : '';
+      const pct = total > 0 ? ((w.total_damage / total) * 100).toFixed(1) : '0';
+      return {
+        name: w.weapon,
+        note: `${pct}% of damage · acc ${mark}${((acc || 0) * 100).toFixed(1)}%`,
+        value: w.total_damage,
+        shown: `${Math.round(w.total_damage).toLocaleString()} dmg`,
+      };
+    }), { sig: 'violet', label: 'Weapons by damage dealt' });
+  }
+  applyThemeDefaults();
+  const ctx = document.getElementById(canvasId).getContext('2d');
 
   const chart = new Chart(ctx, {
     type: 'bar',
@@ -966,7 +1021,7 @@ function renderRivalryDoughnut(container, rivalry, size) {
       labels: [rivalry.a, rivalry.b],
       datasets: [{
         data: [rivalry.a_to_b, rivalry.b_to_a],
-        backgroundColor: [t.primary + 'cc', t.accent + 'cc'],
+        backgroundColor: [t.team1 + 'cc', t.team2 + 'cc'],
         borderWidth: 0,
       }],
     },
@@ -1004,6 +1059,28 @@ function renderWeaponAccuracy(canvasId, weaponMeta, emptyMsg) {
 
   const labels = data.map(w => w.weapon);
   const values = data.map(w => ((w.accuracy_est != null ? w.accuracy_est : w.accuracy) || 0) * 100);
+  if (canvasId === 'weapon-accuracy-chart' || canvasId === 'modal-chart-canvas') {
+    // In the page: a ranked board on a fixed 0 to 100 scale. Green from 70%,
+    // amber from 40%, red below, as the chart coloured its bars.
+    const el = vtInkBoard(canvasId, data.map((w, i) => ({
+      name: w.weapon,
+      note: `${w.total_hits.toLocaleString()} of ${w.total_shots.toLocaleString()} shots${w.accuracy_est != null ? ' (est.)' : ''}`,
+      value: values[i],
+      shown: `${w.accuracy_est != null ? '~' : ''}${values[i].toFixed(1)}%`,
+      color: values[i] >= 70 ? 'var(--green)' : values[i] >= 40 ? 'var(--amber)' : 'var(--hadean)',
+    })).concat([]), { sig: 'green', label: 'Weapons by accuracy', });
+    vtWhenInk(() => {
+      const plot = document.getElementById(canvasId) && document.getElementById(canvasId).parentNode.querySelector(':scope > .vt-ink-plot');
+      if (!plot) return;
+      // Rails read as a share of 100%, not of the best weapon.
+      plot.querySelectorAll('.ink-board li').forEach((li, i) => {
+        const bar = li.querySelector('.rail i');
+        if (bar && values[i] != null) bar.style.setProperty('--w', (values[i] / 100).toFixed(4));
+      });
+      plot.classList.add('is-percent');
+    });
+    return el;
+  }
   const colors = values.map(v => {
     if (v >= 70) return t.success;
     if (v >= 40) return t.warning;
@@ -1330,6 +1407,11 @@ function renderVehicleKills(canvasId, vehicleData) {
   if (!vehicleData || vehicleData.length === 0) {
     if (container) container.innerHTML = '<p style="color:var(--kb-text-muted)">No kill events recorded.</p>';
     return null;
+  }
+  if (canvasId === 'vehicle-kills-chart' || canvasId === 'modal-chart-canvas') {
+    return vtInkBoard(canvasId, vehicleData.map(v => ({
+      name: v.name, value: v.count, shown: `${v.count} destroyed`,
+    })), { sig: 'hadean', label: 'Vehicles by number destroyed' });
   }
   applyThemeDefaults();
   const ctx = document.getElementById(canvasId).getContext('2d');

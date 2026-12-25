@@ -628,7 +628,7 @@ body.vt-raw-mode-events .vt-raw-tree-only {
     background: var(--kb-primary);
     border: 2px solid var(--kb-bg-card);
     cursor: ew-resize;
-    box-shadow: 0 1px 3px color-mix(in oklab, var(--kb-text-primary) 20%, transparent);
+    box-shadow: none;
 }
 
 .vt-raw-events-slider-inputs input[type="range"]::-moz-range-thumb {

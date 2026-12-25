@@ -16,14 +16,16 @@
   <meta property="og:site_name" content="VSR">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="stylesheet" href="../vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/ink-bs.css">
   <link rel="stylesheet" href="../vendor/bootstrap-icons/bootstrap-icons.min.css">
   <script src="../js/theme-boot.js"></script>
   <link rel="stylesheet" href="../css/theme-system.css">
-  <link rel="stylesheet" href="../css/themes.css">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/vtstats-theme.css">
+  <link rel="stylesheet" href="../css/ink.css">
+  <link rel="stylesheet" href="../css/ink-alias.css">
+  <link rel="stylesheet" href="../css/ink-site.css">
   <link rel="stylesheet" href="../css/tools.css">
   <link rel="stylesheet" href="../css/tools-sniper.css">
 
@@ -201,13 +203,10 @@
             </button>
           </div>
 
-          <div class="dropdown">
-            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
-                    data-bs-auto-close="outside" title="Change theme" aria-label="Change theme">
-              <i class="bi bi-palette"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end" data-theme-menu style="min-width: 260px;"></ul>
-          </div>
+          <button class="vt-nav-icon-btn ink-mode-btn" type="button" data-mode-toggle
+                  title="Switch to light mode" aria-label="Switch to light mode">
+            <i class="bi bi-sun-fill"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -1000,7 +999,7 @@
   <!-- ============================================================
        SCRIPTS
        ============================================================ -->
-  <script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/ink-bs.js"></script>
   <script src="../js/data-root.js"></script>
   <script src="../js/theme.js"></script>
   <script src="../js/bz2api.js"></script>

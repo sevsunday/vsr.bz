@@ -1,0 +1,641 @@
+/* Ink site: the shared page furniture (cards, tab strips, tiles, team
+ * panels, readouts) drawn in the ink look.
+ *
+ * Loaded on every page after css/ink.css and css/ink-alias.css, and before
+ * the page's own stylesheet. Rules here replace what the old glass layer
+ * (css/vtstats-theme.css) drew; that layer is deleted in the cleanup package.
+ */
+
+:root {
+  /* Two teams, two inks. Never a faction ink: both teams can fly ISDF. */
+  --team-a: var(--violet);
+  --team-b: var(--teal);
+  --kb-accent: var(--team-b);
+  --kb-accent-hover: color-mix(in srgb, var(--team-b) 78%, var(--ink));
+  --kb-accent-muted: color-mix(in srgb, var(--team-b) 22%, var(--panel));
+  --vt-heatmap-team1: var(--team-a);
+  --vt-heatmap-team2: var(--team-b);
+}
+
+/* ---------- Page ---------- */
+
+/* The old soft colour wash behind every page. */
+body::before { content: none !important; }
+
+/* ---------- Plates (every .card) ---------- */
+
+.card {
+  position: relative;
+  background: var(--panel) !important;
+  border: 1px solid var(--rule) !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+.card:hover { transform: none; border-color: var(--rule) !important; box-shadow: none !important; }
+/* One filed-off corner, as on a record card. Drawn as a flat wedge so
+ * menus that hang out of a card are not clipped. */
+.card:not(.vt-no-cut)::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to bottom left, var(--page) calc(50% - 0.5px), var(--rule) calc(50% - 0.5px), var(--rule) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  pointer-events: none;
+}
+.card .card::after, .modal .card::after, .card.h-100.border-0::after { content: none; }
+.card-header {
+  background: none;
+  border-bottom: 1px solid var(--rule);
+  padding: 11px 14px 10px;
+}
+.card-header :is(h5, h6, .h5, .h6) {
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.card-header :is(h5, h6) > .bi:first-child { color: var(--sig, var(--kb-primary)); }
+.card-body { padding: 14px; }
+.card-footer { background: none; border-top: 1px solid var(--rule); }
+
+/* ---------- Tab strips ---------- */
+
+#match-tabs, #all-tabs {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  padding: 0;
+  gap: 0;
+  scrollbar-width: none;
+}
+#match-tabs .nav-link, #all-tabs .nav-link,
+.nav-pills .nav-link {
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 10px 15px 9px;
+  transition: none;
+}
+#match-tabs .nav-link:hover, #all-tabs .nav-link:hover,
+.nav-pills .nav-link:hover { color: var(--ink); background: none; }
+#match-tabs .nav-link.active, #all-tabs .nav-link.active,
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+  background: var(--ink) !important;
+  color: var(--page) !important;
+  box-shadow: none;
+}
+.nav-pills .nav-link .bi { font-size: 0.8em; }
+
+/* ---------- Small labels and big numbers ---------- */
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.stat-value { line-height: 0.9; }
+
+/* ---------- Rows ---------- */
+
+.table > tbody > tr { transition: none; }
+.table > tbody > tr::after { content: none; }
+.table > tbody > tr:hover > * { background-color: var(--panel-2); }
+
+/* ---------- Menus, dialogs, readouts ---------- */
+
+.dropdown-menu, .popover, .toast { background: var(--page); border: 1px solid var(--ink); box-shadow: none; }
+.modal-content, .offcanvas { background: var(--page); border: 1px solid var(--ink); box-shadow: none; }
+.modal-header, .offcanvas-header { border-bottom: 1px solid var(--rule); }
+.modal-footer { border-top: 1px solid var(--rule); }
+.modal-backdrop, .offcanvas-backdrop { background: var(--page); }
+.modal-backdrop.show, .offcanvas-backdrop.show { opacity: 0.82; }
+
+/* The hover readout every chart shares. */
+.vt-chart-tooltip {
+  background: var(--page) !important;
+  border: 1px solid var(--ink) !important;
+  box-shadow: none !important;
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-stretch: 75%;
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.vt-chart-tooltip-title, .vt-chart-tooltip .vt-tt-title {
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ---------- Team panels (match Overview, community pages) ---------- */
+
+.vt-faction-panel {
+  padding: 14px 14px 14px 18px;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-left: 6px solid var(--vt-faction-ink);
+  color: var(--ink);
+  transition: none;
+  --vt-faction-fg: var(--ink);
+}
+.vt-faction-panel--t1 { background: var(--panel-2); color: var(--ink); --vt-faction-fg: var(--ink); --vt-faction-ink: var(--team-a); }
+.vt-faction-panel--t2 { background: var(--panel-2); color: var(--ink); --vt-faction-fg: var(--ink); --vt-faction-ink: var(--team-b); }
+.vt-faction-panel:hover { box-shadow: none; }
+.vt-faction-heading { font-size: 24px; line-height: 1; letter-spacing: 0.04em; color: var(--vt-faction-ink); }
+.vt-faction-subset-note, .vt-faction-avg, .vt-faction-roster-empty { color: var(--dim); }
+.vt-faction-player-chip {
+  padding: 5px 10px;
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+}
+.vt-faction-player-chip--cmdr { background: var(--vt-faction-ink); border-color: var(--vt-faction-ink); color: var(--on-sig); }
+.vt-faction-player-chip .vt-nick-inline,
+.vt-faction-elo, .vt-faction-elo--t { font-family: var(--f-mono); font-stretch: 75%; font-size: 10px; font-weight: 400; letter-spacing: 0; color: var(--dim); }
+.vt-faction-player-chip--cmdr :is(.vt-nick-inline, .vt-faction-elo, .vt-faction-elo--t) { color: color-mix(in srgb, var(--on-sig) 72%, var(--vt-faction-ink)); }
+.vt-faction-stats { gap: 1px; }
+.vt-faction-stats + .vt-faction-stats { padding-top: 1px; }
+.vt-faction-stat { padding: 8px 10px 7px; background: var(--panel); outline: 1px solid var(--rule); gap: 3px; }
+.vt-faction-stat-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.vt-faction-stat-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 26px; line-height: 0.9; color: var(--ink); font-variant-numeric: tabular-nums; }
+.vt-faction-winner-icon { filter: none; }
+
+/* ---------- Highlight tiles ---------- */
+
+.vt-highlight-tile {
+  padding: 12px 12px 10px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: none;
+  transition: none;
+}
+.vt-highlight-tile:hover { transform: none; border-color: var(--faint); }
+.vt-highlight-tile--dominant { border-color: var(--kb-primary); box-shadow: none; }
+.vt-highlight-tile--dominant:hover { border-color: var(--kb-primary); }
+.vt-highlight-tile-head { font-size: 10px; font-weight: 400; letter-spacing: 0.14em; color: var(--dim); }
+.vt-highlight-tile-winner { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 18px; letter-spacing: 0.03em; text-transform: none; }
+.vt-highlight-tile-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 38px; line-height: 0.9; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.vt-highlight-tile-value-unit { font-family: var(--f-mono); font-stretch: 75%; }
+
+/* ---------- Rivalry cards ---------- */
+
+.rivalry-card { background: var(--panel) !important; border: 1px solid var(--rule) !important; transition: none; }
+.rivalry-card:hover { transform: none; box-shadow: none; border-color: var(--faint) !important; }
+
+/* Small switch rows inside a plate head (log filters, What-if, chart modes). */
+.vt-econ-log-pills { background: none; border: 1px solid var(--rule); padding: 0; gap: 0; }
+.vt-econ-log-pills .nav-link, .nav-pills.vt-econ-log-pills .nav-link {
+  font-family: var(--f-mono);
+  font-stretch: 75%;
+  font-weight: 400;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  padding: 6px 11px;
+  border-left: 1px solid var(--rule);
+}
+.vt-econ-log-pills .nav-item:first-child .nav-link { border-left: 0; }
+.vt-highlight-tile-value-unit { font-size: 11px; font-weight: 400; letter-spacing: 0.06em; color: var(--dim); vertical-align: 0; margin-left: 6px; }
+
+/* Team 2 wears its own ink wherever the old sheet borrowed the "good" green. */
+.vt-story-vchip--t2 { border-left-color: var(--team-b); }
+.vt-story-beat-side--t2 { color: var(--team-b); border-color: var(--team-b); }
+.vt-econ-team-dot--t2, .vt-player-picker .vt-team-dot--t2 { background: var(--team-b); }
+
+/* ---------- Match: For You ---------- */
+
+.vt-you-head-name { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 44px; line-height: 0.9; }
+.vt-you-grid { gap: 12px; }
+.vt-you-card { padding: 12px 14px; background: var(--panel); border: 1px solid var(--rule); }
+.vt-you-jump { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.vt-you-jump:hover { color: var(--ink); text-decoration: none; }
+.vt-you-jump::before { content: ""; display: inline-block; width: 7px; height: 0.72em; margin-right: 8px; background: var(--kb-primary); }
+.vt-you-outcome { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 56px; line-height: 0.86; letter-spacing: 0; text-transform: uppercase; }
+.vt-you-stat-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 34px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.vt-you-stat-label, .vt-you-rate-k, .vt-you-rival-k, .vt-you-meter-band { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.vt-you-meter-score { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 34px; line-height: 0.9; }
+
+/* ---------- Match: one player's panel ---------- */
+
+.vt-profile-panel { border-left-width: 6px; }
+.vt-profile-name { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 44px; line-height: 0.9; }
+.vt-profile-panel .stat-card { text-align: left; align-self: flex-start; padding: 8px 12px 7px; background: var(--panel); outline: 1px solid var(--rule); }
+.vt-profile-panel .stat-value { font-size: 34px; }
+.vt-profile-radar-wrap { width: 320px; height: 280px; }
+.vt-profile-rival { background: var(--panel); border: 1px solid var(--rule); }
+.vt-profile-panel .vt-kd-split { font-family: var(--f-mono); font-stretch: 75%; font-size: 11px; font-weight: 400; color: var(--dim); }
+
+/* ---------- VSR-T band bar: a flat block for the fuzzy position ---------- */
+
+.vt-band-bar { clip-path: inset(-4px 0); gap: 1px; }
+.vt-band-bar-seg { background: var(--panel-2); outline: 1px solid var(--rule); outline-offset: -1px; }
+.vt-band-bar-seg.is-lit { background: color-mix(in srgb, var(--vt-band-color, var(--kb-primary)) 30%, var(--panel)); outline-color: var(--vt-band-color, var(--kb-primary)); }
+.vt-band-bar-marker { top: 0; height: 100%; background: var(--vt-band-color, var(--kb-primary)); }
+.vt-band-bar-marker::after { top: -3px; height: calc(100% + 6px); background: var(--ink); }
+
+/* Page titles are stencilled. */
+body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; letter-spacing: 0.02em; line-height: 0.95; }
+
+/* ---------- Flat ink where the old sheets faded one colour into another ---------- */
+
+.btn-success, .btn-success:hover, .btn-success:focus, .btn-success:active, .btn-success.disabled, .btn-success:disabled { background: var(--green); border-color: var(--green); color: var(--on-sig); }
+.btn-warning, .btn-warning:hover, .btn-warning:focus, .btn-warning:active, .btn-warning.disabled, .btn-warning:disabled { background: var(--amber); border-color: var(--amber); color: var(--on-sig); }
+.btn-success:hover, .btn-warning:hover { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.btn-success.disabled, .btn-success:disabled, .btn-warning.disabled, .btn-warning:disabled { opacity: 0.45; }
+/* Balance meters: three hard zones instead of a fade. */
+.vt-balonce-meter-track {
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--hadean) 34%, var(--panel)) 0 15%,
+    color-mix(in srgb, var(--amber) 30%, var(--panel)) 15% 38%,
+    color-mix(in srgb, var(--green) 30%, var(--panel)) 38% 62%,
+    color-mix(in srgb, var(--amber) 30%, var(--panel)) 62% 85%,
+    color-mix(in srgb, var(--hadean) 34%, var(--panel)) 85% 100%);
+  outline: 1px solid var(--rule);
+}
+.vt-tools-balonce-played-meter-track {
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--amber) 30%, var(--panel)) 0 30%,
+    color-mix(in srgb, var(--green) 30%, var(--panel)) 30% 70%,
+    color-mix(in srgb, var(--amber) 30%, var(--panel)) 70% 100%);
+  outline: 1px solid var(--rule);
+}
+.vt-tab-scroll-wrap::after { background: none !important; }
+.vt-active-game-pill-skeleton { background: var(--panel-2); animation: none; }
+.vt-tools-drand-fallback-banner { background: color-mix(in srgb, var(--hadean) 16%, var(--panel)); border: 1px solid var(--hadean); }
+.vt-tools-drand-fallback-banner[data-fallback-kind="mismatch"] { background: color-mix(in srgb, var(--hadean) 30%, var(--panel)); }
+.vt-highlight-tile-icon, .vt-highlight-tile--dominant .vt-highlight-tile-icon { filter: none; }
+
+/* ---------- Long reading (guides and docs) keeps a plain face ---------- */
+
+.docs-prose :is(p, li, dd, blockquote), .vt-guide-section :is(p, li), .vt-guide-credit p {
+  font-family: var(--f-read);
+  font-stretch: normal;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.docs-prose :is(code, pre, kbd, table), .vt-guide-section :is(code, pre, kbd) { font-family: var(--f-mono); font-stretch: 75%; font-size: 12px; }
+.docs-prose :is(h1, h2, h3, h4) { line-height: 1; }
+.docs-prose h2, .docs-prose h3 { border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+
+/* ---------- Kit pieces used by page scripts ---------- */
+
+/* Ship line plate (js/ink/ship.js). */
+.vt-ship-plate { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 320px; margin: 0 0 14px; border: 1px solid var(--rule); background: var(--panel); }
+.vt-ship-plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vt-ship-plate-cap { position: absolute; left: 10px; bottom: 6px; margin: 0; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.vt-ship-plate[hidden] { display: none; }
+/* Pips inside a ledger cell. */
+.vt-ink-pips { display: inline-flex; vertical-align: middle; margin-right: 10px; --sig: var(--green); flex-wrap: nowrap; justify-content: flex-end; }
+.vt-ink-pips i { width: 7px; height: 7px; }
+.vt-ink-pips i.is-l { border-color: var(--hadean); }
+.vt-ink-pips i.is-d { border-color: var(--faint); background: var(--faint); }
+
+/* ---------------------------------------------------------------------------
+ * Page hero: a stencil title with a ruled strip of facts. Shared by the pages
+ * that have no hero of their own (Meta, ELO, Maps and the smaller families).
+ * ------------------------------------------------------------------------- */
+.vt-page-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--sig, var(--violet)); margin: 0 0 16px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.vt-page-hero-title { padding: 16px 20px 14px; min-width: 0; }
+.vt-page-hero-title h1 { margin: 0; font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: clamp(54px, 8vw, 96px); line-height: 0.84; letter-spacing: 0.01em; text-transform: uppercase; color: var(--ink); }
+.vt-page-hero-title h1 .bi { display: none; }
+.vt-page-hero-title p { margin: 10px 0 0; font-family: var(--f-mono); font-stretch: 75%; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.vt-page-hero-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--rule); }
+.vt-page-hero-facts:empty { display: none; }
+.vt-page-hero-facts > div { padding: 12px 16px 12px 20px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-width: 0; margin: 0 -1px -1px 0; }
+.vt-page-hero-facts dt { font-family: var(--f-mono); font-stretch: 75%; font-size: 9px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.vt-page-hero-facts dd { margin: 6px 0 0; font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.9; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vt-page-hero-facts dd.is-word { font-family: var(--f-poster); font-weight: 700; font-size: 30px; line-height: 1.1; text-transform: uppercase; }
+.vt-page-hero-facts small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.04em; color: var(--dim); }
+@media (min-width: 900px) {
+  .vt-page-hero { grid-template-columns: auto minmax(0, 1fr); align-items: stretch; }
+  .vt-page-hero-title { display: flex; flex-direction: column; justify-content: flex-end; padding-right: 36px; }
+  .vt-page-hero-facts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 0; border-left: 1px solid var(--rule); align-items: stretch; }
+  .vt-page-hero-facts > div { display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 0; }
+}
+
+/* Hand-built plot standing in a chart box (cell histogram and the like). */
+.vt-ink-plot { position: absolute; inset: 0; display: grid; }
+.vt-ink-plot > .ink-hist { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+.vt-ink-plot .ink-hist-cols { height: auto; min-height: 0; }
+.chart-container:has(> .vt-ink-plot) > canvas { display: none !important; }
+
+/* Rate rows: a stencil percent, a ruled bar in the row's ink, the count behind it. */
+.vt-rate-rows { display: grid; gap: 0; }
+.vt-rate-row { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: 4px 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.vt-rate-row:last-child { border-bottom: 0; }
+.vt-rate-row-name { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c); line-height: 1; }
+.vt-rate-row-num { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 56px; line-height: 0.86; color: var(--ink); }
+.vt-rate-row-num small { font-size: 24px; }
+.vt-rate-row-bar { position: relative; height: 14px; background: var(--panel-2); border: 1px solid var(--rule); }
+.vt-rate-row-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100%); background: var(--c); }
+.vt-rate-row-bar::after { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
+.vt-rate-row-sub { font-size: 10px; letter-spacing: 0.08em; color: var(--dim); }
+
+@media (max-width: 575.98px) {
+  .vt-matchup-table th, .vt-matchup-table td { padding-left: 4px !important; padding-right: 4px !important; }
+  .vt-matchup-table { font-size: 11px; }
+}
+@media (max-width: 575.98px) {
+  .vt-matchup-table { min-width: 0 !important; width: 100%; }
+  .vt-matchup-table .badge, .vt-matchup-table .vt-faction-badge { padding-left: 3px; padding-right: 3px; font-size: 8px; }
+}
+@media (max-width: 899.98px) {
+  .vt-page-hero-facts dd.is-word { font-size: 22px; white-space: normal; overflow-wrap: anywhere; }
+  .vt-page-hero-facts dd { font-size: 34px; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Match dashboard rework: the map name is the hero of the header; rivalries
+ * are tugs of war.
+ * ------------------------------------------------------------------------- */
+.vt-match-picker-trigger-name { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: clamp(34px, 4vw, 56px); line-height: 0.86; letter-spacing: 0.01em; text-transform: uppercase; }
+.vt-match-picker-trigger-primary { align-items: flex-end; }
+#info-duration, #info-players { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 34px; line-height: 0.9; display: inline-block; margin-top: 4px; }
+#info-submitter { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 24px; line-height: 1.1; text-transform: uppercase; display: inline-block; margin-top: 4px; }
+.vt-rivalry-card--tug { display: grid; gap: 8px; padding: 10px 12px; }
+.vt-rivalry-card--tug .vt-rivalry-menu-names { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 20px; line-height: 1; text-transform: uppercase; }
+.vt-rivalry-card--tug .vt-rivalry-menu-split { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 22px; line-height: 1; display: flex; justify-content: space-between; }
+.vt-rivalry-card--tug .vt-rivalry-menu-split .vt-rivalry-vs { display: none; }
+.vt-match-picker-trigger { max-width: min(100%, 560px); }
+.vt-match-picker-trigger-name { max-width: 100%; white-space: normal; overflow: visible; text-align: left; }
+#rivalries-container .vt-rivalry-card--tug .vt-rivalry-menu-names { font-size: 18px; }
+#rivalries-container .vt-rivalry-card--tug .vt-rivalry-menu-split { font-size: 22px; }
+
+/* ---- Match dashboard rework: boards, plotter hosts, band rails ---- */
+/* A plot that takes its own height (ranked boards, the plotter). */
+.chart-container:has(> .vt-ink-flow),
+.chart-container-sm:has(> .vt-ink-flow) { height: auto !important; min-height: 0; max-height: none; }
+.chart-container-sm:has(> .vt-ink-plot) > canvas { display: none !important; }
+.vt-ink-plot.vt-ink-flow { position: static; display: block; }
+.vt-ink-flow .ink-board li.has-ink .rail i { background: var(--row); }
+.vt-ink-flow .ink-board li.has-ink .value { color: var(--row); }
+.vt-ink-flow.is-percent .ink-board .rail { background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 25%); border-right: 1px solid var(--faint); }
+.vt-ink-flow .ink-board .value { font-family: var(--f-mono); font-size: 12px; color: var(--ink); }
+.vt-ink-flow .ink-board .name small { text-transform: none; }
+
+/* Distance bands: one ruled rail per player, cut into the four bands. */
+.vt-bands { display: grid; gap: 0; }
+.vt-bands-key { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 12px; font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.vt-bands-key span { display: inline-flex; align-items: center; gap: 6px; }
+.vt-bands-key i { width: 12px; height: 12px; background: var(--c); }
+.vt-band-row { display: grid; grid-template-columns: minmax(84px, 150px) minmax(0, 1fr); gap: 14px; align-items: center; padding: 7px 0; border-top: 1px solid var(--rule); }
+.vt-band-name { font-family: var(--f-poster); font-weight: 700; font-size: 16px; letter-spacing: 0.03em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-band-rail { display: flex; height: 20px; background: var(--panel-2); }
+.vt-band-rail i { flex: 0 0 calc(var(--w) * 1%); min-width: 0; background: var(--c); border-right: 2px solid var(--panel); display: flex; align-items: center; justify-content: flex-end; overflow: hidden; }
+.vt-band-rail i:last-child { border-right: 0; }
+.vt-band-rail b { padding: 0 5px; font-family: var(--f-mono); font-size: 10px; font-weight: 700; color: var(--page); }
+.vt-bands-axis { display: flex; justify-content: space-between; margin-left: calc(min(150px, max(84px, 0px)) + 14px); padding-top: 6px; border-top: 1px solid var(--faint); font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+@media (max-width: 575.98px) {
+  .vt-band-row { grid-template-columns: 1fr; gap: 4px; }
+  .vt-bands-axis { margin-left: 0; }
+}
+/* Boards in a match card: one line per row on wide cards, the rail between name and value. */
+@container (min-width: 520px) { .vt-ink-flow .ink-board li { grid-template-columns: 2em minmax(0, 46%) minmax(0, 1fr) auto; grid-template-areas: "place name rail value"; align-items: center; padding: 5px 0; } .vt-ink-flow .ink-board .place { font-size: 20px; } .vt-ink-flow .ink-board .name { font-size: 15px; } }
+.vt-ink-plot.vt-ink-flow { container-type: inline-size; }
+
+/* Team against team: one rope per total. Team 1 pulls from the left. */
+.vt-team-tugs { --a: var(--kb-primary); --b: var(--kb-accent); display: grid; gap: 0; }
+.vt-team-tugs-head { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; font-family: var(--f-poster); font-weight: 700; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; }
+.vt-team-tugs-head span:first-child { color: var(--a); }
+.vt-team-tugs-head span:last-child { color: var(--b); text-align: right; }
+.vt-team-tug { display: grid; grid-template-columns: minmax(74px, 0.22fr) minmax(0, 1fr) minmax(74px, 0.22fr); gap: 14px; align-items: end; padding: 9px 0 11px; border-top: 1px solid var(--rule); }
+.vt-team-tug-a, .vt-team-tug-b { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 28px; line-height: 0.9; font-variant-numeric: tabular-nums; color: var(--ink); }
+.vt-team-tug-b { text-align: right; }
+.vt-team-tug-mid { display: grid; gap: 5px; }
+.vt-team-tug-label { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); text-align: center; }
+.vt-team-tug .ink-tug-rope { height: 12px; }
+#outcome-tugs:not(:empty) { margin-top: 18px; }
+#faction-content.d-none + #outcome-tugs { display: none; }
+#outcome-tugs + #outcome-elo-fold { margin-top: 1.35rem; }
+@media (max-width: 575.98px) {
+  .vt-team-tug { grid-template-columns: minmax(58px, auto) minmax(0, 1fr) minmax(58px, auto); gap: 10px; }
+  .vt-team-tug-a, .vt-team-tug-b { font-size: 22px; }
+  .vt-team-tugs-head { font-size: 14px; }
+}
+
+/* Leaderboard: an ink bar under Dealt and Received, on one scale per column. */
+#leaderboard td.vt-lb-bar { position: relative; }
+#leaderboard td.vt-lb-bar::after { content: ""; position: absolute; right: 8px; bottom: 9px; height: 3px; width: calc(var(--w) * (100% - 16px)); background: var(--kb-primary); }
+#leaderboard td.vt-lb-bar--t2::after { background: var(--kb-accent); }
+#leaderboard td.vt-lb-bar--dim::after { background: var(--faint); }
+
+/* Storyline verdict: names left, stencil values right, a rope for the split. */
+.vt-story-vcell { border-radius: 0; background: var(--panel-2); border: 0; border-top: 2px solid var(--rule); padding: 12px 14px 14px; --a: var(--kb-primary); --b: var(--kb-accent); }
+.vt-story-vcell--flip { border-top-color: var(--amber); }
+.vt-story-vlabel { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--dim); margin-bottom: 8px; }
+.vt-story-vchip { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-left: 0 !important; padding-left: 0 !important; font-family: var(--f-poster); font-weight: 700; font-size: 15px; letter-spacing: 0.03em; text-transform: uppercase; }
+.vt-story-vchip--t1 { color: var(--a); }
+.vt-story-vchip--t2 { color: var(--b); }
+.vt-story-vchip b { margin-left: auto; font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 22px; line-height: 1; color: var(--ink); text-transform: none; }
+.vt-story-vtug { display: block; height: 8px; margin-top: 8px; }
+.vt-story-vcap { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--dim); margin-top: 8px; }
+.vt-story-vdecided { font-family: var(--f-mono); font-size: 11px; color: var(--dim); }
+
+/* Board notes get their own line on a narrow card. */
+@container (max-width: 519.98px) { .vt-ink-flow .ink-board .name { white-space: normal; } .vt-ink-flow .ink-board .name small { display: block; margin-left: 0; } }
+#section-timeline > .card-header { flex-wrap: wrap; gap: 8px; }
+:has(> .vt-ink-flow):not(.card-body) { height: auto !important; min-height: 0 !important; max-height: none !important; }
+:has(> .vt-ink-plot) > canvas { display: none !important; }
+
+/* Single-player profile on the match page. */
+.vt-profile-panel { border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--panel-2); }
+.vt-profile-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.vt-profile-panel .vt-profile-facts .stat-card { outline: 0; background: var(--panel); padding: 12px 14px 10px; align-self: stretch; }
+.vt-profile-tug .ink-tug-ends { font-size: 15px; }
+.vt-profile-grid { display: grid; grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
+.vt-profile-grid .vt-profile-radar-wrap { width: 100%; height: 340px; }
+.vt-loadout-card--ink { margin: 0; padding: 0; border: 0; background: transparent; border-radius: 0; }
+.vt-loadout-card--ink .vt-ship-plate { max-height: 220px; }
+.vt-loadout-card--ink .vt-loadout-classlist { display: grid; padding: 0; margin: 0; }
+.vt-loadout-card--ink .vt-loadout-classlist li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; grid-template-areas: "place name value" "place rail rail"; gap: 2px 10px; padding: 7px 0 8px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.vt-loadout-card--ink .ink-board .value { font-family: var(--f-mono); font-size: 12px; }
+.vt-loadout-card--ink .ink-board .name small { text-transform: none; }
+.vt-profile-rival { border-radius: 0; background: var(--panel); border: 1px solid var(--rule); }
+.vt-profile-rival .vt-profile-tug { margin-top: 8px; }
+@media (max-width: 767.98px) {
+  .vt-profile-grid { grid-template-columns: 1fr; }
+  .vt-profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vt-profile-grid .vt-profile-radar-wrap { height: 300px; }
+}
+.vt-loadout-card--ink .vt-loadout-classlist { grid-template-columns: 1fr; gap: 0; }
+.vt-ship-stem { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--dim); margin-left: 6px; }
+@media (max-width: 767.98px) { .vt-profile-facts > .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* Match header: the played map's contour lines behind the facts. */
+#match-info { position: relative; overflow: hidden; }
+#match-info > .card-body { position: relative; z-index: 1; }
+.vt-match-contours { position: absolute; top: 0; bottom: 0; right: 0; width: min(58%, 820px); color: var(--faint); pointer-events: none; z-index: 0; }
+.vt-match-contours .ink-contours { width: 100%; height: 100%; display: block; }
+.vt-match-contours .ink-contours path { stroke: var(--rule); }
+.vt-match-contours .ink-contours path.is-index { stroke: var(--faint); }
+
+/* Match Elo: verdict in the poster face, rating moves in stencil. */
+.vt-match-elo-vtsrc-verdict, .vt-match-elo-sentence { font-family: var(--f-poster); font-weight: 700; font-size: 22px; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.1; color: var(--ink); }
+.vt-match-elo-vtsrc-row .vt-match-elo-delta, .vt-match-elo-headline-delta { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 30px; line-height: 0.9; }
+.vt-match-elo-vtsrc-row { padding: 8px 0; border-top: 1px solid var(--rule); }
+.vt-match-elo-row-who a, .vt-match-elo-row-who > span:not(.badge) { font-family: var(--f-poster); font-weight: 700; font-size: 16px; letter-spacing: 0.03em; text-transform: uppercase; }
+.vt-match-elo-track { border-radius: 0; }
+.vt-match-elo-track-fill { border-radius: 0; }
+
+/* Phone: world clock on one sliding line; the match header packed so the
+   tabs and the first data sit on the first screen. */
+@media (max-width: 575.98px) {
+  .vt-world-clocks, .vt-world-clocks--extra { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .vt-world-clocks::-webkit-scrollbar { display: none; }
+  .vt-world-clock { flex: 0 0 auto; flex-direction: row; padding: 4px 10px; font-size: 10px; white-space: nowrap; }
+  .vt-world-clock-place { display: contents; }
+  #dashboard { padding-top: 10px !important; }
+  #match-info { margin-bottom: 10px !important; }
+  #match-info > .card-body { padding: 10px 12px; gap: 8px !important; }
+  #match-info > .card-body > .d-flex { gap: 6px 12px !important; align-items: center; }
+  #match-info .vt-map-thumb-btn { flex: 0 0 auto; }
+  #match-info .vt-map-thumb { width: 52px; height: 52px; }
+  #match-info .vt-match-picker-trigger { flex: 1 1 0; min-width: 0; padding: 4px 8px; }
+  #match-info .vt-match-picker-trigger-name { font-size: 30px; }
+  #match-info .vt-match-picker-trigger .stat-label { display: none; }
+  #match-info > .card-body > .d-flex > div:not(.vt-banner-actions) { flex: 0 1 auto; line-height: 1.1; }
+  #match-info #info-duration, #match-info #info-players { font-size: 22px; }
+  #match-info #info-submitter { font-size: 15px; }
+  #match-info .stat-label { font-size: 9px; }
+  #match-info .vt-banner-actions { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  #match-info .vt-banner-actions .vt-nav-icon-btn { flex: 0 0 auto; padding: 4px 8px; font-size: 11px; }
+  #match-info #filter-bar { width: 100%; margin: 0; padding: 8px 0 0; border-left: 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  #match-info #filter-bar .vt-filter-bar-label { display: none; }
+  #match-info #filter-persist-wrap { margin-top: 0 !important; }
+  .vt-tab-scroll-wrap { margin-bottom: 10px !important; }
+  .vt-match-contours { width: 100%; }
+}
+.vt-match-contours .ink-contours path { stroke: color-mix(in oklab, var(--rule) 55%, var(--panel)); stroke-width: 1; }
+.vt-match-contours .ink-contours path.is-index { stroke: var(--rule); stroke-width: 1; }
+@media (max-width: 575.98px) {
+  .vt-world-clock { gap: 5px; }
+  #match-info .vt-match-picker-trigger { flex: 1 1 calc(100% - 70px); max-width: calc(100% - 64px); }
+  #match-info > .card-body > .d-flex > div:not(.vt-banner-actions) { flex: 1 1 0; min-width: 0; }
+  #match-info .vt-banner-actions { flex: 1 1 100%; }
+  #match-info .vt-banner-actions > * { width: auto !important; flex: 0 0 auto; }
+  #match-info .vt-banner-actions .vt-nav-icon-btn { width: auto !important; white-space: nowrap; }
+  .vt-match-contours { width: 60%; bottom: auto; height: 96px; }
+}
+@media (max-width: 575.98px) { #match-info .vt-match-picker-trigger { flex: 0 0 calc(100% - 70px); max-width: calc(100% - 70px); } }
+/* 3D Replay frame: square corners and a ruled edge. The replay's own HUD is untouched. */
+#tab-replay .vt-replay-3d-wrap, #tab-replay .vt-replay-3d-frame { border-radius: 0; box-shadow: none; }
+#tab-replay .vt-replay-3d-wrap { border: 1px solid var(--rule); }
+/* For you: ship plate in the result plate, ropes under the rivals. */
+.vt-you-ship { margin: 10px 0 0; max-height: 150px; }
+.vt-you-rival-tug { --a: var(--green); --b: var(--hadean); margin: 4px 0 10px; }
+.vt-you-rival-tug .ink-tug-rope { display: block; height: 8px; }
+.vt-match-elo-sentence { font-family: var(--f-mono); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; line-height: 1.5; color: var(--dim); }
+@media (max-width: 575.98px) {
+  .vt-story-vchip { flex-wrap: wrap; }
+  .vt-story-vchip b { font-size: 17px; white-space: nowrap; }
+}
+@media (max-width: 575.98px) { .vt-match-contours { opacity: .45; } }
+
+/* ===== ODF Browser (B6) ===== */
+.odf-item.active, .odf-item.active .odf-name { color: var(--ink) !important; }
+.vt-odf-subhdr > .d-flex { align-items: stretch !important; }
+.vt-odf-hero { flex: 1 1 320px; min-width: 0; }
+.vt-odf-hero h3 { font-family: var(--f-stencil); font-weight: 800; font-size: clamp(34px, 4.4vw, 60px); line-height: .92; letter-spacing: 0; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
+.vt-odf-hero-facts { display: flex; flex-wrap: wrap; gap: 0; margin-top: 14px; border: 1px solid var(--rule); width: fit-content; max-width: 100%; }
+.vt-odf-hero-facts > div { padding: 8px 14px 9px; border-right: 1px solid var(--rule); min-width: 84px; }
+.vt-odf-hero-facts > div:last-child { border-right: 0; }
+.vt-odf-hero-facts b { display: block; font-family: var(--f-stencil); font-weight: 800; font-size: 26px; line-height: 1; color: var(--ink); }
+.vt-odf-hero-facts span { display: block; margin-top: 4px; font-family: var(--f-mono); font-size: 10px; letter-spacing: .06em; color: var(--dim); }
+.vt-odf-hero-plate { flex: 0 1 300px; min-height: 150px; max-height: 190px; align-self: stretch; }
+.vt-odf-subhdr > .d-flex > .d-flex { align-self: flex-start; }
+@media (max-width: 575.98px) {
+  .vt-odf-hero-facts { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .vt-odf-hero-facts > div { min-width: 0; border-bottom: 1px solid var(--rule); padding: 7px 8px; }
+  .vt-odf-hero-facts b { font-size: 20px; }
+  .vt-odf-hero-plate { flex: 1 1 100%; }
+}
+
+/* ===== Guides (B7) ===== */
+/* The guide's search sat centred over Upload and Matches. Give it its own place in the row. */
+@media (min-width: 768px) {
+  .navbar .vt-guide-nav-search { position: static; transform: none; width: auto; flex: 0 1 24rem; margin: 0 16px 0 24px; }
+}
+/* Build trees on a phone: two tiles a row instead of one tall tile a screen. */
+@media (max-width: 575.98px) { html body .vt-tree-col-body { --vt-tile-min: 8.6rem; --vt-tile-gap: .45rem; } }
+
+/* ===== Weapons Lab (B8) ===== */
+.vt-wpn-range-weave-ttk { align-items: flex-end; gap: 12px; }
+.vt-wpn-range-weave-ttk-value { font-family: var(--f-stencil); font-weight: 800; font-size: clamp(44px, 6vw, 72px); line-height: .9; letter-spacing: 0; color: var(--ink); }
+.vt-wpn-matrix-table td.vt-wpn-heat { background: color-mix(in oklab, var(--hadean) calc(var(--h, 0) * 34%), transparent) !important; text-align: right; }
+.vt-wpn-matrix-name { font-family: var(--f-poster); font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; }
+html body .vt-wpn-range-weave-ttk-value { font-family: var(--f-stencil) !important; font-weight: 800; font-size: clamp(44px, 6vw, 72px) !important; line-height: .9; letter-spacing: 0; color: var(--ink); }
+html body td.vt-wpn-stat-lead { font-family: var(--f-stencil) !important; font-weight: 800; font-size: 26px !important; line-height: 1; color: var(--ink); }
+html body th.vt-wpn-stat-lead { font-family: var(--f-poster); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+
+/* ===== Models and LEGO (B9) ===== */
+html body .vt-models-title, html body .lego-hero-title { font-family: var(--f-stencil); font-weight: 800; font-size: clamp(38px, 5vw, 64px); line-height: .92; letter-spacing: 0; text-transform: uppercase; color: var(--ink); }
+html body .lego-hero-title .bi { display: none; }
+html body .lego-hero { align-items: flex-end; }
+.vt-models-title { margin-bottom: 6px; }
+.vt-models-title { max-width: 1320px; width: 100%; margin-left: auto; margin-right: auto; }
+
+/* ===== Raw and the small pages (B11, B12) ===== */
+html body.vt-small-page h1 { font-family: var(--f-stencil); font-weight: 800; font-size: clamp(34px, 4.8vw, 58px) !important; line-height: .94; letter-spacing: 0; text-transform: uppercase; color: var(--ink); }
+html body.vt-small-page h1 .bi { font-size: .5em; vertical-align: .22em; }
+html body.vt-small-page .card-header:has(> h1) { padding-top: 18px; padding-bottom: 14px; }
+html body.vt-small-page .vt-time-step-title .vt-mono { font-family: var(--f-stencil) !important; font-weight: 800; font-size: 24px; line-height: 1; color: var(--kb-primary); vertical-align: -.12em; }
+html body.vt-small-page .card-body ol > li::marker { font-family: var(--f-stencil); font-weight: 800; font-size: 1.35em; color: var(--kb-primary); }
+#fullscreen-modal .ink-plot-svg { height: clamp(260px, calc(100vh - 330px), 760px); }
+
+/* ===== Defect pass ===== */
+/* Ship plate: the caption has its own ruled band under the drawing. */
+.vt-ship-plate canvas { inset: 0 0 24px 0; height: calc(100% - 24px); }
+.vt-ship-plate-cap { left: 0; right: 0; bottom: 0; height: 24px; line-height: 23px; padding: 0 10px; border-top: 1px solid var(--rule); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--panel); }
+/* For you: plates fill each row, so no row ends in empty cells. */
+html body .vt-you-grid { display: flex; flex-wrap: wrap; }
+html body .vt-you-grid > .vt-you-card { flex: 1 1 300px; min-width: 0; }
+/* Compare: the better cell is the highlight (cool ink), the worse the lowlight (warm, dim). */
+html body .vt-compare-cell-best { box-shadow: inset 3px 0 0 var(--mint); color: var(--ink); }
+html body .vt-compare-cell-best .num { color: var(--ink); font-weight: 700; }
+html body .vt-compare-cell-worst { box-shadow: inset 3px 0 0 color-mix(in oklab, var(--amber) 55%, var(--rule)); color: var(--dim); }
+html body .vt-compare-cell-worst .num { color: var(--dim); font-weight: 400; }
+@media (max-width: 767.98px) { #vt-home > .vt-home-hero { order: -1; } }
+/* Wide ledgers on phones: the first (name) column stays put, with a hard ruled
+ * edge; a stripe on the frame's right edge says there is more, and goes at the end. */
+@media (max-width: 767.98px) {
+  .table-responsive[data-ink-pin] > table > * > tr > :first-child,
+  .table-responsive[data-ink-pin='2'] > table > * > tr > :nth-child(2),
+  .table-responsive[data-ink-pin='3'] > table > * > tr > :nth-child(-n+3) { position: sticky; left: var(--pin1); z-index: 2; background: var(--panel) !important; }
+  .table-responsive[data-ink-pin] > table > * > tr > :nth-child(2) { left: var(--pin2); }
+  .table-responsive[data-ink-pin] > table > * > tr > :nth-child(3) { left: var(--pin3); }
+  .table-responsive[data-ink-pin] > table > thead > tr > :nth-child(-n+3) { background: var(--panel-2) !important; }
+  .table-responsive[data-ink-pin='1'] > table > thead > tr > :first-child,
+  .table-responsive[data-ink-pin='2'] > table > thead > tr > :nth-child(-n+2),
+  .table-responsive[data-ink-pin='3'] > table > thead > tr > :nth-child(-n+3) { z-index: 4; }
+  .table-responsive[data-ink-pin='1'] > table > * > tr > :first-child,
+  .table-responsive[data-ink-pin='2'] > table > * > tr > :nth-child(2),
+  .table-responsive[data-ink-pin='3'] > table > * > tr > :nth-child(3) { box-shadow: inset -2px 0 0 var(--faint); }
+  #leaderboard > * > tr > :first-child { white-space: nowrap; }
+  .table-responsive[data-ink-wide] { border-right: 4px solid var(--kb-primary); }
+  .table-responsive[data-ink-wide][data-ink-end] { border-right-color: var(--rule); }
+  .table-responsive[data-ink-wide]::after { content: 'Slide the table sideways for more \2192'; display: block; position: sticky; left: 0; width: max-content; max-width: 100%; padding: 7px 10px 6px; font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .table-responsive[data-ink-wide][data-ink-end]::after { content: '\2190  That is the last column'; }
+}
+html body span.vt-compare-cell-best, html body span.vt-compare-cell-worst { background: var(--panel-2); font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+/* ODF headline numbers: every row of the strip is filled edge to edge. */
+html body .vt-odf-hero-facts { display: flex; flex-wrap: wrap; gap: 1px; background: var(--rule); }
+html body .vt-odf-hero-facts > div { flex: 1 1 auto; border: 0; background: var(--panel); }
+@media (max-width: 767.98px) { html body .vt-odf-hero-facts > div { flex: 1 1 30%; } }

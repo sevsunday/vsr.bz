@@ -1,0 +1,33 @@
+label b13  base http://127.0.0.1:8770
+pages 6  runs 24  screenshots 118  errors 24
+
+int-calibration dark 1440
+  ERROR 404 /_map-analysis/calibration/failed/illuminate_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/illuminate_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/midas_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/midas_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/ramide_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/ramide_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/stable_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/stable_overlay.png:0
+int-calibration light 1440
+  ERROR 404 /_map-analysis/calibration/failed/illuminate_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/illuminate_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/midas_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/midas_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/ramide_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/ramide_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/stable_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/stable_overlay.png:0
+int-elo-analysis dark 1440
+  ERROR pageerror: tailwind is not defined
+  ERROR pageerror: Chart is not defined
+int-elo-analysis dark 390
+  ERROR pageerror: tailwind is not defined
+  ERROR pageerror: Chart is not defined
+int-elo-analysis light 1440
+  ERROR pageerror: tailwind is not defined
+  ERROR pageerror: Chart is not defined
+int-elo-analysis light 390
+  ERROR pageerror: tailwind is not defined
+  ERROR pageerror: Chart is not defined

@@ -7,14 +7,16 @@
        paths keep working from /matches/. -->
   <base href="../">
   <title>VSR — Matches</title>
-  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/ink-bs.css">
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
   <script src="js/theme-boot.js"></script>
   <link rel="stylesheet" href="css/theme-system.css">
-  <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/vtstats-theme.css">
+  <link rel="stylesheet" href="css/ink.css">
+  <link rel="stylesheet" href="css/ink-alias.css">
+  <link rel="stylesheet" href="css/ink-site.css">
   <link rel="stylesheet" href="css/replay-quality.css">
   <link rel="stylesheet" href="css/gw.css">
   <link rel="stylesheet" href="css/matches.css">
@@ -195,13 +197,10 @@
             <i class="bi bi-sliders"></i><span class="vt-nav-label ms-2">Replay quality</span>
           </button>
 
-          <div class="dropdown">
-            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
-                    data-bs-auto-close="outside" title="Change theme" aria-label="Change theme">
-              <i class="bi bi-palette"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end" data-theme-menu style="min-width: 260px;"></ul>
-          </div>
+          <button class="vt-nav-icon-btn ink-mode-btn" type="button" data-mode-toggle
+                  title="Switch to light mode" aria-label="Switch to light mode">
+            <i class="bi bi-sun-fill"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -491,6 +490,7 @@
           </div>
           <div class="card-body">
             <div id="faction-content"></div>
+            <div id="outcome-tugs"></div>
             <details class="vt-balonce-fold" id="outcome-elo-fold">
               <summary>
                 <span class="vt-balonce-fold-label">Balonce &amp; Elo</span>
@@ -606,6 +606,10 @@
            scrap chart + loose chart + pools chart + production economy rows need has_resource_data,
            build log + production build rows need has_build_data.) -->
       <div class="tab-pane fade" id="tab-economy" role="tabpanel" aria-labelledby="tab-economy-btn">
+        <div class="card mb-4 d-none" id="section-economy-tugs" data-sig="amber">
+          <div class="card-header"><h5 class="mb-0">Team against team</h5></div>
+          <div class="card-body" id="economy-tugs"></div>
+        </div>
         <div class="row g-4 mb-4 d-none" id="section-economy-production">
           <div class="col-lg-6"><div class="card h-100" id="economy-production-t1"></div></div>
           <div class="col-lg-6"><div class="card h-100" id="economy-production-t2"></div></div>
@@ -1210,7 +1214,7 @@
            renderReplayTab() on activation, or empty-state card when the
            match has no position data / no 3D extract). Expand is owned
            by the iframe and applied as CSS expand + wrap fullscreen. -->
-      <div class="tab-pane fade" id="tab-replay" role="tabpanel" aria-labelledby="tab-replay-btn"></div>
+      <div class="tab-pane fade" id="tab-replay" role="tabpanel" aria-labelledby="tab-replay-btn" data-ink-keep></div>
 
     </div>
   </div>
@@ -1587,17 +1591,12 @@
     </div>
   </div>
 
-  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="vendor/chartjs/chart.umd.min.js"></script>
-  <!-- Hammer.js: gesture lib required by chartjs-plugin-zoom for click-drag
-       pan and pinch-zoom. Wheel-zoom alone would work without it, but
-       drag-pan needs it. ~21KB. -->
-  <script src="vendor/chartjs/hammer.min.js"></script>
-  <!-- chartjs-plugin-zoom v2.2.0: enables wheel-zoom + drag-pan on charts
-       that opt in via options.plugins.zoom. The plugin self-registers
-       (Chart.register at the bottom of the UMD bundle). Currently wired
-       only on the Combat Timeline; see js/charts.js renderTimeline(). -->
-  <script src="vendor/chartjs/chartjs-plugin-zoom.umd.min.js"></script>
+  <script src="js/ink-bs.js"></script>
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+  <script type="module" src="js/ink/global.js"></script>
+  <script src="js/ink/chart.js"></script>
+  <!-- js/ink/chart.js is the site's own chart engine: wheel zoom, drag-box
+       zoom, pan and pinch are built in, so no other chart script loads. -->
   <script src="js/data-root.js"></script>
   <script src="js/theme.js"></script>
   <!-- Live world-clock pills above the navbar. Dashboard only. -->

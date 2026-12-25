@@ -1,0 +1,2207 @@
+{
+ "label": "b4",
+ "base": "http://127.0.0.1:8770",
+ "at": "2026-12-25T09:43:13.540Z",
+ "results": [
+  {
+   "name": "elo",
+   "url": "/elo/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "VSR-C Elo",
+     "key": "elo-tab-vtsr-c-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "VSR-T",
+     "key": "elo-tab-leaderboard-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "How it works",
+     "key": "elo-tab-how-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Does it work?",
+     "key": "elo-tab-accuracy-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Upcoming",
+     "key": "elo-tab-upcoming-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 15,
+     "textLen": 2175
+    },
+    "tab-elo-tab-vtsr-c-btn": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 15,
+     "textLen": 2175
+    },
+    "tab-elo-tab-leaderboard-btn": {
+     "heads": [
+      "ELO",
+      "VSR-T Ladder SeasonCareer Season 1 · Jul–Dec 2026Preseason · Jan–Jun 2026 · Fina",
+      "VSR-T Ladder",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 39
+      },
+      {
+       "id": "vtsr-unranked-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 16,
+     "textLen": 2382
+    },
+    "tab-elo-tab-how-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "How VSR-T moves",
+      "Why winning doesn’t move VSR-T",
+      "Bands and tiers",
+      "Commanders: VSR-C",
+      "Seasons",
+      "Which ladder rates my game?",
+      "What’s next"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Tier",
+        "Rating range",
+        ""
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Players per side",
+        "Rated by",
+        "Notes"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [],
+     "controls": 31,
+     "textLen": 5924
+    },
+    "tab-elo-tab-accuracy-btn": {
+     "heads": [
+      "ELO",
+      "Bigger gaps, better calls",
+      "Is it getting better?",
+      "Commander ratings (VSR-C)",
+      "Do winners deal more damage?",
+      "Commander economy (recorded, not scored)",
+      "New model in testing Running"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Stronger team’s edge, as win chance",
+        "Games",
+        "Favorite won"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Main reason",
+        "Favorite won"
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Thug weight",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Win/loss share",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [
+      "elo-history-chart"
+     ],
+     "controls": 12,
+     "textLen": 3910
+    },
+    "tab-elo-tab-upcoming-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "Today and the new model",
+      "Why change",
+      "How it works",
+      "What about factions?",
+      "How we’ll know it works",
+      "Where you see it now",
+      "Other rating systems",
+      "Sources"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Today",
+        "New model"
+       ],
+       "rows": 7
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners named"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "System",
+        "What it does",
+        "Here"
+       ],
+       "rows": 9
+      }
+     ],
+     "charts": [],
+     "controls": 12,
+     "textLen": 10902
+    }
+   },
+   "shots": 12,
+   "finalUrl": "/elo/",
+   "title": "ELO — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "elo",
+   "url": "/elo/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "VSR-C Elo",
+     "key": "elo-tab-vtsr-c-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "VSR-T",
+     "key": "elo-tab-leaderboard-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "How it works",
+     "key": "elo-tab-how-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Does it work?",
+     "key": "elo-tab-accuracy-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Upcoming",
+     "key": "elo-tab-upcoming-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 9,
+     "textLen": 2130
+    },
+    "tab-elo-tab-vtsr-c-btn": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 9,
+     "textLen": 2130
+    },
+    "tab-elo-tab-leaderboard-btn": {
+     "heads": [
+      "ELO",
+      "VSR-T Ladder SeasonCareer Season 1 · Jul–Dec 2026Preseason · Jan–Jun 2026 · Fina",
+      "VSR-T Ladder",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 39
+      },
+      {
+       "id": "vtsr-unranked-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 10,
+     "textLen": 2337
+    },
+    "tab-elo-tab-how-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "How VSR-T moves",
+      "Why winning doesn’t move VSR-T",
+      "Bands and tiers",
+      "Commanders: VSR-C",
+      "Seasons",
+      "Which ladder rates my game?",
+      "What’s next"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Tier",
+        "Rating range",
+        ""
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Players per side",
+        "Rated by",
+        "Notes"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [],
+     "controls": 25,
+     "textLen": 5879
+    },
+    "tab-elo-tab-accuracy-btn": {
+     "heads": [
+      "ELO",
+      "Bigger gaps, better calls",
+      "Is it getting better?",
+      "Commander ratings (VSR-C)",
+      "Do winners deal more damage?",
+      "Commander economy (recorded, not scored)",
+      "New model in testing Running"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Stronger team’s edge, as win chance",
+        "Games",
+        "Favorite won"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Main reason",
+        "Favorite won"
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Thug weight",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Win/loss share",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [
+      "elo-history-chart"
+     ],
+     "controls": 6,
+     "textLen": 3865
+    },
+    "tab-elo-tab-upcoming-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "Today and the new model",
+      "Why change",
+      "How it works",
+      "What about factions?",
+      "How we’ll know it works",
+      "Where you see it now",
+      "Other rating systems",
+      "Sources"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Today",
+        "New model"
+       ],
+       "rows": 7
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners named"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "System",
+        "What it does",
+        "Here"
+       ],
+       "rows": 9
+      }
+     ],
+     "charts": [],
+     "controls": 6,
+     "textLen": 10857
+    }
+   },
+   "shots": 13,
+   "finalUrl": "/elo/",
+   "title": "ELO — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "elo",
+   "url": "/elo/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "VSR-C Elo",
+     "key": "elo-tab-vtsr-c-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "VSR-T",
+     "key": "elo-tab-leaderboard-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "How it works",
+     "key": "elo-tab-how-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Does it work?",
+     "key": "elo-tab-accuracy-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Upcoming",
+     "key": "elo-tab-upcoming-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 15,
+     "textLen": 2175
+    },
+    "tab-elo-tab-vtsr-c-btn": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 15,
+     "textLen": 2175
+    },
+    "tab-elo-tab-leaderboard-btn": {
+     "heads": [
+      "ELO",
+      "VSR-T Ladder SeasonCareer Season 1 · Jul–Dec 2026Preseason · Jan–Jun 2026 · Fina",
+      "VSR-T Ladder",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 39
+      },
+      {
+       "id": "vtsr-unranked-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 16,
+     "textLen": 2382
+    },
+    "tab-elo-tab-how-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "How VSR-T moves",
+      "Why winning doesn’t move VSR-T",
+      "Bands and tiers",
+      "Commanders: VSR-C",
+      "Seasons",
+      "Which ladder rates my game?",
+      "What’s next"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Tier",
+        "Rating range",
+        ""
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Players per side",
+        "Rated by",
+        "Notes"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [],
+     "controls": 31,
+     "textLen": 5924
+    },
+    "tab-elo-tab-accuracy-btn": {
+     "heads": [
+      "ELO",
+      "Bigger gaps, better calls",
+      "Is it getting better?",
+      "Commander ratings (VSR-C)",
+      "Do winners deal more damage?",
+      "Commander economy (recorded, not scored)",
+      "New model in testing Running"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Stronger team’s edge, as win chance",
+        "Games",
+        "Favorite won"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Main reason",
+        "Favorite won"
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Thug weight",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Win/loss share",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [
+      "elo-history-chart"
+     ],
+     "controls": 12,
+     "textLen": 3910
+    },
+    "tab-elo-tab-upcoming-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "Today and the new model",
+      "Why change",
+      "How it works",
+      "What about factions?",
+      "How we’ll know it works",
+      "Where you see it now",
+      "Other rating systems",
+      "Sources"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Today",
+        "New model"
+       ],
+       "rows": 7
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners named"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "System",
+        "What it does",
+        "Here"
+       ],
+       "rows": 9
+      }
+     ],
+     "charts": [],
+     "controls": 12,
+     "textLen": 10902
+    }
+   },
+   "shots": 12,
+   "finalUrl": "/elo/",
+   "title": "ELO — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "elo",
+   "url": "/elo/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "VSR-C Elo",
+     "key": "elo-tab-vtsr-c-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "VSR-T",
+     "key": "elo-tab-leaderboard-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "How it works",
+     "key": "elo-tab-how-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Does it work?",
+     "key": "elo-tab-accuracy-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Upcoming",
+     "key": "elo-tab-upcoming-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 9,
+     "textLen": 2130
+    },
+    "tab-elo-tab-vtsr-c-btn": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 9,
+     "textLen": 2130
+    },
+    "tab-elo-tab-leaderboard-btn": {
+     "heads": [
+      "ELO",
+      "VSR-T Ladder SeasonCareer Season 1 · Jul–Dec 2026Preseason · Jan–Jun 2026 · Fina",
+      "VSR-T Ladder",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 39
+      },
+      {
+       "id": "vtsr-unranked-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 10,
+     "textLen": 2337
+    },
+    "tab-elo-tab-how-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "How VSR-T moves",
+      "Why winning doesn’t move VSR-T",
+      "Bands and tiers",
+      "Commanders: VSR-C",
+      "Seasons",
+      "Which ladder rates my game?",
+      "What’s next"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Tier",
+        "Rating range",
+        ""
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Players per side",
+        "Rated by",
+        "Notes"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [],
+     "controls": 25,
+     "textLen": 5879
+    },
+    "tab-elo-tab-accuracy-btn": {
+     "heads": [
+      "ELO",
+      "Bigger gaps, better calls",
+      "Is it getting better?",
+      "Commander ratings (VSR-C)",
+      "Do winners deal more damage?",
+      "Commander economy (recorded, not scored)",
+      "New model in testing Running"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Stronger team’s edge, as win chance",
+        "Games",
+        "Favorite won"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Main reason",
+        "Favorite won"
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Thug weight",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Win/loss share",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [
+      "elo-history-chart"
+     ],
+     "controls": 6,
+     "textLen": 3865
+    },
+    "tab-elo-tab-upcoming-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "Today and the new model",
+      "Why change",
+      "How it works",
+      "What about factions?",
+      "How we’ll know it works",
+      "Where you see it now",
+      "Other rating systems",
+      "Sources"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Today",
+        "New model"
+       ],
+       "rows": 7
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners named"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "System",
+        "What it does",
+        "Here"
+       ],
+       "rows": 9
+      }
+     ],
+     "charts": [],
+     "controls": 6,
+     "textLen": 10857
+    }
+   },
+   "shots": 13,
+   "finalUrl": "/elo/",
+   "title": "ELO — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "meta",
+   "url": "/meta/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Faction",
+     "key": "meta-tab-faction-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Playtime",
+     "key": "meta-tab-playtime-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "F9 stats",
+     "key": "meta-tab-f9-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Meta",
+      "Faction win rate by map",
+      "Faction win rate by map",
+      "Faction Matchups",
+      "Faction Matchups",
+      "Faction Win Rate",
+      "Faction Win Rate"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Matches",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 15
+      },
+      {
+       "id": null,
+       "cols": [
+        "",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 3
+      }
+     ],
+     "charts": [
+      "meta-faction-winrate-canvas"
+     ],
+     "controls": 13,
+     "textLen": 839
+    },
+    "tab-meta-tab-faction-btn": {
+     "heads": [
+      "Meta",
+      "Faction win rate by map",
+      "Faction win rate by map",
+      "Faction Matchups",
+      "Faction Matchups",
+      "Faction Win Rate",
+      "Faction Win Rate"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Matches",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 15
+      },
+      {
+       "id": null,
+       "cols": [
+        "",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 3
+      }
+     ],
+     "charts": [
+      "meta-faction-winrate-canvas"
+     ],
+     "controls": 13,
+     "textLen": 839
+    },
+    "tab-meta-tab-playtime-btn": {
+     "heads": [
+      "Meta",
+      "Match Duration",
+      "Match Duration",
+      "Player Count",
+      "Player Count",
+      "Start hour Timezone Your timezone (UTC−6) Pacific (UTC−8) Mountain (UTC−7) Centr",
+      "Start hour",
+      "Day of week",
+      "Day of week",
+      "Month",
+      "Month",
+      "Matches Over Time Weeks Months",
+      "Matches Over Time"
+     ],
+     "tables": [],
+     "charts": [
+      "meta-duration-canvas",
+      "meta-playercount-canvas",
+      "meta-when-hour-canvas",
+      "meta-when-weekday-canvas",
+      "meta-when-month-canvas",
+      "meta-overtime-canvas"
+     ],
+     "controls": 19,
+     "textLen": 370
+    },
+    "tab-meta-tab-f9-btn": {
+     "heads": [
+      "Meta",
+      "F9bomber's stats",
+      "F9bomber's stats"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Faction",
+        "Picks",
+        "Wins",
+        "Win %"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Commander",
+        "W–L",
+        "Games"
+       ],
+       "rows": 8
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Games"
+       ],
+       "rows": 8
+      }
+     ],
+     "charts": [],
+     "controls": 10,
+     "textLen": 571
+    }
+   },
+   "shots": 10,
+   "finalUrl": "/meta/",
+   "title": "Meta — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "meta",
+   "url": "/meta/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Faction",
+     "key": "meta-tab-faction-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Playtime",
+     "key": "meta-tab-playtime-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "F9 stats",
+     "key": "meta-tab-f9-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Meta",
+      "Faction win rate by map",
+      "Faction win rate by map",
+      "Faction Matchups",
+      "Faction Matchups",
+      "Faction Win Rate",
+      "Faction Win Rate"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Matches",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 15
+      },
+      {
+       "id": null,
+       "cols": [
+        "",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 3
+      }
+     ],
+     "charts": [
+      "meta-faction-winrate-canvas"
+     ],
+     "controls": 7,
+     "textLen": 794
+    },
+    "tab-meta-tab-faction-btn": {
+     "heads": [
+      "Meta",
+      "Faction win rate by map",
+      "Faction win rate by map",
+      "Faction Matchups",
+      "Faction Matchups",
+      "Faction Win Rate",
+      "Faction Win Rate"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Matches",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 15
+      },
+      {
+       "id": null,
+       "cols": [
+        "",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 3
+      }
+     ],
+     "charts": [
+      "meta-faction-winrate-canvas"
+     ],
+     "controls": 7,
+     "textLen": 794
+    },
+    "tab-meta-tab-playtime-btn": {
+     "heads": [
+      "Meta",
+      "Match Duration",
+      "Match Duration",
+      "Player Count",
+      "Player Count",
+      "Start hour Timezone Your timezone (UTC−6) Pacific (UTC−8) Mountain (UTC−7) Centr",
+      "Start hour",
+      "Day of week",
+      "Day of week",
+      "Month",
+      "Month",
+      "Matches Over Time Weeks Months",
+      "Matches Over Time"
+     ],
+     "tables": [],
+     "charts": [
+      "meta-duration-canvas",
+      "meta-playercount-canvas",
+      "meta-when-hour-canvas",
+      "meta-when-weekday-canvas",
+      "meta-when-month-canvas",
+      "meta-overtime-canvas"
+     ],
+     "controls": 13,
+     "textLen": 325
+    },
+    "tab-meta-tab-f9-btn": {
+     "heads": [
+      "Meta",
+      "F9bomber's stats",
+      "F9bomber's stats"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Faction",
+        "Picks",
+        "Wins",
+        "Win %"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Commander",
+        "W–L",
+        "Games"
+       ],
+       "rows": 8
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Games"
+       ],
+       "rows": 8
+      }
+     ],
+     "charts": [],
+     "controls": 4,
+     "textLen": 526
+    }
+   },
+   "shots": 11,
+   "finalUrl": "/meta/",
+   "title": "Meta — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "meta",
+   "url": "/meta/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Faction",
+     "key": "meta-tab-faction-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Playtime",
+     "key": "meta-tab-playtime-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "F9 stats",
+     "key": "meta-tab-f9-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Meta",
+      "Faction win rate by map",
+      "Faction win rate by map",
+      "Faction Matchups",
+      "Faction Matchups",
+      "Faction Win Rate",
+      "Faction Win Rate"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Matches",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 15
+      },
+      {
+       "id": null,
+       "cols": [
+        "",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 3
+      }
+     ],
+     "charts": [
+      "meta-faction-winrate-canvas"
+     ],
+     "controls": 13,
+     "textLen": 839
+    },
+    "tab-meta-tab-faction-btn": {
+     "heads": [
+      "Meta",
+      "Faction win rate by map",
+      "Faction win rate by map",
+      "Faction Matchups",
+      "Faction Matchups",
+      "Faction Win Rate",
+      "Faction Win Rate"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Matches",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 15
+      },
+      {
+       "id": null,
+       "cols": [
+        "",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 3
+      }
+     ],
+     "charts": [
+      "meta-faction-winrate-canvas"
+     ],
+     "controls": 13,
+     "textLen": 839
+    },
+    "tab-meta-tab-playtime-btn": {
+     "heads": [
+      "Meta",
+      "Match Duration",
+      "Match Duration",
+      "Player Count",
+      "Player Count",
+      "Start hour Timezone Your timezone (UTC−6) Pacific (UTC−8) Mountain (UTC−7) Centr",
+      "Start hour",
+      "Day of week",
+      "Day of week",
+      "Month",
+      "Month",
+      "Matches Over Time Weeks Months",
+      "Matches Over Time"
+     ],
+     "tables": [],
+     "charts": [
+      "meta-duration-canvas",
+      "meta-playercount-canvas",
+      "meta-when-hour-canvas",
+      "meta-when-weekday-canvas",
+      "meta-when-month-canvas",
+      "meta-overtime-canvas"
+     ],
+     "controls": 19,
+     "textLen": 370
+    },
+    "tab-meta-tab-f9-btn": {
+     "heads": [
+      "Meta",
+      "F9bomber's stats",
+      "F9bomber's stats"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Faction",
+        "Picks",
+        "Wins",
+        "Win %"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Commander",
+        "W–L",
+        "Games"
+       ],
+       "rows": 8
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Games"
+       ],
+       "rows": 8
+      }
+     ],
+     "charts": [],
+     "controls": 10,
+     "textLen": 571
+    }
+   },
+   "shots": 10,
+   "finalUrl": "/meta/",
+   "title": "Meta — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "meta",
+   "url": "/meta/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Faction",
+     "key": "meta-tab-faction-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Playtime",
+     "key": "meta-tab-playtime-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "F9 stats",
+     "key": "meta-tab-f9-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Meta",
+      "Faction win rate by map",
+      "Faction win rate by map",
+      "Faction Matchups",
+      "Faction Matchups",
+      "Faction Win Rate",
+      "Faction Win Rate"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Matches",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 15
+      },
+      {
+       "id": null,
+       "cols": [
+        "",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 3
+      }
+     ],
+     "charts": [
+      "meta-faction-winrate-canvas"
+     ],
+     "controls": 7,
+     "textLen": 794
+    },
+    "tab-meta-tab-faction-btn": {
+     "heads": [
+      "Meta",
+      "Faction win rate by map",
+      "Faction win rate by map",
+      "Faction Matchups",
+      "Faction Matchups",
+      "Faction Win Rate",
+      "Faction Win Rate"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Matches",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 15
+      },
+      {
+       "id": null,
+       "cols": [
+        "",
+        "ISDF",
+        "Hadean",
+        "Scion"
+       ],
+       "rows": 3
+      }
+     ],
+     "charts": [
+      "meta-faction-winrate-canvas"
+     ],
+     "controls": 7,
+     "textLen": 794
+    },
+    "tab-meta-tab-playtime-btn": {
+     "heads": [
+      "Meta",
+      "Match Duration",
+      "Match Duration",
+      "Player Count",
+      "Player Count",
+      "Start hour Timezone Your timezone (UTC−6) Pacific (UTC−8) Mountain (UTC−7) Centr",
+      "Start hour",
+      "Day of week",
+      "Day of week",
+      "Month",
+      "Month",
+      "Matches Over Time Weeks Months",
+      "Matches Over Time"
+     ],
+     "tables": [],
+     "charts": [
+      "meta-duration-canvas",
+      "meta-playercount-canvas",
+      "meta-when-hour-canvas",
+      "meta-when-weekday-canvas",
+      "meta-when-month-canvas",
+      "meta-overtime-canvas"
+     ],
+     "controls": 13,
+     "textLen": 325
+    },
+    "tab-meta-tab-f9-btn": {
+     "heads": [
+      "Meta",
+      "F9bomber's stats",
+      "F9bomber's stats"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Faction",
+        "Picks",
+        "Wins",
+        "Win %"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Commander",
+        "W–L",
+        "Games"
+       ],
+       "rows": 8
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Games"
+       ],
+       "rows": 8
+      }
+     ],
+     "charts": [],
+     "controls": 4,
+     "textLen": 526
+    }
+   },
+   "shots": 11,
+   "finalUrl": "/meta/",
+   "title": "Meta — VSR",
+   "modeAttr": "light"
+  }
+ ]
+}

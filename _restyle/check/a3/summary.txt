@@ -1,0 +1,179 @@
+label a3  base http://127.0.0.1:8770
+pages 45  runs 180  screenshots 1522  errors 48
+
+meta dark 390
+  note  covered or unclickable: Settings#5
+maps dark 390
+  note  dialog did not open: 0
+maps light 390
+  note  dialog did not open: 0
+map dark 390
+  note  covered or unclickable: Matches#0
+  note  covered or unclickable: Models#2
+  note  covered or unclickable: Players#3
+  note  covered or unclickable: Tools#4
+  note  covered or unclickable: Settings#5
+map light 1440
+  note  screenshot failed: first
+  note  covered or unclickable: Matches#0
+  note  covered or unclickable: ODF#1
+map light 390
+  note  covered or unclickable: ODF#1
+odf-guide dark 1440
+  note  covered or unclickable: Matches#0
+odf-guide light 1440
+  note  covered or unclickable: Matches#0
+docs dark 1440
+  note  screenshot failed: first
+docs dark 390
+  note  screenshot failed: folds-open
+docs light 1440
+  note  screenshot failed: first
+docs light 390
+  note  screenshot failed: first
+  note  screenshot failed: folds-open
+build dark 1440
+  note  covered or unclickable: #vt-tree-kids-2
+  note  covered or unclickable: #vt-tree-kids-3
+  note  covered or unclickable: #vt-tree-kids-4
+  note  covered or unclickable: #vt-tree-kids-5
+  note  covered or unclickable: #vt-tree-kids-6
+build dark 390
+  note  covered or unclickable: #vt-tree-kids-2
+  note  covered or unclickable: #vt-tree-kids-3
+  note  covered or unclickable: #vt-tree-kids-4
+  note  covered or unclickable: #vt-tree-kids-5
+  note  covered or unclickable: #vt-tree-kids-6
+build light 1440
+  note  covered or unclickable: #vt-tree-kids-2
+  note  covered or unclickable: #vt-tree-kids-3
+  note  covered or unclickable: #vt-tree-kids-4
+  note  covered or unclickable: #vt-tree-kids-5
+  note  covered or unclickable: #vt-tree-kids-6
+build light 390
+  note  covered or unclickable: #vt-tree-kids-2
+  note  covered or unclickable: #vt-tree-kids-3
+  note  covered or unclickable: #vt-tree-kids-4
+  note  covered or unclickable: #vt-tree-kids-5
+  note  covered or unclickable: #vt-tree-kids-6
+weapons dark 1440
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+weapons dark 390
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+weapons light 1440
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+weapons light 390
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+weapons-matrix dark 1440
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+weapons-matrix dark 390
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+weapons-matrix light 1440
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+weapons-matrix light 390
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+model dark 1440
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+model dark 390
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+model light 1440
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+model light 390
+  ERROR 404 /data/models/textures/teamcolor/glarenew.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /data/models/textures/teamcolor/glarenew.png:0
+tools dark 1440
+  note  covered or unclickable: Matches#0
+  note  covered or unclickable: ODF#1
+  note  covered or unclickable: Models#2
+  note  covered or unclickable: Players#3
+  note  covered or unclickable: Tools#4
+  note  covered or unclickable: Settings#5
+  note  covered or unclickable: vt-tools-drand-collapse-toggle
+  note  covered or unclickable: vt-tools-pill-shitwheel
+  note  covered or unclickable: vt-tools-pill-coinflip
+  note  covered or unclickable: vt-tools-pill-maproll
+  note  covered or unclickable: vt-tools-reset-all
+tools dark 390
+  note  covered or unclickable: vt-tools-drand-collapse-toggle
+  note  covered or unclickable: vt-tools-pill-shitwheel
+  note  covered or unclickable: vt-tools-pill-coinflip
+  note  covered or unclickable: vt-tools-pill-maproll
+  note  covered or unclickable: #vt-tools-drand-howto-modal
+tools light 1440
+  note  covered or unclickable: Matches#0
+  note  covered or unclickable: ODF#1
+  note  covered or unclickable: Models#2
+  note  covered or unclickable: Players#3
+  note  covered or unclickable: Tools#4
+  note  covered or unclickable: Settings#5
+  note  covered or unclickable: vt-tools-drand-collapse-toggle
+  note  covered or unclickable: vt-tools-pill-shitwheel
+  note  covered or unclickable: vt-tools-pill-coinflip
+  note  covered or unclickable: vt-tools-pill-maproll
+  note  covered or unclickable: vt-tools-reset-all
+tools light 390
+  note  covered or unclickable: vt-tools-drand-collapse-toggle
+  note  covered or unclickable: vt-tools-pill-shitwheel
+  note  covered or unclickable: vt-tools-pill-coinflip
+  note  covered or unclickable: vt-tools-pill-maproll
+  note  covered or unclickable: #vt-tools-drand-howto-modal
+explorer dark 1440
+  note  covered or unclickable: Matches#0
+  note  covered or unclickable: ODF#1
+  note  covered or unclickable: Models#2
+  note  covered or unclickable: Players#3
+explorer dark 390
+  note  covered or unclickable: Matches#0
+  note  covered or unclickable: Tools#4
+explorer light 1440
+  note  covered or unclickable: ODF#1
+  note  covered or unclickable: Models#2
+  note  covered or unclickable: Players#3
+  note  covered or unclickable: Tools#4
+  note  covered or unclickable: Settings#5
+gw dark 1440
+  note  covered or unclickable: ODF#1
+  note  covered or unclickable: Models#2
+int-analysis light 1440
+  note  covered or unclickable: #pa-tab-compare
+int-calibration dark 1440
+  ERROR 404 /_map-analysis/calibration/failed/illuminate_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/illuminate_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/midas_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/midas_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/ramide_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/ramide_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/stable_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/stable_overlay.png:0
+int-calibration light 1440
+  ERROR 404 /_map-analysis/calibration/failed/illuminate_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/illuminate_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/midas_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/midas_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/ramide_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/ramide_overlay.png:0
+  ERROR 404 /_map-analysis/calibration/failed/stable_overlay.png
+  ERROR console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/stable_overlay.png:0
+int-elo-analysis dark 1440
+  ERROR pageerror: tailwind is not defined
+  ERROR pageerror: Chart is not defined
+int-elo-analysis dark 390
+  ERROR pageerror: tailwind is not defined
+  ERROR pageerror: Chart is not defined
+int-elo-analysis light 1440
+  ERROR pageerror: tailwind is not defined
+  ERROR pageerror: Chart is not defined
+int-elo-analysis light 390
+  ERROR pageerror: tailwind is not defined
+  ERROR pageerror: Chart is not defined

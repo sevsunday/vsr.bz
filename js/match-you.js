@@ -319,10 +319,20 @@
       if (winner.team === team) { word = 'Won'; tone = 'won'; }
       else { word = 'Lost'; tone = 'lost'; }
     }
-    const ship = row.loadout && row.loadout.primary_ship && row.loadout.primary_ship.name;
-    const sub = [facName, ship].filter(Boolean).join(' · ');
+    const primary = row.loadout && row.loadout.primary_ship;
+    const shipOdf = primary && primary.odf;
+    const shipStem = shipOdf ? String(shipOdf).replace(/\.odf$/i, '') : '';
+    const shipNice = shipOdf && data.odf_map && (data.odf_map[shipOdf] || data.odf_map[shipStem]);
+    const ship = primary && primary.name;
+    const shipText = shipNice && shipNice !== ship ? shipNice + ' (' + ship + ')' : ship;
+    const sub = [facName, shipText].filter(Boolean).join(' · ');
+    // A line plate of the ship driven longest. It hides itself when the
+    // ship has no model.
+    const plate = shipOdf
+      ? '<div class="vt-ship-plate vt-you-ship" data-sig="teal" data-ink-ship="' + esc(shipOdf) + '" data-ink-name="' + esc(shipNice || ship || '') + ' · driven longest"></div>'
+      : '';
     return '<p class="vt-you-outcome" data-tone="' + tone + '">' + word + '</p>'
-      + (sub ? '<p class="vt-you-sub">' + esc(sub) + '</p>' : '');
+      + (sub ? '<p class="vt-you-sub">' + esc(sub) + '</p>' : '') + plate;
   }
 
   function roleBits(data, row) {
@@ -489,12 +499,21 @@
     const link = (n) => (typeof window.vtPlayerLinkHtml === 'function')
       ? window.vtPlayerLinkHtml(n, steamFromName(data, n))
       : esc(n);
-    const rowHtml = (label, who, value) => '<div class="vt-you-rival">'
+    // Under each rival, a rope: what you dealt them from the left, what
+    // they dealt you from the right.
+    const rope = (other) => {
+      const out = Number(mine[other]) || 0;
+      const back = Number(matrix[other] && matrix[other][name]) || 0;
+      if (out + back <= 0) return '';
+      return '<div class="vt-you-rival-tug" data-ink-tip="You dealt ' + num(out) + ' · they dealt ' + num(back) + '">'
+        + '<span class="ink-tug-rope"><i style="--w:' + (out / (out + back)).toFixed(4) + '"></i></span></div>';
+    };
+    const rowHtml = (label, who, value, other) => '<div class="vt-you-rival">'
       + '<span class="vt-you-rival-copy"><span class="vt-you-rival-k">' + label + '</span>' + who + '</span>'
-      + '<span class="vt-mono">' + num(value) + '</span></div>';
+      + '<span class="vt-mono">' + num(value) + '</span></div>' + rope(other);
     let html = '';
-    if (dealtName) html += rowHtml('Dealt the most to', link(dealtName), dealtVal);
-    if (takenName) html += rowHtml('Took the most from', link(takenName), takenVal);
+    if (dealtName) html += rowHtml('Dealt the most to', link(dealtName), dealtVal, dealtName);
+    if (takenName) html += rowHtml('Took the most from', link(takenName), takenVal, takenName);
     return html;
   }
 

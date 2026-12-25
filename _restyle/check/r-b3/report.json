@@ -1,0 +1,2991 @@
+{
+ "label": "r-b3",
+ "base": "http://127.0.0.1:8770",
+ "at": "2026-12-25T10:34:18.282Z",
+ "results": [
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 33,
+     "textLen": 1603
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 1530
+    }
+   },
+   "shots": 8,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 33,
+     "textLen": 1603
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 1530
+    }
+   },
+   "shots": 8,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "home-you",
+   "url": "/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "VSR-C",
+      "VSR-T",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 33,
+     "textLen": 1538
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home-you",
+   "url": "/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "VSR-C",
+      "VSR-T",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 1489
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home-you",
+   "url": "/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "VSR-C",
+      "VSR-T",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 33,
+     "textLen": 1538
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "home-you",
+   "url": "/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR",
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "VSR-C",
+      "VSR-T",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 1489
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "players",
+   "url": "/player/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Players",
+     "key": "#vt-hub-tab-players",
+     "newErrors": 0
+    },
+    {
+     "text": "Leaderboards",
+     "key": "#vt-hub-tab-leaderboards",
+     "newErrors": 0
+    },
+    {
+     "text": "Commanders",
+     "key": "#vt-hub-tab-commanders",
+     "newErrors": 0
+    },
+    {
+     "text": "Trends",
+     "key": "#vt-hub-tab-trends",
+     "newErrors": 0
+    },
+    {
+     "text": "Highlights",
+     "key": "#vt-hub-tab-highlights",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Players"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 47,
+     "textLen": 4329
+    },
+    "tab-vt-hub-tab-players": {
+     "heads": [
+      "Players"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 47,
+     "textLen": 4329
+    },
+    "tab-vt-hub-tab-leaderboards": {
+     "heads": [
+      "Players",
+      "Career Leaderboard Per matchTotalsAll",
+      "Career Leaderboard",
+      "Ship specialists",
+      "Ship specialists",
+      "Top 3 per ship — PvP K/D",
+      "Role boards",
+      "Role boards",
+      "Best commanders (win %)",
+      "Best thugs (win %)",
+      "VSR-T ladder",
+      "VSR-T ladder"
+     ],
+     "tables": [
+      {
+       "id": "vt-hub-career-table",
+       "cols": [
+        "#",
+        "Player",
+        "Matches",
+        "PvP/m",
+        "PvE/m",
+        "Dealt/m",
+        "Rcvd/m",
+        "Net/m",
+        "Ratio",
+        "Accuracy",
+        "K/m",
+        "D/m",
+        "Unit/m",
+        "Movemint",
+        "Fav weapon",
+        "# Wpns"
+       ],
+       "rows": 34
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Player",
+        "PvP K/D",
+        "K/D",
+        "Damage / min",
+        "Accuracy",
+        "Time in ship",
+        "Matches"
+       ],
+       "rows": 28
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Commander",
+        "Win %",
+        "W–L",
+        "VSR-C",
+        "Income/min",
+        "Ships/match"
+       ],
+       "rows": 21
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Thug",
+        "Win %",
+        "W–L",
+        "VSR-T",
+        "Axes z",
+        "K/D",
+        "Dealt/match"
+       ],
+       "rows": 31
+      }
+     ],
+     "charts": [],
+     "controls": 35,
+     "textLen": 11585
+    },
+    "tab-vt-hub-tab-commanders": {
+     "heads": [
+      "Players",
+      "Commander cohort",
+      "Commander cohort",
+      "Commander leaderboard",
+      "Commander leaderboard",
+      "Economy leaders",
+      "Economy leaders",
+      "Head-to-head",
+      "Head-to-head",
+      "Faction picks",
+      "Faction picks"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Commander",
+        "VSR-C",
+        "Recorded W–L (scope)"
+       ],
+       "rows": 8
+      },
+      {
+       "id": "vt-hub-cmdr-table",
+       "cols": [
+        "#",
+        "Player",
+        "Cmd",
+        "Thug",
+        "W–L (cmd)",
+        "Win % cmd",
+        "Win % thug",
+        "Dealt/m cmd",
+        "Dealt/m thug",
+        "K/m cmd",
+        "K/m thug",
+        "Faction"
+       ],
+       "rows": 17
+      }
+     ],
+     "charts": [
+      "vt-hub-faction-picks"
+     ],
+     "controls": 30,
+     "textLen": 5447
+    },
+    "tab-vt-hub-tab-trends": {
+     "heads": [
+      "Players",
+      "Stat trends by quarter",
+      "Stat trends by quarter",
+      "Ship usage by quarter",
+      "Ship usage by quarter",
+      "Faction picks & win rate",
+      "Faction picks & win rate",
+      "Player-base activity",
+      "Player-base activity",
+      "Strength of schedule Commanders Thugs Show under 8 matches Show unranked",
+      "Strength of schedule",
+      "Form over time",
+      "Form over time",
+      "VSR-C climb",
+      "VSR-T climb"
+     ],
+     "tables": [
+      {
+       "id": "vt-players-schedule-table",
+       "cols": [
+        "Player",
+        "Matches",
+        "Opp. thugs",
+        "Thug gap",
+        "Opp. cmdr VSR-C",
+        "Current VSR-C"
+       ],
+       "rows": 17
+      }
+     ],
+     "charts": [
+      "vt-hub-trend-chart",
+      "vt-hub-ship-meta",
+      "vt-hub-faction-meta",
+      "vt-hub-activity",
+      "vt-players-schedule-chart"
+     ],
+     "controls": 47,
+     "textLen": 5745
+    },
+    "tab-vt-hub-tab-highlights": {
+     "heads": [
+      "Players",
+      "Career Highlights",
+      "Career Highlights",
+      "Global rivalries",
+      "Global rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Pair",
+        "A → B",
+        "B → A",
+        "Total",
+        "Tilt"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [],
+     "controls": 30,
+     "textLen": 4914
+    }
+   },
+   "shots": 12,
+   "finalUrl": "/player/",
+   "title": "VSR — Players",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "players",
+   "url": "/player/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Players",
+     "key": "#vt-hub-tab-players",
+     "newErrors": 0
+    },
+    {
+     "text": "Leaderboards",
+     "key": "#vt-hub-tab-leaderboards",
+     "newErrors": 0
+    },
+    {
+     "text": "Commanders",
+     "key": "#vt-hub-tab-commanders",
+     "newErrors": 0
+    },
+    {
+     "text": "Trends",
+     "key": "#vt-hub-tab-trends",
+     "newErrors": 0
+    },
+    {
+     "text": "Highlights",
+     "key": "#vt-hub-tab-highlights",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Players"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 28,
+     "textLen": 4072
+    },
+    "tab-vt-hub-tab-players": {
+     "heads": [
+      "Players"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 28,
+     "textLen": 4072
+    },
+    "tab-vt-hub-tab-leaderboards": {
+     "heads": [
+      "Players",
+      "Career Leaderboard Per matchTotalsAll",
+      "Career Leaderboard",
+      "Ship specialists",
+      "Ship specialists",
+      "Top 3 per ship — PvP K/D",
+      "Role boards",
+      "Role boards",
+      "Best commanders (win %)",
+      "Best thugs (win %)",
+      "VSR-T ladder",
+      "VSR-T ladder"
+     ],
+     "tables": [
+      {
+       "id": "vt-hub-career-table",
+       "cols": [
+        "#",
+        "Player",
+        "Matches",
+        "PvP/m",
+        "PvE/m",
+        "Dealt/m",
+        "Rcvd/m",
+        "Net/m",
+        "Ratio",
+        "Accuracy",
+        "K/m",
+        "D/m",
+        "Unit/m",
+        "Movemint",
+        "Fav weapon",
+        "# Wpns"
+       ],
+       "rows": 34
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Player",
+        "PvP K/D",
+        "K/D",
+        "Damage / min",
+        "Accuracy",
+        "Time in ship",
+        "Matches"
+       ],
+       "rows": 28
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Commander",
+        "Win %",
+        "W–L",
+        "VSR-C",
+        "Income/min",
+        "Ships/match"
+       ],
+       "rows": 21
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Thug",
+        "Win %",
+        "W–L",
+        "VSR-T",
+        "Axes z",
+        "K/D",
+        "Dealt/match"
+       ],
+       "rows": 31
+      }
+     ],
+     "charts": [],
+     "controls": 29,
+     "textLen": 11540
+    },
+    "tab-vt-hub-tab-commanders": {
+     "heads": [
+      "Players",
+      "Commander cohort",
+      "Commander cohort",
+      "Commander leaderboard",
+      "Commander leaderboard",
+      "Economy leaders",
+      "Economy leaders",
+      "Head-to-head",
+      "Head-to-head",
+      "Faction picks",
+      "Faction picks"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Commander",
+        "VSR-C",
+        "Recorded W–L (scope)"
+       ],
+       "rows": 8
+      },
+      {
+       "id": "vt-hub-cmdr-table",
+       "cols": [
+        "#",
+        "Player",
+        "Cmd",
+        "Thug",
+        "W–L (cmd)",
+        "Win % cmd",
+        "Win % thug",
+        "Dealt/m cmd",
+        "Dealt/m thug",
+        "K/m cmd",
+        "K/m thug",
+        "Faction"
+       ],
+       "rows": 17
+      }
+     ],
+     "charts": [
+      "vt-hub-faction-picks"
+     ],
+     "controls": 24,
+     "textLen": 5397
+    },
+    "tab-vt-hub-tab-trends": {
+     "heads": [
+      "Players",
+      "Stat trends by quarter",
+      "Stat trends by quarter",
+      "Ship usage by quarter",
+      "Ship usage by quarter",
+      "Faction picks & win rate",
+      "Faction picks & win rate",
+      "Player-base activity",
+      "Player-base activity",
+      "Strength of schedule Commanders Thugs Show under 8 matches Show unranked",
+      "Strength of schedule",
+      "Form over time",
+      "Form over time",
+      "VSR-C climb",
+      "VSR-T climb"
+     ],
+     "tables": [
+      {
+       "id": "vt-players-schedule-table",
+       "cols": [
+        "Player",
+        "Matches",
+        "Opp. thugs",
+        "Thug gap",
+        "Opp. cmdr VSR-C",
+        "Current VSR-C"
+       ],
+       "rows": 17
+      }
+     ],
+     "charts": [
+      "vt-hub-trend-chart",
+      "vt-hub-ship-meta",
+      "vt-hub-faction-meta",
+      "vt-hub-activity",
+      "vt-players-schedule-chart"
+     ],
+     "controls": 41,
+     "textLen": 5700
+    },
+    "tab-vt-hub-tab-highlights": {
+     "heads": [
+      "Players",
+      "Career Highlights",
+      "Career Highlights",
+      "Global rivalries",
+      "Global rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Pair",
+        "A → B",
+        "B → A",
+        "Total",
+        "Tilt"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [],
+     "controls": 24,
+     "textLen": 6007
+    }
+   },
+   "shots": 13,
+   "finalUrl": "/player/",
+   "title": "VSR — Players",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "players",
+   "url": "/player/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Players",
+     "key": "#vt-hub-tab-players",
+     "newErrors": 0
+    },
+    {
+     "text": "Leaderboards",
+     "key": "#vt-hub-tab-leaderboards",
+     "newErrors": 0
+    },
+    {
+     "text": "Commanders",
+     "key": "#vt-hub-tab-commanders",
+     "newErrors": 0
+    },
+    {
+     "text": "Trends",
+     "key": "#vt-hub-tab-trends",
+     "newErrors": 0
+    },
+    {
+     "text": "Highlights",
+     "key": "#vt-hub-tab-highlights",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Players"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 47,
+     "textLen": 4329
+    },
+    "tab-vt-hub-tab-players": {
+     "heads": [
+      "Players"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 47,
+     "textLen": 4329
+    },
+    "tab-vt-hub-tab-leaderboards": {
+     "heads": [
+      "Players",
+      "Career Leaderboard Per matchTotalsAll",
+      "Career Leaderboard",
+      "Ship specialists",
+      "Ship specialists",
+      "Top 3 per ship — PvP K/D",
+      "Role boards",
+      "Role boards",
+      "Best commanders (win %)",
+      "Best thugs (win %)",
+      "VSR-T ladder",
+      "VSR-T ladder"
+     ],
+     "tables": [
+      {
+       "id": "vt-hub-career-table",
+       "cols": [
+        "#",
+        "Player",
+        "Matches",
+        "PvP/m",
+        "PvE/m",
+        "Dealt/m",
+        "Rcvd/m",
+        "Net/m",
+        "Ratio",
+        "Accuracy",
+        "K/m",
+        "D/m",
+        "Unit/m",
+        "Movemint",
+        "Fav weapon",
+        "# Wpns"
+       ],
+       "rows": 34
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Player",
+        "PvP K/D",
+        "K/D",
+        "Damage / min",
+        "Accuracy",
+        "Time in ship",
+        "Matches"
+       ],
+       "rows": 28
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Commander",
+        "Win %",
+        "W–L",
+        "VSR-C",
+        "Income/min",
+        "Ships/match"
+       ],
+       "rows": 21
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Thug",
+        "Win %",
+        "W–L",
+        "VSR-T",
+        "Axes z",
+        "K/D",
+        "Dealt/match"
+       ],
+       "rows": 31
+      }
+     ],
+     "charts": [],
+     "controls": 35,
+     "textLen": 11585
+    },
+    "tab-vt-hub-tab-commanders": {
+     "heads": [
+      "Players",
+      "Commander cohort",
+      "Commander cohort",
+      "Commander leaderboard",
+      "Commander leaderboard",
+      "Economy leaders",
+      "Economy leaders",
+      "Head-to-head",
+      "Head-to-head",
+      "Faction picks",
+      "Faction picks"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Commander",
+        "VSR-C",
+        "Recorded W–L (scope)"
+       ],
+       "rows": 8
+      },
+      {
+       "id": "vt-hub-cmdr-table",
+       "cols": [
+        "#",
+        "Player",
+        "Cmd",
+        "Thug",
+        "W–L (cmd)",
+        "Win % cmd",
+        "Win % thug",
+        "Dealt/m cmd",
+        "Dealt/m thug",
+        "K/m cmd",
+        "K/m thug",
+        "Faction"
+       ],
+       "rows": 17
+      }
+     ],
+     "charts": [
+      "vt-hub-faction-picks"
+     ],
+     "controls": 30,
+     "textLen": 5447
+    },
+    "tab-vt-hub-tab-trends": {
+     "heads": [
+      "Players",
+      "Stat trends by quarter",
+      "Stat trends by quarter",
+      "Ship usage by quarter",
+      "Ship usage by quarter",
+      "Faction picks & win rate",
+      "Faction picks & win rate",
+      "Player-base activity",
+      "Player-base activity",
+      "Strength of schedule Commanders Thugs Show under 8 matches Show unranked",
+      "Strength of schedule",
+      "Form over time",
+      "Form over time",
+      "VSR-C climb",
+      "VSR-T climb"
+     ],
+     "tables": [
+      {
+       "id": "vt-players-schedule-table",
+       "cols": [
+        "Player",
+        "Matches",
+        "Opp. thugs",
+        "Thug gap",
+        "Opp. cmdr VSR-C",
+        "Current VSR-C"
+       ],
+       "rows": 17
+      }
+     ],
+     "charts": [
+      "vt-hub-trend-chart",
+      "vt-hub-ship-meta",
+      "vt-hub-faction-meta",
+      "vt-hub-activity",
+      "vt-players-schedule-chart"
+     ],
+     "controls": 47,
+     "textLen": 5745
+    },
+    "tab-vt-hub-tab-highlights": {
+     "heads": [
+      "Players",
+      "Career Highlights",
+      "Career Highlights",
+      "Global rivalries",
+      "Global rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Pair",
+        "A → B",
+        "B → A",
+        "Total",
+        "Tilt"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [],
+     "controls": 30,
+     "textLen": 4914
+    }
+   },
+   "shots": 12,
+   "finalUrl": "/player/",
+   "title": "VSR — Players",
+   "modeAttr": "light"
+  },
+  {
+   "name": "players",
+   "url": "/player/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Players",
+     "key": "#vt-hub-tab-players",
+     "newErrors": 0
+    },
+    {
+     "text": "Leaderboards",
+     "key": "#vt-hub-tab-leaderboards",
+     "newErrors": 0
+    },
+    {
+     "text": "Commanders",
+     "key": "#vt-hub-tab-commanders",
+     "newErrors": 0
+    },
+    {
+     "text": "Trends",
+     "key": "#vt-hub-tab-trends",
+     "newErrors": 0
+    },
+    {
+     "text": "Highlights",
+     "key": "#vt-hub-tab-highlights",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Players"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 28,
+     "textLen": 4072
+    },
+    "tab-vt-hub-tab-players": {
+     "heads": [
+      "Players"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 28,
+     "textLen": 4072
+    },
+    "tab-vt-hub-tab-leaderboards": {
+     "heads": [
+      "Players",
+      "Career Leaderboard Per matchTotalsAll",
+      "Career Leaderboard",
+      "Ship specialists",
+      "Ship specialists",
+      "Top 3 per ship — PvP K/D",
+      "Role boards",
+      "Role boards",
+      "Best commanders (win %)",
+      "Best thugs (win %)",
+      "VSR-T ladder",
+      "VSR-T ladder"
+     ],
+     "tables": [
+      {
+       "id": "vt-hub-career-table",
+       "cols": [
+        "#",
+        "Player",
+        "Matches",
+        "PvP/m",
+        "PvE/m",
+        "Dealt/m",
+        "Rcvd/m",
+        "Net/m",
+        "Ratio",
+        "Accuracy",
+        "K/m",
+        "D/m",
+        "Unit/m",
+        "Movemint",
+        "Fav weapon",
+        "# Wpns"
+       ],
+       "rows": 34
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Player",
+        "PvP K/D",
+        "K/D",
+        "Damage / min",
+        "Accuracy",
+        "Time in ship",
+        "Matches"
+       ],
+       "rows": 28
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Commander",
+        "Win %",
+        "W–L",
+        "VSR-C",
+        "Income/min",
+        "Ships/match"
+       ],
+       "rows": 21
+      },
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Thug",
+        "Win %",
+        "W–L",
+        "VSR-T",
+        "Axes z",
+        "K/D",
+        "Dealt/match"
+       ],
+       "rows": 31
+      }
+     ],
+     "charts": [],
+     "controls": 29,
+     "textLen": 11540
+    },
+    "tab-vt-hub-tab-commanders": {
+     "heads": [
+      "Players",
+      "Commander cohort",
+      "Commander cohort",
+      "Commander leaderboard",
+      "Commander leaderboard",
+      "Economy leaders",
+      "Economy leaders",
+      "Head-to-head",
+      "Head-to-head",
+      "Faction picks",
+      "Faction picks"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Commander",
+        "VSR-C",
+        "Recorded W–L (scope)"
+       ],
+       "rows": 8
+      },
+      {
+       "id": "vt-hub-cmdr-table",
+       "cols": [
+        "#",
+        "Player",
+        "Cmd",
+        "Thug",
+        "W–L (cmd)",
+        "Win % cmd",
+        "Win % thug",
+        "Dealt/m cmd",
+        "Dealt/m thug",
+        "K/m cmd",
+        "K/m thug",
+        "Faction"
+       ],
+       "rows": 17
+      }
+     ],
+     "charts": [
+      "vt-hub-faction-picks"
+     ],
+     "controls": 24,
+     "textLen": 5397
+    },
+    "tab-vt-hub-tab-trends": {
+     "heads": [
+      "Players",
+      "Stat trends by quarter",
+      "Stat trends by quarter",
+      "Ship usage by quarter",
+      "Ship usage by quarter",
+      "Faction picks & win rate",
+      "Faction picks & win rate",
+      "Player-base activity",
+      "Player-base activity",
+      "Strength of schedule Commanders Thugs Show under 8 matches Show unranked",
+      "Strength of schedule",
+      "Form over time",
+      "Form over time",
+      "VSR-C climb",
+      "VSR-T climb"
+     ],
+     "tables": [
+      {
+       "id": "vt-players-schedule-table",
+       "cols": [
+        "Player",
+        "Matches",
+        "Opp. thugs",
+        "Thug gap",
+        "Opp. cmdr VSR-C",
+        "Current VSR-C"
+       ],
+       "rows": 17
+      }
+     ],
+     "charts": [
+      "vt-hub-trend-chart",
+      "vt-hub-ship-meta",
+      "vt-hub-faction-meta",
+      "vt-hub-activity",
+      "vt-players-schedule-chart"
+     ],
+     "controls": 41,
+     "textLen": 5700
+    },
+    "tab-vt-hub-tab-highlights": {
+     "heads": [
+      "Players",
+      "Career Highlights",
+      "Career Highlights",
+      "Global rivalries",
+      "Global rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "#",
+        "Pair",
+        "A → B",
+        "B → A",
+        "Total",
+        "Tilt"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [],
+     "controls": 24,
+     "textLen": 6007
+    }
+   },
+   "shots": 13,
+   "finalUrl": "/player/",
+   "title": "VSR — Players",
+   "modeAttr": "light"
+  },
+  {
+   "name": "player",
+   "url": "/player/sev/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Overview",
+     "key": "#vt-player-tab-overview",
+     "newErrors": 0
+    },
+    {
+     "text": "Performance",
+     "key": "#vt-player-tab-performance",
+     "newErrors": 0
+    },
+    {
+     "text": "Trends",
+     "key": "#vt-player-tab-trends",
+     "newErrors": 0
+    },
+    {
+     "text": "Commander",
+     "key": "#vt-player-tab-commander",
+     "newErrors": 0
+    },
+    {
+     "text": "Highlights",
+     "key": "#vt-player-tab-highlights",
+     "newErrors": 0
+    },
+    {
+     "text": "Loadout",
+     "key": "#vt-player-tab-loadout",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Sev",
+      "Career snapshot",
+      "Performance profile",
+      "Rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Rival",
+        "Damage dealt",
+        "Damage taken",
+        "Balance"
+       ],
+       "rows": 5
+      }
+     ],
+     "charts": [
+      "vt-player-overview-radar"
+     ],
+     "controls": 14,
+     "textLen": 1409
+    },
+    "tab-vt-player-tab-overview": {
+     "heads": [
+      "Sev",
+      "Career snapshot",
+      "Performance profile",
+      "Rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Rival",
+        "Damage dealt",
+        "Damage taken",
+        "Balance"
+       ],
+       "rows": 5
+      }
+     ],
+     "charts": [
+      "vt-player-overview-radar"
+     ],
+     "controls": 14,
+     "textLen": 1409
+    },
+    "tab-vt-player-tab-performance": {
+     "heads": [
+      "Sev",
+      "Performance profile",
+      "How to read this"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-perf-radar"
+     ],
+     "controls": 31,
+     "textLen": 5393
+    },
+    "tab-vt-player-tab-trends": {
+     "heads": [
+      "Sev",
+      "VSR-T history",
+      "Axis over time",
+      "Match log"
+     ],
+     "tables": [
+      {
+       "id": "vt-matchlog-table",
+       "cols": [
+        "Date",
+        "Map",
+        "Role",
+        "Result",
+        "K-D",
+        "Dealt",
+        "Acc",
+        "Game",
+        "Band after",
+        "VOD",
+        ""
+       ],
+       "rows": 191
+      }
+     ],
+     "charts": [
+      "vt-rating-chart",
+      "vt-axis-trend-chart"
+     ],
+     "controls": 212,
+     "textLen": 12788
+    },
+    "tab-vt-player-tab-commander": {
+     "heads": [
+      "Sev",
+      "Commander rating",
+      "VSR-C history",
+      "Commander economy v4 telemetry · 53 commanded matches with telemetry",
+      "Opposing commanders",
+      "Favorite maps",
+      "Faction when commanding",
+      "Rated duels"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Opposing commander",
+        "Faced",
+        "W-L-D",
+        "Their VSR-C"
+       ],
+       "rows": 19
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Commanded",
+        "W-L-D",
+        "Win %"
+       ],
+       "rows": 39
+      },
+      {
+       "id": null,
+       "cols": [
+        "Date",
+        "Opponent",
+        "Result",
+        "Expected",
+        "Δ VSR-C",
+        "Map"
+       ],
+       "rows": 105
+      }
+     ],
+     "charts": [
+      "vt-cmdr-rating-chart"
+     ],
+     "controls": 19,
+     "textLen": 7969
+    },
+    "tab-vt-player-tab-highlights": {
+     "heads": [
+      "Sev",
+      "Awards cabinet 391 per-match awards over 203 matches",
+      "Career highlights"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 14,
+     "textLen": 1571
+    },
+    "tab-vt-player-tab-loadout": {
+     "heads": [
+      "Sev",
+      "Career loadout",
+      "Per-ship combat"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Ship",
+        "Time",
+        "K-D",
+        "Dealt",
+        "Accuracy"
+       ],
+       "rows": 35
+      }
+     ],
+     "charts": [
+      "canvas"
+     ],
+     "controls": 14,
+     "textLen": 2692
+    }
+   },
+   "shots": 13,
+   "finalUrl": "/player/sev/",
+   "title": "Sev — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "player",
+   "url": "/player/sev/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Overview",
+     "key": "#vt-player-tab-overview",
+     "newErrors": 0
+    },
+    {
+     "text": "Performance",
+     "key": "#vt-player-tab-performance",
+     "newErrors": 0
+    },
+    {
+     "text": "Trends",
+     "key": "#vt-player-tab-trends",
+     "newErrors": 0
+    },
+    {
+     "text": "Commander",
+     "key": "#vt-player-tab-commander",
+     "newErrors": 0
+    },
+    {
+     "text": "Highlights",
+     "key": "#vt-player-tab-highlights",
+     "newErrors": 0
+    },
+    {
+     "text": "Loadout",
+     "key": "#vt-player-tab-loadout",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Sev",
+      "Career snapshot",
+      "Performance profile",
+      "Rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Rival",
+        "Damage dealt",
+        "Damage taken",
+        "Balance"
+       ],
+       "rows": 5
+      }
+     ],
+     "charts": [
+      "vt-player-overview-radar"
+     ],
+     "controls": 8,
+     "textLen": 1364
+    },
+    "tab-vt-player-tab-overview": {
+     "heads": [
+      "Sev",
+      "Career snapshot",
+      "Performance profile",
+      "Rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Rival",
+        "Damage dealt",
+        "Damage taken",
+        "Balance"
+       ],
+       "rows": 5
+      }
+     ],
+     "charts": [
+      "vt-player-overview-radar"
+     ],
+     "controls": 8,
+     "textLen": 1364
+    },
+    "tab-vt-player-tab-performance": {
+     "heads": [
+      "Sev",
+      "Performance profile",
+      "How to read this"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-perf-radar"
+     ],
+     "controls": 25,
+     "textLen": 5348
+    },
+    "tab-vt-player-tab-trends": {
+     "heads": [
+      "Sev",
+      "VSR-T history",
+      "Axis over time",
+      "Match log"
+     ],
+     "tables": [
+      {
+       "id": "vt-matchlog-table",
+       "cols": [
+        "Date",
+        "Map",
+        "Role",
+        "Result",
+        "K-D",
+        "Dealt",
+        "Acc",
+        "Game",
+        "Band after",
+        "VOD",
+        ""
+       ],
+       "rows": 191
+      }
+     ],
+     "charts": [
+      "vt-rating-chart",
+      "vt-axis-trend-chart"
+     ],
+     "controls": 206,
+     "textLen": 12743
+    },
+    "tab-vt-player-tab-commander": {
+     "heads": [
+      "Sev",
+      "Commander rating",
+      "VSR-C history",
+      "Commander economy v4 telemetry · 53 commanded matches with telemetry",
+      "Opposing commanders",
+      "Favorite maps",
+      "Faction when commanding",
+      "Rated duels"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Opposing commander",
+        "Faced",
+        "W-L-D",
+        "Their VSR-C"
+       ],
+       "rows": 19
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Commanded",
+        "W-L-D",
+        "Win %"
+       ],
+       "rows": 39
+      },
+      {
+       "id": null,
+       "cols": [
+        "Date",
+        "Opponent",
+        "Result",
+        "Expected",
+        "Δ VSR-C",
+        "Map"
+       ],
+       "rows": 105
+      }
+     ],
+     "charts": [
+      "vt-cmdr-rating-chart"
+     ],
+     "controls": 13,
+     "textLen": 7924
+    },
+    "tab-vt-player-tab-highlights": {
+     "heads": [
+      "Sev",
+      "Awards cabinet 391 per-match awards over 203 matches",
+      "Career highlights"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 8,
+     "textLen": 1526
+    },
+    "tab-vt-player-tab-loadout": {
+     "heads": [
+      "Sev",
+      "Career loadout",
+      "Per-ship combat"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Ship",
+        "Time",
+        "K-D",
+        "Dealt",
+        "Accuracy"
+       ],
+       "rows": 35
+      }
+     ],
+     "charts": [
+      "canvas"
+     ],
+     "controls": 8,
+     "textLen": 2647
+    }
+   },
+   "shots": 14,
+   "finalUrl": "/player/sev/",
+   "title": "Sev — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "player",
+   "url": "/player/sev/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Overview",
+     "key": "#vt-player-tab-overview",
+     "newErrors": 0
+    },
+    {
+     "text": "Performance",
+     "key": "#vt-player-tab-performance",
+     "newErrors": 0
+    },
+    {
+     "text": "Trends",
+     "key": "#vt-player-tab-trends",
+     "newErrors": 0
+    },
+    {
+     "text": "Commander",
+     "key": "#vt-player-tab-commander",
+     "newErrors": 0
+    },
+    {
+     "text": "Highlights",
+     "key": "#vt-player-tab-highlights",
+     "newErrors": 0
+    },
+    {
+     "text": "Loadout",
+     "key": "#vt-player-tab-loadout",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Sev",
+      "Career snapshot",
+      "Performance profile",
+      "Rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Rival",
+        "Damage dealt",
+        "Damage taken",
+        "Balance"
+       ],
+       "rows": 5
+      }
+     ],
+     "charts": [
+      "vt-player-overview-radar"
+     ],
+     "controls": 14,
+     "textLen": 1409
+    },
+    "tab-vt-player-tab-overview": {
+     "heads": [
+      "Sev",
+      "Career snapshot",
+      "Performance profile",
+      "Rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Rival",
+        "Damage dealt",
+        "Damage taken",
+        "Balance"
+       ],
+       "rows": 5
+      }
+     ],
+     "charts": [
+      "vt-player-overview-radar"
+     ],
+     "controls": 14,
+     "textLen": 1409
+    },
+    "tab-vt-player-tab-performance": {
+     "heads": [
+      "Sev",
+      "Performance profile",
+      "How to read this"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-perf-radar"
+     ],
+     "controls": 31,
+     "textLen": 5393
+    },
+    "tab-vt-player-tab-trends": {
+     "heads": [
+      "Sev",
+      "VSR-T history",
+      "Axis over time",
+      "Match log"
+     ],
+     "tables": [
+      {
+       "id": "vt-matchlog-table",
+       "cols": [
+        "Date",
+        "Map",
+        "Role",
+        "Result",
+        "K-D",
+        "Dealt",
+        "Acc",
+        "Game",
+        "Band after",
+        "VOD",
+        ""
+       ],
+       "rows": 191
+      }
+     ],
+     "charts": [
+      "vt-rating-chart",
+      "vt-axis-trend-chart"
+     ],
+     "controls": 212,
+     "textLen": 12788
+    },
+    "tab-vt-player-tab-commander": {
+     "heads": [
+      "Sev",
+      "Commander rating",
+      "VSR-C history",
+      "Commander economy v4 telemetry · 53 commanded matches with telemetry",
+      "Opposing commanders",
+      "Favorite maps",
+      "Faction when commanding",
+      "Rated duels"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Opposing commander",
+        "Faced",
+        "W-L-D",
+        "Their VSR-C"
+       ],
+       "rows": 19
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Commanded",
+        "W-L-D",
+        "Win %"
+       ],
+       "rows": 39
+      },
+      {
+       "id": null,
+       "cols": [
+        "Date",
+        "Opponent",
+        "Result",
+        "Expected",
+        "Δ VSR-C",
+        "Map"
+       ],
+       "rows": 105
+      }
+     ],
+     "charts": [
+      "vt-cmdr-rating-chart"
+     ],
+     "controls": 19,
+     "textLen": 7969
+    },
+    "tab-vt-player-tab-highlights": {
+     "heads": [
+      "Sev",
+      "Awards cabinet 391 per-match awards over 203 matches",
+      "Career highlights"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 14,
+     "textLen": 1571
+    },
+    "tab-vt-player-tab-loadout": {
+     "heads": [
+      "Sev",
+      "Career loadout",
+      "Per-ship combat"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Ship",
+        "Time",
+        "K-D",
+        "Dealt",
+        "Accuracy"
+       ],
+       "rows": 35
+      }
+     ],
+     "charts": [
+      "canvas"
+     ],
+     "controls": 14,
+     "textLen": 2692
+    }
+   },
+   "shots": 13,
+   "finalUrl": "/player/sev/",
+   "title": "Sev — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "player",
+   "url": "/player/sev/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Overview",
+     "key": "#vt-player-tab-overview",
+     "newErrors": 0
+    },
+    {
+     "text": "Performance",
+     "key": "#vt-player-tab-performance",
+     "newErrors": 0
+    },
+    {
+     "text": "Trends",
+     "key": "#vt-player-tab-trends",
+     "newErrors": 0
+    },
+    {
+     "text": "Commander",
+     "key": "#vt-player-tab-commander",
+     "newErrors": 0
+    },
+    {
+     "text": "Highlights",
+     "key": "#vt-player-tab-highlights",
+     "newErrors": 0
+    },
+    {
+     "text": "Loadout",
+     "key": "#vt-player-tab-loadout",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Sev",
+      "Career snapshot",
+      "Performance profile",
+      "Rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Rival",
+        "Damage dealt",
+        "Damage taken",
+        "Balance"
+       ],
+       "rows": 5
+      }
+     ],
+     "charts": [
+      "vt-player-overview-radar"
+     ],
+     "controls": 8,
+     "textLen": 1364
+    },
+    "tab-vt-player-tab-overview": {
+     "heads": [
+      "Sev",
+      "Career snapshot",
+      "Performance profile",
+      "Rivalries"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Rival",
+        "Damage dealt",
+        "Damage taken",
+        "Balance"
+       ],
+       "rows": 5
+      }
+     ],
+     "charts": [
+      "vt-player-overview-radar"
+     ],
+     "controls": 8,
+     "textLen": 1364
+    },
+    "tab-vt-player-tab-performance": {
+     "heads": [
+      "Sev",
+      "Performance profile",
+      "How to read this"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-perf-radar"
+     ],
+     "controls": 25,
+     "textLen": 5348
+    },
+    "tab-vt-player-tab-trends": {
+     "heads": [
+      "Sev",
+      "VSR-T history",
+      "Axis over time",
+      "Match log"
+     ],
+     "tables": [
+      {
+       "id": "vt-matchlog-table",
+       "cols": [
+        "Date",
+        "Map",
+        "Role",
+        "Result",
+        "K-D",
+        "Dealt",
+        "Acc",
+        "Game",
+        "Band after",
+        "VOD",
+        ""
+       ],
+       "rows": 191
+      }
+     ],
+     "charts": [
+      "vt-rating-chart",
+      "vt-axis-trend-chart"
+     ],
+     "controls": 206,
+     "textLen": 12743
+    },
+    "tab-vt-player-tab-commander": {
+     "heads": [
+      "Sev",
+      "Commander rating",
+      "VSR-C history",
+      "Commander economy v4 telemetry · 53 commanded matches with telemetry",
+      "Opposing commanders",
+      "Favorite maps",
+      "Faction when commanding",
+      "Rated duels"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Opposing commander",
+        "Faced",
+        "W-L-D",
+        "Their VSR-C"
+       ],
+       "rows": 19
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Commanded",
+        "W-L-D",
+        "Win %"
+       ],
+       "rows": 39
+      },
+      {
+       "id": null,
+       "cols": [
+        "Date",
+        "Opponent",
+        "Result",
+        "Expected",
+        "Δ VSR-C",
+        "Map"
+       ],
+       "rows": 105
+      }
+     ],
+     "charts": [
+      "vt-cmdr-rating-chart"
+     ],
+     "controls": 13,
+     "textLen": 7924
+    },
+    "tab-vt-player-tab-highlights": {
+     "heads": [
+      "Sev",
+      "Awards cabinet 391 per-match awards over 203 matches",
+      "Career highlights"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 8,
+     "textLen": 1526
+    },
+    "tab-vt-player-tab-loadout": {
+     "heads": [
+      "Sev",
+      "Career loadout",
+      "Per-ship combat"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Ship",
+        "Time",
+        "K-D",
+        "Dealt",
+        "Accuracy"
+       ],
+       "rows": 35
+      }
+     ],
+     "charts": [
+      "canvas"
+     ],
+     "controls": 8,
+     "textLen": 2647
+    }
+   },
+   "shots": 14,
+   "finalUrl": "/player/sev/",
+   "title": "Sev — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "player-compare",
+   "url": "/player/?compare=sev,domakus",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Compare",
+      "Performance profile",
+      "VSR-T band over time",
+      "Stat-by-stat",
+      "Common matches"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Sev",
+        "Domakus"
+       ],
+       "rows": 26
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Date",
+        "Winner",
+        "Sev",
+        "Domakus"
+       ],
+       "rows": 105
+      }
+     ],
+     "charts": [
+      "vt-compare-radar",
+      "vt-compare-ts"
+     ],
+     "controls": 30,
+     "textLen": 8609
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/player/?compare=sev,domakus",
+   "title": "VSR — Players",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "player-compare",
+   "url": "/player/?compare=sev,domakus",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Compare",
+      "Performance profile",
+      "VSR-T band over time",
+      "Stat-by-stat",
+      "Common matches"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Sev",
+        "Domakus"
+       ],
+       "rows": 26
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Date",
+        "Winner",
+        "Sev",
+        "Domakus"
+       ],
+       "rows": 105
+      }
+     ],
+     "charts": [
+      "vt-compare-radar",
+      "vt-compare-ts"
+     ],
+     "controls": 24,
+     "textLen": 8564
+    }
+   },
+   "shots": 8,
+   "finalUrl": "/player/?compare=sev,domakus",
+   "title": "VSR — Players",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "player-compare",
+   "url": "/player/?compare=sev,domakus",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Compare",
+      "Performance profile",
+      "VSR-T band over time",
+      "Stat-by-stat",
+      "Common matches"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Sev",
+        "Domakus"
+       ],
+       "rows": 26
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Date",
+        "Winner",
+        "Sev",
+        "Domakus"
+       ],
+       "rows": 105
+      }
+     ],
+     "charts": [
+      "vt-compare-radar",
+      "vt-compare-ts"
+     ],
+     "controls": 30,
+     "textLen": 8609
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/player/?compare=sev,domakus",
+   "title": "VSR — Players",
+   "modeAttr": "light"
+  },
+  {
+   "name": "player-compare",
+   "url": "/player/?compare=sev,domakus",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Compare",
+      "Performance profile",
+      "VSR-T band over time",
+      "Stat-by-stat",
+      "Common matches"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Sev",
+        "Domakus"
+       ],
+       "rows": 26
+      },
+      {
+       "id": null,
+       "cols": [
+        "Map",
+        "Date",
+        "Winner",
+        "Sev",
+        "Domakus"
+       ],
+       "rows": 105
+      }
+     ],
+     "charts": [
+      "vt-compare-radar",
+      "vt-compare-ts"
+     ],
+     "controls": 24,
+     "textLen": 8564
+    }
+   },
+   "shots": 8,
+   "finalUrl": "/player/?compare=sev,domakus",
+   "title": "VSR — Players",
+   "modeAttr": "light"
+  }
+ ]
+}

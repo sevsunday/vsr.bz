@@ -2462,6 +2462,7 @@
   const timelineZoomResetBtn = document.getElementById('timeline-zoom-reset');
   if (timelineZoomResetBtn) {
     timelineZoomResetBtn.addEventListener('click', () => {
+      if (timelinePlot) { timelinePlot.reset(); return; }
       const canvas = document.getElementById('timeline-chart');
       if (!canvas) return;
       const chart = activeCharts.find(c => c && c.canvas === canvas);
@@ -3863,8 +3864,96 @@
       existingChart.destroy();
       activeCharts = activeCharts.filter(c => c !== existingChart);
     }
-    const allNames = data._allNames || data.leaderboard.map(p => p.name);
-    renderTimeline('timeline-chart', data.timeline, allNames, timelineMode);
+    paintTimelinePlot(data);
+  }
+
+  // Team against team: one rope per total, split between the two teams. The
+  // centre mark is an even split. Values are the pipeline's own totals.
+  function teamTugsHtml(rows) {
+    const live = rows.filter(r => r && (r.a != null || r.b != null));
+    if (!live.length) return '';
+    return `<div class="vt-team-tugs">
+      <div class="vt-team-tugs-head"><span>${esc(teamPlotLabel('1'))}</span><span>${esc(teamPlotLabel('2'))}</span></div>
+      ${live.map((r) => {
+        const a = Number(r.a) || 0; const b = Number(r.b) || 0;
+        const w = a + b > 0 ? a / (a + b) : 0.5;
+        const f = r.fmt || fmt;
+        return `<div class="vt-team-tug"${r.tip ? ` data-ink-tip="${esc(r.tip)}"` : ''}>
+          <b class="vt-team-tug-a">${f(a)}</b>
+          <div class="vt-team-tug-mid"><span class="vt-team-tug-label">${esc(r.label)}</span><span class="ink-tug-rope"><i style="--w:${w.toFixed(4)}"></i></span></div>
+          <b class="vt-team-tug-b">${f(b)}</b>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // Combat Timeline in the page: the mirrored plotter. Team 1 stacks upward
+  // from the centre line and Team 2 downward, so the taller side is winning
+  // that moment. The fullscreen view still draws the stacked chart.
+  let timelinePlot = null;
+  const TEAM_INK = { '1': 'var(--kb-primary)', '2': 'var(--kb-accent)' };
+  function teamPlotLabel(side) {
+    const roster = ((currentData && currentData.match && currentData.match.teams) || {})[side] || [];
+    const lead = roster.find(p => p.slot === 1 || p.slot === 6) || roster[0];
+    return lead && lead.name ? `Team ${side} · ${lead.name}` : `Team ${side}`;
+  }
+  function timelineGroups(data) {
+    const tl = data.timeline || {};
+    if (timelineMode === 'faction') {
+      return ['1', '2'].filter(s => (tl.by_faction || {})[s]).map(s => ({
+        name: teamPlotLabel(s), ink: TEAM_INK[s],
+        series: [{ name: `Team ${s}`, values: tl.by_faction[s] }],
+      }));
+    }
+    const sideOf = {};
+    ((currentData && currentData.leaderboard) || []).forEach(p => { sideOf[p.name] = p.slot >= 6 ? '2' : '1'; });
+    return ['1', '2'].map(s => ({
+      name: teamPlotLabel(s), ink: TEAM_INK[s],
+      series: Object.keys(tl.by_player || {}).filter(n => (sideOf[n] || '1') === s)
+        .map(n => ({ name: n, values: tl.by_player[n] || [] })),
+    })).filter(g => g.series.length);
+  }
+  function timelinePlotOpts(data, groups) {
+    const step = (data.timeline && data.timeline.bucket_seconds) || 10;
+    const m = (currentData && currentData.match) || {};
+    return {
+      mode: 'split', step, groups,
+      unit: `Damage per ${step} s`,
+      label: 'Damage dealt over the match, Team 1 stacked upward and Team 2 downward',
+      hint: 'Wheel or pinch to zoom · drag a box to zoom in · Shift and drag, or the strip below, to move along · click a moment to open it in the 3D replay',
+      onPick: (t) => {
+        if (typeof window.vtOpenReplayAtTick !== 'function') return;
+        const t0 = (m.tick_range && m.tick_range[0]) || 0;
+        window.vtOpenReplayAtTick(Math.round(t0 + t * (m.tick_rate || 20)));
+      },
+    };
+  }
+
+  // Fullscreen: the same plotter in the modal, on the modal's canvas host.
+  function modalPlotter(canvasId, opts, key) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !window.Ink || !opts || !opts.groups.length) return null;
+    const plot = vtInkHost(canvas, true);
+    plot.replaceChildren();
+    const api = window.Ink.plotter(plot, opts);
+    api.enter();
+    window.__vtPlots = Object.assign(window.__vtPlots || {}, { [key]: api });
+    return api;
+  }
+
+  function paintTimelinePlot(data) {
+    const canvas = document.getElementById('timeline-chart');
+    if (!canvas || typeof vtWhenInk !== 'function') return;
+    vtWhenInk(() => {
+      if (timelinePlot) { timelinePlot.destroy(); timelinePlot = null; }
+      const groups = timelineGroups(data);
+      const plot = vtInkHost(canvas, true);
+      plot.replaceChildren();
+      if (!groups.length) return;
+      timelinePlot = window.Ink.plotter(plot, timelinePlotOpts(data, groups));
+      timelinePlot.enter();
+      window.__vtPlots = Object.assign(window.__vtPlots || {}, { timeline: timelinePlot });
+    });
   }
 
   // --- Economy Tab (proto v4 commander telemetry) ---
@@ -3961,7 +4050,37 @@
     const windows = looseCollectedWindows(econ, match, looseWindowSec);
     const cap = document.getElementById('economy-loose-caption');
     if (cap) cap.textContent = looseHottestCaption(windows, econ);
-    renderEconomyLooseChart('economy-loose-chart', econ, match, looseWindowSec);
+    paintLoosePlot(windows);
+  }
+
+  // Loose Collected in the page: the mirrored plotter, one block per window.
+  // The fullscreen view still draws the grouped bars.
+  let loosePlot = null;
+  function loosePlotOpts(windows, sec) {
+    return {
+      mode: 'split', step: sec,
+      groups: ['1', '2'].map(s => ({
+        name: teamPlotLabel(s), ink: TEAM_INK[s],
+        series: [{ name: `Team ${s}`, values: windows.map(w => (w.values && w.values[s]) || 0) }],
+      })),
+      unit: `Loose per ${sec >= 60 ? (sec / 60) + ' min' : sec + ' s'}`,
+      label: 'Loose scrap collected in each window, Team 1 upward and Team 2 downward',
+      hint: 'Wheel or pinch to zoom · drag a box to zoom in · Shift and drag, or the strip below, to move along',
+    };
+  }
+
+  function paintLoosePlot(windows) {
+    const canvas = document.getElementById('economy-loose-chart');
+    if (!canvas || typeof vtWhenInk !== 'function') return;
+    vtWhenInk(() => {
+      if (loosePlot) { loosePlot.destroy(); loosePlot = null; }
+      const plot = vtInkHost(canvas, true);
+      plot.replaceChildren();
+      if (!windows.length) return;
+      loosePlot = window.Ink.plotter(plot, loosePlotOpts(windows, looseWindowSec));
+      loosePlot.enter();
+      window.__vtPlots = Object.assign(window.__vtPlots || {}, { loose: loosePlot });
+    });
   }
 
   function wireLooseWindowPills() {
@@ -4153,6 +4272,23 @@
     alignEconomyRowSpecs(s1, s2);
     renderEconomyCard('economy-production-t1', '1', s1);
     renderEconomyCard('economy-production-t2', '2', s2);
+    const tugCard = document.getElementById('section-economy-tugs');
+    const tugBody = document.getElementById('economy-tugs');
+    if (tugCard && tugBody) {
+      const e1 = eteams['1'] || {}; const e2 = eteams['2'] || {};
+      const b1 = bteams['1'] || {}; const b2 = bteams['2'] || {};
+      const html = teamTugsHtml([
+        shape.econ ? { label: 'Scrap generated', a: e1.scrap_income, b: e2.scrap_income, fmt: fmtScrap } : null,
+        shape.econ ? { label: 'From pools', a: e1.income_regen, b: e2.income_regen, fmt: fmtScrap } : null,
+        shape.econ ? { label: 'Loose collected', a: e1.income_loose, b: e2.income_loose, fmt: fmtScrap } : null,
+        shape.econ ? { label: 'Scrap spent', a: e1.scrap_outflow_gross, b: e2.scrap_outflow_gross, fmt: fmtScrap } : null,
+        shape.builds ? { label: 'Units built', a: b1.units_built, b: b2.units_built } : null,
+        shape.builds ? { label: 'Combat ships built', a: b1.ships_built, b: b2.ships_built } : null,
+        shape.builds ? { label: 'Structures built', a: b1.structures_built, b: b2.structures_built } : null,
+      ]);
+      tugBody.innerHTML = html;
+      tugCard.classList.toggle('d-none', !html);
+    }
     wireEconomyRowHover();
   }
 
@@ -4484,7 +4620,7 @@
     const winnerTrophy = (String(winnerTeam) === String(side))
       ? ' <i class="bi bi-trophy-fill vt-faction-winner-icon" title="Match winner"></i>'
       : '';
-    const teamColor = side === '1' ? 'var(--kb-primary)' : 'var(--kb-success)';
+    const teamColor = side === '1' ? 'var(--team-a)' : 'var(--team-b)';
     const rows = spec.map(econRowHtml).join('');
 
     el.innerHTML = `
@@ -4877,7 +5013,7 @@
     const teamHead = (side) => {
       const bt = ((currentData.builds || {}).teams || {})[String(side)] || {};
       const c = bt.commander;
-      const teamColor = side === 1 ? 'var(--kb-primary)' : 'var(--kb-success)';
+      const teamColor = side === 1 ? 'var(--team-a)' : 'var(--team-b)';
       const rows = byTeam[side];
       const scrapTip = 'Scrap cost of these rows';
       return `<div class="vt-econ-log-head"><span class="vt-econ-team-dot" style="background:${teamColor}"></span>
@@ -5106,8 +5242,40 @@
     // + thumbnail. Sources are merged by getMapMeta() below.
     renderMapBannerFields(info);
     renderMatchVideoBanner(info);
+    paintMatchContours(deriveMapStem(info));
     const entry = manifest.find(m => m.id === info.id);
     setF9Link(entry && entry.f9_row != null ? 'F9 Match Log' : null);
+  }
+
+  // Contour lines of the played map behind the header
+  // (data/maps/contours/<map>.json, scripts/build_map_contours.py). A map
+  // without a heightmap leaves the header plain.
+  let matchContourStem = null;
+  function paintMatchContours(stem) {
+    const card = document.getElementById('match-info');
+    if (!card || matchContourStem === stem) return;
+    matchContourStem = stem;
+    const old = card.querySelector(':scope > .vt-match-contours');
+    if (old) old.remove();
+    if (!stem || typeof vtWhenInk !== 'function') return;
+    // Only maps with a 3D extract have a plate: ask the manifest first, so a
+    // map without one costs no failed request.
+    ensureReplayManifest()
+      .then(stems => (stems && stems.has(stem) && matchContourStem === stem
+        ? fetch(vsrData(`maps/contours/${encodeURIComponent(stem)}.json`)) : null))
+      .then(r => (r && r.ok ? r.json() : null))
+      .then((plate) => {
+        if (!plate || matchContourStem !== stem) return;
+        vtWhenInk(() => {
+          if (matchContourStem !== stem || card.querySelector(':scope > .vt-match-contours')) return;
+          const host = document.createElement('div');
+          host.className = 'vt-match-contours';
+          host.setAttribute('aria-hidden', 'true');
+          host.append(window.Ink.contours(plate));
+          card.prepend(host);
+        });
+      })
+      .catch(() => {});
   }
 
   // The banner's F9bomber link: shown with `text`, hidden on null.
@@ -5500,7 +5668,7 @@
     title.textContent = player.name;
 
     const ps = player.personal;
-    const borderColor = player.faction === 1 ? 'var(--kb-primary)' : 'var(--kb-accent)';
+    const borderColor = player.faction === 1 ? 'var(--team-a)' : 'var(--team-b)';
     const fBadge = player.faction === 1 ? 'badge-f1' : 'badge-f2';
     const ratioStr = ps.ratio === null ? '∞' : Number(ps.ratio).toFixed(2);
     const kdStr = player.kd_ratio === null ? (player.kills > 0 ? '∞' : '—') : Number(player.kd_ratio).toFixed(2);
@@ -5521,6 +5689,9 @@
             <div class="fw-bold" style="color:var(--kb-text-primary);">${esc(topName)}</div>
             <div class="small" style="color:var(--kb-text-secondary);">
               Dealt ${fmt(topDmg)} → ${esc(topName)} &nbsp;|&nbsp; Took ${fmt(theirDmg)} back
+            </div>
+            <div class="ink-tug vt-profile-tug" style="--a:var(--green);--b:var(--hadean)">
+              <div class="ink-tug-rope"><i style="--w:${(topDmg + theirDmg > 0 ? topDmg / (topDmg + theirDmg) : 0.5).toFixed(4)}"></i></div>
             </div>
           </div>`;
       }
@@ -5549,7 +5720,7 @@
     // v2.3: Loadout Profile + Per-Ship Combat sections. Built only
     // when the leaderboard row carries v2.3 data (pre-v4 matches just
     // skip these blocks gracefully).
-    const loadoutHtml = renderLoadoutCard(player.loadout);
+    const loadoutHtml = renderMatchLoadout(player.loadout);
     const perClassHtml = renderPerShipCombatTable(player.per_ship_combat);
     const weaponBreakdownHtml = renderPlayerWeaponBreakdownTable(player.weapon_breakdown);
 
@@ -5563,7 +5734,7 @@
           ${player.is_low_activity ? '<span class="vt-partial-badge" data-bs-toggle="tooltip" title="Event-stream presence covered &lt;75% of match duration — excluded from VSR-T and career stats">Partial</span>' : ''}
           ${(!player.is_campod && !player.is_low_activity && player.is_zero_damage) ? '<span class="vt-idle-badge" data-bs-toggle="tooltip" title="Dealt 0 damage — excluded from VSR-T and career stats">Idle</span>' : ''}
         </div>
-        <div class="d-flex flex-wrap gap-4 mb-3">
+        <div class="vt-profile-facts mb-3">
           <div class="stat-card"><div class="stat-value">${fmt(ps.dealt)}</div><div class="stat-label">Dealt</div></div>
           <div class="stat-card"><div class="stat-value">${fmt(ps.received)}</div><div class="stat-label">Received</div></div>
           <div class="stat-card"><div class="stat-value">${ratioStr}</div><div class="stat-label">Ratio</div></div>
@@ -5571,7 +5742,12 @@
           <div class="stat-card"><div class="stat-value">${player.kills || 0}${killsChip}</div><div class="stat-label">Kills <span class="text-muted">(PvP/PvE)</span></div></div>
           <div class="stat-card"><div class="stat-value">${player.deaths || 0}${deathsChip}</div><div class="stat-label">Deaths <span class="text-muted">(PvP/PvE)</span></div></div>
           <div class="stat-card"><div class="stat-value">${kdStr}</div><div class="stat-label">K/D</div></div>
-          <div class="vt-profile-chart-wrap"><canvas id="profile-doughnut"></canvas></div>
+        </div>
+        <div class="ink-tug vt-profile-tug mb-3" style="--a:var(--green);--b:var(--hadean)" role="img" aria-label="Damage dealt against damage received">
+          <div class="ink-tug-ends"><span>Dealt ${fmt(ps.dealt)}</span><span>Received ${fmt(ps.received)}</span></div>
+          <div class="ink-tug-rope"><i style="--w:${((ps.dealt || 0) + (ps.received || 0) > 0 ? (ps.dealt || 0) / ((ps.dealt || 0) + (ps.received || 0)) : 0.5).toFixed(4)}"></i></div>
+        </div>
+        <div class="vt-profile-grid mb-3">
           <div class="vt-profile-radar-wrap">
             <i class="bi bi-info-circle vt-col-info vt-profile-radar-info"
                data-vt-radar-info="per-match"
@@ -5579,20 +5755,20 @@
                title="Loading&hellip;"></i>
             <canvas id="radar-profile-canvas"></canvas>
           </div>
+          ${loadoutHtml}
         </div>
         <div class="d-flex flex-wrap gap-2 mb-2">
           <span class="badge bg-secondary">${esc(ps.fav_weapon)}</span>
           <span class="small" style="color:var(--kb-text-muted);">${ps.weapons_used} weapons used</span>
         </div>
-        ${loadoutHtml}
         ${perClassHtml}
         ${weaponBreakdownHtml}
         ${topRivalHtml}
         ${hitTargetsHtml}
       </div>`;
 
-    // Dealt vs Received doughnut
-    const dCtx = document.getElementById('profile-doughnut');
+    // Dealt vs Received is the rope above; the ring it replaced is gone.
+    const dCtx = null;
     if (dCtx) {
       const t = getThemeColors();
       const chart = new Chart(dCtx.getContext('2d'), {
@@ -5690,6 +5866,44 @@
       </div>`;
   }
 
+  // The match page's loadout: a line plate of the ship driven longest, and
+  // every ship driven as a ranked board by share of active time.
+  function renderMatchLoadout(loadout) {
+    if (!loadout) return '';
+    const ships = loadout.ships || {};
+    const odfKeys = Object.keys(ships).sort((a, b) => (ships[b].share || 0) - (ships[a].share || 0));
+    if (!odfKeys.length) return '';
+    const nice = (odf) => {
+      const meta = ships[odf] || {};
+      const stem = String(odf).replace(/\.odf$/i, '');
+      const mapped = currentData && currentData.odf_map && (currentData.odf_map[odf] || currentData.odf_map[stem]);
+      return { label: mapped || meta.name || stem, stem };
+    };
+    const top = Math.max(...odfKeys.map(k => ships[k].share || 0), 1e-9);
+    const rows = odfKeys.map((odf, i) => {
+      const meta = ships[odf] || {};
+      const n = nice(odf);
+      return `<li>
+        <span class="place">${String(i + 1).padStart(2, '0')}</span>
+        <span class="name vt-loadout-ship">${esc(n.label)}${n.label !== n.stem ? `<small>${esc(n.stem)}</small>` : ''}</span>
+        <span class="value"><span class="vt-loadout-share">${((meta.share || 0) * 100).toFixed(1)}%</span> · <span class="vt-loadout-time">${fmtDurationCompact(meta.seconds || 0)}</span></span>
+        <span class="rail"><i style="--w:${((meta.share || 0) / top).toFixed(4)};--i:${i}"></i></span>
+      </li>`;
+    }).join('');
+    const diversity = loadout.ship_diversity || odfKeys.length;
+    const footer = `active: ${fmtDurationCompact(loadout.active_seconds || 0)} · ${diversity} distinct ${diversity === 1 ? 'ship' : 'ships'}`;
+    const lead = nice(odfKeys[0]);
+    return `
+      <div class="vt-loadout-card vt-loadout-card--ink" data-sig="teal">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="small fw-semibold" style="color:var(--kb-text-muted);">Loadout Profile</div>
+          <div class="small" style="color:var(--kb-text-muted);">${esc(footer)}</div>
+        </div>
+        <div class="vt-ship-plate" data-sig="teal" data-ink-ship="${esc(odfKeys[0])}" data-ink-name="${esc(lead.label)} · driven longest"></div>
+        <ol class="ink-board vt-loadout-classlist" aria-label="Ships driven by share of active time">${rows}</ol>
+      </div>`;
+  }
+
   // Per-ship combat table (one row per ship with time>0).
   // Returns '' when no rows. Data shape mirrors the contribution slim
   // rows: kills/deaths/pvp_kills/pvp_deaths/dealt/shots/hits/pvp_hits/
@@ -5704,7 +5918,12 @@
       const pvpAccStr = (!gap && r.pvp_accuracy != null) ? (r.pvp_accuracy * 100).toFixed(1) + '%' : '—';
       const dpmStr    = r.dpm != null ? fmt(r.dpm) : '—';
       return `<tr>
-        <td>${esc(r.ship_name || r.ship)}</td>
+        <td>${(() => {
+          const stem = String(r.ship || '').replace(/\.odf$/i, '');
+          const mapped = currentData && currentData.odf_map && (currentData.odf_map[r.ship] || currentData.odf_map[stem]);
+          const base = r.ship_name || r.ship;
+          return mapped && mapped !== base ? `${esc(mapped)} <small class="vt-ship-stem">${esc(base)}</small>` : esc(base);
+        })()}</td>
         <td class="text-end">${fmtDurationCompact(r.time_seconds)}</td>
         <td class="text-end">${r.pvp_kills || 0}</td>
         <td class="text-end text-muted">${r.pve_kills || 0}</td>
@@ -6045,6 +6264,22 @@
       ${panelHtml('2', f2, teams['2'], 6, 'vt-faction-panel--t2', t2Muted, t2Winner, t2FacBadge, t2WinnerTrophy, t2SubsetNote)}
     `;
 
+    // Team against team ropes under the panels. Whole-team totals only: a
+    // filter that hides or narrows a team takes the ropes away.
+    const tugHost = document.getElementById('outcome-tugs');
+    if (tugHost) {
+      const whole = bothActive && !(opts && (opts.t1Subset || opts.t2Subset));
+      const ET = (hasEcon && currentData && currentData.economy && currentData.economy.teams) || {};
+      const e1 = ET['1'] || {}; const e2 = ET['2'] || {};
+      tugHost.innerHTML = whole ? teamTugsHtml([
+        { label: 'Damage dealt', a: f1.total_dealt, b: f2.total_dealt },
+        { label: 'Player on player', a: f1.pvp_dealt, b: f2.pvp_dealt, tip: 'Damage players dealt to enemy players.' },
+        { label: 'Damage to bases and units', a: f1.pve_dealt, b: f2.pve_dealt, tip: 'Damage players dealt to enemy structures and AI units.' },
+        hasEcon ? { label: 'Scrap generated', a: e1.scrap_income, b: e2.scrap_income, fmt: fmtScrap } : null,
+        hasEcon ? { label: 'Loose collected', a: e1.income_loose, b: e2.income_loose, fmt: fmtScrap } : null,
+      ]) : '';
+    }
+
     // Outcome pill in the card header. We deliberately
     // only surface the "unclear" variant here -- clean_win / contested
     // outcomes are already conveyed by the winning team's panel trophy
@@ -6200,6 +6435,9 @@
     const sorted = [...rows].sort(leaderboardSort(sortState.key, sortState.asc));
 
     const positioning = currentData && currentData.positioning;
+    // Bar scale for the Dealt and Received cells: the largest value on show.
+    const lbMaxDealt = Math.max(0, ...rows.map(r => (r.personal && r.personal.dealt) || 0));
+    const lbMaxRecv = Math.max(0, ...rows.map(r => (r.personal && r.personal.received) || 0));
     tbody.innerHTML = sorted.map((r, i) => {
       const ps = r.personal;
       const netClass = ps.net > 0 ? 'color:var(--kb-success)' : ps.net < 0 ? 'color:var(--kb-danger)' : '';
@@ -6277,10 +6515,10 @@
         <td class="text-center"><span class="badge ${fBadge}">${r.faction || '?'}</span></td>
         <td class="text-end vt-col-split">${fmt(ps.pvp_dealt || 0)}</td>
         <td class="text-end vt-col-split">${fmt(ps.pve_dealt || 0)}</td>
-        <td class="text-end">${fmt(ps.dealt)}</td>
+        <td class="text-end vt-lb-bar vt-lb-bar--t${r.slot >= 6 ? 2 : 1}" style="--w:${(lbMaxDealt > 0 ? (ps.dealt || 0) / lbMaxDealt : 0).toFixed(4)}">${fmt(ps.dealt)}</td>
         <td class="text-end vt-col-split">${fmt(ps.pvp_received || 0)}</td>
         <td class="text-end vt-col-split">${fmt(ps.pve_received || 0)}</td>
-        <td class="text-end">${fmt(ps.received)}</td>
+        <td class="text-end vt-lb-bar vt-lb-bar--dim" style="--w:${(lbMaxRecv > 0 ? (ps.received || 0) / lbMaxRecv : 0).toFixed(4)}">${fmt(ps.received)}</td>
         <td class="text-end" style="${netClass}">${ps.net > 0 ? '+' : ''}${fmt(ps.net)}</td>
         <td class="text-end">${ratioStr}</td>
         <td class="text-end">${fmtAccPct(accOf(ps).value, { est: accOf(ps).est })}</td>
@@ -6403,7 +6641,7 @@
       const card = document.createElement('div');
       const isActive = active && active.a && active.b &&
         ((active.a === r.a && active.b === r.b) || (active.a === r.b && active.b === r.a));
-      card.className = 'rivalry-card vt-rivalry-card--interactive d-flex align-items-center rounded' +
+      card.className = 'rivalry-card vt-rivalry-card--interactive vt-rivalry-card--tug' +
         (isActive ? ' is-active' : '');
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
@@ -6424,11 +6662,15 @@
         </div>
       `;
       card.appendChild(info);
-      const chartWrap = document.createElement('div');
-      chartWrap.className = 'd-flex align-items-center flex-shrink-0';
-      card.appendChild(chartWrap);
+      // Tug of war on damage traded (kit: .ink-tug), in place of the ring.
+      const total = (r.a_to_b || 0) + (r.b_to_a || 0);
+      const tug = document.createElement('div');
+      tug.className = 'ink-tug';
+      tug.style.cssText = '--a:var(--kb-primary);--b:var(--kb-accent)';
+      tug.setAttribute('aria-hidden', 'true');
+      tug.innerHTML = `<div class="ink-tug-rope"><i style="--w:${total > 0 ? ((r.a_to_b || 0) / total).toFixed(4) : 0.5}"></i></div>`;
+      card.appendChild(tug);
       container.appendChild(card);
-      renderRivalryDoughnut(chartWrap, r, 44);
     });
   }
 
@@ -7277,8 +7519,7 @@
 
   function registerMatchCharts(data, allNames) {
     registerChartRenderer('section-timeline', (canvasId) => {
-      const names = allNames || data.leaderboard.map(p => p.name);
-      return renderTimeline(canvasId, data.timeline, names, timelineMode);
+      return modalPlotter(canvasId, timelinePlotOpts(data, timelineGroups(data)), 'modalTimeline');
     });
     registerChartRenderer('section-weapon-meta', (canvasId) => {
       return renderWeaponMeta(canvasId, data.weapon_meta);
@@ -7345,8 +7586,8 @@
       wrap.appendChild(canvas);
       body.appendChild(cap);
       body.appendChild(wrap);
-      const chart = renderEconomyLooseChart(
-        'modal-economy-loose-chart', econ, match, windowSec);
+      const chart = modalPlotter('modal-economy-loose-chart',
+        loosePlotOpts(looseCollectedWindows(econ, match, windowSec), windowSec), 'modalLoose');
       return {
         destroy() {
           if (!chart) return;

@@ -1,0 +1,271 @@
+{
+ "label": "b1",
+ "base": "http://127.0.0.1:8770",
+ "at": "2026-12-25T09:40:26.282Z",
+ "results": [
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-home-hour-canvas"
+     ],
+     "controls": 9,
+     "textLen": 1529
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-home-hour-canvas"
+     ],
+     "controls": 3,
+     "textLen": 1456
+    }
+   },
+   "shots": 8,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-home-hour-canvas"
+     ],
+     "controls": 9,
+     "textLen": 1529
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-home-hour-canvas"
+     ],
+     "controls": 3,
+     "textLen": 1456
+    }
+   },
+   "shots": 8,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  }
+ ]
+}

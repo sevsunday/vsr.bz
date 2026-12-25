@@ -61,7 +61,7 @@ a:hover {
 
 .btn-primary {
     background: var(--kb-primary);
-    box-shadow: 0 4px 14px var(--kb-primary-muted);
+    box-shadow: none;
     color: var(--kb-primary-fg);
     border: none;
 }
@@ -69,7 +69,7 @@ a:hover {
 .btn-primary:hover,
 .btn-primary:focus {
     background: var(--kb-primary-hover);
-    box-shadow: 0 6px 20px var(--kb-primary-muted);
+    box-shadow: none;
     transform: translateY(-1px);
     color: var(--kb-primary-fg);
 }
@@ -77,7 +77,7 @@ a:hover {
 .btn-primary:active {
     filter: brightness(0.95);
     transform: translateY(0);
-    box-shadow: 0 2px 8px var(--kb-primary-muted);
+    box-shadow: none;
 }
 
 .btn-primary:disabled,
@@ -92,14 +92,14 @@ a:hover {
 .btn-secondary {
     background: var(--kb-bg-muted);
     border: 1px solid var(--kb-border-default);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    box-shadow: none;
     color: var(--kb-text-primary);
 }
 
 .btn-secondary:hover,
 .btn-secondary:focus {
     background: var(--kb-bg-active);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    box-shadow: none;
     transform: translateY(-1px);
     color: var(--kb-text-primary);
 }
@@ -115,7 +115,7 @@ a:hover {
 
 .btn-danger {
     background: var(--kb-danger);
-    box-shadow: 0 4px 14px var(--kb-danger-muted);
+    box-shadow: none;
     color: var(--kb-danger-fg);
     border: none;
 }
@@ -123,7 +123,7 @@ a:hover {
 .btn-danger:hover,
 .btn-danger:focus {
     background: var(--kb-danger-hover);
-    box-shadow: 0 6px 20px var(--kb-danger-muted);
+    box-shadow: none;
     transform: translateY(-1px);
     color: var(--kb-danger-fg);
 }
@@ -131,7 +131,7 @@ a:hover {
 .btn-danger:active {
     filter: brightness(0.95);
     transform: translateY(0);
-    box-shadow: 0 2px 8px var(--kb-danger-muted);
+    box-shadow: none;
 }
 
 .btn-danger:disabled,
@@ -145,14 +145,14 @@ a:hover {
 
 .btn-success {
     background: linear-gradient(135deg, #047857 0%, #065f46 100%);
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    box-shadow: none;
     color: #fff;
 }
 
 .btn-success:hover,
 .btn-success:focus {
     background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+    box-shadow: none;
     transform: translateY(-1px);
     color: #fff;
 }
@@ -168,14 +168,14 @@ a:hover {
 
 .btn-warning {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    box-shadow: none;
     color: #1c1917;
 }
 
 .btn-warning:hover,
 .btn-warning:focus {
     background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+    box-shadow: none;
     transform: translateY(-1px);
     color: #1c1917;
 }
@@ -191,7 +191,7 @@ a:hover {
 
 .btn-info {
     background: var(--kb-info);
-    box-shadow: 0 4px 14px var(--kb-info-muted);
+    box-shadow: none;
     color: var(--kb-info-fg);
     border: none;
 }
@@ -199,7 +199,7 @@ a:hover {
 .btn-info:hover,
 .btn-info:focus {
     background: var(--kb-info-hover);
-    box-shadow: 0 6px 20px var(--kb-info-muted);
+    box-shadow: none;
     transform: translateY(-1px);
     color: var(--kb-info-fg);
 }
@@ -207,7 +207,7 @@ a:hover {
 .btn-info:active {
     filter: brightness(0.95);
     transform: translateY(0);
-    box-shadow: 0 2px 8px var(--kb-info-muted);
+    box-shadow: none;
 }
 
 .btn-info:disabled,
@@ -221,7 +221,7 @@ a:hover {
 
 .btn-accent {
     background: var(--kb-accent);
-    box-shadow: 0 4px 14px var(--kb-accent-muted);
+    box-shadow: none;
     color: var(--kb-accent-fg);
     border: none;
 }
@@ -229,7 +229,7 @@ a:hover {
 .btn-accent:hover,
 .btn-accent:focus {
     background: var(--kb-accent-hover);
-    box-shadow: 0 6px 20px var(--kb-accent-muted);
+    box-shadow: none;
     transform: translateY(-1px);
     color: var(--kb-accent-fg);
 }
@@ -237,7 +237,7 @@ a:hover {
 .btn-accent:active {
     filter: brightness(0.95);
     transform: translateY(0);
-    box-shadow: 0 2px 8px var(--kb-accent-muted);
+    box-shadow: none;
 }
 
 .btn-accent:disabled,

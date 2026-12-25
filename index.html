@@ -22,14 +22,16 @@
   <meta property="og:description" content="Battlezone: Combat Commander match statistics. Who is playing, who is climbing, and when the games start.">
   <meta property="og:url" content="https://vsr.bz/">
   <meta property="og:site_name" content="VSR">
-  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/ink-bs.css">
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
   <script src="js/theme-boot.js"></script>
   <link rel="stylesheet" href="css/theme-system.css">
-  <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/vtstats-theme.css">
+  <link rel="stylesheet" href="css/ink.css">
+  <link rel="stylesheet" href="css/ink-alias.css">
+  <link rel="stylesheet" href="css/ink-site.css">
   <link rel="stylesheet" href="css/gw.css">
   <link rel="stylesheet" href="css/landing.css">
 </head>
@@ -133,13 +135,10 @@
               <li><a class="dropdown-item" href="ports/"><i class="bi bi-router me-2"></i>Port Forwarding</a></li>
             </ul>
           </div>
-          <div class="dropdown">
-            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
-                    data-bs-auto-close="outside" title="Change theme" aria-label="Change theme">
-              <i class="bi bi-palette"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end" data-theme-menu style="min-width: 260px;"></ul>
-          </div>
+          <button class="vt-nav-icon-btn ink-mode-btn" type="button" data-mode-toggle
+                  title="Switch to light mode" aria-label="Switch to light mode">
+            <i class="bi bi-sun-fill"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -229,7 +228,12 @@
       </a>
     </nav>
 
-    <section class="vt-home-kpis" aria-label="At a glance">
+    <section class="vt-home-hero" aria-label="At a glance">
+      <div class="vt-home-hero-title">
+        <h1>VSR</h1>
+        <p>Battlezone: Combat Commander<br>match record</p>
+      </div>
+      <div class="vt-home-kpis">
       <a class="vt-home-kpi" href="gw/">
         <span class="vt-home-kpi-label">Lobbies live</span>
         <span class="vt-home-kpi-value vt-mono" id="vt-home-kpi-live">…</span>
@@ -260,6 +264,7 @@
         <span class="vt-home-kpi-value vt-mono" id="vt-home-kpi-last">—</span>
         <span class="vt-home-kpi-sub">most recent</span>
       </a>
+      </div>
     </section>
 
     <div class="vt-home-row vt-home-row--mid">
@@ -305,7 +310,7 @@
         <p class="vt-home-hour vt-mono" id="vt-home-hour">—</p>
         <p class="vt-home-dek" id="vt-home-hour-rest"></p>
         <div class="vt-home-chart">
-          <canvas id="vt-home-hour-canvas" aria-label="Games by start hour"></canvas>
+          <div id="vt-home-hour-plot" data-sig="teal"></div>
         </div>
       </section>
     </div>
@@ -343,8 +348,10 @@
     </div>
   </main>
 
-  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="vendor/chartjs/chart.umd.min.js"></script>
+  <script src="js/ink-bs.js"></script>
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+  <script type="module" src="js/ink/global.js"></script>
+  <script src="js/ink/chart.js"></script>
   <script src="js/data-root.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/world-clocks.js"></script>

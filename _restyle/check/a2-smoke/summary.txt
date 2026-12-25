@@ -1,0 +1,3 @@
+label a2-smoke  base http://127.0.0.1:8770
+pages 5  runs 10  screenshots 106  errors 0
+

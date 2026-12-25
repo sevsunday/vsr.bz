@@ -1,0 +1,24 @@
+diff baseline -> a2-smoke
+
+home dark 1440
+  LOST MENU #5
+home light 1440
+  LOST MENU #5
+match dark 1440
+  LOST MENU #5
+match light 1440
+  LOST MENU #5
+elo dark 1440
+  LOST MENU #5
+elo light 1440
+  LOST MENU #5
+models dark 1440
+  LOST MENU #5
+models light 1440
+  LOST MENU #5
+f9 dark 1440
+  LOST MENU #5
+f9 light 1440
+  LOST MENU #5
+
+10 differences to review

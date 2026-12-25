@@ -237,7 +237,7 @@
 .vt-map-card:hover {
   transform: translateY(-3px);
   border-color: color-mix(in oklab, var(--kb-primary) 45%, transparent);
-  box-shadow: 0 8px 24px color-mix(in oklab, var(--kb-primary) 12%, transparent);
+  box-shadow: none;
 }
 .vt-map-card[data-played="false"] {
   opacity: 0.78;
@@ -969,3 +969,52 @@ a.vt-map-winner-chip:hover {
   flex: 1 1 auto;
   min-height: 50vh;
 }
+
+/* ---------------------------------------------------------------------------
+ * Maps rework: stencil hero with a ruled facts strip, poster names on plates.
+ * ------------------------------------------------------------------------- */
+.vt-map-hero { border-left: 6px solid var(--teal); }
+.vt-map-hero .card-body { padding: 0; }
+.vt-map-hero .card-body > .d-flex { align-items: stretch !important; gap: 0 !important; }
+.vt-map-hero .card-body > .d-flex > div:first-child { padding: 16px 20px 14px; flex: 1 1 300px; }
+.vt-map-hero-title { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: clamp(54px, 8vw, 96px); line-height: 0.84; text-transform: uppercase; letter-spacing: 0.01em; }
+.vt-map-hero-title > i { display: none; }
+.vt-map-hero-subtitle { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim) !important; margin-top: 10px; }
+.vt-map-hero-stats { gap: 0 !important; align-items: stretch; border-left: 1px solid var(--rule); font-size: 9px; }
+.vt-map-hero-stat { display: grid; align-content: end; gap: 4px; padding: 12px 22px 12px 18px; border: 0; border-right: 1px solid var(--rule); background: none; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); min-width: 140px; }
+.vt-map-hero-stat:last-child { border-right: 0; }
+.vt-map-hero-stat > i { display: none; }
+.vt-map-hero-stat .num { order: 2; font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.9; letter-spacing: 0; color: var(--ink); }
+@media (max-width: 767.98px) {
+  .vt-map-hero-stats { border-left: 0; border-top: 1px solid var(--rule); width: 100%; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vt-map-hero-stat { min-width: 0; padding: 10px 10px 10px 14px; }
+  .vt-map-hero-stat .num { font-size: 32px; }
+}
+
+/* Directory plates. */
+.vt-map-card-title { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 26px; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+.vt-map-card-foot { border-top: 1px solid var(--rule); padding-top: 8px; margin-top: 8px; align-items: baseline; }
+.vt-map-card-played .num { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 26px; line-height: 0.9; color: var(--teal); }
+.vt-map-card-played { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+
+/* Map page: the name is the hero; summary numbers are a ruled facts plate. */
+.vt-map-single-title { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: clamp(48px, 6vw, 84px); line-height: 0.84; letter-spacing: 0.01em; text-transform: uppercase; }
+.vt-map-title-row { align-items: flex-end; }
+.vt-map-summary-stats { gap: 0; border: 1px solid var(--rule); background: var(--panel-2); }
+.vt-map-summary-stat { background: none; border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 0 -1px -1px 0; padding: 12px 14px; }
+.vt-map-summary-label { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.vt-map-summary-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 44px; line-height: 0.9; margin-top: 6px; }
+.vt-map-summary-value-sm { font-family: var(--f-poster); font-weight: 700; font-size: 24px; line-height: 1.1; }
+
+/* Faction win rate: a percent, a bar in the faction's ink, the count behind it. */
+.vt-map-rate { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; padding: 10px 0; }
+.vt-map-rate .num { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 30px; line-height: 0.9; }
+.vt-map-rate-bar { grid-column: 1 / -1; position: relative; height: 8px; background: var(--panel-2); border: 1px solid var(--rule); }
+.vt-map-rate-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100%); background: var(--c); }
+.vt-map-rate-bar::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ink); }
+.vt-map-rate-sub { grid-column: 1 / -1; font-size: 10px; letter-spacing: 0.06em; color: var(--dim); }
+.vt-map-insight-card .card-header { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 18px; letter-spacing: 0.05em; text-transform: uppercase; }
+.vt-map-cmdr-rank { font-family: var(--f-stencil); font-weight: 800; font-size: 22px; color: var(--dim); }
+#vt-map-main .card-header { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 18px; letter-spacing: 0.05em; text-transform: uppercase; }
+.vt-map-cmdr-rank { font-size: 18px; white-space: nowrap; }
+#vt-map-main table td, #vt-map-main table th { white-space: nowrap; }

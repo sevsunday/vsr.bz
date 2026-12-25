@@ -126,7 +126,7 @@ body { overflow: hidden; }
 .model-card:hover {
   transform: translateY(-3px);
   border-color: var(--kb-primary);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
 }
 .thumb {
   width: 100%;
@@ -348,7 +348,7 @@ body { overflow: hidden; }
   border: 1px solid var(--kb-border-default);
   border-radius: 10px;
   backdrop-filter: blur(6px);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
 }
 .light-row {
   display: flex;
@@ -481,7 +481,7 @@ label.light-head { cursor: pointer; }
   border: 1px solid var(--kb-border-default);
   border-radius: 10px;
   backdrop-filter: blur(6px);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
   overflow: hidden;
 }
 .loadout-head {

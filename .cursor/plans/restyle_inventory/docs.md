@@ -1,0 +1,403 @@
+# docs: what the check saw
+
+Address: `/docs/`  
+Title: VSR — Documentation
+
+Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
+
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b7` (dark and light, 1440 and 390 wide).
+Every line has a home.
+
+## Menus
+
+- [x] Matches (Matches#0)
+- [x] ODF (ODF#1)
+- [x] Models (Models#2)
+- [x] Players (Players#3)
+- [x] Tools (Tools#4)
+- [x] (#5) -> the theme menu, replaced by the dark/light switch (by design)
+- [x] Settings (Settings#6)
+
+## Phone only: folds
+
+- [x] On this page (#docs-toc-mobile)
+
+## States
+
+### first
+
+- [x] controls: 31
+- [x] heading: VSR Data Dictionary
+- [x] heading: 1. Overview
+- [x] heading: 2. Source Data: Protobuf Schema
+- [x] heading: ClientStatSession
+- [x] heading: StatHeader
+- [x] heading: StatEvent
+- [x] heading: ResourceState (v4)
+- [x] heading: BuildEvent (v4)
+- [x] heading: PoolPlanted (v5)
+- [x] heading: BulletInit
+- [x] heading: BulletHit
+- [x] heading: DamageDealt (and v1 DamageReceived)
+- [x] heading: The team Field
+- [x] heading: Attribution Logic
+- [x] heading: UpdateTick
+- [x] heading: UnitDestroyed
+- [x] heading: UnitSniped
+- [x] heading: PickupPowerup
+- [x] heading: Player Identity
+- [x] heading: Faction Resolution
+- [x] heading: Source-Level Filters
+- [x] heading: 3. Processing Pipeline
+- [x] heading: Step 1: Session Discovery
+- [x] heading: Step 2: Protobuf Parsing
+- [x] heading: Step 3: Weapon Name Resolution (ODF)
+- [x] heading: Step 4: Header / Roster Setup
+- [x] heading: Step 5: Single-Pass Event Processing
+- [x] heading: Step 6: Timeline Recomputation
+- [x] heading: Step 6b: Combat Engagements
+- [x] heading: Step 7: Derived Outputs
+- [x] heading: Step 8: Slim Per-Match Contributions
+- [x] heading: 4. Source → Display Mapping
+- [x] heading: Match Info Banner
+- [x] heading: Map Info Modal
+- [x] heading: Outcome Card
+- [x] heading: Player Leaderboard
+- [x] heading: Combat Tab: Timeline Chart
+- [x] heading: Combat Tab: Weapon Meta Chart
+- [x] heading: Combat Tab: Kill Feed
+- [x] heading: Combat Tab: Vehicle Destruction Breakdown
+- [x] heading: Combat Tab: Snipe Feed
+- [x] heading: Powerup Destructions
+- [x] heading: Player Performance Radar (spiderweb)
+- [x] heading: 3D Replay Tab
+- [x] heading: Rivalries Tab: Damage Heatmap
+- [x] heading: Rivalries Tab: Top Rivalry Cards
+- [x] heading: Rivalries Tab: Kill Rivalry Heatmap
+- [x] heading: Weapons & Accuracy Tab
+- [x] heading: Players Hub: Career Leaderboard
+- [x] heading: Players Hub: Global Rivalries
+- [x] heading: Movemint Tab
+- [x] heading: Match Picker and Gallery
+- [x] heading: URL Parameters & Live Sync
+- [x] heading: 5. Output JSON Reference
+- [x] heading: matches.json (Manifest)
+- [x] heading: Per-Match JSON
+- [x] heading: match
+- [x] heading: economy
+- [x] heading: Withheld loose overflow
+- [x] heading: Scrap is charged at build start, and a bulk cancel clears the queue
+- [x] heading: History
+- [x] heading: builds
+- [x] heading: History
+- [x] heading: thug_supply
+- [x] heading: History
+- [x] heading: storyline
+- [x] heading: structures
+- [x] heading: History
+- [x] heading: leaderboard[]
+- [x] heading: History
+- [x] heading: faction_totals
+- [x] heading: rivalry_matrix
+- [x] heading: top_rivalries[]
+- [x] heading: odf_map
+- [x] heading: weapon_meta[]
+- [x] heading: timeline
+- [x] heading: asset_damage
+- [x] heading: kills
+- [x] heading: pickups
+- [x] heading: powerup_destructions
+- [x] heading: deployable_destructions
+- [x] heading: snipes
+- [x] heading: positioning
+- [x] heading: Axis Convention
+- [x] heading: Top-level fields
+- [x] heading: Per-player block
+- [x] heading: Pipeline overview
+- [x] heading: Per-player metrics
+- [x] heading: Per-player trail
+- [x] heading: Teleport detection
+- [x] heading: base_separation derivation
+- [x] heading: Movement band thresholds
+- [x] heading: Known limitations
+- [x] heading: T-Key Usage (Target Lock)
+- [x] heading: Worked example
+- [x] heading: History
+- [x] heading: highlights
+- [x] heading: Catalog (canonical render order, gates, tiebreakers)
+- [x] heading: value_breakdown keys per category
+- [x] heading: Renderer contract
+- [x] heading: History
+- [x] heading: match_contributions.json + In-Memory Aggregate
+- [x] heading: Contribution shape (per match in match_contributions.json)
+- [x] heading: Per-match range and mine fields
+- [x] heading: Aggregate shape (built in-memory by VTAggregate.build())
+- [x] heading: meta
+- [x] heading: career_stats[]
+- [x] heading: global_weapon_meta[]
+- [x] heading: global_rivalries[]
+- [x] heading: 6. Datapoint Glossary
+- [x] heading: History
+- [x] heading: 7. Sentinel Damage Filter
+- [x] heading: Rule and counters
+- [x] heading: Evidence chain
+- [x] heading: 1. The raw events share one wire signature
+- [x] heading: 2. Only one match in the corpus was affected
+- [x] heading: 3. The events cluster into two short bursts tied to a single player's deaths
+- [x] heading: 4. team=9 is the owning slot of the force-killed object
+- [x] heading: 5. Decompile and struct layout confirm an engine constant
+- [x] heading: 6. How the sentinels inflated the output
+- [x] heading: Implementation
+- [x] heading: Python pipeline
+- [x] heading: Raw Browser Reconcile
+- [x] heading: Upstream (VTrider's collector)
+- [x] heading: Future schema enhancement (proposed upstream)
+- [x] heading: Re-running the audit
+- [x] heading: 8. UnitDestroyed Classification & Powerup Economy
+- [x] heading: Background
+- [x] heading: The four buckets
+- [x] heading: 8.1 Pilot-victim exclusion (v2.9)
+- [x] heading: Powerup names
+- [x] heading: Deployables need domain knowledge
+- [x] heading: Pickup events and the dedup gate
+- [x] heading: Audit and maintenance
+- [x] heading: History
+- [x] heading: 9. Team Faction Detection
+- [x] heading: Header override (proto v2 and later)
+- [x] heading: Output: match.team_factions
+- [x] heading: Algorithm A: Starting Ship
+- [x] heading: Algorithm B: Event-Stream Votes
+- [x] heading: Combining + Winning
+- [x] heading: Edge cases
+- [x] heading: Source files
+- [x] heading: 10. Match Winner Resolution
+- [x] heading: Human adjudication
+- [x] heading: Output: match.winner
+- [x] heading: Toggle model
+- [x] heading: Classification (decided_by)
+- [x] heading: Why "Unclear" exists
+- [x] heading: Renderer integration
+- [x] heading: History
+- [x] heading: 10.1 Proto v2 Capture Fields
+- [x] heading: 10.2 Spectator-Style Exclusion Flags
+- [x] heading: is_campod (Rule 1)
+- [x] heading: is_low_activity (Rule 2)
+- [x] heading: is_zero_damage (Rule 3)
+- [x] heading: Pool-level counters
+- [x] heading: Cross-references
+- [x] heading: Terminal bench
+- [x] heading: History
+- [x] heading: 10.3 Account Reroutes
+- [x] heading: Mechanism
+- [x] heading: Collision guard
+- [x] heading: Nick pattern semantics
+- [x] heading: Per-row provenance: leaderboard[].rerouted_from
+- [x] heading: Per-match audit log: match.account_reroutes
+- [x] heading: Provenance contract across the three raw-browser tiers
+- [x] heading: Cache invalidation
+- [x] heading: Worked example: DD → MAX
+- [x] heading: 10.4 Silent Steam64 identity aliases
+- [x] heading: What stays visible vs what merges
+- [x] heading: Dual-presence hard stop
+- [x] heading: Additive ELO field
+- [x] heading: Player pages + Tools
+- [x] heading: Undo
+- [x] heading: 11. VSR-T and VSR-C Outputs
+- [x] heading: data/processed/elo_current.json
+- [x] heading: data/processed/elo_history.json
+- [x] heading: history[].shadow: never-applied scoring for cancelled and drawn matches
+- [x] heading: VSR-T history
+- [x] heading: data/processed/elo_commander_current.json + elo_commander_history.json (VSR-C)
+- [x] heading: History
+- [x] heading: validation_summary.json: rating accuracy fields
+- [x] heading: 12. Aggregator output keys
+- [x] heading: commander_stats
+- [x] heading: faction_stats
+- [x] heading: meta_charts
+- [x] heading: career_highlights
+- [x] heading: 13. Contribution Shape Extensions
+- [x] heading: 14. Map Browser Outputs (map_stats.json)
+- [x] heading: File: data/processed/map_stats.json
+- [x] heading: Top-level fields
+- [x] heading: Per-map entry fields
+- [x] heading: insights fields
+- [x] heading: top_commanders[] row shape
+- [x] heading: recent_matches[] row shape
+- [x] heading: Pre-gen stub (map/<slug>/index.html) OG block
+- [x] heading: 15. External Community Ledger (F9bomber)
+- [x] heading: Inputs (committed, human-editable)
+- [x] heading: Eligibility funnel
+- [x] heading: data/external/f9_ledger.json (merged, schema 2)
+- [x] heading: Live-feed files
+- [x] heading: data/external/f9_community.json (display-only rollups)
+- [x] heading: VSR-C fields for external duels
+- [x] heading: VSR-C ladder eligibility
+- [x] heading: Inactivity clocks
+- [x] heading: History
+- [x] heading: 16. Match Video Links (YouTube VOD Sync)
+- [x] heading: Time-base contract
+- [x] heading: data/external/match_videos.json
+- [x] heading: Operator tool
+- [x] heading: Frontend
+- [x] heading: data/external/youtube.json
+- [x] heading: 17. Weapons Lab shooting range (display-only)
+- [x] heading: data/fx/index.json
+- [x] heading: Cockpits (data/models/cockpits/ + data/models/index.json)
+- [x] heading: 18. VSR-1v1 Outputs
+- [x] heading: 19. VSR-2v2 Outputs and match_format
+- [x] heading: 19.1 match_format (manifest + contributions)
+- [x] heading: 19.2 Shared header
+- [x] heading: 19.3 elo_2v2_current.json: ladders
+- [x] heading: 19.4 elo_2v2_history.json: games[]
+- [x] heading: History
+- [x] heading: 20. Joint Model Outputs and the test ledger
+- [x] heading: 20.1 elo_joint_current.json
+- [x] heading: 20.2 elo_joint_history.json
+- [x] heading: 20.3 data/joint_test_ledger.json
+- [x] heading: 21. Season Outputs
+- [x] heading: 21.1 elo_seasons.json
+- [x] heading: 21.2 elo_seasons_history.json
+- [x] heading: 22. Wrapped Outputs
+- [x] heading: 22.1 wrapped/<year>/community.json
+- [x] heading: 22.2 wrapped/<year>/index.json
+- [x] heading: 22.3 wrapped/<year>/players/<key>.json
+- [x] heading: 22.4 wrapped/<year>/hit_topup.json
+- [x] heading: 22.5 wrapped/terrain/<map>.json
+- [x] heading: 22.6 wrapped/<year>/loadouts.json
+- [x] heading: 22.7 wrapped/<year>/replays/<id>.json and replays/index.json
+- [x] table  (5 rows): Era | Wire layout | Descriptor
+- [x] table  (2 rows): Field # | Field | Type | Description
+- [x] table  (20 rows): Field # | Field | Type | Description
+- [x] table  (11 rows): Field # | Event Type | Description
+- [x] table  (5 rows): Field # | Field | Type | Description
+- [x] table  (8 rows): Field # | Field | Type | Description
+- [x] table  (4 rows): Field # | Field | Type | Description
+- [x] table  (3 rows): Field # | Field | Type | Description
+- [x] table  (7 rows): Field # | Field | Type | Description
+- [x] table  (11 rows): Field # | Field | Type | Description
+- [x] table  (4 rows): shooter | victim | Dealt Credit | Received Credit | Rivalry?
+- [x] table  (4 rows): Field # | Field | Type | Description
+- [x] table  (8 rows): Field # | Field | Type | Description
+- [x] table  (9 rows): Field # | Field | Type | Description
+- [x] table  (7 rows): Field # | Field | Type | Description
+- [x] table  (6 rows): Field # | Field | Type | Description
+- [x] table  (3 rows): Map | Type | Description
+- [x] table  (7 rows): Priority | Lookup | Example
+- [x] table  (9 rows): Event | What It Contributes
+- [x] table  (9 rows): Displayed | JSON Path | Computed From
+- [x] table  (15 rows): Displayed | JSON Path | Computed From
+- [x] table  (8 rows): Displayed | JSON Path | Computed From
+- [x] table  (18 rows): Column | JSON Path | Computed From
+- [x] table  (3 rows): Displayed | JSON Path | Computed From
+- [x] table  (3 rows): Displayed | JSON Path | Computed From
+- [x] table  (5 rows): Displayed | JSON Path | Computed From
+- [x] table  (2 rows): Displayed | JSON Path | Computed From
+- [x] table  (1 rows): Displayed | JSON Path | Computed From
+- [x] table  (8 rows): Axis | Source field | Normalizer | Tooltip content
+- [x] table  (4 rows): Mode | Home | Data source | Pair selection
+- [x] table  (7 rows): Displayed | JSON Path | Notes
+- [x] table  (1 rows): Displayed | JSON Path | Computed From
+- [x] table  (4 rows): Displayed | JSON Path | Computed From
+- [x] table  (1 rows): Displayed | JSON Path | Computed From
+- [x] table  (8 rows): Displayed | JSON Path | Computed From
+- [x] table  (12 rows): Column | JSON Path | Computed From
+- [x] table  (1 rows): Displayed | JSON Path | Computed From
+- [x] table  (4 rows): Displayed | JSON Path | Computed From
+- [x] table  (12 rows): Facet | UI control | Source
+- [x] table  (7 rows): Param | Values | Notes
+- [x] table  (20 rows): Field | Type | Description
+- [x] table  (33 rows): Field | Type | Description
+- [x] table  (23 rows): Field | Type | Description
+- [x] table  (31 rows): Field | Type | Description
+- [x] table  (14 rows): Field | Type | Description
+- [x] table  (23 rows): Field | Type | Description
+- [x] table  (5 rows): Field | Type | Description
+- [x] table  (14 rows): Field | Type | Description
+- [x] table  (21 rows): Field | Type | Description
+- [x] table  (45 rows): Field | Type | Description
+- [x] table  (15 rows): Field | Type | Description
+- [x] table  (5 rows): Field | Type | Description
+- [x] table  (6 rows): Property | Notes
+- [x] table  (9 rows): Field | Type | Description
+- [x] table  (4 rows): Field | Type | Description
+- [x] table  (2 rows): Field | Type | Description
+- [x] table  (4 rows): Field | Type | Description
+- [x] table  (9 rows): Field | Type | Description
+- [x] table  (6 rows): Field | Type | Description
+- [x] table  (5 rows): Field | Type | Description
+- [x] table  (3 rows): Field | Type | Description
+- [x] table  (3 rows): Field | Type | Description
+- [x] table  (15 rows): Field | Type | Description
+- [x] table  (10 rows): Field | Type | Description
+- [x] table  (18 rows): Metric | Type | Description
+- [x] table  (8 rows): Field | Type | Description
+- [x] table  (5 rows): activity_score | Band | Interpretation
+- [x] table  (2 rows): Field | Type | Description
+- [x] table  (10 rows): Field | Type | Description
+- [x] table  (16 rows): # | Category / Label | Icon | Source / formula | Floor / gate | Tiebreak
+- [x] table  (16 rows): Category | Keys | Source / meaning
+- [x] table  (10 rows): Unit | Categories
+- [x] table  (3 rows): Field | Type | Description
+- [x] table  (4 rows): Field | Type | Description
+- [x] table  (1 rows): Field | Type | Description
+- [x] table  (7 rows): Field | Type | Description
+- [x] table  (13 rows): Field | Type | Description
+- [x] table  (40 rows): Field | Type | Description
+- [x] table  (70 rows): Datapoint | Definition | Source | Computation
+- [x] table  (5 rows): Tick | Context
+- [x] table  (7 rows): Offset | Type | Field | Written by the decompiled path
+- [x] table  (5 rows): Bucket | kills.* | JSON block | Notes
+- [x] table  (3 rows): Era | Recorded | pickup_powerup events | Synthetic unit_destroyed (killer_team=0, powerup victim_odf)
+- [x] table  (4 rows): StatHeader.team{1,2}_race enum | Faction code | Faction name
+- [x] table  (8 rows): Event | Slot source | ODF source | Notes
+- [x] table  (7 rows): Inference | Attestation | Result
+- [x] table  (3 rows): State | decided_by | Notes
+- [x] table  (10 rows): Raw nick | Verdict | Why
+- [x] table  (3 rows): Tier | Identity shown for affected slots
+- [x] table  (7 rows): Field | Type | Description
+- [x] table  (10 rows): Field | Type | Description
+- [x] table  (5 rows): Field | Type | Description
+- [x] table  (5 rows): Field | Type | Description
+- [x] table  (12 rows): Field | Type | Description
+- [x] table  (5 rows): Field | Type | Description
+- [x] table  (25 rows): Field | Type | Description
+- [x] table  (10 rows): Field | Type | Description
+- [x] table  (9 rows): Field | Type | Meaning
+- [x] table  (24 rows): Field | Type | Description
+- [x] table  (18 rows): Field | Type | Description
+- [x] table  (14 rows): Field | Type | Description
+- [x] table  (3 rows): performance field | Type | Meaning
+- [x] table  (7 rows): Axis | Weight | Per-side value
+- [x] table  (6 rows): Field | Type | Source | Consumer
+- [x] table  (4 rows): Field | Type | Source | Consumer
+- [x] table  (7 rows): Field | Type | Notes
+- [x] table  (11 rows): Field | Type | Aggregation rule
+- [x] table  (7 rows): Field | Rule
+- [x] table  (6 rows): Field | Type | Notes
+- [x] table  (9 rows): Field | Type | Notes
+- [x] table  (8 rows): Meta tag | Source
+- [x] table  (9 rows): Field | Meaning
+- [x] table  (4 rows): Field | Type | Description
+- [x] table  (6 rows): Field | Type | Description
+- [x] table  (14 rows): Field | Meaning
+- [x] table  (11 rows): Field | Description
+- [x] table  (6 rows): Field | Description
+- [x] table  (5 rows): Field | Description
+- [x] table  (10 rows): Field | Description
+- [x] table  (9 rows): Field | Description
+- [x] table  (6 rows): Field | Description
+- [x] table  (4 rows): Value | Meaning
+- [x] table  (13 rows): Field | Description
+- [x] table  (11 rows): Field | Description
+- [x] table  (8 rows): Field | Description
+- [x] table  (17 rows): Field | Description
+- [x] table  (10 rows): Field | Description
+- [x] table  (4 rows): Field | Description
+- [x] table  (28 rows): Field | Description
+- [x] table  (5 rows): Field | Description
+- [x] table  (18 rows): Field | Meaning
+- [x] table  (17 rows): Field | Meaning
+
+## Rework, section by section (package B7)
+
+- Reading layout: kept, for the same reason as the ODF guide: long reference prose, code blocks and tables. Stencil titles, Geist paragraphs, mono code.

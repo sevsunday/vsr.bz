@@ -49,7 +49,7 @@
 /* Hero */
 .vt-player-hero { border-radius: var(--vt-player-card-radius); }
 .vt-player-hero-title {
-  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  font-family: var(--f-poster); font-stretch: normal;
   font-weight: 700;
   font-size: clamp(1.5rem, 2.2vw + 1rem, 2.2rem);
   letter-spacing: -0.02em;
@@ -323,7 +323,7 @@
     border-bottom: 1px solid color-mix(in oklab, var(--kb-text-primary) 8%, transparent);
   }
   .vt-player-filter-panel .offcanvas-title {
-    font-family: 'Geist', system-ui, sans-serif;
+    font-family: var(--f-poster); font-stretch: normal;
     font-weight: 600;
     color: var(--kb-text-primary);
   }
@@ -398,7 +398,7 @@
 .vt-player-card:hover {
   transform: translateY(-2px);
   border-color: color-mix(in oklab, var(--kb-primary) 38%, transparent);
-  box-shadow: 0 10px 24px color-mix(in oklab, var(--kb-primary) 12%, transparent);
+  box-shadow: none;
 }
 .vt-player-card:focus-visible {
   outline: 2px solid color-mix(in oklab, var(--kb-primary) 60%, transparent);
@@ -413,7 +413,7 @@
   margin-bottom: 0.5rem;
 }
 .vt-player-card-name {
-  font-family: 'Geist', system-ui, sans-serif;
+  font-family: var(--f-poster); font-stretch: normal;
   font-weight: 600;
   font-size: 1.05rem;
   line-height: 1.3;
@@ -797,7 +797,7 @@
   background: color-mix(in oklab, var(--kb-bg-muted) 30%, transparent);
   color: var(--kb-text-secondary);
   text-decoration: none;
-  font-family: 'Geist', system-ui, sans-serif;
+  font-family: var(--f-poster); font-stretch: normal;
   font-size: 0.85rem;
   font-weight: 500;
   line-height: 1;
@@ -830,7 +830,7 @@
   }
 }
 .vt-player-single-name {
-  font-family: 'Geist', system-ui, sans-serif;
+  font-family: var(--f-poster); font-stretch: normal;
   font-weight: 700;
   font-size: clamp(1.6rem, 1.6vw + 1.2rem, 2.4rem);
   letter-spacing: -0.02em;
@@ -1395,12 +1395,12 @@
   border: 1px solid color-mix(in oklab, var(--vt-compare-accent, var(--kb-primary)) 30%, var(--kb-border) 70%);
   border-top: 3px solid var(--vt-compare-accent, var(--kb-primary));
   border-radius: var(--vt-radius, 0.75rem);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  box-shadow: none;
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
 .vt-compare-mini-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+  box-shadow: none;
 }
 .vt-compare-mini-remove {
   position: absolute;
@@ -1510,7 +1510,7 @@
   background: var(--kb-bg-card);
   border: 1px solid var(--kb-border);
   border-radius: var(--vt-radius, 0.75rem);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   max-height: 360px;
@@ -2028,4 +2028,160 @@
 @media (max-width: 768px) {
   .vt-perf-filter-clear { margin-left: 0; }
   .vt-player-title-strip .ms-auto { margin-left: 0 !important; }
+}
+
+/* ---------- Ink look ---------- */
+
+.vt-player-hero-title, .vt-player-single-name {
+  font-family: var(--f-stencil);
+  font-stretch: normal;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+}
+.vt-player-single-name { font-size: 48px; }
+.vt-player-card-name { font-size: 22px; font-weight: 700; letter-spacing: 0.03em; line-height: 1; }
+.vt-player-back-link { font-family: var(--f-mono); font-stretch: 75%; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.vt-player-single-stat-value, .vt-player-card-rating-value > .vt-mono:first-child {
+  font-family: var(--f-stencil);
+  font-stretch: normal;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+}
+.vt-player-single-stat-value { font-size: 36px; }
+.vt-player-card { background: var(--panel); border: 1px solid var(--rule); box-shadow: none; transition: none; }
+.vt-player-card:hover { transform: none; border-color: var(--ink); box-shadow: none; }
+
+/* ---------- Players rework: hero bands, facts strips ---------- */
+
+/* Hub hero: stencil title, counts as a ruled facts strip. */
+.vt-player-hero .card-body { padding: 0; }
+.vt-player-hero .card-body > .d-flex { align-items: stretch !important; gap: 0 !important; }
+.vt-player-hero .card-body > .d-flex > div:first-child { padding: 14px 18px 12px; flex: 1 1 320px; }
+.vt-player-hero-title { font-size: clamp(56px, 6vw, 84px); line-height: 0.8; text-transform: uppercase; }
+.vt-player-hero-title > i { display: none; }
+.vt-player-hero-subtitle { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim) !important; margin-top: 8px; }
+.vt-player-hero-stats { gap: 0 !important; flex-wrap: wrap; align-items: stretch; border-left: 1px solid var(--rule); }
+.vt-player-hero-stat {
+  display: grid;
+  grid-auto-flow: column;
+  align-content: end;
+  align-items: baseline;
+  justify-content: start;
+  gap: 6px;
+  padding: 14px 20px 12px;
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.vt-player-hero-stat:last-child { border-right: 0; padding-right: 28px; }
+.vt-player-hero-stat > i { display: none; }
+.vt-player-hero-stat .num { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.84; letter-spacing: 0; color: var(--ink); }
+.vt-player-hero-stat .vt-tier-badge + .num { font-size: 26px; margin-right: 8px; }
+@media (max-width: 900px) {
+  .vt-player-hero-stats { border-left: 0; border-top: 1px solid var(--rule); width: 100%; }
+  .vt-player-hero-stat { padding: 10px 14px; }
+}
+
+/* Player page: the name is the hero. */
+.vt-player-title-strip { align-items: flex-end; padding: 16px 18px 14px; gap: 10px 18px; }
+.vt-player-title-strip .vt-player-single-name { font-size: clamp(52px, 7vw, 96px); line-height: 0.78; text-transform: uppercase; }
+.vt-player-title-chips { padding-bottom: 4px; }
+
+/* Rating plate: band and form on the left, four facts in a ruled strip. */
+.vt-player-hero-card > .card-body { padding: 0; }
+.vt-player-hero-card .vt-player-single-hero-body { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0; }
+.vt-player-hero-card .vt-player-single-hero-body > div:first-child { padding: 16px 18px; border-right: 1px solid var(--rule); }
+.vt-player-hero-card .vt-player-single-hero-body > div:last-child { display: grid; }
+.vt-player-hero-card .vt-player-single-vtsr .vt-band-chip .vt-tier-badge { font-family: var(--f-stencil); font-stretch: normal; font-size: 34px; line-height: 1; min-width: 64px; padding: 4px 12px; }
+.vt-player-hero-card .vt-player-single-vtsr .vt-band-half { font-family: var(--f-poster); font-stretch: normal; font-size: 30px; font-weight: 700; text-transform: uppercase; }
+.vt-player-hero-card .vt-player-single-vtsr .vt-band-bar { max-width: none; height: 10px; }
+.vt-player-hero-card .vt-player-single-spark { height: auto; }
+.vt-player-hero-card .vt-player-single-spark svg { max-width: none; height: 84px; }
+.vt-player-hero-card .vt-player-single-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+.vt-player-hero-card .vt-player-single-stat {
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 16px 18px;
+  min-height: 0;
+  justify-content: flex-end;
+}
+.vt-player-hero-card .vt-player-single-stat:nth-child(2n) { border-right: 0; }
+.vt-player-hero-card .vt-player-single-stat:nth-last-child(-n + 2) { border-bottom: 0; }
+.vt-player-hero-card .vt-player-single-stat-label { font-size: 10px; letter-spacing: 0.14em; color: var(--dim); margin-bottom: 8px; }
+.vt-player-hero-card .vt-player-single-stat-value { font-family: var(--f-poster) !important; font-stretch: normal; font-weight: 700; font-size: 30px !important; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+.vt-player-hero-card .vt-player-single-stat-value .vt-verdict-chip { font-size: 20px; padding: 4px 10px; }
+@media (max-width: 768px) {
+  .vt-player-hero-card .vt-player-single-hero-body { grid-template-columns: minmax(0, 1fr); }
+  .vt-player-hero-card .vt-player-single-hero-body > div:first-child { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .vt-player-hero-card .vt-player-single-stat-value { font-size: 22px !important; }
+  .vt-player-hero-card .vt-player-single-stat { padding: 12px 12px; }
+  .vt-player-hero-card .vt-player-single-stat-value .vt-verdict-chip { font-size: 13px; padding: 3px 6px; white-space: normal; }
+}
+
+/* Rivalry plates carry a tug of war: damage dealt against damage taken. */
+.vt-rival-tile { background: var(--panel-2); border: 1px solid var(--rule); padding: 14px 16px; display: grid; gap: 4px; }
+.vt-rival-tile-name { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 28px; line-height: 1; text-transform: none; }
+.vt-rival-tile-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.9; }
+.vt-rival-tile .ink-tug { margin-top: 10px; }
+.vt-rival-tile .ink-tug-ends { font-size: 14px; }
+/* Awards cabinet: stencil counts on flat plates. */
+.vt-award-tile { background: var(--panel-2); border: 1px solid var(--rule); }
+.vt-award-tile-count { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.9; color: var(--amber); }
+.vt-award-tile--runnerup-only .vt-award-tile-count { color: var(--dim); }
+.vt-award-tile-head { font-family: var(--f-poster); font-stretch: normal; font-size: 17px; font-weight: 700; letter-spacing: 0.03em; }
+
+/* Hub head-to-head: each pairing is a tug of war on wins. */
+.vt-h2h-row { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.vt-h2h-row:last-child { border-bottom: 0; }
+.vt-h2h-names { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: baseline; font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 20px; line-height: 1; }
+.vt-h2h-names b { font-family: var(--f-stencil); font-weight: 800; font-size: 30px; }
+.vt-h2h-a b { color: var(--violet); margin-left: 6px; }
+.vt-h2h-b { text-align: right; }
+.vt-h2h-b b { color: var(--teal); margin-right: 6px; }
+.vt-h2h-names .text-secondary { font-family: var(--f-mono); font-stretch: 75%; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 400; }
+.vt-h2h-sub { display: flex; justify-content: space-between; gap: 12px; font-size: 10px; letter-spacing: 0.08em; color: var(--dim); }
+
+/* Compare: a mirrored board. Each cell carries a bar in its player's ink. */
+.vt-compare-stat-grid td { position: relative; padding-bottom: 12px !important; }
+.vt-compare-bar { position: absolute; left: 8px; bottom: 4px; height: 4px; width: calc(var(--w) * (100% - 16px)); background: var(--c); }
+.vt-compare-bar.is-neg { background: none; outline: 1px solid var(--c); outline-offset: -1px; }
+.vt-compare-stat-grid .num { font-size: 13px; }
+.vt-compare-cell-best .num { color: var(--green); font-weight: 700; }
+.vt-compare-cell-worst .num { color: var(--hadean); }
+.vt-compare-stat-section th { font-family: var(--f-poster); font-stretch: normal; font-size: 15px; letter-spacing: 0.06em; color: var(--ink); }
+.vt-compare-slot-name, .vt-compare-card-name { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 30px; line-height: 1; }
+
+/* Ruled tile plate: a group of stat tiles shares its rules, no gaps. */
+.card .vt-player-single-stats { gap: 0; border: 1px solid var(--rule); border-right: 0; border-bottom: 0; }
+.card .vt-player-single-stats > .vt-player-single-stat { border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: none; }
+.vt-player-hero-card .card .vt-player-single-stats { border: 0; }
+
+/* Commander strips: flat, no tint. */
+.vt-cmdr-riv-stats, .vt-cmdr-stat-strip { background: var(--panel-2) !important; border: 1px solid var(--rule); }
+.vt-cmdr-riv-stat-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 30px; line-height: 0.9; }
+.vt-cmdr-riv-stat-value { line-height: 1; margin-bottom: 4px; }
+.vt-cmdr-econ-tile .vt-cmdr-riv-stat-value { display: block; }
+/* Text-only tiles (Vs the call, Squad gap) read as wide notes, not narrow columns. */
+.vt-cmdr-econ-grid:has(> .vt-cmdr-econ-tile > .vt-cmdr-econ-sub:nth-child(2):last-child) { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+/* Phones: wide ledgers scroll sideways inside their plate; cells never wrap mid-number. */
+#vt-hub-cmdr-table td, #vt-hub-cmdr-table th, .vt-standings-table td, .vt-standings-table th { white-space: nowrap; }
+@media (max-width: 575.98px) {
+  .vt-standings-table .vt-ink-pips { display: none; }
+}
+@media (max-width: 575.98px) {
+  /* Two players fit a phone without sideways scroll: narrow label column, wrapping cells. */
+  .vt-compare-stat-grid { table-layout: fixed; width: 100%; min-width: 0 !important; }
+  .vt-compare-stat-grid th, .vt-compare-stat-grid td { white-space: normal !important; min-width: 0 !important; padding-left: 6px !important; padding-right: 6px !important; }
+  .vt-compare-stat-grid .vt-compare-stat-label { width: 34%; font-size: 10px; }
+  .vt-compare-stat-grid .num { font-size: 11px; }
+  .vt-compare-stat-grid .vt-compare-pct { display: block; }
+  .vt-compare-bar { left: 6px; width: calc(var(--w) * (100% - 12px)); }
 }

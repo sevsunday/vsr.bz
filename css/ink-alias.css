@@ -1,0 +1,204 @@
+/* Ink alias: the bridge between the old stylesheets and the ink look.
+ *
+ * The site's older CSS and JS read colours from --kb-* variables that 44
+ * themes used to fill in. This one file points every one of them at the inks
+ * in css/ink.css, so the whole site follows the two ink modes with no other
+ * edit. It also turns off what the ink look does not use (blur, soft shadow,
+ * rounded corners) and swaps the type.
+ *
+ * Load it last in the shared stack, after css/vtstats-theme.css.
+ * It is scaffolding: the page packages replace the rules that read these
+ * names, and the cleanup package deletes this file.
+ */
+
+:root {
+  /* Page and surfaces */
+  --kb-bg-body: var(--page);
+  --kb-bg-base: var(--page);
+  --kb-bg: var(--page);
+  --kb-bg-primary: var(--page);
+  --kb-bg-card: var(--panel);
+  --kb-bg-surface: var(--panel);
+  --kb-surface: var(--panel);
+  --kb-bg-secondary: var(--panel);
+  --kb-bg-elevated: var(--panel);
+  --kb-bg-subtle: var(--panel);
+  --kb-bg-popover: var(--page);
+  --kb-bg-muted: var(--panel-2);
+  --kb-bg-active: var(--panel-2);
+  --kb-bg-input: var(--page);
+  --kb-bg-overlay: color-mix(in srgb, var(--page) 78%, transparent);
+
+  /* Text */
+  --kb-text-primary: var(--ink);
+  --kb-text: var(--ink);
+  --kb-text-secondary: var(--dim);
+  --kb-text-muted: color-mix(in srgb, var(--dim) 78%, var(--page));
+  --kb-text-link: var(--kb-primary);
+  --kb-text-link-hover: var(--ink);
+  --kb-text-accent: var(--kb-accent);
+  --kb-text-info: var(--kb-info);
+
+  /* Lines */
+  --kb-border-subtle: var(--rule);
+  --kb-border-default: var(--rule);
+  --kb-border: var(--rule);
+  --kb-border-strong: var(--faint);
+  --kb-focus-ring: var(--ink);
+
+  /* Signal colours. None of the three faction inks, so a faction colour
+   * still only ever means a faction. */
+  --kb-primary: var(--violet);
+  --kb-info: var(--teal);
+  --kb-accent: var(--purple);
+  --kb-success: var(--green);
+  --kb-warning: var(--amber);
+  --kb-danger: var(--hadean);
+  --kb-secondary: var(--dim);
+  --kb-tertiary: var(--faint);
+  --kb-primary-fg: var(--on-sig);
+  --kb-info-fg: var(--on-sig);
+  --kb-accent-fg: var(--on-sig);
+  --kb-danger-fg: var(--on-sig);
+  --kb-primary-hover: color-mix(in srgb, var(--violet) 78%, var(--ink));
+  --kb-info-hover: color-mix(in srgb, var(--teal) 78%, var(--ink));
+  --kb-accent-hover: color-mix(in srgb, var(--purple) 78%, var(--ink));
+  --kb-danger-hover: color-mix(in srgb, var(--hadean) 78%, var(--ink));
+  /* Tints: a flat wash of the colour over the panel, not a see-through film. */
+  --kb-primary-muted: color-mix(in srgb, var(--violet) 22%, var(--panel));
+  --kb-info-muted: color-mix(in srgb, var(--teal) 22%, var(--panel));
+  --kb-accent-muted: color-mix(in srgb, var(--purple) 22%, var(--panel));
+  --kb-success-muted: color-mix(in srgb, var(--green) 22%, var(--panel));
+  --kb-warning-muted: color-mix(in srgb, var(--amber) 22%, var(--panel));
+  --kb-danger-muted: color-mix(in srgb, var(--hadean) 22%, var(--panel));
+  --kb-info-bg: color-mix(in srgb, var(--teal) 14%, var(--panel));
+  --kb-success-bg: color-mix(in srgb, var(--green) 14%, var(--panel));
+  --kb-warning-bg: color-mix(in srgb, var(--amber) 14%, var(--panel));
+  --kb-danger-bg: color-mix(in srgb, var(--hadean) 14%, var(--panel));
+  --kb-highlight-bg: color-mix(in srgb, var(--amber) 30%, var(--panel));
+
+  /* Factions */
+  --kb-faction-i: var(--isdf);
+  --kb-faction-f: var(--scion);
+  --kb-faction-e: var(--hadean);
+
+  /* Code, scrollbars, leftovers */
+  --kb-code-bg: var(--panel-2);
+  --kb-code-border: var(--rule);
+  --kb-code-text: var(--dim);
+  --kb-scrollbar-track: var(--page);
+  --kb-scrollbar-thumb: var(--rule);
+  --kb-scrollbar-thumb-hover: var(--faint);
+  --kb-admin-sidebar-bg: var(--panel);
+  --kb-admin-nav-color: var(--dim);
+  --kb-admin-brand-color: var(--ink);
+  --kb-admin-nav-hover-color: var(--ink);
+  --kb-admin-nav-hover-bg: var(--panel-2);
+  --kb-font-mono: var(--f-mono);
+
+  /* No depth: shadows and corner radii are off. */
+  --kb-shadow-sm: none;
+  --kb-shadow-md: none;
+  --kb-shadow-lg: none;
+  --kb-shadow-xl: none;
+  --kb-radius: 0;
+  --kb-radius-md: 0;
+
+  /* The glass layer (css/vtstats-theme.css), switched off through its own knobs. */
+  --vt-glass-blur: 0px;
+  --vt-glass-opacity: 100%;
+  --vt-glass-border-luminance: 0%;
+  --vt-shadow-elevation-1: none;
+  --vt-shadow-elevation-2: none;
+  --vt-shadow-elevation-3: none;
+  --vt-chart-shadow-blur: 0px;
+  --vt-chart-shadow-opacity: 0;
+  --vt-ambient-opacity: 0;
+  --vt-heatmap-team1: var(--isdf);
+  --vt-heatmap-team2: var(--hadean);
+  --vt-font-mono: var(--f-mono);
+  --vt-font-system: var(--f-mono);
+  /* VSR-T tiers: one ink each, top tier warmest. */
+  --vt-tier-0: var(--purple);
+  --vt-tier-1: var(--amber);
+  --vt-tier-2: var(--teal);
+  --vt-tier-3: var(--violet);
+  --vt-tier-4: var(--green);
+  --vt-tier-5: var(--dim);
+}
+
+/* The light page needs the glass knobs set again, because the old layer
+ * declares its own light values on the same selector. */
+:root[data-mode="light"] {
+  --vt-glass-blur: 0px;
+  --vt-glass-opacity: 100%;
+  --vt-glass-border-luminance: 0%;
+  --vt-shadow-elevation-1: none;
+  --vt-shadow-elevation-2: none;
+  --vt-shadow-elevation-3: none;
+  --vt-chart-shadow-blur: 0px;
+  --vt-chart-shadow-opacity: 0;
+  --vt-ambient-opacity: 0;
+}
+
+/* ---------- Type ---------- */
+
+/* Older rules name "Geist Mono" directly in dozens of places. Until the page
+ * packages rewrite them, that name draws Martian Mono. */
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../vendor/fonts/MartianMono-latin-VF.woff2") format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+}
+
+html body {
+  font-family: var(--f-mono);
+  font-stretch: 75%;
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--page);
+  color: var(--ink);
+}
+body :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .modal-title, .offcanvas-title, .card-title) {
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+body :is(.stat-value, .display-1, .display-2, .display-3, .display-4, .display-5, .display-6) {
+  font-family: var(--f-stencil);
+  font-stretch: normal;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* Long reading keeps a plain face. */
+body :is(.ink-read, .vt-prose, .odf-guide-body, .docs-body, .markdown-body) {
+  font-family: var(--f-read);
+  font-stretch: normal;
+}
+body :is(button, input, select, textarea, .btn, .form-control, .form-select) { font-family: inherit; font-stretch: inherit; }
+
+/* ---------- Flat ink ---------- */
+
+/* No rounded corner, blur or glow anywhere in the shared shell. The Game
+ * Explorer's in-game HUD, the replay and other 3D stages keep their own
+ * drawing: anything under [data-ink-keep] is left alone. */
+:where(body) :where(*:not([data-ink-keep], [data-ink-keep] *)),
+:where(body) :where(*:not([data-ink-keep], [data-ink-keep] *))::before,
+:where(body) :where(*:not([data-ink-keep], [data-ink-keep] *))::after {
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+
+::selection { background: var(--ink); color: var(--page); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- The mode switch in the top bar ---------- */
+
+.ink-mode-btn .bi-sun, :root[data-mode="light"] .ink-mode-btn .bi-moon-stars { display: none; }
+:root[data-mode="light"] .ink-mode-btn .bi-sun { display: inline-block; }

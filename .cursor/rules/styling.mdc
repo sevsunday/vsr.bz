@@ -1,58 +1,73 @@
 ---
-description: Styling standards — Bootstrap-first, theme-aware, CSS variable usage
+description: Styling standards — the ink look, two modes, own chart engine
 globs: "**/*.{html,css,js}"
 ---
 
 # Styling Rules
 
-## Bootstrap-First
+## The ink look
 
-Always use Bootstrap 5.3.2 utility classes before writing custom CSS. The entire UI is built on Bootstrap's grid, card, table, badge, button, and form components.
+Every page wears the look of the 2026 Wrapped page (Sev, 2026-12): flat ink on a dark or bone page.
 
-## Theme System — `--kb-*` Variables
+- No blur, glow, soft shadow, fading gradient or rounded corner. `css/ink-alias.css` forces `border-radius: 0`, `backdrop-filter: none` and `text-shadow: none` everywhere except under `[data-ink-keep]` (the Game Explorer stage and the 3D replay, which keep their own in-game look). A hard-stop gradient used as a flat shape (the cut corner, a zoned meter) is fine; one colour fading into another is not.
+- A plate (`.card`) is `--panel` with a 1px `--rule` border and a cut corner (`css/ink-site.css`; `.vt-no-cut` opts out).
+- No Bootstrap, no theme menu, no Chart.js. Do not add a CSS or chart library.
+- No sound outside Wrapped.
 
-This project uses a 44-theme system with light/dark mode support. All colors MUST come from CSS custom properties.
-
-### Semantic Color Variables
-- `--kb-primary`, `--kb-accent`, `--kb-info`, `--kb-success`, `--kb-warning`, `--kb-danger`
-- `--kb-primary-fg`, `--kb-accent-fg`, etc. (foreground for solid backgrounds)
-- `--kb-bg-body`, `--kb-bg-card`, `--kb-bg-subtle` (background hierarchy)
-- `--kb-text-primary`, `--kb-text-secondary`, `--kb-text-muted` (text hierarchy)
-- `--kb-border-subtle` (borders)
-
-### Rules
-
-1. **ZERO hardcoded colors** in HTML inline styles or JavaScript. Always use `var(--kb-*)`.
-2. For muted backgrounds, use `*-muted` variants — never `bg-*-opacity-*`.
-3. Solid background → pair with `text-*-fg`. Muted background → use `text-*`.
-4. Chart.js / canvas colors: read tokens with `kbThemeColor('--kb-primary')` (or `getCSSVar` in `js/charts.js`). Tokens are declared in `oklch()`/`color-mix()`, so a raw `getPropertyValue` string can't take a hex alpha suffix (`+ 'cc'`) or be parsed as hex; the helper resolves to `#rrggbb`. Use `kbThemeAlpha(color, a)` for translucent fills and `kbGridColor(a)` (scriptable) for grid/angle lines, never `rgba(255,255,255,…)` (invisible in light mode).
-5. Charts follow theme changes live: `js/theme.js` fires `kb:themechange` on `document` and recolours every `Chart.instances` entry by swapping token-derived colours old→new. A chart whose colours aren't token-derived (or a Three.js scene / custom canvas) listens to `kb:themechange` and redraws itself.
-5a. Legibility floor: `python scripts/audit_theme_contrast.py` must report 0 failures (text 4.5:1, muted/accent text 3:1, `-fg` on solid 4.5:1, across all 88 theme/mode blocks). After regenerating `css/themes.css`, run it with `--fix` to rebuild the generated `A11Y-OVERRIDES` block at the end of the file; never hand-edit that block.
-
-### HTML Attributes
+## Two modes
 
 ```html
 <html data-theme="default" data-mode="dark">
 ```
 
-Theme switching via `window.KBTheme.setTheme(id)` and `window.KBTheme.setMode('light'|'dark')`. State persists in `localStorage` keys `kb-theme` and `kb-mode`.
+Dark is the default; light is a bone page with dark ink. `data-mode` on `<html>`, saved under `localStorage` `kb-mode` and shared with upload.vsr.bz through the `vsr_theme` cookie. `data-theme` is always `default` (a leftover of the 44 themes; old selectors still read it). The topnav's `[data-mode-toggle]` button switches; from code use `window.KBTheme.setMode('light'|'dark')`. Check every change in both modes.
 
-### CSS Load Order (required)
+## Colours: ink tokens
+
+All colours come from the tokens in `css/ink.css`. Zero hardcoded colours in HTML, CSS or JS.
+
+- Surfaces and text: `--page`, `--panel`, `--panel-2`, `--rule`, `--faint`, `--dim`, `--ink`.
+- Inks: `--isdf`, `--scion`, `--hadean` (factions only), `--mint`, `--teal`, `--green`, `--purple`, `--violet`, `--amber`. `--on-sig` is the text colour on a solid ink.
+- Teams: `--team-a` (violet) and `--team-b` (teal), in `css/ink-site.css`. Never colour a team with a faction ink. In JS, `getThemeColors().team1` / `.team2`.
+- Chart series beyond two take the eight-ink list in `getPlayerColor()` (`js/charts.js`).
+- The old `--kb-*` names still work: `css/ink-alias.css` maps each one to an ink token (primary → violet, info → teal, success → green, warning → amber, danger → hadean). New code uses the ink tokens.
+- Canvas colours: read tokens with `kbThemeColor('--violet')` (or `getCSSVar` in `js/charts.js`), `kbThemeAlpha(color, a)` for translucent fills and `kbGridColor(a)` for grid lines. Never `rgba(255,255,255,…)`: it vanishes in light mode.
+- Charts follow a mode change live: `js/theme.js` fires `kb:themechange` (and `ink:modechange`) on `document` and recolours every `Chart.instances` entry. A Three.js scene or custom canvas listens and redraws itself.
+
+## Type
+
+Vendored in `vendor/fonts/`, declared in `css/ink.css`:
+
+- `--f-stencil` Big Shoulders Stencil: numerals and page titles.
+- `--f-poster` Big Shoulders: headings, tab labels, names.
+- `--f-mono` Martian Mono: data, tables, controls, body text. Numbers use `font-variant-numeric: tabular-nums`.
+- `--f-read` Geist: long paragraphs in guides and docs only (`.docs-prose`, `.vt-guide-section`).
+
+## Charts: `js/ink/chart.js`
+
+The site's own chart engine. It exposes `window.Chart` and `window.ChartZoom` with the part of the Chart.js API the renderers use (line, bar, scatter, mixed, radar, doughnut; wheel zoom, drag-box zoom, pan, pinch; linked zoom; external tooltips; legend toggles), so `js/charts.js` and the other renderers call it unchanged. `node scripts/restyle_charts.mjs` tests the interactions on the match page; it must pass after any change to the engine.
+
+## Load order (required)
 
 ```html
-<script src="js/theme-boot.js"></script>               <!-- Synchronous, before any CSS: applies saved theme/mode (no flash) -->
-<link rel="stylesheet" href="css/theme-system.css">    <!-- Variable foundation -->
-<link rel="stylesheet" href="css/themes.css">           <!-- 44 theme definitions -->
-<link rel="stylesheet" href="css/main.css">              <!-- Component styles -->
-<link rel="stylesheet" href="css/layout.css">            <!-- Layout/responsive -->
-<link rel="stylesheet" href="css/vtstats-theme.css">    <!-- Glass theme layer + migrated inline styles -->
+<link rel="stylesheet" href="css/ink-bs.css">            <!-- Grid, utilities and component classes (the old Bootstrap class names) -->
+<link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+<script src="js/theme-boot.js"></script>                 <!-- Synchronous: applies the saved mode before first paint -->
+<link rel="stylesheet" href="css/theme-system.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/vtstats-theme.css">    <!-- Component layout from before the restyle -->
+<link rel="stylesheet" href="css/ink.css">               <!-- Tokens, fonts, kit -->
+<link rel="stylesheet" href="css/ink-alias.css">         <!-- --kb-* aliases and the flat-ink overrides -->
+<link rel="stylesheet" href="css/ink-site.css">          <!-- Shared plates, tabs, team inks -->
+<!-- then the page's own stylesheet -->
 ```
 
-### JS Load Order
-
 ```html
-<script src="js/theme.js"></script>                  <!-- Theme system (must be first) -->
-<script src="js/vtstats-fx.js"></script>             <!-- Effects engine (registers Chart.js plugin) -->
+<script src="js/ink-bs.js"></script>                 <!-- Dropdowns, tabs, modals, collapse, tooltips (window.bootstrap) -->
+<script src="js/ink/chart.js"></script>              <!-- Chart engine, on pages with charts -->
+<script src="js/theme.js"></script>                  <!-- Mode switch and colour helpers -->
+<script src="js/vtstats-fx.js"></script>             <!-- Counters and entrance stagger -->
 <script src="js/charts.js"></script>                 <!-- Chart renderers -->
 <script src="js/storyline.js"></script>              <!-- Storyline tab (window.VTStoryline) -->
 <script src="js/match-elo.js"></script>              <!-- Per-match Elo tab (window.VTMatchElo) -->
@@ -61,28 +76,18 @@ Theme switching via `window.KBTheme.setTheme(id)` and `window.KBTheme.setMode('l
 <script src="js/app.js"></script>                    <!-- Main application -->
 ```
 
-## Typography — Geist
+`css/ink-bs.css` and `js/ink-bs.js` keep the class names and `data-bs-*` attributes the pages and renderers already use (`.row`, `.card`, `.btn`, `data-bs-toggle`, `shown.bs.tab`). They are the site's own files, not Bootstrap.
 
-The project uses **Geist** (Vercel's typeface, vendored in `vendor/fonts/`):
-- **Geist Sans** — body text, headings, UI elements
-- **Geist Mono** — stat values, table number columns, accuracy figures. Always with `font-variant-numeric: tabular-nums`
+## Checking a change
 
-Use the `.vt-mono` utility class or `.stat-value` class for monospace data presentation.
+`node scripts/restyle_check.mjs --label <name> --only <pages> --diff <earlier label>` loads pages in both modes at 1440 and 390 px, opens every menu, tab and modal, and lists anything that was there before and is gone. Each page's features are listed in `.cursor/plans/restyle_inventory/<page>.md`; nothing on those lists may be lost.
 
-## Visual Effect Variables — `--vt-*`
+## Wrapped
 
-The `--vt-*` namespace controls visual effects (glass, depth, animation). The `--kb-*` namespace controls colors.
-
-Key `--vt-*` variables: `--vt-glass-blur`, `--vt-glass-opacity`, `--vt-shadow-elevation-1/2/3`, `--vt-anim-duration`, `--vt-anim-ease`, `--vt-chart-shadow-blur`.
-
-All `--vt-*` variables have `[data-mode="light"]` overrides for reduced intensity. `@media (prefers-reduced-motion: reduce)` zeros animation durations.
-
-## Wrapped exception
-
-`wrapped/` is the one part of the site that stands outside this file's Bootstrap, theme and Geist rules, by Sev's decision (see `.cursor/plans/wrapped_2026.plan.md`, "The look"). It does not load Bootstrap, `theme-boot.js`, the theme CSS or the topnav, and it ignores the 44 themes and light mode.
+`wrapped/` is where the look came from and it stays apart: dark only, its own stylesheet and scripts, no topnav.
 
 - Its styles live in `css/wrapped.css` and its scripts in `js/wrapped/`. Nothing else on the site loads them, and Wrapped loads nothing from the rest of the site except `js/data-root.js`.
-- One piece of the look lives in the themed shell: the topnav's Wrapped button (`.vt-wrapped-btn`, "WRAPPED NAV BUTTON" in `css/vtstats-theme.css`; `DEVELOPER_GUIDE.md` §16.14). It copies Wrapped's fixed inks as its own `--wr-*` variables and loads Big Shoulders Stencil, so it looks the same in every theme and mode. Keep it flat like the rest: no `--kb-*` tokens, blur, glow, gradient or rounding.
+- One piece of the look lives in the site's shell: the topnav's Wrapped button (`.vt-wrapped-btn`, "WRAPPED NAV BUTTON" in `css/vtstats-theme.css`; `DEVELOPER_GUIDE.md` §16.14). It copies Wrapped's fixed inks as its own `--wr-*` variables and loads Big Shoulders Stencil, so it looks the same in both modes.
 - Colours are the fixed inks declared at the top of `css/wrapped.css` (`--k0`…`--bone`, the faction inks `--isdf`, `--scion`, `--hadean`, and `--mint`, `--teal`, `--green`, `--purple`, `--violet`, `--amber`). One signal colour is live at a time, set with `data-sig` on a card. Every card has one (Sev, 2026-12-23: "no card should be colorless"): warm (red-orange, amber) only on a lowlight, one of the seven cool inks on every other card, dealt in story order by `js/wrapped/signal.js` so neighbours differ. The shutter takes the incoming card's colour. The cover and poster wear the player's faction colour; inside a chart the faction inks mean the factions. Never give a card `bone` as its colour.
 - Flat ink only: no blur, glow, soft shadow, fading gradient or rounded card. No chart library; every chart is a hand-built instrument in `js/wrapped/`.
 - Type is Big Shoulders Stencil (numerals), Big Shoulders (labels and lines) and Martian Mono (data), vendored in `vendor/fonts/`.
@@ -103,16 +108,16 @@ All `--vt-*` variables have `[data-mode="light"]` overrides for reduced intensit
 
 ## Tab Navigation
 
-Dashboard content is organized into Bootstrap nav-pills tabs with lazy rendering:
+Dashboard content is organized into nav-pills tabs (`js/ink-bs.js`) with lazy rendering:
 - Charts only render on first tab activation (via `shown.bs.tab` event)
 - Match switch resets all tab render flags
 - Global filter changes also trigger the same lazy re-render cycle (`destroyAllCharts` + `resetTabState` + re-register renderers)
-- Theme changes also trigger re-render of active tab charts
+- A mode change recolours the charts in place
 - The Replay tab (`#tab-replay`) embeds `_map-analysis/render/replay.html` in an iframe. `renderReplayTab()` in `js/app.js` boots it; a `?t=<tick>` deep link is converted to seconds and passed as the iframe's `?t=<sec>`. Match switches rebuild the iframe.
 - The Positioning tab (`#tab-positioning`) is the static renderers in `js/positioning-charts.js` (movement leaderboard, distance chart, heatmaps, ring histogram). Small-multiples heatmaps use a shared viewport and a shared p95 intensity so visual footprint correlates with `activity_score`.
 - URL state (`?match=`, `?filter=`/`?team=`/`?players=`, `?tab=`) syncs via `history.replaceState`. `buildShareUrl()` in `js/app.js` computes the URL from current state; `syncUrl()` writes it only when the Live Sync toggle is on (`vt-url-sync` in localStorage; on by default, off only when explicitly `'false'`, with a one-time `vt-url-sync-default-on-v1` migration that switched every visitor on once). The Settings-gear Share button copies the URL via `copyShareUrl()` regardless of the toggle. The Live Sync toggle lives in the same gear. See `DEVELOPER_GUIDE.md` section "URL Parameters" for the full schema and the two gate-bypass paths.
 
-The filter bar, player picker dropdown, and player profile card use existing glass surface and `--kb-*` variable patterns from `vtstats-theme.css`.
+The filter bar, player picker dropdown and player profile card are flat plates like every other surface.
 
 ## Additional Rules
 

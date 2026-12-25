@@ -278,7 +278,8 @@ const LIGHT_CAPTURE_INTENSITY = 2.6;
 
 // Flat viewer background colors. Dark is the default; the user can switch to a
 // light backdrop (choice persisted by the caller). No environment / tone mapping.
-const SCENE_BG = { light: 0xf4f5f7, dark: 0x14171c };
+// Light is the bone panel tone of the page (css/ink.css --panel, light mode).
+const SCENE_BG = { light: 0xe3dcc6, dark: 0x14171c };
 
 // Stock base-fill intensities (hemisphere / ambient). Presets scale these.
 const FILL_HEMI_BASE = 0.85;

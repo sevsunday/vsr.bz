@@ -810,6 +810,27 @@ function renderRingHistogram(canvasId, positioning) {
     borderWidth: 1,
   }));
 
+  if (canvasId === 'ring-histogram-chart' && typeof vtInkHost === 'function') {
+    // In the page: one ruled rail per player, cut into the four bands.
+    const inks = ['var(--green)', 'var(--teal)', 'var(--amber)', 'var(--hadean)'];
+    const e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const plot = vtInkHost(canvas, true);
+    plot.innerHTML = `
+      <div class="vt-bands" role="img" aria-label="Share of match time each player spent in each distance band">
+        <div class="vt-bands-key">${bandDefs.map((b, i) => `<span style="--c:${inks[i]}"><i></i>${e(b.label)}</span>`).join('')}</div>
+        ${names.map((name, idx) => `
+        <div class="vt-band-row">
+          <span class="vt-band-name">${e(name)}</span>
+          <span class="vt-band-rail">${bandDefs.map((b, bi) => {
+            const v = dataSets[bi].data[idx];
+            return v > 0 ? `<i style="--w:${v.toFixed(2)};--c:${inks[bi]}" data-ink-tip="${e(name)} · ${e(b.label)}: ${v.toFixed(1)}% of match time">${v >= 9 ? `<b>${Math.round(v)}%</b>` : ''}</i>` : '';
+          }).join('')}</span>
+        </div>`).join('')}
+        <div class="vt-bands-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100% of match time</span></div>
+      </div>`;
+    return null;
+  }
+
   const ctx = canvas.getContext('2d');
   const chart = new Chart(ctx, {
     type: 'bar',

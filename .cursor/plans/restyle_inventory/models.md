@@ -1,0 +1,671 @@
+# models: what the check saw
+
+Address: `/models/`  
+Title: Models — VSR
+
+Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
+
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b9` (dark and light, 1440 and 390 wide).
+Every line has a home.
+
+## Menus
+
+- [x] Matches (Matches#0)
+- [x] ODF (ODF#1)
+- [x] Models (Models#2)
+- [x] Players (Players#3)
+- [x] Tools (Tools#4)
+- [x] (#5) -> the theme menu, replaced by the dark/light switch (by design)
+- [x] Settings (Settings#6)
+
+## States
+
+### first
+
+- [x] controls: 27
+- [x] heading: Flower
+- [x] heading: algae
+- [x] heading: algae
+- [x] heading: ancient wall
+- [x] heading: ancient wall
+- [x] heading: ancient wall
+- [x] heading: animalland
+- [x] heading: Antenna
+- [x] heading: Anti-Matter Generator
+- [x] heading: APC
+- [x] heading: apc debris
+- [x] heading: Archer
+- [x] heading: Armory
+- [x] heading: Arsenal
+- [x] heading: Assault Tank
+- [x] heading: Atlas
+- [x] heading: Ballistic Sub
+- [x] heading: Ballistic Sub
+- [x] heading: Bane Alchemator
+- [x] heading: Bank Vault
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Barracks
+- [x] heading: Base
+- [x] heading: Base
+- [x] heading: Battery Tray
+- [x] heading: bbiceplate
+- [x] heading: bebrg06
+- [x] heading: bebrig01
+- [x] heading: becras01
+- [x] heading: becras01
+- [x] heading: bed
+- [x] heading: beiced01
+- [x] heading: beiced02
+- [x] heading: beiced03
+- [x] heading: Believers Vat
+- [x] heading: besnow01
+- [x] heading: besnow02
+- [x] heading: Big Candy Stick
+- [x] heading: Big Candy Stick
+- [x] heading: Big Ornament
+- [x] heading: Big Ornament
+- [x] heading: Big Rock
+- [x] heading: Big Rock
+- [x] heading: Big Rock
+- [x] heading: Big Rock
+- [x] heading: Big Rock
+- [x] heading: BIG Rock
+- [x] heading: BIG Rock
+- [x] heading: Billboard
+- [x] heading: Biometal Deposit
+- [x] heading: Biometal Deposit
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Biometal Pool
+- [x] heading: Bomber
+- [x] heading: Bomber Bay
+- [x] heading: bowlpalm1
+- [x] heading: bowlpalm2
+- [x] heading: Brawler
+- [x] heading: Bridge
+- [x] heading: Bridge
+- [x] heading: Bridge
+- [x] heading: Bridge
+- [x] heading: Bridge
+- [x] heading: Bridge
+- [x] heading: Bridge
+- [x] heading: Bridge
+- [x] heading: Bridge
+- [x] heading: Builder
+- [x] heading: Building
+- [x] heading: Building
+- [x] heading: Building
+- [x] heading: bush
+- [x] heading: bush
+- [x] heading: bush
+- [x] heading: Bute
+- [x] heading: Bute
+- [x] heading: Bute
+- [x] heading: Bute
+- [x] heading: Camera Pod
+- [x] heading: Candy
+- [x] heading: carrier
+- [x] heading: Carrier
+- [x] heading: Cave
+- [x] heading: Cave
+- [x] heading: cbatunbseg_vsr
+- [x] heading: cbatuncap_vsr
+- [x] heading: cbatuncor_vsr
+- [x] heading: cbatunhole_vsr
+- [x] heading: cbatunrmp_vsr
+- [x] heading: cbatunseg_vsr
+- [x] heading: cbatuntee_vsr
+- [x] heading: cbcavee1_gravey
+- [x] heading: cbhang04_gravey
+- [x] heading: cbhole00_vsr
+- [x] heading: cbpconbseg_vsr
+- [x] heading: cbpconbsegf_vsr
+- [x] heading: cbpconcap_vsr
+- [x] heading: cbpconcor_vsr
+- [x] heading: cbpconcrs_vsr
+- [x] heading: cbpconrmp16_vsr
+- [x] heading: cbpconseg_vsr
+- [x] heading: cbpcontee_vsr
+- [x] heading: cbramp00_vsr
+- [x] heading: cbroad01_gravey
+- [x] heading: cbroad02_gravey
+- [x] heading: cbroad04_gravey
+- [x] heading: cbroad05_gravey
+- [x] heading: cbroad06_gravey
+- [x] heading: CC111100
+- [x] heading: Christmas Sign
+- [x] heading: Christmas Tree
+- [x] heading: Collector
+- [x] heading: Comet
+- [x] heading: Comet
+- [x] heading: Communication Station
+- [x] heading: Computer Parts
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Condor
+- [x] heading: Conduit Support
+- [x] heading: Conduit Support
+- [x] heading: Constructor
+- [x] heading: Constructor
+- [x] heading: Cookie Nick
+- [x] heading: Cookie Reindeer
+- [x] heading: Cookie Stocking
+- [x] heading: Cookie Tree
+- [x] heading: Core Lamp
+- [x] heading: Core Power Panels
+- [x] heading: corner sidewalk
+- [x] heading: crate
+- [x] heading: Creator
+- [x] heading: Creton
+- [x] heading: crossroads
+- [x] heading: Crucible
+- [x] heading: Crucible
+- [x] heading: Crumby Helper
+- [x] heading: crystal
+- [x] heading: Da Bomb!
+- [x] heading: debigh01
+- [x] heading: debigh01
+- [x] heading: Debris
+- [x] heading: Debris
+- [x] heading: Debris
+- [x] heading: Debris
+- [x] heading: dedome01
+- [x] heading: Defender
+- [x] heading: Demon
+- [x] heading: dequar01
+- [x] heading: desmlh01
+- [x] heading: desmlh01
+- [x] heading: desmlh02
+- [x] heading: destroyed ruin
+- [x] heading: destroyed ruin
+- [x] heading: destroyed ruin
+- [x] heading: destroyed ruin
+- [x] heading: destroyed ruin
+- [x] heading: deworm01
+- [x] heading: Dispenser Node
+- [x] heading: Distributor
+- [x] heading: Dominator
+- [x] heading: dospik01
+- [x] heading: dospik02
+- [x] heading: dospik03
+- [x] heading: dospik04
+- [x] heading: dovoya
+- [x] heading: Dower
+- [x] heading: Drainer
+- [x] heading: Drainer
+- [x] heading: Drath
+- [x] heading: Dread
+- [x] heading: Elbow
+- [x] heading: Elf on a Snowball
+- [x] heading: Elf on an Iceball
+- [x] heading: Elf on an Iceblock
+- [x] heading: Energy Node
+- [x] heading: Excluder
+- [x] heading: Extractor
+- [x] heading: Extractor
+- [x] heading: Extractor
+- [x] heading: Extractor
+- [x] heading: Eyes of Xyr
+- [x] heading: Fabricator
+- [x] heading: Factory
+- [x] heading: Faucet
+- [x] heading: Fence
+- [x] heading: Fence
+- [x] heading: Flag
+- [x] heading: Flag
+- [x] heading: Flat Rock
+- [x] heading: foliage hi
+- [x] heading: foliage low
+- [x] heading: foliage med
+- [x] heading: Forge
+- [x] heading: Foundry
+- [x] heading: Foundry
+- [x] heading: Fury
+- [x] heading: Gantry
+- [x] heading: Geyser
+- [x] heading: Gingerman Cookie
+- [x] heading: Gorgon
+- [x] heading: Grass
+- [x] heading: Guardian
+- [x] heading: Guardian Turret
+- [x] heading: Gun Spire
+- [x] heading: Gun Tower
+- [x] heading: Gun Tower
+- [x] heading: Gun Tower
+- [x] heading: Gun Tower
+- [x] heading: Guy and desk
+- [x] heading: Guy and lockers
+- [x] heading: Guy and Table
+- [x] heading: Guy on Bed
+- [x] heading: Guy on Bed 2
+- [x] heading: Hammer
+- [x] heading: Handicap Parking
+- [x] heading: Harpie
+- [x] heading: Harvester
+- [x] heading: Hauler
+- [x] heading: Healer
+- [x] heading: Healing Crystal
+- [x] heading: Hedoux SGS
+- [x] heading: Hot Chocolate
+- [x] heading: Hot Cocoa
+- [x] heading: Hot Cocoa
+- [x] heading: Ice Rhino
+- [x] heading: Ice Shard Formation
+- [x] heading: Ice Shard Formation
+- [x] heading: iceberg
+- [x] heading: iceberg
+- [x] heading: iceberg
+- [x] heading: Igloo
+- [x] heading: Interceptor
+- [x] heading: Jak Killer
+- [x] heading: Jak Killer
+- [x] heading: Jammer
+- [x] heading: Keep Right
+- [x] heading: Kiln
+- [x] heading: Krahanos
+- [x] heading: Krohonus Legs
+- [x] heading: Krul
+- [x] heading: Lancer
+- [x] heading: Large Shroom
+- [x] heading: Lava Worm
+- [x] heading: lifter
+- [x] heading: Light
+- [x] heading: Lily
+- [x] heading: Locust
+- [x] heading: Long grass
+- [x] heading: Lung
+- [x] heading: Manifold
+- [x] heading: Matriarch
+- [x] heading: Matriarch
+- [x] heading: Mauler
+- [x] heading: mecoll01
+- [x] heading: mecoll02
+- [x] heading: Mega Guard
+- [x] heading: Mega Xenomator
+- [x] heading: Mega Xenomator
+- [x] heading: meslida1
+- [x] heading: meslida1
+- [x] heading: meslida4
+- [x] heading: Minelayer
+- [x] heading: Minelayer
+- [x] heading: Mini Snowman
+- [x] heading: Mini Snowman II
+- [x] heading: Missile Scout
+- [x] heading: Mobile Transmitter
+- [x] heading: Mortar Bike
+- [x] heading: Mosquito
+- [x] heading: Naughty Snowman
+- [x] heading: No Ped X-ing
+- [x] heading: North Pole Sign
+- [x] heading: NULL
+- [x] heading: Nutcracker
+- [x] heading: Nutcracker
+- [x] heading: Nutcracker Wreck
+- [x] heading: One Way
+- [x] heading: Ornament
+- [x] heading: Outlet
+- [x] heading: Overseer Array
+- [x] heading: pavement
+- [x] heading: peclif01
+- [x] heading: peclif02
+- [x] heading: peclif03
+- [x] heading: peclif04
+- [x] heading: peclif05
+- [x] heading: peclif06
+- [x] heading: peclif07
+- [x] heading: peclif08
+- [x] heading: peclif09
+- [x] heading: peclif10
+- [x] heading: peclif11
+- [x] heading: peclif12
+- [x] heading: peclif13
+- [x] heading: peclif14
+- [x] heading: peclif15
+- [x] heading: peclif16
+- [x] heading: peclif17
+- [x] heading: peclif18
+- [x] heading: peclif19
+- [x] heading: peclif20
+- [x] heading: peclif21
+- [x] heading: peclif22
+- [x] heading: peclifa1
+- [x] heading: pecrev01
+- [x] heading: pecrys01
+- [x] heading: pecrys01
+- [x] heading: pecrys01
+- [x] heading: pecrys02
+- [x] heading: pecrys03
+- [x] heading: pecrys04
+- [x] heading: Peppermint
+- [x] heading: Phoenix Palm
+- [x] heading: Phoenix Palm
+- [x] heading: Pillar of Emptyness
+- [x] heading: Pilot
+- [x] heading: Pilot
+- [x] heading: Pilot
+- [x] heading: Pine Tree
+- [x] heading: Pine Trees
+- [x] heading: Pipe
+- [x] heading: Plasma Conduit
+- [x] heading: Plasma Conduit
+- [x] heading: Plasma Conduit
+- [x] heading: Plasma Conduit
+- [x] heading: Plasma Conduit
+- [x] heading: Portal
+- [x] heading: Portal
+- [x] heading: Power
+- [x] heading: Power Conduit
+- [x] heading: Power Generator
+- [x] heading: Procreator
+- [x] heading: Procreator
+- [x] heading: Procreator Vehicle
+- [x] heading: Really Hot Cocoa
+- [x] heading: Reaper
+- [x] heading: Recycler
+- [x] heading: Recycler
+- [x] heading: Recycler
+- [x] heading: recycler debris
+- [x] heading: Refinery
+- [x] heading: Regeneration Mushroom
+- [x] heading: Regenerator
+- [x] heading: Relay Bunker
+- [x] heading: REND MACHINE
+- [x] heading: Repair center
+- [x] heading: Repair Drone
+- [x] heading: Repair Vat
+- [x] heading: Research Node
+- [x] heading: reslid01
+- [x] heading: reslida1
+- [x] heading: Resourcer
+- [x] heading: Rock of Knowledge
+- [x] heading: Rocket Tank
+- [x] heading: room
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Ruins
+- [x] heading: Santa's Crashed Sleigh
+- [x] heading: Scavenger
+- [x] heading: scavenger debris
+- [x] heading: scavenger debris
+- [x] heading: scavenger debris
+- [x] heading: scavenger debris
+- [x] heading: Scion Leader
+- [x] heading: Scout
+- [x] heading: Scout
+- [x] heading: Scrooge Sign
+- [x] heading: Sentinel
+- [x] heading: Sentry
+- [x] heading: Service Bay
+- [x] heading: Service Truck
+- [x] heading: short building
+- [x] heading: side sidewalk
+- [x] heading: Siren
+- [x] heading: slant_open
+- [x] heading: Sled Scavenger
+- [x] heading: Sledding Elf
+- [x] heading: Sleigh
+- [x] heading: Sleigh
+- [x] heading: Small Shroom
+- [x] heading: Smiley Plant
+- [x] heading: Snowball
+- [x] heading: Snowman
+- [x] heading: Speed Limit 25
+- [x] heading: Speeder
+- [x] heading: Spike
+- [x] heading: Spore
+- [x] heading: Spotlight
+- [x] heading: Stacked Crates
+- [x] heading: Stasis Emitter
+- [x] heading: statue
+- [x] heading: Statue
+- [x] heading: Stinger
+- [x] heading: Storage Hanger
+- [x] heading: Storage Hanger
+- [x] heading: straight_open
+- [x] heading: Streetlight
+- [x] heading: Streetlight
+- [x] heading: Stronghold
+- [x] heading: Structure
+- [x] heading: Structure
+- [x] heading: Structure
+- [x] heading: Structure
+- [x] heading: Structure
+- [x] heading: Sub
+- [x] heading: Super Computer Core
+- [x] heading: Surgeon
+- [x] heading: t-junction
+- [x] heading: Table and Chair
+- [x] heading: tall building
+- [x] heading: tall building
+- [x] heading: Talon
+- [x] heading: Tank
+- [x] heading: tank debris
+- [x] heading: Tap
+- [x] heading: Tech Center
+- [x] heading: Telephone Pole
+- [x] heading: Telephone Pole
+- [x] heading: Telephone Pole
+- [x] heading: Telephone Pole
+- [x] heading: Telephone Pole
+- [x] heading: Teleportal Device
+- [x] heading: Teleporter
+- [x] heading: Teleporter
+- [x] heading: Teleporter
+- [x] heading: Teleporter
+- [x] heading: Titan
+- [x] heading: tospir01
+- [x] heading: Training Fac.
+- [x] heading: tree
+- [x] heading: tree
+- [x] heading: tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Tree
+- [x] heading: Triton
+- [x] heading: Tug
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: tunnel
+- [x] heading: Tunnel
+- [x] heading: Tunnel
+- [x] heading: Tunnel
+- [x] heading: Tunnel
+- [x] heading: Tunnel
+- [x] heading: Tunnel
+- [x] heading: turret
+- [x] heading: Turret
+- [x] heading: Turret
+- [x] heading: Two Lockers
+- [x] heading: Unknown
+- [x] heading: Unknown
+- [x] heading: Unknown
+- [x] heading: Uplink Array
+- [x] heading: Urchin
+- [x] heading: VSR Skyscraper II
+- [x] heading: vsr_fac_chimney
+- [x] heading: vsrconscprop01
+- [x] heading: vsrf12c_tun01
+- [x] heading: vsrf12c_tun02
+- [x] heading: vsrpth_0000
+- [x] heading: vsrpth_0000_x2
+- [x] heading: vsrpth_0100
+- [x] heading: vsrpth_1100
+- [x] heading: vsrpth_1110
+- [x] heading: vsrspcact01
+- [x] heading: vsrspcact02
+- [x] heading: vsrspcact03
+- [x] heading: Walker
+- [x] heading: walkway
+- [x] heading: Wall
+- [x] heading: Wall
+- [x] heading: Wall
+- [x] heading: Wall
+- [x] heading: Wall CAP
+- [x] heading: Wall CAP
+- [x] heading: Wall Corner
+- [x] heading: Wall Corner
+- [x] heading: Wall Segment
+- [x] heading: Wall Segment
+- [x] heading: Wall Strut
+- [x] heading: Wall Strut
+- [x] heading: Warrior
+- [x] heading: WASP
+- [x] heading: Water Sound
+- [x] heading: Water Tower
+- [x] heading: Wraith
+- [x] heading: Xares
+- [x] heading: Xenomator
+- [x] heading: Xenomator
+- [x] heading: Xenomator
+- [x] heading: Xenomator
+- [x] heading: Xerrakis
+- [x] heading: Xypos
+- [x] heading: Xyr Guard
+- [x] heading: Xyr Tower
+- [x] heading: Yield
+- [x] heading: Yule Rhino
+- [x] heading: Yule Rhino
+- [x] heading: Yummy Cookie
+- [x] heading: Zeus MC
+
+## Rework, section by section (package B9)
+
+- Page title: reworked. Stencil hero title (Models, LEGO Models, Studio renders) above the filters; the Models gallery had no title before.
+- Gallery of picture plates, search, faction and type chips, sort: kept, because it is already a plate grid with its facts under each picture.
+- 3D viewer and its panels: untouched by rule (3D scene). In light mode the viewer keeps its own backdrop.

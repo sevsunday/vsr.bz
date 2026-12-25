@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VSR restyle preview</title>
+  <meta name="claude:search" content="A private look check for restyling the vsr.bz stats site in the look of its 2026 Wrapped page. It shows a match page, a player page and a style sheet in dark and light mode, with a hand-built match timeline you can hover, zoom, pan and pinch. Flat ink, stencil numerals, no chart library.">
+  <meta name="robots" content="noindex">
+  <script>
+    // Applies the saved mode before the first paint. Dark is the default.
+    (function () {
+      var m = null;
+      try { m = localStorage.getItem('kb-mode'); } catch (e) { /* storage can be closed */ }
+      document.documentElement.setAttribute('data-mode', m === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="../vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/ink.css">
+  <link rel="stylesheet" href="preview.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../vendor/three/three.module.js",
+      "three/addons/": "../vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body data-sig="isdf">
+
+<header class="ink-bar">
+  <a class="ink-bar-home" href="#match"><i></i>VSR</a>
+  <nav class="ink-bar-menu" aria-label="Site">
+    <a class="ink-bar-item" href="https://upload.vsr.bz/"><span class="bi bi-cloud-arrow-up" aria-hidden="true"></span>&nbsp;Upload</a>
+    <button class="ink-bar-item" type="button" data-ink-menu="menu-matches" aria-expanded="false" aria-haspopup="true">Matches</button>
+    <button class="ink-bar-item" type="button" data-ink-menu="menu-odf" aria-expanded="false" aria-haspopup="true">ODF</button>
+    <button class="ink-bar-item" type="button" data-ink-menu="menu-models" aria-expanded="false" aria-haspopup="true">Models</button>
+    <a class="ink-bar-item" href="#match">Maps</a>
+    <button class="ink-bar-item" type="button" data-ink-menu="menu-players" aria-expanded="false" aria-haspopup="true">Players</button>
+    <button class="ink-bar-item" type="button" data-ink-menu="menu-tools" aria-expanded="false" aria-haspopup="true">Tools</button>
+  </nav>
+  <div class="ink-bar-end">
+    <button class="ink-btn is-quiet is-small" type="button" data-ink-mode-toggle>Light mode</button>
+  </div>
+</header>
+<ul class="ink-menu" id="menu-matches" hidden>
+  <li><a href="#match"><span class="bi bi-list-ul" aria-hidden="true"></span>Browse matches</a></li>
+  <li><a href="#match"><span class="bi bi-clock-history" aria-hidden="true"></span>Most recent</a></li>
+</ul>
+<ul class="ink-menu" id="menu-odf" hidden>
+  <li><a href="#sheet">ODF Browser</a></li><li><a href="#sheet">Build Trees</a></li><li><a href="#sheet">ODF Guide</a></li><li><a href="#sheet">Weapons</a></li>
+</ul>
+<ul class="ink-menu" id="menu-models" hidden>
+  <li><a href="#sheet">Game Models</a></li><li><a href="#sheet">LEGO</a></li><li><a href="#sheet">Game Explorer</a></li>
+</ul>
+<ul class="ink-menu" id="menu-players" hidden>
+  <li><a href="#player"><span class="bi bi-people" aria-hidden="true"></span>Players</a></li><li><a href="#player">ELO</a></li><li><a href="#player">Meta</a></li>
+</ul>
+<ul class="ink-menu" id="menu-tools" hidden>
+  <li><a href="#sheet">Live Lobby</a></li><li><a href="#sheet">Game Watch</a></li><li><a href="#sheet">Discord Time</a></li><li><a href="#sheet">YouTube</a></li><li><a href="#sheet">Record Stats</a></li>
+</ul>
+
+<div class="pv-strip">
+  <span class="ink-label">Preview. Nothing here is live.</span>
+  <nav class="ink-seg" aria-label="Preview pages">
+    <button type="button" data-view="match" aria-pressed="true">Match page</button>
+    <button type="button" data-view="player" aria-pressed="false">Player page</button>
+    <button type="button" data-view="sheet" aria-pressed="false">Style sheet</button>
+  </nav>
+</div>
+
+<!-- ============================ MATCH PAGE ============================ -->
+<main class="ink-page" id="view-match" data-sig="hadean">
+  <section class="ink-hero" id="match-hero">
+    <div>
+      <div class="ink-label" id="match-kicker">Match</div>
+      <h1 class="ink-stencil ink-hero-title" id="match-title">Plaza</h1>
+      <p class="ink-poster ink-hero-sub" id="match-sub"></p>
+      <ul class="ink-facts" id="match-facts"></ul>
+    </div>
+    <div class="ink-hero-art" id="match-art"></div>
+  </section>
+
+  <div class="ink-tabs" role="tablist" data-ink-tabs aria-label="Match sections">
+    <button class="ink-tab" role="tab" type="button" aria-selected="true" aria-controls="pane-combat" id="tab-combat">Combat</button>
+    <button class="ink-tab" role="tab" type="button" aria-selected="false" aria-controls="pane-players" id="tab-players">Players<span class="ink-num">10</span></button>
+    <button class="ink-tab" role="tab" type="button" aria-selected="false" aria-controls="pane-weapons" id="tab-weapons">Weapons</button>
+  </div>
+
+  <div id="pane-combat" role="tabpanel" aria-labelledby="tab-combat" class="pv-pane">
+    <section class="ink-plate">
+      <header class="ink-plate-head">
+        <h2>Damage over the match</h2>
+        <div class="ink-seg" id="tl-mode" aria-label="Show damage by">
+          <button type="button" data-mode="player" aria-pressed="true">By player</button>
+          <button type="button" data-mode="team" aria-pressed="false">By team</button>
+        </div>
+        <span class="ink-label">Proof chart</span>
+      </header>
+      <div class="ink-plate-body">
+        <p class="ink-what">Damage dealt in every 10 seconds of the match. One team stacks upward from the centre line and the other downward, so the taller side is winning that moment.</p>
+        <div id="tl-host"></div>
+      </div>
+    </section>
+    <section class="ink-plate" data-sig="amber">
+      <header class="ink-plate-head">
+        <h2>Scrap in the bank</h2>
+        <span class="ink-label">Linked to the chart above</span>
+      </header>
+      <div class="ink-plate-body">
+        <p class="ink-what">Each commander's scrap, second by second. This chart shares its time window and crosshair with the damage chart: zoom or hover either one and both follow.</p>
+        <div id="scrap-host"></div>
+      </div>
+    </section>
+    <section class="ink-plate" data-sig="mint">
+      <header class="ink-plate-head"><h2>How to try the chart</h2></header>
+      <div class="ink-plate-body pv-how">
+        <div><b class="ink-label">With a mouse</b>
+          <ul><li>Move over the chart for a readout.</li><li>Scroll the wheel to zoom at the pointer.</li><li>Drag a box to zoom into it.</li><li>Hold Shift and drag to slide sideways.</li><li>Double click, or press Whole match, to reset.</li><li>Click a moment to pick it (the page would open the replay there).</li></ul></div>
+        <div><b class="ink-label">On a phone</b>
+          <ul><li>Touch and slide one finger for the readout.</li><li>Pinch with two fingers to zoom.</li><li>Slide two fingers, or drag the strip under the chart, to move along.</li><li>An up or down swipe still scrolls the page.</li></ul></div>
+        <div><b class="ink-label">Everywhere</b>
+          <ul><li>Press a player's key to switch them off and on.</li><li>With the chart focused: arrow keys move the crosshair, plus and minus zoom, 0 resets.</li></ul></div>
+        <p class="ink-label" id="pick-out">No moment picked yet.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="pane-players" role="tabpanel" aria-labelledby="tab-players" class="pv-pane" hidden>
+    <section class="ink-plate">
+      <header class="ink-plate-head"><h2>Players</h2><span class="ink-label">Press a column heading to sort</span></header>
+      <div class="ink-plate-body is-flush"><div class="ink-ledger-wrap" id="board-host"></div></div>
+    </section>
+  </div>
+
+  <div id="pane-weapons" role="tabpanel" aria-labelledby="tab-weapons" class="pv-pane" hidden>
+    <div class="ink-grid">
+      <section class="ink-plate c7" data-sig="teal">
+        <header class="ink-plate-head"><h2>Weapons by damage</h2><span class="ink-label">This match</span></header>
+        <div class="ink-plate-body"><p class="ink-what">Total damage each weapon dealt, all players combined. Every rail is drawn to the same scale.</p><div id="weapons-host"></div></div>
+      </section>
+      <section class="ink-plate c5" data-sig="violet">
+        <header class="ink-plate-head"><h2>Team against team</h2></header>
+        <div class="ink-plate-body pv-stack" id="tug-host"><p class="ink-what">Each rope is one total split between the two teams. The centre mark is an even split.</p></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============================ PLAYER PAGE ============================ -->
+<main class="ink-page" id="view-player" data-sig="isdf" hidden>
+  <section class="ink-hero">
+    <div>
+      <div class="ink-label">Player · 2026</div>
+      <h1 class="ink-stencil ink-hero-title" id="pl-name">Sev</h1>
+      <p class="ink-poster ink-hero-sub" id="pl-title"></p>
+      <ul class="ink-facts" id="pl-facts"></ul>
+    </div>
+    <div class="ink-hero-art pv-ship"><canvas id="pl-ship" aria-label="Line drawing of an ISDF Scout" role="img"></canvas><span class="ink-label pv-ship-cap">ISDF Scout · most driven</span></div>
+  </section>
+
+  <div class="ink-tiles" id="pl-tiles"></div>
+
+  <div class="ink-grid">
+    <section class="ink-plate c6" data-sig="purple">
+      <header class="ink-plate-head"><h2>Profile as a thug</h2><span class="ink-label">3v3s and up</span></header>
+      <div class="ink-plate-body"><p class="ink-what" id="scope-what"></p><div id="scope-host"></div></div>
+    </section>
+    <section class="ink-plate c6" data-sig="amber">
+      <header class="ink-plate-head"><h2>When you play</h2><span class="ink-label">Your time zone</span></header>
+      <div class="ink-plate-body"><p class="ink-what">Recorded matches by the hour they started. A longer bar means more matches began in that hour.</p><div id="dial-host"></div></div>
+    </section>
+    <section class="ink-plate c6" data-sig="green">
+      <header class="ink-plate-head"><h2>Record as commander</h2><span class="ink-label">W/L</span></header>
+      <div class="ink-plate-body pv-stack" id="pips-cmd"></div>
+    </section>
+    <section class="ink-plate c6" data-sig="teal">
+      <header class="ink-plate-head"><h2>Record as a thug</h2><span class="ink-label">W/L</span></header>
+      <div class="ink-plate-body pv-stack" id="pips-thug"></div>
+    </section>
+    <section class="ink-plate c6" data-sig="isdf">
+      <header class="ink-plate-head"><h2>Ships you drive</h2><span class="ink-label">Hours</span></header>
+      <div class="ink-plate-body"><p class="ink-what">Hours driven in each ship across recorded matches.</p><div id="ships-host"></div></div>
+    </section>
+    <section class="ink-plate c6" data-sig="mint">
+      <header class="ink-plate-head"><h2>Maps you play</h2><span class="ink-label">Matches · W/L</span></header>
+      <div class="ink-plate-body"><p class="ink-what">Matches played on each map, with wins and losses as commander and thug combined.</p><div id="maps-host"></div></div>
+    </section>
+  </div>
+</main>
+
+<!-- ============================ STYLE SHEET ============================ -->
+<main class="ink-page" id="view-sheet" data-sig="scion" hidden>
+  <section class="ink-hero">
+    <div>
+      <div class="ink-label">Style sheet</div>
+      <h1 class="ink-stencil ink-hero-title">The kit</h1>
+      <p class="ink-poster ink-hero-sub">Every part a page is built from</p>
+    </div>
+  </section>
+
+  <div class="ink-grid">
+    <section class="ink-plate c6">
+      <header class="ink-plate-head"><h2>Inks</h2><span class="ink-label" id="mode-name">Dark mode</span></header>
+      <div class="ink-plate-body pv-stack">
+        <p class="ink-what">Switch modes with the button in the top bar. Each signal ink has a darker twin for the light page so text stays readable.</p>
+        <div class="ink-swatches" id="sw-page"></div>
+        <div class="ink-swatches" id="sw-sig"></div>
+      </div>
+    </section>
+    <section class="ink-plate c6" data-sig="teal">
+      <header class="ink-plate-head"><h2>Type</h2></header>
+      <div class="ink-plate-body pv-stack">
+        <div><span class="ink-label">Big Shoulders Stencil · numerals and titles</span><div class="ink-stencil is-sig pv-spec-1">1:52:11</div></div>
+        <div><span class="ink-label">Big Shoulders · headings and names</span><div class="ink-poster pv-spec-2">Hadean beat ISDF on Plaza</div></div>
+        <div><span class="ink-label">Martian Mono · data, tables and controls</span><div class="ink-num">449,703 damage · 25 kills · 14 deaths · 68.0%</div></div>
+        <div><span class="ink-label">Geist · long reading only</span>
+          <div class="ink-read"><p>Guides and docs keep a plain reading face. A paragraph this long is tiring in condensed mono type, so pages with real prose, such as the ODF Guide, set their body text like this and keep the ink type for headings, numbers and tables.</p></div></div>
+      </div>
+    </section>
+
+    <section class="ink-plate c6" data-sig="hadean">
+      <header class="ink-plate-head"><h2>Buttons and tags</h2></header>
+      <div class="ink-plate-body pv-stack">
+        <div class="pv-row"><button class="ink-btn is-solid" type="button">Upload a match</button><button class="ink-btn" type="button">Share link</button><button class="ink-btn is-quiet" type="button">Cancel</button><button class="ink-btn" type="button" disabled>Disabled</button></div>
+        <div class="pv-row"><button class="ink-btn is-small" type="button" data-ink-tip="A tooltip. It follows the same flat ink and sits above or below, wherever it fits.">Hover for a tip</button><button class="ink-btn is-small" type="button" data-ink-open="demo-dialog">Open a dialog</button><button class="ink-btn is-small" type="button" data-ink-menu="demo-menu" aria-expanded="false">Open a menu</button></div>
+        <div class="pv-row"><div class="ink-seg"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Commander</button><button type="button" aria-pressed="false">Thug</button></div></div>
+        <div class="pv-row"><span class="ink-tag is-solid">Winner</span><span class="ink-tag">Commander</span><span class="ink-tag" data-sig="isdf">ISDF</span><span class="ink-tag" data-sig="scion">Scion</span><span class="ink-tag" data-sig="hadean">Hadean</span><span class="ink-tag is-plain">3v3s and up</span></div>
+        <div class="ink-notice" data-sig="amber"><b>Heads up</b><span>A notice uses a warm ink when something is wrong and a cool ink when it is good news.</span></div>
+        <div class="ink-notice" data-sig="mint"><b>Saved</b><span>Your link was copied.</span></div>
+      </div>
+    </section>
+    <section class="ink-plate c6" data-sig="violet">
+      <header class="ink-plate-head"><h2>Fields</h2></header>
+      <div class="ink-plate-body">
+        <form class="pv-form" id="demo-form">
+          <label class="ink-field"><span>Find a player</span><input class="ink-input" id="f-player" type="search" placeholder="Name or Steam ID" autocomplete="off"></label>
+          <label class="ink-field"><span>Map</span><select class="ink-select" id="f-map"><option>Any map</option><option>Plaza</option><option>Vegan</option><option>Mojave</option><option>Oasis</option></select></label>
+          <label class="ink-field"><span>Match size</span><select class="ink-select" id="f-size"><option>3v3s and up</option><option>5v5</option><option>4v4</option><option>3v3</option><option>1v1</option></select></label>
+          <label class="ink-field"><span>From</span><input class="ink-input" id="f-from" type="date" value="2026-08-23"></label>
+          <label class="ink-check"><input type="checkbox" id="f-cmd" checked><span>As commander</span></label>
+          <label class="ink-check"><input type="checkbox" id="f-thug" checked><span>As a thug</span></label>
+          <div class="pv-row"><button class="ink-btn is-solid" type="submit">Apply</button><button class="ink-btn is-quiet" type="reset">Clear</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="ink-plate c8" data-sig="mint">
+      <header class="ink-plate-head"><h2>Calendar strip</h2><span class="ink-label" id="cal-note"></span></header>
+      <div class="ink-plate-body pv-stack">
+        <p class="ink-what">One cell per day, one column per week. A darker cell is a busier day. Hover a day, or click it, for its count.</p>
+        <div id="cal-host"></div>
+        <div class="pv-row"><span id="cal-scale"></span><span class="ink-label" id="cal-pick">No day picked yet.</span></div>
+      </div>
+    </section>
+    <section class="ink-plate c4" data-sig="amber">
+      <header class="ink-plate-head"><h2>Cell histogram</h2></header>
+      <div class="ink-plate-body pv-stack">
+        <p class="ink-what">Matches by the hour they started. Each column is a stack of cells, and the tallest one wears the signal ink.</p>
+        <div id="hist-host"></div>
+      </div>
+    </section>
+    <section class="ink-plate c7" data-sig="teal">
+      <header class="ink-plate-head"><h2>Heat grid</h2></header>
+      <div class="ink-plate-body pv-stack">
+        <p class="ink-what">Matches by weekday and time of day. Five flat steps of one ink, never a fading gradient.</p>
+        <div id="heat-host"></div>
+        <div class="pv-row"><span id="heat-scale"></span></div>
+      </div>
+    </section>
+    <section class="ink-plate c5" data-sig="purple">
+      <header class="ink-plate-head"><h2>Panels and notices</h2></header>
+      <div class="ink-plate-body pv-stack">
+        <div class="pv-row">
+          <button class="ink-btn is-small" type="button" data-ink-pop="demo-pop" aria-expanded="false">Open a popover</button>
+          <button class="ink-btn is-small" type="button" data-ink-open="demo-side">Open a side panel</button>
+          <button class="ink-btn is-small" type="button" id="demo-toast">Show a toast</button>
+        </div>
+        <div>
+          <button class="ink-fold-btn" type="button" data-ink-collapse="demo-fold-1">The math</button>
+          <div class="ink-fold" id="demo-fold-1" hidden><p class="ink-what">A collapse keeps detail out of the way until someone asks for it.</p></div>
+          <button class="ink-fold-btn" type="button" data-ink-collapse="demo-fold-2">Which matches count</button>
+          <div class="ink-fold" id="demo-fold-2" hidden><p class="ink-what">3v3s and up count for the ladders. Every recorded match counts for totals.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<ul class="ink-menu" id="demo-menu" hidden>
+  <li><button type="button"><span class="bi bi-link-45deg" aria-hidden="true"></span>Copy link</button></li>
+  <li><button type="button"><span class="bi bi-image" aria-hidden="true"></span>Save as picture</button></li>
+  <li><button type="button"><span class="bi bi-flag" aria-hidden="true"></span>Report a problem</button></li>
+</ul>
+<dialog class="ink-dialog" id="demo-dialog" data-sig="isdf" aria-labelledby="demo-dialog-h">
+  <div class="ink-dialog-head"><h2 id="demo-dialog-h">Who are you?</h2><button class="ink-btn is-quiet is-small" type="button" data-ink-close aria-label="Close">Close</button></div>
+  <div class="ink-dialog-body pv-stack">
+    <p class="ink-what">Pick your name and the site marks your rows and opens your own pages first.</p>
+    <label class="ink-field"><span>Your player</span><select class="ink-select" id="who-pick"><option>Sev</option><option>VTrider</option><option>Cloaket</option><option>Muffin</option></select></label>
+  </div>
+  <div class="ink-dialog-foot"><button class="ink-btn is-quiet" type="button" data-ink-close>Not now</button><button class="ink-btn is-solid" type="button" data-ink-close>Save</button></div>
+</dialog>
+
+<div class="ink-pop" id="demo-pop" data-sig="purple" hidden>
+  <h4>Top 18% of 42</h4>
+  <p>A popover holds more than a tooltip: a heading, a sentence or two, even a link.</p>
+  <p class="is-dim">Press Escape or click away to close it.</p>
+</div>
+<dialog class="ink-side" id="demo-side" data-sig="violet" aria-labelledby="demo-side-h">
+  <div class="ink-side-head"><h2 id="demo-side-h">Pick a ship</h2><button class="ink-btn is-quiet is-small" type="button" data-ink-close>Close</button></div>
+  <div class="ink-side-body pv-stack">
+    <p class="ink-what">A side panel slides in from the edge for pickers and long forms. On a phone it can rise from the bottom instead.</p>
+    <label class="ink-field"><span>Find a ship</span><input class="ink-input" type="search" placeholder="Scout, Tank, Sabre" autocomplete="off"></label>
+  </div>
+  <div class="ink-side-foot"><button class="ink-btn is-quiet" type="button" data-ink-close>Cancel</button><button class="ink-btn is-solid" type="button" data-ink-close>Use this ship</button></div>
+</dialog>
+
+<script type="module" src="preview.js"></script>
+</body>
+</html>

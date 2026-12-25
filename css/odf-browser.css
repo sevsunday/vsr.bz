@@ -312,7 +312,7 @@
     border: 1px solid var(--kb-border-subtle);
     max-width: 360px;
     font-size: 0.85rem;
-    box-shadow: 0 6px 20px color-mix(in oklab, black 25%, transparent);
+    box-shadow: none;
 }
 
 .vt-odf-popover .popover-header {

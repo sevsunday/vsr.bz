@@ -339,23 +339,21 @@
     for (let h = 0; h < 24; h++) {
       labels.push(typeof formatHourTick === 'function' ? formatHourTick(h) : String(h));
     }
-    if (typeof renderWhenBarChart !== 'function') return;
-    requestAnimationFrame(() => {
-      const root = document.getElementById('vt-home');
-      if (!root) return;
-      renderWhenBarChart('vt-home-hour-canvas', {
-        labels: labels,
-        recorded: hours,
-        highlight: [best.h],
-        compact: true,
-        ticks: {
-          maxRotation: 0,
-          autoSkip: true,
-          font: { size: 9 },
-          callback: (value) => labels[Number(value)] || '',
-        },
-      });
-    });
+    // The kit's cell histogram: one column of stacked cells per start hour.
+    const draw = () => {
+      const host = document.getElementById('vt-home-hour-plot');
+      if (!host || !window.Ink) return;
+      const bins = hours.map((n, h) => ({
+        label: (typeof formatHourLong === 'function') ? formatHourLong(h) : labels[h],
+        axis: labels[h],
+        value: n || 0,
+        shown: (n || 0) === 1 ? '1 game' : (n || 0) + ' games',
+      }));
+      const hist = window.Ink.cellHistogram(bins, { rows: 12, every: 3, label: 'Games by start hour' });
+      host.replaceChildren(hist.el);
+    };
+    if (window.Ink) draw();
+    else document.addEventListener('ink:ready', draw, { once: true });
   }
 
   function leaderSpan(entry, side) {

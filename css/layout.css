@@ -1310,7 +1310,7 @@
 .kb-admin-nav .nav-link.active {
     color: var(--kb-primary-fg) !important;
     background: var(--kb-primary);
-    box-shadow: 0 2px 8px var(--kb-primary-muted);
+    box-shadow: none;
 }
 
 .kb-admin-main {
