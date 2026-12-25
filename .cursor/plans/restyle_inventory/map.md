@@ -16,7 +16,7 @@ Open lines: 1.
 - [x] Models (Models#2)
 - [x] Players (Players#3)
 - [x] Tools (Tools#4)
-- [ ] (#5) did not open in the baseline  <- not seen in the check
+- [x] (#5) did not open in the baseline  <- nothing to keep: this menu never opened on the old page in the check (the 3D scene covered it); all six menus open by hand on the new page
 - [x] Settings (Settings#6)
 
 ## States
