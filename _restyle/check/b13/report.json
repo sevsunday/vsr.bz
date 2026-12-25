@@ -1,0 +1,4035 @@
+{
+ "label": "b13",
+ "base": "http://127.0.0.1:8770",
+ "at": "2026-12-25T10:02:17.966Z",
+ "results": [
+  {
+   "name": "int-analysis",
+   "url": "/_analysis/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Career",
+     "key": "#pa-tab-career",
+     "newErrors": 0
+    },
+    {
+     "text": "History",
+     "key": "#pa-tab-history",
+     "newErrors": 0
+    },
+    {
+     "text": "Compare",
+     "key": "#pa-tab-compare",
+     "newErrors": 0
+    },
+    {
+     "text": "Reload timing",
+     "key": "#pa-tab-reload",
+     "newErrors": 0
+    },
+    {
+     "text": "Rhythm map",
+     "key": "#pa-tab-rhythm",
+     "newErrors": 0
+    },
+    {
+     "text": "All players",
+     "key": "#pa-tab-players",
+     "newErrors": 0
+    },
+    {
+     "text": "Moments",
+     "key": "#pa-tab-moments",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [
+    {
+     "text": "All players (49)",
+     "key": "pa-players-btn",
+     "opened": true
+    },
+    {
+     "text": "All ships",
+     "key": "pa-ship-btn",
+     "opened": true
+    },
+    {
+     "text": "All weapon pairs",
+     "key": "pa-pair-btn",
+     "opened": true
+    }
+   ],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 39,
+     "textLen": 13798
+    },
+    "tab-pa-tab-career": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 39,
+     "textLen": 13798
+    },
+    "tab-pa-tab-history": {
+     "heads": [
+      "Playstyle Analysis",
+      "Switches per minute Click a name in the legend to focus it. Line: rolling mean o",
+      "Switches per minute",
+      "Every metric, 49 players (focus one in the legend above)",
+      "Every metric, 49 players (focus one in the legend above)"
+     ],
+     "tables": [],
+     "charts": [
+      "pa-history-canvas",
+      "pa-mini-sw_rate",
+      "pa-mini-sw_1tick",
+      "pa-mini-sw_median",
+      "pa-mini-even_share",
+      "pa-mini-period",
+      "pa-mini-jitter",
+      "pa-mini-clock_share",
+      "pa-mini-drops_per_k",
+      "pa-mini-dot_share",
+      "pa-mini-seam_share",
+      "pa-mini-perfect_share",
+      "pa-mini-margin",
+      "pa-mini-pvp_hit",
+      "pa-mini-accuracy",
+      "pa-mini-tkey",
+      "pa-mini-pvp_kd",
+      "pa-mini-dpm",
+      "pa-mini-pvp_dpm",
+      "pa-mini-multi_share"
+     ],
+     "controls": 29,
+     "textLen": 1241
+    },
+    "tab-pa-tab-compare": {
+     "heads": [
+      "Playstyle Analysis",
+      "Side by side",
+      "Side by side",
+      "Switches per minute, one dot per match",
+      "Switches per minute, one dot per match"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Metric",
+        "appel",
+        "AussieLag",
+        "battlezonepedro",
+        "blue",
+        "Certified Bad Guy",
+        "Cloaket",
+        "Cyber",
+        "D4RKN00b",
+        "Darkhooded2",
+        "Darkvale",
+        "dd",
+        "DesUxSAsU",
+        "Domakus",
+        "DraconisMarch",
+        "econchump",
+        "F9bomber",
+        "F9mama",
+        "FlameFrags",
+        "HappyOtter",
+        "Herp McDerperson",
+        "Infinity",
+        "judgeguns",
+        "kebbz",
+        "Lamper",
+        "Lithium",
+        "M.S",
+        "Manslayer",
+        "Maverick",
+        "MAX",
+        "Monkey",
+        "mort",
+        "Muffin",
+        "Nomad",
+        "PhoebeSnowDLW",
+        "Sahd0w",
+        "Sev",
+        "Shock",
+        "Sly",
+        "Snake",
+        "sponge",
+        "The Wanderer",
+        "The_Bylarge",
+        "tom",
+        "Totokomo",
+        "vacuum34",
+        "Vivify",
+        "VTrider",
+        "Xohm",
+        "Zack"
+       ],
+       "rows": 26
+      }
+     ],
+     "charts": [
+      "pa-strip-canvas"
+     ],
+     "controls": 24,
+     "textLen": 6694
+    },
+    "tab-pa-tab-reload": {
+     "heads": [
+      "Playstyle Analysis",
+      "Switch-back timing",
+      "Switch-back timing",
+      "Against everyone who used it",
+      "Against everyone who used it",
+      "Weapon reference (ODF)",
+      "Weapon reference (ODF)"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Player",
+        "Switch-backs",
+        "On the dot",
+        "Seamless",
+        "Both",
+        "Median margin"
+       ],
+       "rows": 28
+      },
+      {
+       "id": null,
+       "cols": [
+        "Ship",
+        "Weapon",
+        "shotDelay",
+        "Barrels",
+        "Alternate",
+        "Salvo",
+        "Initial delay",
+        "Effective reload",
+        "Shortest legal gap",
+        "Observed floor",
+        "Shorter gaps",
+        "Shots",
+        "Players"
+       ],
+       "rows": 218
+      }
+     ],
+     "charts": [
+      "pa-density-0",
+      "pa-density-1",
+      "pa-density-2",
+      "pa-density-3",
+      "pa-density-4",
+      "pa-density-5",
+      "pa-density-6",
+      "pa-density-7",
+      "pa-density-8",
+      "pa-density-9",
+      "pa-density-10",
+      "pa-density-11",
+      "pa-density-12",
+      "pa-density-13",
+      "pa-density-14",
+      "pa-density-15",
+      "pa-density-16",
+      "pa-density-17",
+      "pa-density-18",
+      "pa-density-19",
+      "pa-density-20",
+      "pa-density-21",
+      "pa-density-22",
+      "pa-density-23",
+      "pa-density-24",
+      "pa-density-25",
+      "pa-density-26",
+      "pa-density-27",
+      "pa-density-28",
+      "pa-density-29",
+      "pa-density-30",
+      "pa-density-31",
+      "pa-density-32",
+      "pa-density-33",
+      "pa-density-34",
+      "pa-density-35",
+      "pa-density-36",
+      "pa-density-37",
+      "pa-density-38",
+      "pa-density-39",
+      "pa-density-40",
+      "pa-density-41",
+      "pa-density-42",
+      "pa-density-43",
+      "pa-density-44",
+      "pa-density-45",
+      "pa-density-46",
+      "pa-density-47",
+      "pa-density-48"
+     ],
+     "controls": 27,
+     "textLen": 32093
+    },
+    "tab-pa-tab-rhythm": {
+     "heads": [
+      "Playstyle Analysis",
+      "Every alternation streak 1,056 streaks",
+      "Every alternation streak"
+     ],
+     "tables": [],
+     "charts": [
+      "pa-rhythm-canvas"
+     ],
+     "controls": 22,
+     "textLen": 647
+    },
+    "tab-pa-tab-players": {
+     "heads": [
+      "Playstyle Analysis"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Player",
+        "Matches",
+        "In range ▼",
+        "Last 10",
+        "Before split",
+        "After split",
+        "Change",
+        "Titles (all time)"
+       ],
+       "rows": 49
+      }
+     ],
+     "charts": [],
+     "controls": 23,
+     "textLen": 2458
+    },
+    "tab-pa-tab-moments": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "Fast Hands In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS.",
+      "Fast Hands",
+      "Quick Draw In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minigun ",
+      "Quick Draw",
+      "Button Masher In gameMost common: FAF Msl + Minigun on the ISDF Scout. Trading F",
+      "Button Masher",
+      "The Metronome In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares S",
+      "The Metronome",
+      "Swiss Watch In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Swiss Watch",
+      "Hair Trigger In gameMost common at this reload: Dragon Blast + Shell Gun on the ",
+      "Hair Trigger",
+      "Clockwork In gameMost common at this reload: FAF Msl + Minigun on the ISDF Scout",
+      "Clockwork",
+      "Right On Cue In gameMost common at this reload: Arc Cannon + Gauss Gun on the Sc",
+      "Right On Cue"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 36,
+     "textLen": 7048
+    }
+   },
+   "shots": 17,
+   "finalUrl": "/_analysis/",
+   "title": "Playstyle Analysis — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "int-analysis",
+   "url": "/_analysis/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Career",
+     "key": "#pa-tab-career",
+     "newErrors": 0
+    },
+    {
+     "text": "History",
+     "key": "#pa-tab-history",
+     "newErrors": 0
+    },
+    {
+     "text": "Compare",
+     "key": "#pa-tab-compare",
+     "newErrors": 0
+    },
+    {
+     "text": "Reload timing",
+     "key": "#pa-tab-reload",
+     "newErrors": 0
+    },
+    {
+     "text": "Rhythm map",
+     "key": "#pa-tab-rhythm",
+     "newErrors": 0
+    },
+    {
+     "text": "All players",
+     "key": "#pa-tab-players",
+     "newErrors": 0
+    },
+    {
+     "text": "Moments",
+     "key": "#pa-tab-moments",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [
+    {
+     "text": "All players (49)",
+     "key": "pa-players-btn",
+     "opened": true
+    },
+    {
+     "text": "All ships",
+     "key": "pa-ship-btn",
+     "opened": true
+    },
+    {
+     "text": "All weapon pairs",
+     "key": "pa-pair-btn",
+     "opened": true
+    }
+   ],
+   "folds": [
+    {
+     "text": "Filters All players",
+     "key": "#pa-filter-body"
+    }
+   ],
+   "states": {
+    "first": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 13665
+    },
+    "folds-open": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 34,
+     "textLen": 13773
+    },
+    "tab-pa-tab-career": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 34,
+     "textLen": 13773
+    },
+    "tab-pa-tab-history": {
+     "heads": [
+      "Playstyle Analysis",
+      "Switches per minute Click a name in the legend to focus it. Line: rolling mean o",
+      "Switches per minute",
+      "Every metric, 49 players (focus one in the legend above)",
+      "Every metric, 49 players (focus one in the legend above)"
+     ],
+     "tables": [],
+     "charts": [
+      "pa-history-canvas",
+      "pa-mini-sw_rate",
+      "pa-mini-sw_1tick",
+      "pa-mini-sw_median",
+      "pa-mini-even_share",
+      "pa-mini-period",
+      "pa-mini-jitter",
+      "pa-mini-clock_share",
+      "pa-mini-drops_per_k",
+      "pa-mini-dot_share",
+      "pa-mini-seam_share",
+      "pa-mini-perfect_share",
+      "pa-mini-margin",
+      "pa-mini-pvp_hit",
+      "pa-mini-accuracy",
+      "pa-mini-tkey",
+      "pa-mini-pvp_kd",
+      "pa-mini-dpm",
+      "pa-mini-pvp_dpm",
+      "pa-mini-multi_share"
+     ],
+     "controls": 24,
+     "textLen": 1216
+    },
+    "tab-pa-tab-compare": {
+     "heads": [
+      "Playstyle Analysis",
+      "Side by side",
+      "Side by side",
+      "Switches per minute, one dot per match",
+      "Switches per minute, one dot per match"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Metric",
+        "appel",
+        "AussieLag",
+        "battlezonepedro",
+        "blue",
+        "Certified Bad Guy",
+        "Cloaket",
+        "Cyber",
+        "D4RKN00b",
+        "Darkhooded2",
+        "Darkvale",
+        "dd",
+        "DesUxSAsU",
+        "Domakus",
+        "DraconisMarch",
+        "econchump",
+        "F9bomber",
+        "F9mama",
+        "FlameFrags",
+        "HappyOtter",
+        "Herp McDerperson",
+        "Infinity",
+        "judgeguns",
+        "kebbz",
+        "Lamper",
+        "Lithium",
+        "M.S",
+        "Manslayer",
+        "Maverick",
+        "MAX",
+        "Monkey",
+        "mort",
+        "Muffin",
+        "Nomad",
+        "PhoebeSnowDLW",
+        "Sahd0w",
+        "Sev",
+        "Shock",
+        "Sly",
+        "Snake",
+        "sponge",
+        "The Wanderer",
+        "The_Bylarge",
+        "tom",
+        "Totokomo",
+        "vacuum34",
+        "Vivify",
+        "VTrider",
+        "Xohm",
+        "Zack"
+       ],
+       "rows": 26
+      }
+     ],
+     "charts": [
+      "pa-strip-canvas"
+     ],
+     "controls": 19,
+     "textLen": 6669
+    },
+    "tab-pa-tab-reload": {
+     "heads": [
+      "Playstyle Analysis",
+      "Switch-back timing",
+      "Switch-back timing",
+      "Against everyone who used it",
+      "Against everyone who used it",
+      "Weapon reference (ODF)",
+      "Weapon reference (ODF)"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Player",
+        "Switch-backs",
+        "On the dot",
+        "Seamless",
+        "Both",
+        "Median margin"
+       ],
+       "rows": 28
+      },
+      {
+       "id": null,
+       "cols": [
+        "Ship",
+        "Weapon",
+        "shotDelay",
+        "Barrels",
+        "Alternate",
+        "Salvo",
+        "Initial delay",
+        "Effective reload",
+        "Shortest legal gap",
+        "Observed floor",
+        "Shorter gaps",
+        "Shots",
+        "Players"
+       ],
+       "rows": 218
+      }
+     ],
+     "charts": [
+      "pa-density-0",
+      "pa-density-1",
+      "pa-density-2",
+      "pa-density-3",
+      "pa-density-4",
+      "pa-density-5",
+      "pa-density-6",
+      "pa-density-7",
+      "pa-density-8",
+      "pa-density-9",
+      "pa-density-10",
+      "pa-density-11",
+      "pa-density-12",
+      "pa-density-13",
+      "pa-density-14",
+      "pa-density-15",
+      "pa-density-16",
+      "pa-density-17",
+      "pa-density-18",
+      "pa-density-19",
+      "pa-density-20",
+      "pa-density-21",
+      "pa-density-22",
+      "pa-density-23",
+      "pa-density-24",
+      "pa-density-25",
+      "pa-density-26",
+      "pa-density-27",
+      "pa-density-28",
+      "pa-density-29",
+      "pa-density-30",
+      "pa-density-31",
+      "pa-density-32",
+      "pa-density-33",
+      "pa-density-34",
+      "pa-density-35",
+      "pa-density-36",
+      "pa-density-37",
+      "pa-density-38",
+      "pa-density-39",
+      "pa-density-40",
+      "pa-density-41",
+      "pa-density-42",
+      "pa-density-43",
+      "pa-density-44",
+      "pa-density-45",
+      "pa-density-46",
+      "pa-density-47",
+      "pa-density-48"
+     ],
+     "controls": 22,
+     "textLen": 32068
+    },
+    "tab-pa-tab-rhythm": {
+     "heads": [
+      "Playstyle Analysis",
+      "Every alternation streak 1,056 streaks",
+      "Every alternation streak"
+     ],
+     "tables": [],
+     "charts": [
+      "pa-rhythm-canvas"
+     ],
+     "controls": 17,
+     "textLen": 622
+    },
+    "tab-pa-tab-players": {
+     "heads": [
+      "Playstyle Analysis"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Player",
+        "Matches",
+        "In range ▼",
+        "Last 10",
+        "Before split",
+        "After split",
+        "Change",
+        "Titles (all time)"
+       ],
+       "rows": 49
+      }
+     ],
+     "charts": [],
+     "controls": 18,
+     "textLen": 2433
+    },
+    "tab-pa-tab-moments": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "Fast Hands In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS.",
+      "Fast Hands",
+      "Quick Draw In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minigun ",
+      "Quick Draw",
+      "Button Masher In gameMost common: FAF Msl + Minigun on the ISDF Scout. Trading F",
+      "Button Masher",
+      "The Metronome In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares S",
+      "The Metronome",
+      "Swiss Watch In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Swiss Watch",
+      "Hair Trigger In gameMost common at this reload: Dragon Blast + Shell Gun on the ",
+      "Hair Trigger",
+      "Clockwork In gameMost common at this reload: FAF Msl + Minigun on the ISDF Scout",
+      "Clockwork",
+      "Right On Cue In gameMost common at this reload: Arc Cannon + Gauss Gun on the Sc",
+      "Right On Cue"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 31,
+     "textLen": 7023
+    }
+   },
+   "shots": 19,
+   "finalUrl": "/_analysis/",
+   "title": "Playstyle Analysis — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "int-analysis",
+   "url": "/_analysis/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Career",
+     "key": "#pa-tab-career",
+     "newErrors": 0
+    },
+    {
+     "text": "History",
+     "key": "#pa-tab-history",
+     "newErrors": 0
+    },
+    {
+     "text": "Compare",
+     "key": "#pa-tab-compare",
+     "newErrors": 0
+    },
+    {
+     "text": "Reload timing",
+     "key": "#pa-tab-reload",
+     "newErrors": 0
+    },
+    {
+     "text": "Rhythm map",
+     "key": "#pa-tab-rhythm",
+     "newErrors": 0
+    },
+    {
+     "text": "All players",
+     "key": "#pa-tab-players",
+     "newErrors": 0
+    },
+    {
+     "text": "Moments",
+     "key": "#pa-tab-moments",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [
+    {
+     "text": "All players (49)",
+     "key": "pa-players-btn",
+     "opened": true
+    },
+    {
+     "text": "All ships",
+     "key": "pa-ship-btn",
+     "opened": true
+    },
+    {
+     "text": "All weapon pairs",
+     "key": "pa-pair-btn",
+     "opened": true
+    }
+   ],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 39,
+     "textLen": 13798
+    },
+    "tab-pa-tab-career": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 39,
+     "textLen": 13798
+    },
+    "tab-pa-tab-history": {
+     "heads": [
+      "Playstyle Analysis",
+      "Switches per minute Click a name in the legend to focus it. Line: rolling mean o",
+      "Switches per minute",
+      "Every metric, 49 players (focus one in the legend above)",
+      "Every metric, 49 players (focus one in the legend above)"
+     ],
+     "tables": [],
+     "charts": [
+      "pa-history-canvas",
+      "pa-mini-sw_rate",
+      "pa-mini-sw_1tick",
+      "pa-mini-sw_median",
+      "pa-mini-even_share",
+      "pa-mini-period",
+      "pa-mini-jitter",
+      "pa-mini-clock_share",
+      "pa-mini-drops_per_k",
+      "pa-mini-dot_share",
+      "pa-mini-seam_share",
+      "pa-mini-perfect_share",
+      "pa-mini-margin",
+      "pa-mini-pvp_hit",
+      "pa-mini-accuracy",
+      "pa-mini-tkey",
+      "pa-mini-pvp_kd",
+      "pa-mini-dpm",
+      "pa-mini-pvp_dpm",
+      "pa-mini-multi_share"
+     ],
+     "controls": 29,
+     "textLen": 1241
+    },
+    "tab-pa-tab-compare": {
+     "heads": [
+      "Playstyle Analysis",
+      "Side by side",
+      "Side by side",
+      "Switches per minute, one dot per match",
+      "Switches per minute, one dot per match"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Metric",
+        "appel",
+        "AussieLag",
+        "battlezonepedro",
+        "blue",
+        "Certified Bad Guy",
+        "Cloaket",
+        "Cyber",
+        "D4RKN00b",
+        "Darkhooded2",
+        "Darkvale",
+        "dd",
+        "DesUxSAsU",
+        "Domakus",
+        "DraconisMarch",
+        "econchump",
+        "F9bomber",
+        "F9mama",
+        "FlameFrags",
+        "HappyOtter",
+        "Herp McDerperson",
+        "Infinity",
+        "judgeguns",
+        "kebbz",
+        "Lamper",
+        "Lithium",
+        "M.S",
+        "Manslayer",
+        "Maverick",
+        "MAX",
+        "Monkey",
+        "mort",
+        "Muffin",
+        "Nomad",
+        "PhoebeSnowDLW",
+        "Sahd0w",
+        "Sev",
+        "Shock",
+        "Sly",
+        "Snake",
+        "sponge",
+        "The Wanderer",
+        "The_Bylarge",
+        "tom",
+        "Totokomo",
+        "vacuum34",
+        "Vivify",
+        "VTrider",
+        "Xohm",
+        "Zack"
+       ],
+       "rows": 26
+      }
+     ],
+     "charts": [
+      "pa-strip-canvas"
+     ],
+     "controls": 24,
+     "textLen": 6694
+    },
+    "tab-pa-tab-reload": {
+     "heads": [
+      "Playstyle Analysis",
+      "Switch-back timing",
+      "Switch-back timing",
+      "Against everyone who used it",
+      "Against everyone who used it",
+      "Weapon reference (ODF)",
+      "Weapon reference (ODF)"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Player",
+        "Switch-backs",
+        "On the dot",
+        "Seamless",
+        "Both",
+        "Median margin"
+       ],
+       "rows": 28
+      },
+      {
+       "id": null,
+       "cols": [
+        "Ship",
+        "Weapon",
+        "shotDelay",
+        "Barrels",
+        "Alternate",
+        "Salvo",
+        "Initial delay",
+        "Effective reload",
+        "Shortest legal gap",
+        "Observed floor",
+        "Shorter gaps",
+        "Shots",
+        "Players"
+       ],
+       "rows": 218
+      }
+     ],
+     "charts": [
+      "pa-density-0",
+      "pa-density-1",
+      "pa-density-2",
+      "pa-density-3",
+      "pa-density-4",
+      "pa-density-5",
+      "pa-density-6",
+      "pa-density-7",
+      "pa-density-8",
+      "pa-density-9",
+      "pa-density-10",
+      "pa-density-11",
+      "pa-density-12",
+      "pa-density-13",
+      "pa-density-14",
+      "pa-density-15",
+      "pa-density-16",
+      "pa-density-17",
+      "pa-density-18",
+      "pa-density-19",
+      "pa-density-20",
+      "pa-density-21",
+      "pa-density-22",
+      "pa-density-23",
+      "pa-density-24",
+      "pa-density-25",
+      "pa-density-26",
+      "pa-density-27",
+      "pa-density-28",
+      "pa-density-29",
+      "pa-density-30",
+      "pa-density-31",
+      "pa-density-32",
+      "pa-density-33",
+      "pa-density-34",
+      "pa-density-35",
+      "pa-density-36",
+      "pa-density-37",
+      "pa-density-38",
+      "pa-density-39",
+      "pa-density-40",
+      "pa-density-41",
+      "pa-density-42",
+      "pa-density-43",
+      "pa-density-44",
+      "pa-density-45",
+      "pa-density-46",
+      "pa-density-47",
+      "pa-density-48"
+     ],
+     "controls": 27,
+     "textLen": 32093
+    },
+    "tab-pa-tab-rhythm": {
+     "heads": [
+      "Playstyle Analysis",
+      "Every alternation streak 1,056 streaks",
+      "Every alternation streak"
+     ],
+     "tables": [],
+     "charts": [
+      "pa-rhythm-canvas"
+     ],
+     "controls": 22,
+     "textLen": 647
+    },
+    "tab-pa-tab-players": {
+     "heads": [
+      "Playstyle Analysis"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Player",
+        "Matches",
+        "In range ▼",
+        "Last 10",
+        "Before split",
+        "After split",
+        "Change",
+        "Titles (all time)"
+       ],
+       "rows": 49
+      }
+     ],
+     "charts": [],
+     "controls": 23,
+     "textLen": 2458
+    },
+    "tab-pa-tab-moments": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "Fast Hands In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS.",
+      "Fast Hands",
+      "Quick Draw In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minigun ",
+      "Quick Draw",
+      "Button Masher In gameMost common: FAF Msl + Minigun on the ISDF Scout. Trading F",
+      "Button Masher",
+      "The Metronome In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares S",
+      "The Metronome",
+      "Swiss Watch In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Swiss Watch",
+      "Hair Trigger In gameMost common at this reload: Dragon Blast + Shell Gun on the ",
+      "Hair Trigger",
+      "Clockwork In gameMost common at this reload: FAF Msl + Minigun on the ISDF Scout",
+      "Clockwork",
+      "Right On Cue In gameMost common at this reload: Arc Cannon + Gauss Gun on the Sc",
+      "Right On Cue"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 36,
+     "textLen": 7048
+    }
+   },
+   "shots": 17,
+   "finalUrl": "/_analysis/",
+   "title": "Playstyle Analysis — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "int-analysis",
+   "url": "/_analysis/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "Career",
+     "key": "#pa-tab-career",
+     "newErrors": 0
+    },
+    {
+     "text": "History",
+     "key": "#pa-tab-history",
+     "newErrors": 0
+    },
+    {
+     "text": "Compare",
+     "key": "#pa-tab-compare",
+     "newErrors": 0
+    },
+    {
+     "text": "Reload timing",
+     "key": "#pa-tab-reload",
+     "newErrors": 0
+    },
+    {
+     "text": "Rhythm map",
+     "key": "#pa-tab-rhythm",
+     "newErrors": 0
+    },
+    {
+     "text": "All players",
+     "key": "#pa-tab-players",
+     "newErrors": 0
+    },
+    {
+     "text": "Moments",
+     "key": "#pa-tab-moments",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [
+    {
+     "text": "All players (49)",
+     "key": "pa-players-btn",
+     "opened": true
+    },
+    {
+     "text": "All ships",
+     "key": "pa-ship-btn",
+     "opened": true
+    },
+    {
+     "text": "All weapon pairs",
+     "key": "pa-pair-btn",
+     "opened": true
+    }
+   ],
+   "folds": [
+    {
+     "text": "Filters All players",
+     "key": "#pa-filter-body"
+    }
+   ],
+   "states": {
+    "first": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 13665
+    },
+    "folds-open": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 34,
+     "textLen": 13773
+    },
+    "tab-pa-tab-career": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "The Juggler In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl wit",
+      "The Juggler",
+      "FastHands.exe In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minig",
+      "FastHands.exe",
+      "Little Drummer Boy In gameMost common: Dragon Blast + Shell Gun on the Hadean Xa",
+      "Little Drummer Boy",
+      "On the Dot In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl relo",
+      "On the Dot",
+      "Steady Hand In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Steady Hand",
+      "Smooth Operator In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Min",
+      "Smooth Operator",
+      "Zero Lag In gameMost common: FAF Msl + Minigun on the ISDF Scout. FAF Msl ready ",
+      "Zero Lag",
+      "Butterfingers In gameMost common: Combat Laser + Particle Gun on the Hadean Xare",
+      "Butterfingers",
+      "Deadeye In gameMinigun rounds landing on an enemy Scout count; rounds into a Sca",
+      "Deadeye",
+      "Eagle Eye In gameAny hit counts: an enemy Scout, a Scavenger, an Extractor. Befo",
+      "Eagle Eye",
+      "Tunnel Vision In gamePressing T on an enemy Scout and keeping it locked through ",
+      "Tunnel Vision",
+      "The Undertaker In gameDestroying an enemy Scout counts. Shooting its ejected pil",
+      "The Undertaker",
+      "Wrecking Ball In gameChain Gun fire into an enemy Scavenger counts the same as C",
+      "Wrecking Ball",
+      "Heavy Hitter In gameMinigun fire into an enemy Scout counts; the same fire into ",
+      "Heavy Hitter"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 34,
+     "textLen": 13773
+    },
+    "tab-pa-tab-history": {
+     "heads": [
+      "Playstyle Analysis",
+      "Switches per minute Click a name in the legend to focus it. Line: rolling mean o",
+      "Switches per minute",
+      "Every metric, 49 players (focus one in the legend above)",
+      "Every metric, 49 players (focus one in the legend above)"
+     ],
+     "tables": [],
+     "charts": [
+      "pa-history-canvas",
+      "pa-mini-sw_rate",
+      "pa-mini-sw_1tick",
+      "pa-mini-sw_median",
+      "pa-mini-even_share",
+      "pa-mini-period",
+      "pa-mini-jitter",
+      "pa-mini-clock_share",
+      "pa-mini-drops_per_k",
+      "pa-mini-dot_share",
+      "pa-mini-seam_share",
+      "pa-mini-perfect_share",
+      "pa-mini-margin",
+      "pa-mini-pvp_hit",
+      "pa-mini-accuracy",
+      "pa-mini-tkey",
+      "pa-mini-pvp_kd",
+      "pa-mini-dpm",
+      "pa-mini-pvp_dpm",
+      "pa-mini-multi_share"
+     ],
+     "controls": 24,
+     "textLen": 1216
+    },
+    "tab-pa-tab-compare": {
+     "heads": [
+      "Playstyle Analysis",
+      "Side by side",
+      "Side by side",
+      "Switches per minute, one dot per match",
+      "Switches per minute, one dot per match"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Metric",
+        "appel",
+        "AussieLag",
+        "battlezonepedro",
+        "blue",
+        "Certified Bad Guy",
+        "Cloaket",
+        "Cyber",
+        "D4RKN00b",
+        "Darkhooded2",
+        "Darkvale",
+        "dd",
+        "DesUxSAsU",
+        "Domakus",
+        "DraconisMarch",
+        "econchump",
+        "F9bomber",
+        "F9mama",
+        "FlameFrags",
+        "HappyOtter",
+        "Herp McDerperson",
+        "Infinity",
+        "judgeguns",
+        "kebbz",
+        "Lamper",
+        "Lithium",
+        "M.S",
+        "Manslayer",
+        "Maverick",
+        "MAX",
+        "Monkey",
+        "mort",
+        "Muffin",
+        "Nomad",
+        "PhoebeSnowDLW",
+        "Sahd0w",
+        "Sev",
+        "Shock",
+        "Sly",
+        "Snake",
+        "sponge",
+        "The Wanderer",
+        "The_Bylarge",
+        "tom",
+        "Totokomo",
+        "vacuum34",
+        "Vivify",
+        "VTrider",
+        "Xohm",
+        "Zack"
+       ],
+       "rows": 26
+      }
+     ],
+     "charts": [
+      "pa-strip-canvas"
+     ],
+     "controls": 19,
+     "textLen": 6669
+    },
+    "tab-pa-tab-reload": {
+     "heads": [
+      "Playstyle Analysis",
+      "Switch-back timing",
+      "Switch-back timing",
+      "Against everyone who used it",
+      "Against everyone who used it",
+      "Weapon reference (ODF)",
+      "Weapon reference (ODF)"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Player",
+        "Switch-backs",
+        "On the dot",
+        "Seamless",
+        "Both",
+        "Median margin"
+       ],
+       "rows": 28
+      },
+      {
+       "id": null,
+       "cols": [
+        "Ship",
+        "Weapon",
+        "shotDelay",
+        "Barrels",
+        "Alternate",
+        "Salvo",
+        "Initial delay",
+        "Effective reload",
+        "Shortest legal gap",
+        "Observed floor",
+        "Shorter gaps",
+        "Shots",
+        "Players"
+       ],
+       "rows": 218
+      }
+     ],
+     "charts": [
+      "pa-density-0",
+      "pa-density-1",
+      "pa-density-2",
+      "pa-density-3",
+      "pa-density-4",
+      "pa-density-5",
+      "pa-density-6",
+      "pa-density-7",
+      "pa-density-8",
+      "pa-density-9",
+      "pa-density-10",
+      "pa-density-11",
+      "pa-density-12",
+      "pa-density-13",
+      "pa-density-14",
+      "pa-density-15",
+      "pa-density-16",
+      "pa-density-17",
+      "pa-density-18",
+      "pa-density-19",
+      "pa-density-20",
+      "pa-density-21",
+      "pa-density-22",
+      "pa-density-23",
+      "pa-density-24",
+      "pa-density-25",
+      "pa-density-26",
+      "pa-density-27",
+      "pa-density-28",
+      "pa-density-29",
+      "pa-density-30",
+      "pa-density-31",
+      "pa-density-32",
+      "pa-density-33",
+      "pa-density-34",
+      "pa-density-35",
+      "pa-density-36",
+      "pa-density-37",
+      "pa-density-38",
+      "pa-density-39",
+      "pa-density-40",
+      "pa-density-41",
+      "pa-density-42",
+      "pa-density-43",
+      "pa-density-44",
+      "pa-density-45",
+      "pa-density-46",
+      "pa-density-47",
+      "pa-density-48"
+     ],
+     "controls": 22,
+     "textLen": 32068
+    },
+    "tab-pa-tab-rhythm": {
+     "heads": [
+      "Playstyle Analysis",
+      "Every alternation streak 1,056 streaks",
+      "Every alternation streak"
+     ],
+     "tables": [],
+     "charts": [
+      "pa-rhythm-canvas"
+     ],
+     "controls": 17,
+     "textLen": 622
+    },
+    "tab-pa-tab-players": {
+     "heads": [
+      "Playstyle Analysis"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Player",
+        "Matches",
+        "In range ▼",
+        "Last 10",
+        "Before split",
+        "After split",
+        "Change",
+        "Titles (all time)"
+       ],
+       "rows": 49
+      }
+     ],
+     "charts": [],
+     "controls": 18,
+     "textLen": 2433
+    },
+    "tab-pa-tab-moments": {
+     "heads": [
+      "Playstyle Analysis",
+      "How to read this",
+      "Fast Hands In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS.",
+      "Fast Hands",
+      "Quick Draw In gameMost common: FAF Msl + Minigun on the ISDF Scout. The Minigun ",
+      "Quick Draw",
+      "Button Masher In gameMost common: FAF Msl + Minigun on the ISDF Scout. Trading F",
+      "Button Masher",
+      "The Metronome In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares S",
+      "The Metronome",
+      "Swiss Watch In gameMost common: Dragon Blast + Shell Gun on the Hadean Xares SGS",
+      "Swiss Watch",
+      "Hair Trigger In gameMost common at this reload: Dragon Blast + Shell Gun on the ",
+      "Hair Trigger",
+      "Clockwork In gameMost common at this reload: FAF Msl + Minigun on the ISDF Scout",
+      "Clockwork",
+      "Right On Cue In gameMost common at this reload: Arc Cannon + Gauss Gun on the Sc",
+      "Right On Cue"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 31,
+     "textLen": 7023
+    }
+   },
+   "shots": 19,
+   "finalUrl": "/_analysis/",
+   "title": "Playstyle Analysis — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "int-axis",
+   "url": "/_axis-analysis/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR-T Axis Timeline"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-axis-chart"
+     ],
+     "controls": 47,
+     "textLen": 2225
+    }
+   },
+   "shots": 2,
+   "finalUrl": "/_axis-analysis/",
+   "title": "VSR — Axis Analysis",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "int-axis",
+   "url": "/_axis-analysis/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR-T Axis Timeline"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-axis-chart"
+     ],
+     "controls": 46,
+     "textLen": 2164
+    }
+   },
+   "shots": 3,
+   "finalUrl": "/_axis-analysis/",
+   "title": "VSR — Axis Analysis",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "int-axis",
+   "url": "/_axis-analysis/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR-T Axis Timeline"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-axis-chart"
+     ],
+     "controls": 47,
+     "textLen": 2225
+    }
+   },
+   "shots": 2,
+   "finalUrl": "/_axis-analysis/",
+   "title": "VSR — Axis Analysis",
+   "modeAttr": "light"
+  },
+  {
+   "name": "int-axis",
+   "url": "/_axis-analysis/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR-T Axis Timeline"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-axis-chart"
+     ],
+     "controls": 46,
+     "textLen": 2164
+    }
+   },
+   "shots": 3,
+   "finalUrl": "/_axis-analysis/",
+   "title": "VSR — Axis Analysis",
+   "modeAttr": "light"
+  },
+  {
+   "name": "int-calibration",
+   "url": "/_map-analysis/calibration/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [
+    "404 /_map-analysis/calibration/failed/illuminate_overlay.png",
+    "console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/illuminate_overlay.png:0",
+    "404 /_map-analysis/calibration/failed/midas_overlay.png",
+    "console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/midas_overlay.png:0",
+    "404 /_map-analysis/calibration/failed/ramide_overlay.png",
+    "console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/ramide_overlay.png:0",
+    "404 /_map-analysis/calibration/failed/stable_overlay.png",
+    "console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/stable_overlay.png:0"
+   ],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [
+    {
+     "text": "Proven39",
+     "key": "Proven39#0",
+     "newErrors": 0
+    },
+    {
+     "text": "Hand cal1",
+     "key": "Hand cal1#1",
+     "newErrors": 0
+    },
+    {
+     "text": "Borderline1",
+     "key": "Borderline1#2",
+     "newErrors": 0
+    },
+    {
+     "text": "Failed121",
+     "key": "Failed121#3",
+     "newErrors": 8
+    },
+    {
+     "text": "No PNG0",
+     "key": "No PNG0#4",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR map calibration",
+      "Proven(39)",
+      "VSR: Beyond",
+      "VSR: CP Outposts",
+      "VSR: Illuminate",
+      "VSR: Midas",
+      "VSR: Ramide",
+      "VSR: Stable",
+      "VSR: Hilo Blues",
+      "VSR: Dedux",
+      "VSR: Phoenix",
+      "VSR: Pit Bull",
+      "VSR: Quagmire",
+      "VSR: Red Slope",
+      "VSR: Reflex",
+      "VSR: Ridges",
+      "VSR: Tempest",
+      "VSR: Excavation",
+      "VSR: 310",
+      "VSR: Six Way",
+      "VSR: Hi-Mid-Lo",
+      "VSR: Toxicity",
+      "VSR: Casius",
+      "VSR: Ebola",
+      "VSR: Europa",
+      "VSR: Flooded",
+      "VSR: Forgotten",
+      "VSR: Hard",
+      "VSR: Hubris",
+      "VSR: Insula",
+      "VSR: Jade Green",
+      "VSR: MRT: Wasteland",
+      "VSR: Ogg Vorbis",
+      "VSR: Oldboy",
+      "VSR: Terron",
+      "VSR: Trinity",
+      "VSR: Wales",
+      "VSR: White as Snow",
+      "VSR: Wireless",
+      "VSR: Prodigy Ver.2",
+      "VSR: Cliff"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 1518
+    },
+    "tab-proven39-0": {
+     "heads": [
+      "VSR map calibration",
+      "Proven(39)",
+      "VSR: Beyond",
+      "VSR: CP Outposts",
+      "VSR: Illuminate",
+      "VSR: Midas",
+      "VSR: Ramide",
+      "VSR: Stable",
+      "VSR: Hilo Blues",
+      "VSR: Dedux",
+      "VSR: Phoenix",
+      "VSR: Pit Bull",
+      "VSR: Quagmire",
+      "VSR: Red Slope",
+      "VSR: Reflex",
+      "VSR: Ridges",
+      "VSR: Tempest",
+      "VSR: Excavation",
+      "VSR: 310",
+      "VSR: Six Way",
+      "VSR: Hi-Mid-Lo",
+      "VSR: Toxicity",
+      "VSR: Casius",
+      "VSR: Ebola",
+      "VSR: Europa",
+      "VSR: Flooded",
+      "VSR: Forgotten",
+      "VSR: Hard",
+      "VSR: Hubris",
+      "VSR: Insula",
+      "VSR: Jade Green",
+      "VSR: MRT: Wasteland",
+      "VSR: Ogg Vorbis",
+      "VSR: Oldboy",
+      "VSR: Terron",
+      "VSR: Trinity",
+      "VSR: Wales",
+      "VSR: White as Snow",
+      "VSR: Wireless",
+      "VSR: Prodigy Ver.2",
+      "VSR: Cliff"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 1518
+    },
+    "tab-hand-cal1-1": {
+     "heads": [
+      "VSR map calibration",
+      "Hand cal(1)",
+      "VSR: Europa Night"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 236
+    },
+    "tab-borderline1-2": {
+     "heads": [
+      "VSR map calibration",
+      "Borderline(1)",
+      "VSR: Ancient Hills"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 254
+    },
+    "tab-failed121-3": {
+     "heads": [
+      "VSR map calibration",
+      "Failed(121)",
+      "VSR: Brave Lil Toaster",
+      "ST: Big Chill",
+      "VSR: CP Devils Cauldron",
+      "VSR: Curiosity",
+      "VSR: Dusk",
+      "VSR: Gram",
+      "VSR: Haven",
+      "VSR: Heated Strat",
+      "ST: High & Low",
+      "VSR: Ice Cold Strat",
+      "VSR: Illuminate",
+      "VSR: Imposter",
+      "VSR: Landscape",
+      "VSR: Midas",
+      "VSR: Mountain Pass",
+      "VSR: Mountain Top",
+      "VSR: Ramide",
+      "ST: Mars",
+      "VSR: Hound",
+      "VSR: Stable",
+      "VSR: Ancient Outposts",
+      "VSR: Strategy Arena",
+      "VSR: Aztec",
+      "VSR: Badlands",
+      "VSR: Barren",
+      "VSR: Bolt",
+      "VSR: Bowl",
+      "VSR: Giza",
+      "VSR: Magma",
+      "VSR: Mayhem",
+      "VSR: Mesa",
+      "VSR: Murky",
+      "VSR: Stone Circle",
+      "VSR: Rendon",
+      "ST: The Rocks",
+      "VSR: Sinister",
+      "VSR: Trail",
+      "VSR: Trench",
+      "VSR: Iraq",
+      "VSR: DuneNight",
+      "VSR: Abundance",
+      "VSR: Abuse",
+      "VSR: Amino",
+      "VSR: Aussault",
+      "VSR: Canyons",
+      "VSR: Concrete Jungle",
+      "VSR: Consciousness",
+      "VSR: Cracked",
+      "VSR: Crater",
+      "VSR: DC",
+      "VSR: Death Island",
+      "VSR: Domain",
+      "VSR: Jurrasic Dog Park",
+      "VSR: Dream",
+      "VSR: Echelon",
+      "VSR: Egypt",
+      "VSR: Equinox",
+      "VSR: Fort 12C",
+      "VSR: Finland Daylight",
+      "VSR: Fire Island",
+      "VSR: Garden",
+      "VSR: Golden Sun",
+      "VSR: Greenyard",
+      "VSR: Hard",
+      "VSR: Ice Age",
+      "VSR: Impact",
+      "VSR: JO Crystal",
+      "VSR: Know Thyself",
+      "VSR: Supply Lanes",
+      "VSR: Lunar",
+      "VSR: Selena",
+      "VSR: Lunix",
+      "VSR: Marden Warfare",
+      "VSR: Mexican Mission",
+      "VSR: Middle Wars",
+      "VSR: Miredon",
+      "VSR: Mojave",
+      "VSR: Moonshroud",
+      "VSR: Nigeria",
+      "VSR: No Mans Land",
+      "VSR: Oasis",
+      "Overlook",
+      "VSR: Oxide",
+      "VSR: Phazon",
+      "VSR: Pitfall",
+      "VSR: Plaza",
+      "Plus",
+      "VSR: Power Struggle",
+      "VSR: Quarry 2",
+      "VSR: Ragnarok",
+      "VSR: Rapemas",
+      "VSR: Ravine",
+      "VSR: Rectal",
+      "VSR: Red Bluff",
+      "VSR: Remnant",
+      "VSR: Revolution",
+      "VSR: Rift",
+      "VSR: Royal Stadium",
+      "VSR: Sahara",
+      "VSR: Satart",
+      "VSR: Scammed",
+      "VSR: Scion Central",
+      "VSR: Snow Central",
+      "VSR: Special",
+      "VSR: Stack",
+      "VSR: Titan",
+      "VSR: Swamp Gas",
+      "VSR: Terrace",
+      "VSR: The War",
+      "VSR: Throbbing Gristle",
+      "VSR: Trapped",
+      "VSR: Twin Peaks",
+      "VSR: Two Hills",
+      "VSR: Uxbridge",
+      "VSR: Island of *~V8~*+",
+      "VSR: Vegan",
+      "Vortex",
+      "Wipeout",
+      "VSR: White as Snow",
+      "VSR: Winter Valley",
+      "VSR: Wireless"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 3134
+    },
+    "tab-no-png0-4": {
+     "heads": [
+      "VSR map calibration",
+      "No PNG(0)"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 284
+    }
+   },
+   "shots": 6,
+   "finalUrl": "/_map-analysis/calibration/",
+   "title": "VSR map calibration - 41/162 done (25%)",
+   "modeAttr": null
+  },
+  {
+   "name": "int-calibration",
+   "url": "/_map-analysis/calibration/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [
+    {
+     "text": "Proven39",
+     "key": "Proven39#0",
+     "newErrors": 0
+    },
+    {
+     "text": "Hand cal1",
+     "key": "Hand cal1#1",
+     "newErrors": 0
+    },
+    {
+     "text": "Borderline1",
+     "key": "Borderline1#2",
+     "newErrors": 0
+    },
+    {
+     "text": "Failed121",
+     "key": "Failed121#3",
+     "newErrors": 0
+    },
+    {
+     "text": "No PNG0",
+     "key": "No PNG0#4",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR map calibration",
+      "Proven(39)",
+      "VSR: Beyond",
+      "VSR: CP Outposts",
+      "VSR: Illuminate",
+      "VSR: Midas",
+      "VSR: Ramide",
+      "VSR: Stable",
+      "VSR: Hilo Blues",
+      "VSR: Dedux",
+      "VSR: Phoenix",
+      "VSR: Pit Bull",
+      "VSR: Quagmire",
+      "VSR: Red Slope",
+      "VSR: Reflex",
+      "VSR: Ridges",
+      "VSR: Tempest",
+      "VSR: Excavation",
+      "VSR: 310",
+      "VSR: Six Way",
+      "VSR: Hi-Mid-Lo",
+      "VSR: Toxicity",
+      "VSR: Casius",
+      "VSR: Ebola",
+      "VSR: Europa",
+      "VSR: Flooded",
+      "VSR: Forgotten",
+      "VSR: Hard",
+      "VSR: Hubris",
+      "VSR: Insula",
+      "VSR: Jade Green",
+      "VSR: MRT: Wasteland",
+      "VSR: Ogg Vorbis",
+      "VSR: Oldboy",
+      "VSR: Terron",
+      "VSR: Trinity",
+      "VSR: Wales",
+      "VSR: White as Snow",
+      "VSR: Wireless",
+      "VSR: Prodigy Ver.2",
+      "VSR: Cliff"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 1518
+    },
+    "tab-proven39-0": {
+     "heads": [
+      "VSR map calibration",
+      "Proven(39)",
+      "VSR: Beyond",
+      "VSR: CP Outposts",
+      "VSR: Illuminate",
+      "VSR: Midas",
+      "VSR: Ramide",
+      "VSR: Stable",
+      "VSR: Hilo Blues",
+      "VSR: Dedux",
+      "VSR: Phoenix",
+      "VSR: Pit Bull",
+      "VSR: Quagmire",
+      "VSR: Red Slope",
+      "VSR: Reflex",
+      "VSR: Ridges",
+      "VSR: Tempest",
+      "VSR: Excavation",
+      "VSR: 310",
+      "VSR: Six Way",
+      "VSR: Hi-Mid-Lo",
+      "VSR: Toxicity",
+      "VSR: Casius",
+      "VSR: Ebola",
+      "VSR: Europa",
+      "VSR: Flooded",
+      "VSR: Forgotten",
+      "VSR: Hard",
+      "VSR: Hubris",
+      "VSR: Insula",
+      "VSR: Jade Green",
+      "VSR: MRT: Wasteland",
+      "VSR: Ogg Vorbis",
+      "VSR: Oldboy",
+      "VSR: Terron",
+      "VSR: Trinity",
+      "VSR: Wales",
+      "VSR: White as Snow",
+      "VSR: Wireless",
+      "VSR: Prodigy Ver.2",
+      "VSR: Cliff"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 1518
+    },
+    "tab-hand-cal1-1": {
+     "heads": [
+      "VSR map calibration",
+      "Hand cal(1)",
+      "VSR: Europa Night"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 236
+    },
+    "tab-borderline1-2": {
+     "heads": [
+      "VSR map calibration",
+      "Borderline(1)",
+      "VSR: Ancient Hills"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 254
+    },
+    "tab-failed121-3": {
+     "heads": [
+      "VSR map calibration",
+      "Failed(121)",
+      "VSR: Brave Lil Toaster",
+      "ST: Big Chill",
+      "VSR: CP Devils Cauldron",
+      "VSR: Curiosity",
+      "VSR: Dusk",
+      "VSR: Gram",
+      "VSR: Haven",
+      "VSR: Heated Strat",
+      "ST: High & Low",
+      "VSR: Ice Cold Strat",
+      "VSR: Illuminate",
+      "VSR: Imposter",
+      "VSR: Landscape",
+      "VSR: Midas",
+      "VSR: Mountain Pass",
+      "VSR: Mountain Top",
+      "VSR: Ramide",
+      "ST: Mars",
+      "VSR: Hound",
+      "VSR: Stable",
+      "VSR: Ancient Outposts",
+      "VSR: Strategy Arena",
+      "VSR: Aztec",
+      "VSR: Badlands",
+      "VSR: Barren",
+      "VSR: Bolt",
+      "VSR: Bowl",
+      "VSR: Giza",
+      "VSR: Magma",
+      "VSR: Mayhem",
+      "VSR: Mesa",
+      "VSR: Murky",
+      "VSR: Stone Circle",
+      "VSR: Rendon",
+      "ST: The Rocks",
+      "VSR: Sinister",
+      "VSR: Trail",
+      "VSR: Trench",
+      "VSR: Iraq",
+      "VSR: DuneNight",
+      "VSR: Abundance",
+      "VSR: Abuse",
+      "VSR: Amino",
+      "VSR: Aussault",
+      "VSR: Canyons",
+      "VSR: Concrete Jungle",
+      "VSR: Consciousness",
+      "VSR: Cracked",
+      "VSR: Crater",
+      "VSR: DC",
+      "VSR: Death Island",
+      "VSR: Domain",
+      "VSR: Jurrasic Dog Park",
+      "VSR: Dream",
+      "VSR: Echelon",
+      "VSR: Egypt",
+      "VSR: Equinox",
+      "VSR: Fort 12C",
+      "VSR: Finland Daylight",
+      "VSR: Fire Island",
+      "VSR: Garden",
+      "VSR: Golden Sun",
+      "VSR: Greenyard",
+      "VSR: Hard",
+      "VSR: Ice Age",
+      "VSR: Impact",
+      "VSR: JO Crystal",
+      "VSR: Know Thyself",
+      "VSR: Supply Lanes",
+      "VSR: Lunar",
+      "VSR: Selena",
+      "VSR: Lunix",
+      "VSR: Marden Warfare",
+      "VSR: Mexican Mission",
+      "VSR: Middle Wars",
+      "VSR: Miredon",
+      "VSR: Mojave",
+      "VSR: Moonshroud",
+      "VSR: Nigeria",
+      "VSR: No Mans Land",
+      "VSR: Oasis",
+      "Overlook",
+      "VSR: Oxide",
+      "VSR: Phazon",
+      "VSR: Pitfall",
+      "VSR: Plaza",
+      "Plus",
+      "VSR: Power Struggle",
+      "VSR: Quarry 2",
+      "VSR: Ragnarok",
+      "VSR: Rapemas",
+      "VSR: Ravine",
+      "VSR: Rectal",
+      "VSR: Red Bluff",
+      "VSR: Remnant",
+      "VSR: Revolution",
+      "VSR: Rift",
+      "VSR: Royal Stadium",
+      "VSR: Sahara",
+      "VSR: Satart",
+      "VSR: Scammed",
+      "VSR: Scion Central",
+      "VSR: Snow Central",
+      "VSR: Special",
+      "VSR: Stack",
+      "VSR: Titan",
+      "VSR: Swamp Gas",
+      "VSR: Terrace",
+      "VSR: The War",
+      "VSR: Throbbing Gristle",
+      "VSR: Trapped",
+      "VSR: Twin Peaks",
+      "VSR: Two Hills",
+      "VSR: Uxbridge",
+      "VSR: Island of *~V8~*+",
+      "VSR: Vegan",
+      "Vortex",
+      "Wipeout",
+      "VSR: White as Snow",
+      "VSR: Winter Valley",
+      "VSR: Wireless"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 3134
+    },
+    "tab-no-png0-4": {
+     "heads": [
+      "VSR map calibration",
+      "No PNG(0)"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 284
+    }
+   },
+   "shots": 6,
+   "finalUrl": "/_map-analysis/calibration/",
+   "title": "VSR map calibration - 41/162 done (25%)",
+   "modeAttr": null
+  },
+  {
+   "name": "int-calibration",
+   "url": "/_map-analysis/calibration/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [
+    "404 /_map-analysis/calibration/failed/illuminate_overlay.png",
+    "console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/illuminate_overlay.png:0",
+    "404 /_map-analysis/calibration/failed/midas_overlay.png",
+    "console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/midas_overlay.png:0",
+    "404 /_map-analysis/calibration/failed/ramide_overlay.png",
+    "console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/ramide_overlay.png:0",
+    "404 /_map-analysis/calibration/failed/stable_overlay.png",
+    "console: Failed to load resource: the server responded with a status of 404 (File not found) @ /_map-analysis/calibration/failed/stable_overlay.png:0"
+   ],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [
+    {
+     "text": "Proven39",
+     "key": "Proven39#0",
+     "newErrors": 0
+    },
+    {
+     "text": "Hand cal1",
+     "key": "Hand cal1#1",
+     "newErrors": 0
+    },
+    {
+     "text": "Borderline1",
+     "key": "Borderline1#2",
+     "newErrors": 0
+    },
+    {
+     "text": "Failed121",
+     "key": "Failed121#3",
+     "newErrors": 8
+    },
+    {
+     "text": "No PNG0",
+     "key": "No PNG0#4",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR map calibration",
+      "Proven(39)",
+      "VSR: Beyond",
+      "VSR: CP Outposts",
+      "VSR: Illuminate",
+      "VSR: Midas",
+      "VSR: Ramide",
+      "VSR: Stable",
+      "VSR: Hilo Blues",
+      "VSR: Dedux",
+      "VSR: Phoenix",
+      "VSR: Pit Bull",
+      "VSR: Quagmire",
+      "VSR: Red Slope",
+      "VSR: Reflex",
+      "VSR: Ridges",
+      "VSR: Tempest",
+      "VSR: Excavation",
+      "VSR: 310",
+      "VSR: Six Way",
+      "VSR: Hi-Mid-Lo",
+      "VSR: Toxicity",
+      "VSR: Casius",
+      "VSR: Ebola",
+      "VSR: Europa",
+      "VSR: Flooded",
+      "VSR: Forgotten",
+      "VSR: Hard",
+      "VSR: Hubris",
+      "VSR: Insula",
+      "VSR: Jade Green",
+      "VSR: MRT: Wasteland",
+      "VSR: Ogg Vorbis",
+      "VSR: Oldboy",
+      "VSR: Terron",
+      "VSR: Trinity",
+      "VSR: Wales",
+      "VSR: White as Snow",
+      "VSR: Wireless",
+      "VSR: Prodigy Ver.2",
+      "VSR: Cliff"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 1518
+    },
+    "tab-proven39-0": {
+     "heads": [
+      "VSR map calibration",
+      "Proven(39)",
+      "VSR: Beyond",
+      "VSR: CP Outposts",
+      "VSR: Illuminate",
+      "VSR: Midas",
+      "VSR: Ramide",
+      "VSR: Stable",
+      "VSR: Hilo Blues",
+      "VSR: Dedux",
+      "VSR: Phoenix",
+      "VSR: Pit Bull",
+      "VSR: Quagmire",
+      "VSR: Red Slope",
+      "VSR: Reflex",
+      "VSR: Ridges",
+      "VSR: Tempest",
+      "VSR: Excavation",
+      "VSR: 310",
+      "VSR: Six Way",
+      "VSR: Hi-Mid-Lo",
+      "VSR: Toxicity",
+      "VSR: Casius",
+      "VSR: Ebola",
+      "VSR: Europa",
+      "VSR: Flooded",
+      "VSR: Forgotten",
+      "VSR: Hard",
+      "VSR: Hubris",
+      "VSR: Insula",
+      "VSR: Jade Green",
+      "VSR: MRT: Wasteland",
+      "VSR: Ogg Vorbis",
+      "VSR: Oldboy",
+      "VSR: Terron",
+      "VSR: Trinity",
+      "VSR: Wales",
+      "VSR: White as Snow",
+      "VSR: Wireless",
+      "VSR: Prodigy Ver.2",
+      "VSR: Cliff"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 1518
+    },
+    "tab-hand-cal1-1": {
+     "heads": [
+      "VSR map calibration",
+      "Hand cal(1)",
+      "VSR: Europa Night"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 236
+    },
+    "tab-borderline1-2": {
+     "heads": [
+      "VSR map calibration",
+      "Borderline(1)",
+      "VSR: Ancient Hills"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 254
+    },
+    "tab-failed121-3": {
+     "heads": [
+      "VSR map calibration",
+      "Failed(121)",
+      "VSR: Brave Lil Toaster",
+      "ST: Big Chill",
+      "VSR: CP Devils Cauldron",
+      "VSR: Curiosity",
+      "VSR: Dusk",
+      "VSR: Gram",
+      "VSR: Haven",
+      "VSR: Heated Strat",
+      "ST: High & Low",
+      "VSR: Ice Cold Strat",
+      "VSR: Illuminate",
+      "VSR: Imposter",
+      "VSR: Landscape",
+      "VSR: Midas",
+      "VSR: Mountain Pass",
+      "VSR: Mountain Top",
+      "VSR: Ramide",
+      "ST: Mars",
+      "VSR: Hound",
+      "VSR: Stable",
+      "VSR: Ancient Outposts",
+      "VSR: Strategy Arena",
+      "VSR: Aztec",
+      "VSR: Badlands",
+      "VSR: Barren",
+      "VSR: Bolt",
+      "VSR: Bowl",
+      "VSR: Giza",
+      "VSR: Magma",
+      "VSR: Mayhem",
+      "VSR: Mesa",
+      "VSR: Murky",
+      "VSR: Stone Circle",
+      "VSR: Rendon",
+      "ST: The Rocks",
+      "VSR: Sinister",
+      "VSR: Trail",
+      "VSR: Trench",
+      "VSR: Iraq",
+      "VSR: DuneNight",
+      "VSR: Abundance",
+      "VSR: Abuse",
+      "VSR: Amino",
+      "VSR: Aussault",
+      "VSR: Canyons",
+      "VSR: Concrete Jungle",
+      "VSR: Consciousness",
+      "VSR: Cracked",
+      "VSR: Crater",
+      "VSR: DC",
+      "VSR: Death Island",
+      "VSR: Domain",
+      "VSR: Jurrasic Dog Park",
+      "VSR: Dream",
+      "VSR: Echelon",
+      "VSR: Egypt",
+      "VSR: Equinox",
+      "VSR: Fort 12C",
+      "VSR: Finland Daylight",
+      "VSR: Fire Island",
+      "VSR: Garden",
+      "VSR: Golden Sun",
+      "VSR: Greenyard",
+      "VSR: Hard",
+      "VSR: Ice Age",
+      "VSR: Impact",
+      "VSR: JO Crystal",
+      "VSR: Know Thyself",
+      "VSR: Supply Lanes",
+      "VSR: Lunar",
+      "VSR: Selena",
+      "VSR: Lunix",
+      "VSR: Marden Warfare",
+      "VSR: Mexican Mission",
+      "VSR: Middle Wars",
+      "VSR: Miredon",
+      "VSR: Mojave",
+      "VSR: Moonshroud",
+      "VSR: Nigeria",
+      "VSR: No Mans Land",
+      "VSR: Oasis",
+      "Overlook",
+      "VSR: Oxide",
+      "VSR: Phazon",
+      "VSR: Pitfall",
+      "VSR: Plaza",
+      "Plus",
+      "VSR: Power Struggle",
+      "VSR: Quarry 2",
+      "VSR: Ragnarok",
+      "VSR: Rapemas",
+      "VSR: Ravine",
+      "VSR: Rectal",
+      "VSR: Red Bluff",
+      "VSR: Remnant",
+      "VSR: Revolution",
+      "VSR: Rift",
+      "VSR: Royal Stadium",
+      "VSR: Sahara",
+      "VSR: Satart",
+      "VSR: Scammed",
+      "VSR: Scion Central",
+      "VSR: Snow Central",
+      "VSR: Special",
+      "VSR: Stack",
+      "VSR: Titan",
+      "VSR: Swamp Gas",
+      "VSR: Terrace",
+      "VSR: The War",
+      "VSR: Throbbing Gristle",
+      "VSR: Trapped",
+      "VSR: Twin Peaks",
+      "VSR: Two Hills",
+      "VSR: Uxbridge",
+      "VSR: Island of *~V8~*+",
+      "VSR: Vegan",
+      "Vortex",
+      "Wipeout",
+      "VSR: White as Snow",
+      "VSR: Winter Valley",
+      "VSR: Wireless"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 3134
+    },
+    "tab-no-png0-4": {
+     "heads": [
+      "VSR map calibration",
+      "No PNG(0)"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 284
+    }
+   },
+   "shots": 6,
+   "finalUrl": "/_map-analysis/calibration/",
+   "title": "VSR map calibration - 41/162 done (25%)",
+   "modeAttr": null
+  },
+  {
+   "name": "int-calibration",
+   "url": "/_map-analysis/calibration/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [
+    {
+     "text": "Proven39",
+     "key": "Proven39#0",
+     "newErrors": 0
+    },
+    {
+     "text": "Hand cal1",
+     "key": "Hand cal1#1",
+     "newErrors": 0
+    },
+    {
+     "text": "Borderline1",
+     "key": "Borderline1#2",
+     "newErrors": 0
+    },
+    {
+     "text": "Failed121",
+     "key": "Failed121#3",
+     "newErrors": 0
+    },
+    {
+     "text": "No PNG0",
+     "key": "No PNG0#4",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR map calibration",
+      "Proven(39)",
+      "VSR: Beyond",
+      "VSR: CP Outposts",
+      "VSR: Illuminate",
+      "VSR: Midas",
+      "VSR: Ramide",
+      "VSR: Stable",
+      "VSR: Hilo Blues",
+      "VSR: Dedux",
+      "VSR: Phoenix",
+      "VSR: Pit Bull",
+      "VSR: Quagmire",
+      "VSR: Red Slope",
+      "VSR: Reflex",
+      "VSR: Ridges",
+      "VSR: Tempest",
+      "VSR: Excavation",
+      "VSR: 310",
+      "VSR: Six Way",
+      "VSR: Hi-Mid-Lo",
+      "VSR: Toxicity",
+      "VSR: Casius",
+      "VSR: Ebola",
+      "VSR: Europa",
+      "VSR: Flooded",
+      "VSR: Forgotten",
+      "VSR: Hard",
+      "VSR: Hubris",
+      "VSR: Insula",
+      "VSR: Jade Green",
+      "VSR: MRT: Wasteland",
+      "VSR: Ogg Vorbis",
+      "VSR: Oldboy",
+      "VSR: Terron",
+      "VSR: Trinity",
+      "VSR: Wales",
+      "VSR: White as Snow",
+      "VSR: Wireless",
+      "VSR: Prodigy Ver.2",
+      "VSR: Cliff"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 1518
+    },
+    "tab-proven39-0": {
+     "heads": [
+      "VSR map calibration",
+      "Proven(39)",
+      "VSR: Beyond",
+      "VSR: CP Outposts",
+      "VSR: Illuminate",
+      "VSR: Midas",
+      "VSR: Ramide",
+      "VSR: Stable",
+      "VSR: Hilo Blues",
+      "VSR: Dedux",
+      "VSR: Phoenix",
+      "VSR: Pit Bull",
+      "VSR: Quagmire",
+      "VSR: Red Slope",
+      "VSR: Reflex",
+      "VSR: Ridges",
+      "VSR: Tempest",
+      "VSR: Excavation",
+      "VSR: 310",
+      "VSR: Six Way",
+      "VSR: Hi-Mid-Lo",
+      "VSR: Toxicity",
+      "VSR: Casius",
+      "VSR: Ebola",
+      "VSR: Europa",
+      "VSR: Flooded",
+      "VSR: Forgotten",
+      "VSR: Hard",
+      "VSR: Hubris",
+      "VSR: Insula",
+      "VSR: Jade Green",
+      "VSR: MRT: Wasteland",
+      "VSR: Ogg Vorbis",
+      "VSR: Oldboy",
+      "VSR: Terron",
+      "VSR: Trinity",
+      "VSR: Wales",
+      "VSR: White as Snow",
+      "VSR: Wireless",
+      "VSR: Prodigy Ver.2",
+      "VSR: Cliff"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 1518
+    },
+    "tab-hand-cal1-1": {
+     "heads": [
+      "VSR map calibration",
+      "Hand cal(1)",
+      "VSR: Europa Night"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 236
+    },
+    "tab-borderline1-2": {
+     "heads": [
+      "VSR map calibration",
+      "Borderline(1)",
+      "VSR: Ancient Hills"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 254
+    },
+    "tab-failed121-3": {
+     "heads": [
+      "VSR map calibration",
+      "Failed(121)",
+      "VSR: Brave Lil Toaster",
+      "ST: Big Chill",
+      "VSR: CP Devils Cauldron",
+      "VSR: Curiosity",
+      "VSR: Dusk",
+      "VSR: Gram",
+      "VSR: Haven",
+      "VSR: Heated Strat",
+      "ST: High & Low",
+      "VSR: Ice Cold Strat",
+      "VSR: Illuminate",
+      "VSR: Imposter",
+      "VSR: Landscape",
+      "VSR: Midas",
+      "VSR: Mountain Pass",
+      "VSR: Mountain Top",
+      "VSR: Ramide",
+      "ST: Mars",
+      "VSR: Hound",
+      "VSR: Stable",
+      "VSR: Ancient Outposts",
+      "VSR: Strategy Arena",
+      "VSR: Aztec",
+      "VSR: Badlands",
+      "VSR: Barren",
+      "VSR: Bolt",
+      "VSR: Bowl",
+      "VSR: Giza",
+      "VSR: Magma",
+      "VSR: Mayhem",
+      "VSR: Mesa",
+      "VSR: Murky",
+      "VSR: Stone Circle",
+      "VSR: Rendon",
+      "ST: The Rocks",
+      "VSR: Sinister",
+      "VSR: Trail",
+      "VSR: Trench",
+      "VSR: Iraq",
+      "VSR: DuneNight",
+      "VSR: Abundance",
+      "VSR: Abuse",
+      "VSR: Amino",
+      "VSR: Aussault",
+      "VSR: Canyons",
+      "VSR: Concrete Jungle",
+      "VSR: Consciousness",
+      "VSR: Cracked",
+      "VSR: Crater",
+      "VSR: DC",
+      "VSR: Death Island",
+      "VSR: Domain",
+      "VSR: Jurrasic Dog Park",
+      "VSR: Dream",
+      "VSR: Echelon",
+      "VSR: Egypt",
+      "VSR: Equinox",
+      "VSR: Fort 12C",
+      "VSR: Finland Daylight",
+      "VSR: Fire Island",
+      "VSR: Garden",
+      "VSR: Golden Sun",
+      "VSR: Greenyard",
+      "VSR: Hard",
+      "VSR: Ice Age",
+      "VSR: Impact",
+      "VSR: JO Crystal",
+      "VSR: Know Thyself",
+      "VSR: Supply Lanes",
+      "VSR: Lunar",
+      "VSR: Selena",
+      "VSR: Lunix",
+      "VSR: Marden Warfare",
+      "VSR: Mexican Mission",
+      "VSR: Middle Wars",
+      "VSR: Miredon",
+      "VSR: Mojave",
+      "VSR: Moonshroud",
+      "VSR: Nigeria",
+      "VSR: No Mans Land",
+      "VSR: Oasis",
+      "Overlook",
+      "VSR: Oxide",
+      "VSR: Phazon",
+      "VSR: Pitfall",
+      "VSR: Plaza",
+      "Plus",
+      "VSR: Power Struggle",
+      "VSR: Quarry 2",
+      "VSR: Ragnarok",
+      "VSR: Rapemas",
+      "VSR: Ravine",
+      "VSR: Rectal",
+      "VSR: Red Bluff",
+      "VSR: Remnant",
+      "VSR: Revolution",
+      "VSR: Rift",
+      "VSR: Royal Stadium",
+      "VSR: Sahara",
+      "VSR: Satart",
+      "VSR: Scammed",
+      "VSR: Scion Central",
+      "VSR: Snow Central",
+      "VSR: Special",
+      "VSR: Stack",
+      "VSR: Titan",
+      "VSR: Swamp Gas",
+      "VSR: Terrace",
+      "VSR: The War",
+      "VSR: Throbbing Gristle",
+      "VSR: Trapped",
+      "VSR: Twin Peaks",
+      "VSR: Two Hills",
+      "VSR: Uxbridge",
+      "VSR: Island of *~V8~*+",
+      "VSR: Vegan",
+      "Vortex",
+      "Wipeout",
+      "VSR: White as Snow",
+      "VSR: Winter Valley",
+      "VSR: Wireless"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 3134
+    },
+    "tab-no-png0-4": {
+     "heads": [
+      "VSR map calibration",
+      "No PNG(0)"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 7,
+     "textLen": 284
+    }
+   },
+   "shots": 6,
+   "finalUrl": "/_map-analysis/calibration/",
+   "title": "VSR map calibration - 41/162 done (25%)",
+   "modeAttr": null
+  },
+  {
+   "name": "int-render",
+   "url": "/_map-analysis/render/index.html",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR - 3D Map Renders 166 maps"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 1,
+     "textLen": 10912
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/_map-analysis/render/index.html",
+   "title": "VSR - 3D Map Render",
+   "modeAttr": null
+  },
+  {
+   "name": "int-render",
+   "url": "/_map-analysis/render/index.html",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR - 3D Map Renders 166 maps"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 1,
+     "textLen": 10912
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/_map-analysis/render/index.html",
+   "title": "VSR - 3D Map Render",
+   "modeAttr": null
+  },
+  {
+   "name": "int-render",
+   "url": "/_map-analysis/render/index.html",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR - 3D Map Renders 166 maps"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 1,
+     "textLen": 10912
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/_map-analysis/render/index.html",
+   "title": "VSR - 3D Map Render",
+   "modeAttr": null
+  },
+  {
+   "name": "int-render",
+   "url": "/_map-analysis/render/index.html",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR - 3D Map Renders 166 maps"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 1,
+     "textLen": 10912
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/_map-analysis/render/index.html",
+   "title": "VSR - 3D Map Render",
+   "modeAttr": null
+  },
+  {
+   "name": "int-cursor",
+   "url": "/_ui-cursor/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "BZCC cursor — live smoke test",
+      "Hover targets",
+      "Continuous spin",
+      "Hotspot"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 8,
+     "textLen": 909
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/_ui-cursor/",
+   "title": "BZCC Cursor — smoke test",
+   "modeAttr": null
+  },
+  {
+   "name": "int-cursor",
+   "url": "/_ui-cursor/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "BZCC cursor — live smoke test",
+      "Hover targets",
+      "Continuous spin",
+      "Hotspot"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 8,
+     "textLen": 909
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/_ui-cursor/",
+   "title": "BZCC Cursor — smoke test",
+   "modeAttr": null
+  },
+  {
+   "name": "int-cursor",
+   "url": "/_ui-cursor/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "BZCC cursor — live smoke test",
+      "Hover targets",
+      "Continuous spin",
+      "Hotspot"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 8,
+     "textLen": 909
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/_ui-cursor/",
+   "title": "BZCC Cursor — smoke test",
+   "modeAttr": null
+  },
+  {
+   "name": "int-cursor",
+   "url": "/_ui-cursor/",
+   "mode": "light",
+   "width": 390,
+   "errors": [],
+   "external": 0,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "BZCC cursor — live smoke test",
+      "Hover targets",
+      "Continuous spin",
+      "Hotspot"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 8,
+     "textLen": 909
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/_ui-cursor/",
+   "title": "BZCC Cursor — smoke test",
+   "modeAttr": null
+  },
+  {
+   "name": "int-elo-analysis",
+   "url": "/elo/analysis/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [
+    "pageerror: tailwind is not defined",
+    "pageerror: Chart is not defined"
+   ],
+   "external": 3,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR Critique v5",
+      "VSR v5: Both Sides of the Coin",
+      "Quick answers",
+      "1. Where we are",
+      "2. Where every mechanism comes from",
+      "3. How a number becomes a rule",
+      "4. What changed since v4",
+      "5. The complaint, quantified",
+      "5.1 Performance ladder vs wins ladder (§15)",
+      "5.2 Your team's result moves your rating (§16)",
+      "5.3 Time on foot at base costs rating (§17)",
+      "5.4 One axis remains (§11)",
+      "5.5 Who commands, and what commanding does to a rating (§18)",
+      "5.6 Faction is not neutral (§19)",
+      "6. Why the current design is defensible",
+      "Why win/loss is not in VSR-T",
+      "7. Faction-based ratings",
+      "8. Role-based ratings",
+      "9. By-ship ratings",
+      "10. Include all games regardless of size?",
+      "11. Matchmaking",
+      "12. The FPS+RTS lens",
+      "13. The joint model: one model, two skills",
+      "13.1 Why a new model",
+      "13.2 How it works",
+      "13.3 What it leaves out",
+      "13.4 The back-test, and why it does not count",
+      "13.5 The switch test",
+      "13.6 Where it stands on 2026-12-07",
+      "13.7 If it passes",
+      "13.8 The other side of the coin",
+      "Section by section: what the joint model would change",
+      "14. Roadmap v5",
+      "15. History: what v2 proposed, v3 found and v4 shipped",
+      "Locked commander priors — refuted",
+      "MAX vs median opponent reference — refuted",
+      "16. Sources cited",
+      "A. Rating-system foundations",
+      "B. Rating from in-match performance",
+      "C. Role- and faction-specific ratings in shipped games",
+      "D. FPS+RTS hybrids and their skill systems",
+      "E. Matchmaking, engagement, small pools, incentives",
+      "F. Internal provenance",
+      "G. Added in the format-gate addendum",
+      "H. Added in v5"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "s",
+        "e",
+        "Δ RW",
+        "Implied K"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Date",
+        "VSR-T then",
+        "Matches scored",
+        "α = 0",
+        "Best α",
+        "Log-loss, α 0 → 0.50",
+        "ρ, α 0 → 0.50",
+        "Verdict"
+       ],
+       "rows": 5
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners",
+        "Last 146",
+        "Behind the joint model (± SE)"
+       ],
+       "rows": 5
+      },
+      {
+       "id": null,
+       "cols": [
+        "Section",
+        "Today",
+        "Under the joint model"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "trendChart",
+      "perfWinsChart",
+      "stompChart",
+      "shipDenialChart",
+      "axisChart",
+      "cmdrChart",
+      "factionChart",
+      "hadeanShareChart",
+      "formatDynChart",
+      "formatTransferChart",
+      "jointBacktestChart",
+      "jointPowerChart",
+      "priorsAblationChart",
+      "maxRatingDriftChart"
+     ],
+     "controls": 2,
+     "textLen": 83674
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/elo/analysis/",
+   "title": "VSR v5 — Both Sides of the Coin",
+   "modeAttr": null
+  },
+  {
+   "name": "int-elo-analysis",
+   "url": "/elo/analysis/",
+   "mode": "dark",
+   "width": 390,
+   "errors": [
+    "pageerror: tailwind is not defined",
+    "pageerror: Chart is not defined"
+   ],
+   "external": 3,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR Critique v5",
+      "VSR v5: Both Sides of the Coin",
+      "Quick answers",
+      "1. Where we are",
+      "2. Where every mechanism comes from",
+      "3. How a number becomes a rule",
+      "4. What changed since v4",
+      "5. The complaint, quantified",
+      "5.1 Performance ladder vs wins ladder (§15)",
+      "5.2 Your team's result moves your rating (§16)",
+      "5.3 Time on foot at base costs rating (§17)",
+      "5.4 One axis remains (§11)",
+      "5.5 Who commands, and what commanding does to a rating (§18)",
+      "5.6 Faction is not neutral (§19)",
+      "6. Why the current design is defensible",
+      "Why win/loss is not in VSR-T",
+      "7. Faction-based ratings",
+      "8. Role-based ratings",
+      "9. By-ship ratings",
+      "10. Include all games regardless of size?",
+      "11. Matchmaking",
+      "12. The FPS+RTS lens",
+      "13. The joint model: one model, two skills",
+      "13.1 Why a new model",
+      "13.2 How it works",
+      "13.3 What it leaves out",
+      "13.4 The back-test, and why it does not count",
+      "13.5 The switch test",
+      "13.6 Where it stands on 2026-12-07",
+      "13.7 If it passes",
+      "13.8 The other side of the coin",
+      "Section by section: what the joint model would change",
+      "14. Roadmap v5",
+      "15. History: what v2 proposed, v3 found and v4 shipped",
+      "Locked commander priors — refuted",
+      "MAX vs median opponent reference — refuted",
+      "16. Sources cited",
+      "A. Rating-system foundations",
+      "B. Rating from in-match performance",
+      "C. Role- and faction-specific ratings in shipped games",
+      "D. FPS+RTS hybrids and their skill systems",
+      "E. Matchmaking, engagement, small pools, incentives",
+      "F. Internal provenance",
+      "G. Added in the format-gate addendum",
+      "H. Added in v5"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "s",
+        "e",
+        "Δ RW",
+        "Implied K"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Date",
+        "VSR-T then",
+        "Matches scored",
+        "α = 0",
+        "Best α",
+        "Log-loss, α 0 → 0.50",
+        "ρ, α 0 → 0.50",
+        "Verdict"
+       ],
+       "rows": 5
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners",
+        "Last 146",
+        "Behind the joint model (± SE)"
+       ],
+       "rows": 5
+      },
+      {
+       "id": null,
+       "cols": [
+        "Section",
+        "Today",
+        "Under the joint model"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "trendChart",
+      "perfWinsChart",
+      "stompChart",
+      "shipDenialChart",
+      "axisChart",
+      "cmdrChart",
+      "factionChart",
+      "hadeanShareChart",
+      "formatDynChart",
+      "formatTransferChart",
+      "jointBacktestChart",
+      "jointPowerChart",
+      "priorsAblationChart",
+      "maxRatingDriftChart"
+     ],
+     "controls": 2,
+     "textLen": 83588
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/elo/analysis/",
+   "title": "VSR v5 — Both Sides of the Coin",
+   "modeAttr": null
+  },
+  {
+   "name": "int-elo-analysis",
+   "url": "/elo/analysis/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [
+    "pageerror: tailwind is not defined",
+    "pageerror: Chart is not defined"
+   ],
+   "external": 3,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR Critique v5",
+      "VSR v5: Both Sides of the Coin",
+      "Quick answers",
+      "1. Where we are",
+      "2. Where every mechanism comes from",
+      "3. How a number becomes a rule",
+      "4. What changed since v4",
+      "5. The complaint, quantified",
+      "5.1 Performance ladder vs wins ladder (§15)",
+      "5.2 Your team's result moves your rating (§16)",
+      "5.3 Time on foot at base costs rating (§17)",
+      "5.4 One axis remains (§11)",
+      "5.5 Who commands, and what commanding does to a rating (§18)",
+      "5.6 Faction is not neutral (§19)",
+      "6. Why the current design is defensible",
+      "Why win/loss is not in VSR-T",
+      "7. Faction-based ratings",
+      "8. Role-based ratings",
+      "9. By-ship ratings",
+      "10. Include all games regardless of size?",
+      "11. Matchmaking",
+      "12. The FPS+RTS lens",
+      "13. The joint model: one model, two skills",
+      "13.1 Why a new model",
+      "13.2 How it works",
+      "13.3 What it leaves out",
+      "13.4 The back-test, and why it does not count",
+      "13.5 The switch test",
+      "13.6 Where it stands on 2026-12-07",
+      "13.7 If it passes",
+      "13.8 The other side of the coin",
+      "Section by section: what the joint model would change",
+      "14. Roadmap v5",
+      "15. History: what v2 proposed, v3 found and v4 shipped",
+      "Locked commander priors — refuted",
+      "MAX vs median opponent reference — refuted",
+      "16. Sources cited",
+      "A. Rating-system foundations",
+      "B. Rating from in-match performance",
+      "C. Role- and faction-specific ratings in shipped games",
+      "D. FPS+RTS hybrids and their skill systems",
+      "E. Matchmaking, engagement, small pools, incentives",
+      "F. Internal provenance",
+      "G. Added in the format-gate addendum",
+      "H. Added in v5"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "s",
+        "e",
+        "Δ RW",
+        "Implied K"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Date",
+        "VSR-T then",
+        "Matches scored",
+        "α = 0",
+        "Best α",
+        "Log-loss, α 0 → 0.50",
+        "ρ, α 0 → 0.50",
+        "Verdict"
+       ],
+       "rows": 5
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners",
+        "Last 146",
+        "Behind the joint model (± SE)"
+       ],
+       "rows": 5
+      },
+      {
+       "id": null,
+       "cols": [
+        "Section",
+        "Today",
+        "Under the joint model"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "trendChart",
+      "perfWinsChart",
+      "stompChart",
+      "shipDenialChart",
+      "axisChart",
+      "cmdrChart",
+      "factionChart",
+      "hadeanShareChart",
+      "formatDynChart",
+      "formatTransferChart",
+      "jointBacktestChart",
+      "jointPowerChart",
+      "priorsAblationChart",
+      "maxRatingDriftChart"
+     ],
+     "controls": 2,
+     "textLen": 83674
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/elo/analysis/",
+   "title": "VSR v5 — Both Sides of the Coin",
+   "modeAttr": null
+  },
+  {
+   "name": "int-elo-analysis",
+   "url": "/elo/analysis/",
+   "mode": "light",
+   "width": 390,
+   "errors": [
+    "pageerror: tailwind is not defined",
+    "pageerror: Chart is not defined"
+   ],
+   "external": 3,
+   "notes": [],
+   "menus": [],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "VSR Critique v5",
+      "VSR v5: Both Sides of the Coin",
+      "Quick answers",
+      "1. Where we are",
+      "2. Where every mechanism comes from",
+      "3. How a number becomes a rule",
+      "4. What changed since v4",
+      "5. The complaint, quantified",
+      "5.1 Performance ladder vs wins ladder (§15)",
+      "5.2 Your team's result moves your rating (§16)",
+      "5.3 Time on foot at base costs rating (§17)",
+      "5.4 One axis remains (§11)",
+      "5.5 Who commands, and what commanding does to a rating (§18)",
+      "5.6 Faction is not neutral (§19)",
+      "6. Why the current design is defensible",
+      "Why win/loss is not in VSR-T",
+      "7. Faction-based ratings",
+      "8. Role-based ratings",
+      "9. By-ship ratings",
+      "10. Include all games regardless of size?",
+      "11. Matchmaking",
+      "12. The FPS+RTS lens",
+      "13. The joint model: one model, two skills",
+      "13.1 Why a new model",
+      "13.2 How it works",
+      "13.3 What it leaves out",
+      "13.4 The back-test, and why it does not count",
+      "13.5 The switch test",
+      "13.6 Where it stands on 2026-12-07",
+      "13.7 If it passes",
+      "13.8 The other side of the coin",
+      "Section by section: what the joint model would change",
+      "14. Roadmap v5",
+      "15. History: what v2 proposed, v3 found and v4 shipped",
+      "Locked commander priors — refuted",
+      "MAX vs median opponent reference — refuted",
+      "16. Sources cited",
+      "A. Rating-system foundations",
+      "B. Rating from in-match performance",
+      "C. Role- and faction-specific ratings in shipped games",
+      "D. FPS+RTS hybrids and their skill systems",
+      "E. Matchmaking, engagement, small pools, incentives",
+      "F. Internal provenance",
+      "G. Added in the format-gate addendum",
+      "H. Added in v5"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "s",
+        "e",
+        "Δ RW",
+        "Implied K"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Date",
+        "VSR-T then",
+        "Matches scored",
+        "α = 0",
+        "Best α",
+        "Log-loss, α 0 → 0.50",
+        "ρ, α 0 → 0.50",
+        "Verdict"
+       ],
+       "rows": 5
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners",
+        "Last 146",
+        "Behind the joint model (± SE)"
+       ],
+       "rows": 5
+      },
+      {
+       "id": null,
+       "cols": [
+        "Section",
+        "Today",
+        "Under the joint model"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "trendChart",
+      "perfWinsChart",
+      "stompChart",
+      "shipDenialChart",
+      "axisChart",
+      "cmdrChart",
+      "factionChart",
+      "hadeanShareChart",
+      "formatDynChart",
+      "formatTransferChart",
+      "jointBacktestChart",
+      "jointPowerChart",
+      "priorsAblationChart",
+      "maxRatingDriftChart"
+     ],
+     "controls": 2,
+     "textLen": 83588
+    }
+   },
+   "shots": 1,
+   "finalUrl": "/elo/analysis/",
+   "title": "VSR v5 — Both Sides of the Coin",
+   "modeAttr": null
+  }
+ ]
+}

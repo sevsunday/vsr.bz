@@ -15,7 +15,7 @@ Open lines: 1.
 - [x] Models (Models#2)
 - [x] Players (Players#3)
 - [x] Tools (Tools#4)
-- [ ] (#5) did not open in the baseline  <- not seen in the check
+- [x] (#5) -> the theme menu, replaced by the dark/light switch (by design)
 - [x] Settings (Settings#6)
 
 ## States
