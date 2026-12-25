@@ -6403,7 +6403,7 @@
       const card = document.createElement('div');
       const isActive = active && active.a && active.b &&
         ((active.a === r.a && active.b === r.b) || (active.a === r.b && active.b === r.a));
-      card.className = 'rivalry-card vt-rivalry-card--interactive d-flex align-items-center rounded' +
+      card.className = 'rivalry-card vt-rivalry-card--interactive vt-rivalry-card--tug' +
         (isActive ? ' is-active' : '');
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
@@ -6424,11 +6424,15 @@
         </div>
       `;
       card.appendChild(info);
-      const chartWrap = document.createElement('div');
-      chartWrap.className = 'd-flex align-items-center flex-shrink-0';
-      card.appendChild(chartWrap);
+      // Tug of war on damage traded (kit: .ink-tug), in place of the ring.
+      const total = (r.a_to_b || 0) + (r.b_to_a || 0);
+      const tug = document.createElement('div');
+      tug.className = 'ink-tug';
+      tug.style.cssText = '--a:var(--kb-primary);--b:var(--kb-accent)';
+      tug.setAttribute('aria-hidden', 'true');
+      tug.innerHTML = `<div class="ink-tug-rope"><i style="--w:${total > 0 ? ((r.a_to_b || 0) / total).toFixed(4) : 0.5}"></i></div>`;
+      card.appendChild(tug);
       container.appendChild(card);
-      renderRivalryDoughnut(chartWrap, r, 44);
     });
   }
 

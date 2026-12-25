@@ -1326,9 +1326,11 @@
       const decided = safeNum(cell.decided);
       const wins = safeNum(cell.wins);
       const label = decided > 0 ? `${Math.round(100 * wins / decided)}%` : '\u2014';
-      return `<li class="vt-map-record-row">
+      return `<li class="vt-map-record-row vt-map-rate" style="--c:${FACTION_META[code].color};--w:${decided > 0 ? (wins / decided).toFixed(4) : 0}">
         <span class="vt-map-winrate-name"><span class="vt-map-swatch" style="background:${FACTION_META[code].color}"></span><span>${escapeHtml(FACTION_META[code].label)}</span></span>
         <span class="num">${label}</span>
+        <span class="vt-map-rate-bar" aria-hidden="true"><i></i></span>
+        <span class="vt-map-rate-sub">${decided > 0 ? `${wins} of ${decided} decided` : 'no decided games'}</span>
       </li>`;
     }).join('');
     return insightCard('percent', 'Faction win rate', `<ul class="vt-map-record-list vt-map-winrate-list">${rows}</ul>`, extraClass, F9_MIXED_TIP);
