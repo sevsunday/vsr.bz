@@ -241,3 +241,11 @@ body::before { content: none !important; }
 .vt-profile-radar-wrap { width: 320px; height: 280px; }
 .vt-profile-rival { background: var(--panel); border: 1px solid var(--rule); }
 .vt-profile-panel .vt-kd-split { font-family: var(--f-mono); font-stretch: 75%; font-size: 11px; font-weight: 400; color: var(--dim); }
+
+/* ---------- VSR-T band bar: a flat block for the fuzzy position ---------- */
+
+.vt-band-bar { clip-path: inset(-4px 0); gap: 1px; }
+.vt-band-bar-seg { background: var(--panel-2); outline: 1px solid var(--rule); outline-offset: -1px; }
+.vt-band-bar-seg.is-lit { background: color-mix(in srgb, var(--vt-band-color, var(--kb-primary)) 30%, var(--panel)); outline-color: var(--vt-band-color, var(--kb-primary)); }
+.vt-band-bar-marker { top: 0; height: 100%; background: var(--vt-band-color, var(--kb-primary)); }
+.vt-band-bar-marker::after { top: -3px; height: calc(100% + 6px); background: var(--ink); }
