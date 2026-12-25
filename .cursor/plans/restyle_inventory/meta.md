@@ -97,3 +97,6 @@ Open lines: 7.
 - Match duration, Player count, Start hour, Day of week, Month: reworked. Hand-built cell histograms (peak column in signal ink, value on hover or focus) in place of five canvas bar charts. Fullscreen still draws the full chart. The check reads this as "charts 6 -> 1" on the Playtime tab and "1 -> 0" on Faction; that is this swap.
 - Matches over time: kept as is, because it is a time line on the site's own engine with zoom and pan.
 - F9bomber's stats: kept as three ledgers.
+
+## Defect pass
+- On a phone the map table pins its map column and shows the sideways-scroll cue.

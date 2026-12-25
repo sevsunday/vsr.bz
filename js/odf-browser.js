@@ -1067,7 +1067,7 @@ class ODFBrowser {
                 <div class="card-header vt-odf-subhdr">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div class="vt-odf-hero">
-                            <h3 class="mb-0">${displayName}</h3>
+                            <h3 class="mb-0">${displayName === filename ? filename.replace(/\.odf$/i, '') : displayName}</h3>
                             <small class="text-secondary">${filename}</small>
                             ${inheritanceHtml}
                             ${playsetHtml}

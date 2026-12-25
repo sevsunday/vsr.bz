@@ -266,3 +266,8 @@ Checked with `restyle_check --label r-b2 --only match --diff a3` (0 errors; the 
 
 ### 3D Replay
 - Frame: square corners and a ruled edge. The replay and its HUD are untouched by rule. Opened live on 2026-11-18T05-43-51 in dark and light, 1440 and 390: the quality dialog shows, the scene loads, play advances the clock.
+
+## Defect pass
+- Fullscreen: the combat timeline and the loose-scrap chart open as the same plotter (wheel, pinch, box zoom, strip, readout; the timeline still opens the 3D replay on a click); weapon meta, weapon accuracy and vehicle kills open as the same ranked board. Covered by five tests in `scripts/restyle_charts.mjs`.
+- For you: plates fill every row (no empty cells on desktop). Single-player facts fill their rows on a phone. The ship plate caption sits in its own ruled band under the drawing.
+- Wide ledgers on a phone (leaderboard, accuracy table): the rank and name columns stay pinned, a stripe on the right edge and a line under the table say there is more, and both change at the last column.

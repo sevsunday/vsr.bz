@@ -65,6 +65,25 @@ await page.click('[data-timeline-mode="faction"]'); await page.waitForTimeout(50
 ok('Teams mode draws one series a team', (await page.evaluate(() => document.querySelectorAll('#section-timeline .ink-key').length)) === 2);
 await page.click('[data-timeline-mode="player"]'); await page.waitForTimeout(300);
 
+console.log('Fullscreen draws the same plotter and board');
+await page.click('[data-expand="section-timeline"]'); await page.waitForTimeout(900);
+const mview = () => page.evaluate(() => (window.__vtPlots && window.__vtPlots.modalTimeline ? window.__vtPlots.modalTimeline.view : null));
+const marea = await page.evaluate(() => { const s = document.querySelector('#fullscreen-modal .ink-plot-svg'); if (!s) return null; const r = s.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+ok('fullscreen timeline is the plotter, no chart canvas drawn', !!marea && await page.evaluate(() => !Chart.getChart('modal-chart-canvas') && document.querySelectorAll('#fullscreen-modal .ink-key').length > 2));
+if (marea) {
+  const m0 = await mview();
+  await page.mouse.move((marea.l + marea.r) / 2, (marea.t + marea.b) / 2); await page.waitForTimeout(150);
+  ok('fullscreen hover readout shows', await page.evaluate(() => { const t = document.querySelector('#fullscreen-modal .ink-plot-read'); return !!t && !t.hidden && t.textContent.length > 3; }));
+  await page.mouse.wheel(0, -300); await page.waitForTimeout(500);
+  const m1 = await mview();
+  ok('fullscreen wheel zooms in', m1 && m0 && (m1[1] - m1[0]) < (m0[1] - m0[0]), JSON.stringify([m0, m1]));
+}
+await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+ok('closing fullscreen clears it', await page.evaluate(() => !document.querySelector('#fullscreen-modal .ink-plot-svg')));
+await page.click('[data-expand="section-weapon-meta"]'); await page.waitForTimeout(900);
+ok('fullscreen weapon meta is the ranked board', await page.evaluate(() => document.querySelectorAll('#fullscreen-modal .ink-board li').length > 2 && !Chart.getChart('modal-chart-canvas')));
+await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+
 console.log('Storyline lanes');
 await tab('tab-storyline-btn');
 const lanes = await page.evaluate(() => ['story-lane-momentum', 'story-lane-map', 'story-lane-war', 'story-lane-intensity'].filter(i => Chart.getChart(i)));

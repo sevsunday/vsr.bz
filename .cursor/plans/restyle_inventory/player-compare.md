@@ -42,3 +42,6 @@ Every line has a home.
 - VSR-T band over time: kept as is, because it is a time line on the site's engine.
 - Stat-by-stat: reworked into a mirrored board. Each cell carries a bar in its player's ink scaled to the row's largest value (hollow when negative); best and worst stay marked.
 - Common matches: kept as a ledger: one row per match with each player's verdict.
+
+## Defect pass
+- Stat-by-stat: the better cell is bright ink with a mint edge, the worse is dim with a muted amber edge. No red or green text. The legend chips match.

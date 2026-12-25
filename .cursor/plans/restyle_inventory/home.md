@@ -41,3 +41,6 @@ Open lines: 1.
 - When we play: reworked. Hand-built cell histogram in place of the canvas bar chart.
 - Rising commanders, Rising thugs: kept as is, because each is already a ranked board with a row of pips per player.
 - Meta: kept as is, because the three faction win rates are ruled bars in faction inks and the map list is a ledger.
+
+## Defect pass
+- On a phone the hero strip comes first and the link plates follow it.

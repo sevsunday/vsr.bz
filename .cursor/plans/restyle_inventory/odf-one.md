@@ -370,3 +370,6 @@ Open lines: 18.
 ## Rework (package B6)
 
 See `odf.md`: same page, same rework.
+
+## Defect pass
+- Headline numbers fill each row of the strip. An ODF with no display name is titled by its file name without the `.odf` ending (the full file name stays on the line below).

@@ -3913,6 +3913,34 @@
         .map(n => ({ name: n, values: tl.by_player[n] || [] })),
     })).filter(g => g.series.length);
   }
+  function timelinePlotOpts(data, groups) {
+    const step = (data.timeline && data.timeline.bucket_seconds) || 10;
+    const m = (currentData && currentData.match) || {};
+    return {
+      mode: 'split', step, groups,
+      unit: `Damage per ${step} s`,
+      label: 'Damage dealt over the match, Team 1 stacked upward and Team 2 downward',
+      hint: 'Wheel or pinch to zoom · drag a box to zoom in · Shift and drag, or the strip below, to move along · click a moment to open it in the 3D replay',
+      onPick: (t) => {
+        if (typeof window.vtOpenReplayAtTick !== 'function') return;
+        const t0 = (m.tick_range && m.tick_range[0]) || 0;
+        window.vtOpenReplayAtTick(Math.round(t0 + t * (m.tick_rate || 20)));
+      },
+    };
+  }
+
+  // Fullscreen: the same plotter in the modal, on the modal's canvas host.
+  function modalPlotter(canvasId, opts, key) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !window.Ink || !opts || !opts.groups.length) return null;
+    const plot = vtInkHost(canvas, true);
+    plot.replaceChildren();
+    const api = window.Ink.plotter(plot, opts);
+    api.enter();
+    window.__vtPlots = Object.assign(window.__vtPlots || {}, { [key]: api });
+    return api;
+  }
+
   function paintTimelinePlot(data) {
     const canvas = document.getElementById('timeline-chart');
     if (!canvas || typeof vtWhenInk !== 'function') return;
@@ -3922,19 +3950,7 @@
       const plot = vtInkHost(canvas, true);
       plot.replaceChildren();
       if (!groups.length) return;
-      const step = (data.timeline && data.timeline.bucket_seconds) || 10;
-      const m = (currentData && currentData.match) || {};
-      timelinePlot = window.Ink.plotter(plot, {
-        mode: 'split', step, groups,
-        unit: `Damage per ${step} s`,
-        label: 'Damage dealt over the match, Team 1 stacked upward and Team 2 downward',
-        hint: 'Wheel or pinch to zoom · drag a box to zoom in · Shift and drag, or the strip below, to move along · click a moment to open it in the 3D replay',
-        onPick: (t) => {
-          if (typeof window.vtOpenReplayAtTick !== 'function') return;
-          const t0 = (m.tick_range && m.tick_range[0]) || 0;
-          window.vtOpenReplayAtTick(Math.round(t0 + t * (m.tick_rate || 20)));
-        },
-      });
+      timelinePlot = window.Ink.plotter(plot, timelinePlotOpts(data, groups));
       timelinePlot.enter();
       window.__vtPlots = Object.assign(window.__vtPlots || {}, { timeline: timelinePlot });
     });
@@ -4040,6 +4056,19 @@
   // Loose Collected in the page: the mirrored plotter, one block per window.
   // The fullscreen view still draws the grouped bars.
   let loosePlot = null;
+  function loosePlotOpts(windows, sec) {
+    return {
+      mode: 'split', step: sec,
+      groups: ['1', '2'].map(s => ({
+        name: teamPlotLabel(s), ink: TEAM_INK[s],
+        series: [{ name: `Team ${s}`, values: windows.map(w => (w.values && w.values[s]) || 0) }],
+      })),
+      unit: `Loose per ${sec >= 60 ? (sec / 60) + ' min' : sec + ' s'}`,
+      label: 'Loose scrap collected in each window, Team 1 upward and Team 2 downward',
+      hint: 'Wheel or pinch to zoom · drag a box to zoom in · Shift and drag, or the strip below, to move along',
+    };
+  }
+
   function paintLoosePlot(windows) {
     const canvas = document.getElementById('economy-loose-chart');
     if (!canvas || typeof vtWhenInk !== 'function') return;
@@ -4048,16 +4077,7 @@
       const plot = vtInkHost(canvas, true);
       plot.replaceChildren();
       if (!windows.length) return;
-      loosePlot = window.Ink.plotter(plot, {
-        mode: 'split', step: looseWindowSec,
-        groups: ['1', '2'].map(s => ({
-          name: teamPlotLabel(s), ink: TEAM_INK[s],
-          series: [{ name: `Team ${s}`, values: windows.map(w => (w.values && w.values[s]) || 0) }],
-        })),
-        unit: `Loose per ${looseWindowSec >= 60 ? (looseWindowSec / 60) + ' min' : looseWindowSec + ' s'}`,
-        label: 'Loose scrap collected in each window, Team 1 upward and Team 2 downward',
-        hint: 'Wheel or pinch to zoom · drag a box to zoom in · Shift and drag, or the strip below, to move along',
-      });
+      loosePlot = window.Ink.plotter(plot, loosePlotOpts(windows, looseWindowSec));
       loosePlot.enter();
       window.__vtPlots = Object.assign(window.__vtPlots || {}, { loose: loosePlot });
     });
@@ -7499,8 +7519,7 @@
 
   function registerMatchCharts(data, allNames) {
     registerChartRenderer('section-timeline', (canvasId) => {
-      const names = allNames || data.leaderboard.map(p => p.name);
-      return renderTimeline(canvasId, data.timeline, names, timelineMode);
+      return modalPlotter(canvasId, timelinePlotOpts(data, timelineGroups(data)), 'modalTimeline');
     });
     registerChartRenderer('section-weapon-meta', (canvasId) => {
       return renderWeaponMeta(canvasId, data.weapon_meta);
@@ -7567,8 +7586,8 @@
       wrap.appendChild(canvas);
       body.appendChild(cap);
       body.appendChild(wrap);
-      const chart = renderEconomyLooseChart(
-        'modal-economy-loose-chart', econ, match, windowSec);
+      const chart = modalPlotter('modal-economy-loose-chart',
+        loosePlotOpts(looseCollectedWindows(econ, match, windowSec), windowSec), 'modalLoose');
       return {
         destroy() {
           if (!chart) return;

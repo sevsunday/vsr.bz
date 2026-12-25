@@ -850,7 +850,7 @@ function renderWeaponMeta(canvasId, weaponMeta, limit) {
   const data = weaponMeta.slice(0, limit || 15);
   const labels = data.map(w => w.weapon);
   const values = data.map(w => w.total_damage);
-  if (canvasId === 'weapon-meta-chart') {
+  if (canvasId === 'weapon-meta-chart' || canvasId === 'modal-chart-canvas') {
     // In the page: a ranked board. Every rail shares one scale.
     const total = values.reduce((s, v) => s + v, 0);
     return vtInkBoard(canvasId, data.map((w) => {
@@ -1059,7 +1059,7 @@ function renderWeaponAccuracy(canvasId, weaponMeta, emptyMsg) {
 
   const labels = data.map(w => w.weapon);
   const values = data.map(w => ((w.accuracy_est != null ? w.accuracy_est : w.accuracy) || 0) * 100);
-  if (canvasId === 'weapon-accuracy-chart') {
+  if (canvasId === 'weapon-accuracy-chart' || canvasId === 'modal-chart-canvas') {
     // In the page: a ranked board on a fixed 0 to 100 scale. Green from 70%,
     // amber from 40%, red below, as the chart coloured its bars.
     const el = vtInkBoard(canvasId, data.map((w, i) => ({
@@ -1408,7 +1408,7 @@ function renderVehicleKills(canvasId, vehicleData) {
     if (container) container.innerHTML = '<p style="color:var(--kb-text-muted)">No kill events recorded.</p>';
     return null;
   }
-  if (canvasId === 'vehicle-kills-chart') {
+  if (canvasId === 'vehicle-kills-chart' || canvasId === 'modal-chart-canvas') {
     return vtInkBoard(canvasId, vehicleData.map(v => ({
       name: v.name, value: v.count, shown: `${v.count} destroyed`,
     })), { sig: 'hadean', label: 'Vehicles by number destroyed' });

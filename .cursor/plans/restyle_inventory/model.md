@@ -40,3 +40,6 @@ Every line has a home.
 - Page title: reworked. Stencil hero title (Models, LEGO Models, Studio renders) above the filters; the Models gallery had no title before.
 - Gallery of picture plates, search, faction and type chips, sort: kept, because it is already a plate grid with its facts under each picture.
 - 3D viewer and its panels: untouched by rule (3D scene). In light mode the viewer keeps its own backdrop.
+
+## Defect pass
+- Light mode: the viewer's flat light backdrop is the bone panel tone (`SCENE_BG.light` in `js/models-viewer.js`). The viewer's logic is unchanged.

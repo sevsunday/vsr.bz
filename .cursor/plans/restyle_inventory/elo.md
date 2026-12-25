@@ -114,3 +114,6 @@ Every line has a home.
 - VSR-C ladder: reworked. The top three stand as podium plates (rank, name, rating, record with pips or a win bar) above the ledger. The ledger itself is kept: eight sortable columns and an expanding detail row per commander.
 - VSR-T ladder: kept as is, because it is already a band ledger with a position bar per player; VSR-T is never shown as a number.
 - How it works, Does it work?, Upcoming: reworked for reading. Long paragraphs in the reading face at 15px with a 74 character measure; section heads in poster type over a rule. Tables, KPI tiles and the accuracy chart are kept.
+
+## Defect pass
+- On a phone the ladder pins its marker, rank and name columns and shows the sideways-scroll cue.

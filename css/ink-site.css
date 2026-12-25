@@ -542,7 +542,6 @@ body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-we
 .vt-you-ship { margin: 10px 0 0; max-height: 150px; }
 .vt-you-rival-tug { --a: var(--green); --b: var(--hadean); margin: 4px 0 10px; }
 .vt-you-rival-tug .ink-tug-rope { display: block; height: 8px; }
-.vt-you-ship .vt-ship-plate-cap { display: none; }
 .vt-match-elo-sentence { font-family: var(--f-mono); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; line-height: 1.5; color: var(--dim); }
 @media (max-width: 575.98px) {
   .vt-story-vchip { flex-wrap: wrap; }
@@ -599,3 +598,44 @@ html body.vt-small-page h1 .bi { font-size: .5em; vertical-align: .22em; }
 html body.vt-small-page .card-header:has(> h1) { padding-top: 18px; padding-bottom: 14px; }
 html body.vt-small-page .vt-time-step-title .vt-mono { font-family: var(--f-stencil) !important; font-weight: 800; font-size: 24px; line-height: 1; color: var(--kb-primary); vertical-align: -.12em; }
 html body.vt-small-page .card-body ol > li::marker { font-family: var(--f-stencil); font-weight: 800; font-size: 1.35em; color: var(--kb-primary); }
+#fullscreen-modal .ink-plot-svg { height: clamp(260px, calc(100vh - 330px), 760px); }
+
+/* ===== Defect pass ===== */
+/* Ship plate: the caption has its own ruled band under the drawing. */
+.vt-ship-plate canvas { inset: 0 0 24px 0; height: calc(100% - 24px); }
+.vt-ship-plate-cap { left: 0; right: 0; bottom: 0; height: 24px; line-height: 23px; padding: 0 10px; border-top: 1px solid var(--rule); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--panel); }
+/* For you: plates fill each row, so no row ends in empty cells. */
+html body .vt-you-grid { display: flex; flex-wrap: wrap; }
+html body .vt-you-grid > .vt-you-card { flex: 1 1 300px; min-width: 0; }
+/* Compare: the better cell is the highlight (cool ink), the worse the lowlight (warm, dim). */
+html body .vt-compare-cell-best { box-shadow: inset 3px 0 0 var(--mint); color: var(--ink); }
+html body .vt-compare-cell-best .num { color: var(--ink); font-weight: 700; }
+html body .vt-compare-cell-worst { box-shadow: inset 3px 0 0 color-mix(in oklab, var(--amber) 55%, var(--rule)); color: var(--dim); }
+html body .vt-compare-cell-worst .num { color: var(--dim); font-weight: 400; }
+@media (max-width: 767.98px) { #vt-home > .vt-home-hero { order: -1; } }
+/* Wide ledgers on phones: the first (name) column stays put, with a hard ruled
+ * edge; a stripe on the frame's right edge says there is more, and goes at the end. */
+@media (max-width: 767.98px) {
+  .table-responsive[data-ink-pin] > table > * > tr > :first-child,
+  .table-responsive[data-ink-pin='2'] > table > * > tr > :nth-child(2),
+  .table-responsive[data-ink-pin='3'] > table > * > tr > :nth-child(-n+3) { position: sticky; left: var(--pin1); z-index: 2; background: var(--panel) !important; }
+  .table-responsive[data-ink-pin] > table > * > tr > :nth-child(2) { left: var(--pin2); }
+  .table-responsive[data-ink-pin] > table > * > tr > :nth-child(3) { left: var(--pin3); }
+  .table-responsive[data-ink-pin] > table > thead > tr > :nth-child(-n+3) { background: var(--panel-2) !important; }
+  .table-responsive[data-ink-pin='1'] > table > thead > tr > :first-child,
+  .table-responsive[data-ink-pin='2'] > table > thead > tr > :nth-child(-n+2),
+  .table-responsive[data-ink-pin='3'] > table > thead > tr > :nth-child(-n+3) { z-index: 4; }
+  .table-responsive[data-ink-pin='1'] > table > * > tr > :first-child,
+  .table-responsive[data-ink-pin='2'] > table > * > tr > :nth-child(2),
+  .table-responsive[data-ink-pin='3'] > table > * > tr > :nth-child(3) { box-shadow: inset -2px 0 0 var(--faint); }
+  #leaderboard > * > tr > :first-child { white-space: nowrap; }
+  .table-responsive[data-ink-wide] { border-right: 4px solid var(--kb-primary); }
+  .table-responsive[data-ink-wide][data-ink-end] { border-right-color: var(--rule); }
+  .table-responsive[data-ink-wide]::after { content: 'Slide the table sideways for more \2192'; display: block; position: sticky; left: 0; width: max-content; max-width: 100%; padding: 7px 10px 6px; font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .table-responsive[data-ink-wide][data-ink-end]::after { content: '\2190  That is the last column'; }
+}
+html body span.vt-compare-cell-best, html body span.vt-compare-cell-worst { background: var(--panel-2); font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+/* ODF headline numbers: every row of the strip is filled edge to edge. */
+html body .vt-odf-hero-facts { display: flex; flex-wrap: wrap; gap: 1px; background: var(--rule); }
+html body .vt-odf-hero-facts > div { flex: 1 1 auto; border: 0; background: var(--panel); }
+@media (max-width: 767.98px) { html body .vt-odf-hero-facts > div { flex: 1 1 30%; } }
