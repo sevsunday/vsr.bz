@@ -1,0 +1,282 @@
+diff baseline -> a3
+
+home dark 1440
+  LOST MENU #5
+home dark 390
+  LOST MENU #5
+home light 1440
+  LOST MENU #5
+home light 390
+  LOST MENU #5
+matches dark 1440
+  LOST MENU #5
+matches light 1440
+  LOST MENU #5
+matches light 390
+  LOST MENU #5
+match dark 1440
+  LOST MENU #5
+match dark 390
+  LOST MENU #5
+match light 1440
+  LOST MENU #5
+match light 390
+  LOST MENU #5
+players dark 1440
+  LOST MENU #5
+players dark 390
+  LOST MENU #5
+players light 1440
+  LOST MENU #5
+players light 390
+  LOST MENU #5
+player dark 1440
+  LOST MENU #5
+player dark 390
+  LOST MENU #5
+player light 1440
+  LOST MENU #5
+player light 390
+  LOST MENU #5
+player-compare dark 1440
+  LOST MENU #5
+player-compare dark 390
+  LOST MENU #5
+player-compare light 1440
+  LOST MENU #5
+player-compare light 390
+  LOST MENU #5
+elo dark 1440
+  LOST MENU #5
+elo dark 390
+  LOST MENU #5
+elo light 1440
+  LOST MENU #5
+elo light 390
+  LOST MENU #5
+meta dark 1440
+  LOST MENU #5
+meta dark 390
+  LOST MENU #5
+meta light 1440
+  LOST MENU #5
+meta light 390
+  LOST MENU #5
+maps dark 1440
+  LOST MENU #5
+maps dark 390
+  LOST MENU #5
+maps light 1440
+  LOST MENU #5
+maps light 390
+  LOST MENU #5
+map dark 1440
+  LOST MENU #5
+map light 1440
+  LOST MENU #5
+  first: heading gone: Map Spawn layout
+map light 390
+  first: heading gone: Map 7 pools · 2 bases · 390 loose
+odf dark 1440
+  LOST MENU #5
+odf dark 390
+  LOST MENU #5
+odf light 1440
+  LOST MENU #5
+odf light 390
+  LOST MENU #5
+odf-one dark 1440
+  LOST MENU #5
+odf-one dark 390
+  LOST MENU #5
+odf-one light 1440
+  LOST MENU #5
+odf-one light 390
+  LOST MENU #5
+odf-guide dark 1440
+  LOST MENU #3
+odf-guide dark 390
+  LOST MENU #3
+odf-guide light 1440
+  LOST MENU #3
+odf-guide light 390
+  LOST MENU #3
+docs dark 1440
+  LOST MENU #5
+docs dark 390
+  folds-open: controls 33 -> 25
+docs light 1440
+  LOST MENU #5
+docs light 390
+  LOST MENU #5
+build dark 1440
+  LOST MENU #5
+build dark 390
+  LOST MENU #5
+build light 1440
+  LOST MENU #5
+build light 390
+  LOST MENU #5
+weapons dark 1440
+  LOST MENU #5
+weapons dark 390
+  LOST MENU #5
+weapons light 1440
+  LOST MENU #5
+  first: controls 28 -> 22
+weapons light 390
+  LOST MENU #5
+weapons-matrix dark 1440
+  LOST MENU #5
+weapons-matrix dark 390
+  LOST MENU #5
+weapons-matrix light 1440
+  LOST MENU #5
+weapons-matrix light 390
+  LOST MENU #5
+models dark 1440
+  LOST MENU #5
+models dark 390
+  LOST MENU #5
+models light 1440
+  LOST MENU #5
+models light 390
+  LOST MENU #5
+model dark 1440
+  LOST MENU #5
+model dark 390
+  LOST MENU #5
+model light 1440
+  LOST MENU #5
+model light 390
+  LOST MENU #5
+lego dark 1440
+  LOST MENU #5
+lego dark 390
+  LOST MENU #5
+lego light 1440
+  LOST MENU #5
+lego light 390
+  LOST MENU #5
+lego-studio dark 1440
+  LOST MENU #5
+lego-studio dark 390
+  LOST MENU #5
+lego-studio light 1440
+  LOST MENU #5
+lego-studio light 390
+  LOST MENU #5
+tools dark 1440
+  LOST MENU #5
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 2.3s
+tools light 1440
+  LOST MENU #5
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 0.1s
+tools light 390
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 2.6s
+explorer dark 1440
+  LOST MENU #5
+explorer light 1440
+  LOST MENU #5
+explorer light 390
+  LOST MENU Matches
+  LOST MENU ODF
+  LOST MENU Models
+  LOST MENU Players
+  LOST MENU Tools
+  LOST MENU #5
+  LOST MENU Settings
+gw dark 1440
+  LOST MENU #5
+gw light 1440
+  LOST MENU #5
+gw light 390
+  LOST MENU #5
+raw dark 1440
+  LOST MENU #5
+raw light 1440
+  LOST MENU #5
+raw light 390
+  LOST MENU #5
+youtube dark 1440
+  LOST MENU #5
+youtube dark 390
+  LOST MENU #5
+youtube light 1440
+  LOST MENU #5
+youtube light 390
+  LOST MENU #5
+time dark 1440
+  LOST MENU #5
+time dark 390
+  LOST MENU #5
+time light 1440
+  LOST MENU #5
+time light 390
+  LOST MENU #5
+discord dark 1440
+  LOST MENU #5
+discord dark 390
+  LOST MENU #5
+discord light 1440
+  LOST MENU #5
+discord light 390
+  LOST MENU #5
+join dark 1440
+  LOST MENU #5
+join dark 390
+  LOST MENU #5
+join light 1440
+  LOST MENU #5
+join light 390
+  LOST MENU #5
+record dark 1440
+  LOST MENU #5
+record dark 390
+  LOST MENU #5
+record light 1440
+  LOST MENU #5
+record light 390
+  LOST MENU #5
+beta dark 1440
+  LOST MENU #5
+beta dark 390
+  LOST MENU #5
+beta light 1440
+  LOST MENU #5
+beta light 390
+  LOST MENU #5
+ports dark 1440
+  LOST MENU #5
+ports dark 390
+  LOST MENU #5
+ports light 1440
+  LOST MENU #5
+ports light 390
+  LOST MENU #5
+f9 dark 1440
+  LOST MENU #5
+f9 dark 390
+  LOST MENU #5
+f9 light 1440
+  LOST MENU #5
+f9 light 390
+  LOST MENU #5
+int-analysis dark 1440
+  LOST MENU #5
+int-analysis dark 390
+  LOST MENU #5
+int-analysis light 1440
+  LOST MENU #5
+int-analysis light 390
+  LOST MENU #5
+int-axis dark 1440
+  LOST MENU Theme
+int-axis dark 390
+  LOST MENU Theme
+int-axis light 1440
+  LOST MENU Theme
+int-axis light 390
+  LOST MENU Theme
+
+144 differences to review
