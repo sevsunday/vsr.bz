@@ -56,8 +56,10 @@
 
   /* Frame insets */
   --pad-x: clamp(14px, 3.4vw, 64px);
-  --pad-top: clamp(44px, 6.4vh, 72px);
-  --pad-bot: clamp(34px, 5vh, 56px);
+  /* Both add the phone's safe area, because the top bar and the footer
+     buttons move in by it: a card must never reach under them. */
+  --pad-top: calc(env(safe-area-inset-top, 0px) + clamp(44px, 6.4vh, 72px));
+  --pad-bot: calc(env(safe-area-inset-bottom, 0px) + clamp(34px, 5vh, 56px));
   --cut: 0.9rem;
 }
 
@@ -820,13 +822,20 @@ body {
 
 /* ---------- Phone and narrow ---------- */
 
+/* A phone with its browser bars showing has about 660 to 700px of height,
+   not the 844 of its screen. Below 735px everything set in rem shrinks with
+   the height, down to 88%, so a card still ends above the footer buttons.
+   dvh is the height on show; vh on a phone is the height with the bars gone. */
+@media (max-width: 720px) and (max-height: 735px) {
+  html { font-size: clamp(11px, 1.7vh, 12.5px); font-size: clamp(11px, 1.7dvh, 12.5px); }
+}
+
 @media (max-aspect-ratio: 4/5), (max-width: 720px) {
-  :root { --pad-top: calc(env(safe-area-inset-top, 0px) + 3.6rem); --pad-bot: calc(env(safe-area-inset-bottom, 0px) + 2.4rem); }
   .wr-serial { display: none; }
   .wr-seg span { display: none; }
   .wr-segs { height: 3px; }
   /* The pin drops to a second row; Next and Previous sit in the bottom corners. */
-  :root { --pad-top: clamp(58px, 7.6vh, 76px); --pad-bot: clamp(54px, 6.6vh, 64px); }
+  :root { --pad-top: calc(env(safe-area-inset-top, 0px) + clamp(58px, 7.6vh, 76px)); --pad-bot: calc(env(safe-area-inset-bottom, 0px) + clamp(54px, 6.6vh, 64px)); }
   .wr-top { grid-template-columns: auto 1fr auto auto; column-gap: 0.8rem; row-gap: 0.55rem; }
   .wr-top:not(.has-pin) .wr-segs, .wr-segs { grid-column: 2; }
   .wr-who, .wr-back { grid-column: 1 / -1; grid-row: 2; justify-self: start; max-width: 100%; }
@@ -1628,6 +1637,8 @@ button.wr-link { padding: 0 0 0.1em; border: 0; border-bottom: 2px solid var(--s
   .wr-ledger.is-dense .tx { font-size: 0.86rem; }
   .wr-ledger.is-dense .wr-num { font-size: 1rem; }
   .wr-ledger-bay { width: 34vw; margin-bottom: 0; }
+  /* Short phones: a smaller crate, so the table's last row and its link clear the buttons. */
+  @media (max-height: 735px) { .wr-ledger-bay { width: 25vw; } }
   .wr-ledgerbody .wr-specs { display: none; }
 
   .wr-pc--plates { row-gap: 0.7rem; }
