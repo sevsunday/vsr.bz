@@ -1,0 +1,3455 @@
+{
+ "label": "a2-smoke",
+ "base": "http://127.0.0.1:8770",
+ "at": "2026-12-25T08:36:42.398Z",
+ "results": [
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-home-hour-canvas"
+     ],
+     "controls": 9,
+     "textLen": 1529
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "home",
+   "url": "/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 5,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Online now",
+      "Latest matches",
+      "When we play",
+      "Rising commanders",
+      "Rising thugs",
+      "Meta"
+     ],
+     "tables": [],
+     "charts": [
+      "vt-home-hour-canvas"
+     ],
+     "controls": 9,
+     "textLen": 1529
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "match",
+   "url": "/matches/?match=2026-11-18T05-20-02",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 7,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "nav-matches-toggle",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "For you",
+     "key": "tab-you-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Overview",
+     "key": "tab-overview-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Economy",
+     "key": "tab-economy-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Elo",
+     "key": "tab-elo-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Combat",
+     "key": "tab-combat-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Rivalries",
+     "key": "tab-rivalries-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Weapons & Accuracy",
+     "key": "tab-weapons-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Movemint",
+     "key": "tab-positioning-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Storyline",
+     "key": "tab-storyline-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "3D Replay",
+     "key": "tab-replay-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [
+    {
+     "text": "GameWatch",
+     "key": "#gamewatch-modal",
+     "opened": true
+    },
+    {
+     "text": "",
+     "key": "info-map-thumb-btn",
+     "opened": true
+    },
+    {
+     "text": "Match Snowy Giza 0 STGizavsrXmas.bzn · Nov 17, 2026, 11:20 P",
+     "key": "match-picker-trigger",
+     "opened": true
+    }
+   ],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Outcome What-if As played Today",
+      "Outcome",
+      "Team 1ISDF",
+      "Team 2ISDF",
+      "How it actually played out",
+      "Match Highlights",
+      "Match Highlights",
+      "Player Leaderboard",
+      "Player Leaderboard"
+     ],
+     "tables": [
+      {
+       "id": "leaderboard",
+       "cols": [
+        "#",
+        "Player",
+        "Team",
+        "PvP",
+        "PvE",
+        "Dealt",
+        "PvP In",
+        "PvE In",
+        "Received",
+        "Net",
+        "Ratio",
+        "Accuracy",
+        "Kills",
+        "Deaths",
+        "VSR-T",
+        "Unit Dmg",
+        "Movemint",
+        "Fav Weapon",
+        "# Wpns"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [],
+     "controls": 25,
+     "textLen": 3237
+    },
+    "tab-tab-you-btn": {
+     "heads": [
+      "Result",
+      "Rating",
+      "Combat",
+      "Economy",
+      "Movement",
+      "Weapons",
+      "Rivalries"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 30,
+     "textLen": 968
+    },
+    "tab-tab-overview-btn": {
+     "heads": [
+      "Outcome What-if As played Today",
+      "Outcome",
+      "Team 1ISDF",
+      "Team 2ISDF",
+      "How it actually played out",
+      "Match Highlights",
+      "Match Highlights",
+      "Player Leaderboard",
+      "Player Leaderboard"
+     ],
+     "tables": [
+      {
+       "id": "leaderboard",
+       "cols": [
+        "#",
+        "Player",
+        "Team",
+        "PvP",
+        "PvE",
+        "Dealt",
+        "PvP In",
+        "PvE In",
+        "Received",
+        "Net",
+        "Ratio",
+        "Accuracy",
+        "Kills",
+        "Deaths",
+        "VSR-T",
+        "Unit Dmg",
+        "Movemint",
+        "Fav Weapon",
+        "# Wpns"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [],
+     "controls": 25,
+     "textLen": 3237
+    },
+    "tab-tab-economy-btn": {
+     "heads": [
+      "Team 1 — Sev",
+      "Team 1 — Sev",
+      "Team 2 — mort",
+      "Team 2 — mort",
+      "Loose Collected Over Time 1 min2 min",
+      "Loose Collected Over Time",
+      "Scrap Pools Over Time",
+      "Scrap Pools Over Time",
+      "Build Order Log Both Sev mort Queues Builds Cancels Combat ships Structures All ",
+      "Build Order Log"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "T",
+        "Ev",
+        "Src",
+        "Unit",
+        "ODF",
+        "Cst",
+        "Bnk",
+        "Cap",
+        "Pls",
+        "St",
+        "Vid"
+       ],
+       "rows": 45
+      },
+      {
+       "id": null,
+       "cols": [
+        "T",
+        "Ev",
+        "Src",
+        "Unit",
+        "ODF",
+        "Cst",
+        "Bnk",
+        "Cap",
+        "Pls",
+        "St",
+        "Vid"
+       ],
+       "rows": 67
+      }
+     ],
+     "charts": [
+      "economy-loose-chart",
+      "economy-pools-t1",
+      "economy-pools-t2"
+     ],
+     "controls": 40,
+     "textLen": 7442
+    },
+    "tab-tab-elo-btn": {
+     "heads": [
+      "Commander ladder this match win/loss rating — not the enemy-damage score",
+      "Commander ladder this match",
+      "Lobby rating moves how this match changed each player’s VSR-T — click a row",
+      "Lobby rating moves",
+      "dd",
+      "dd",
+      "Over / under vs expectation above the line = played better than this lobby expec",
+      "Over / under vs expectation"
+     ],
+     "tables": [],
+     "charts": [
+      "match-elo-scatter"
+     ],
+     "controls": 23,
+     "textLen": 1255
+    },
+    "tab-tab-combat-btn": {
+     "heads": [
+      "Team Performance",
+      "Team Performance",
+      "Weapon Meta",
+      "Weapon Meta",
+      "Kill Feed",
+      "Kill Feed",
+      "Vehicle Destruction Breakdown",
+      "Vehicle Destruction Breakdown",
+      "Combat Timeline Players Teams",
+      "Combat Timeline"
+     ],
+     "tables": [],
+     "charts": [
+      "faction-radar-canvas",
+      "weapon-meta-chart",
+      "vehicle-kills-chart",
+      "timeline-chart"
+     ],
+     "controls": 32,
+     "textLen": 2308
+    },
+    "tab-tab-rivalries-btn": {
+     "heads": [
+      "Top Rivalries",
+      "Top Rivalries",
+      "Rivalry Comparison Pick players",
+      "Rivalry Comparison",
+      "Rivalry Heatmap",
+      "Rivalry Heatmap",
+      "Kill Rivalry Heatmap",
+      "Kill Rivalry Heatmap"
+     ],
+     "tables": [
+      {
+       "id": "heatmap",
+       "cols": [
+        "",
+        "VTrider",
+        "dd",
+        "sponge",
+        "F9bomber",
+        "HappyOtter",
+        "DraconisMarch",
+        "Darkvale",
+        "mort",
+        "Sev",
+        "Monkey"
+       ],
+       "rows": 10
+      },
+      {
+       "id": "kill-heatmap",
+       "cols": [
+        "",
+        "VTrider",
+        "dd",
+        "sponge",
+        "F9bomber",
+        "HappyOtter",
+        "DraconisMarch",
+        "Darkvale",
+        "mort",
+        "Sev",
+        "Monkey"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "canvas",
+      "canvas",
+      "canvas",
+      "canvas",
+      "canvas",
+      "rivalry-radar-canvas"
+     ],
+     "controls": 28,
+     "textLen": 1446
+    },
+    "tab-tab-weapons-btn": {
+     "heads": [
+      "Per-Player Weapon Breakdown",
+      "Per-Player Weapon Breakdown",
+      "Accuracy & Range",
+      "Accuracy & Range",
+      "Weapon Engagement Range Meters % of max PvP PvE Both",
+      "Weapon Engagement Range",
+      "Weapon Accuracy Ranking",
+      "Weapon Accuracy Ranking"
+     ],
+     "tables": [
+      {
+       "id": "accuracy-table",
+       "cols": [
+        "Player",
+        "Fired",
+        "Hit",
+        "Accuracy",
+        "Range",
+        "Envelope",
+        "T-Key"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "player-weapons-chart",
+      "weapon-range-chart",
+      "weapon-accuracy-chart"
+     ],
+     "controls": 32,
+     "textLen": 1057
+    },
+    "tab-tab-positioning-btn": {
+     "heads": [
+      "Movemint Leaderboard",
+      "Movemint Leaderboard",
+      "All Players Heatmap",
+      "All Players Heatmap",
+      "Per-Player Movemint Heatmaps",
+      "Per-Player Movemint Heatmaps",
+      "Time by Distance Band",
+      "Time by Distance Band"
+     ],
+     "tables": [
+      {
+       "id": "movement-leaderboard",
+       "cols": [
+        "#",
+        "Player",
+        "Team",
+        "Movemint Profile ▼",
+        "Mean Dist",
+        "Max Dist",
+        "Path Length",
+        "Time in Base"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "combined-heatmap-canvas",
+      "heatmap-canvas-Sev",
+      "heatmap-canvas-dd",
+      "heatmap-canvas-VTrider",
+      "heatmap-canvas-HappyOtter",
+      "heatmap-canvas-DraconisMarch",
+      "heatmap-canvas-mort",
+      "heatmap-canvas-F9bomber",
+      "heatmap-canvas-sponge",
+      "heatmap-canvas-Monkey",
+      "heatmap-canvas-Darkvale",
+      "ring-histogram-chart"
+     ],
+     "controls": 27,
+     "textLen": 1753
+    },
+    "tab-tab-storyline-btn": {
+     "heads": [
+      "The Verdict where the match was won and lost",
+      "The Verdict",
+      "Match Timeline drag to zoom — all lanes stay in sync; gold flags mark decisive m",
+      "Match Timeline",
+      "Key Moments hover to locate on the timeline — click to open in the Replay player",
+      "Key Moments"
+     ],
+     "tables": [],
+     "charts": [
+      "story-lane-momentum",
+      "story-lane-map",
+      "story-lane-war",
+      "story-lane-intensity"
+     ],
+     "controls": 26,
+     "textLen": 2156
+    },
+    "tab-tab-replay-btn": {
+     "heads": [],
+     "tables": [],
+     "charts": [],
+     "controls": 23,
+     "textLen": 591
+    }
+   },
+   "shots": 20,
+   "finalUrl": "/matches/?match=2026-11-18T05-20-02",
+   "title": "VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "match",
+   "url": "/matches/?match=2026-11-18T05-20-02",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 7,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "nav-matches-toggle",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "For you",
+     "key": "tab-you-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Overview",
+     "key": "tab-overview-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Economy",
+     "key": "tab-economy-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Elo",
+     "key": "tab-elo-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Combat",
+     "key": "tab-combat-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Rivalries",
+     "key": "tab-rivalries-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Weapons & Accuracy",
+     "key": "tab-weapons-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Movemint",
+     "key": "tab-positioning-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Storyline",
+     "key": "tab-storyline-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "3D Replay",
+     "key": "tab-replay-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [
+    {
+     "text": "GameWatch",
+     "key": "#gamewatch-modal",
+     "opened": true
+    },
+    {
+     "text": "",
+     "key": "info-map-thumb-btn",
+     "opened": true
+    },
+    {
+     "text": "Match Snowy Giza 0 STGizavsrXmas.bzn · Nov 17, 2026, 11:20 P",
+     "key": "match-picker-trigger",
+     "opened": true
+    }
+   ],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Outcome What-if As played Today",
+      "Outcome",
+      "Team 1ISDF",
+      "Team 2ISDF",
+      "How it actually played out",
+      "Match Highlights",
+      "Match Highlights",
+      "Player Leaderboard",
+      "Player Leaderboard"
+     ],
+     "tables": [
+      {
+       "id": "leaderboard",
+       "cols": [
+        "#",
+        "Player",
+        "Team",
+        "PvP",
+        "PvE",
+        "Dealt",
+        "PvP In",
+        "PvE In",
+        "Received",
+        "Net",
+        "Ratio",
+        "Accuracy",
+        "Kills",
+        "Deaths",
+        "VSR-T",
+        "Unit Dmg",
+        "Movemint",
+        "Fav Weapon",
+        "# Wpns"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [],
+     "controls": 25,
+     "textLen": 3237
+    },
+    "tab-tab-you-btn": {
+     "heads": [
+      "Result",
+      "Rating",
+      "Combat",
+      "Economy",
+      "Movement",
+      "Weapons",
+      "Rivalries"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 30,
+     "textLen": 968
+    },
+    "tab-tab-overview-btn": {
+     "heads": [
+      "Outcome What-if As played Today",
+      "Outcome",
+      "Team 1ISDF",
+      "Team 2ISDF",
+      "How it actually played out",
+      "Match Highlights",
+      "Match Highlights",
+      "Player Leaderboard",
+      "Player Leaderboard"
+     ],
+     "tables": [
+      {
+       "id": "leaderboard",
+       "cols": [
+        "#",
+        "Player",
+        "Team",
+        "PvP",
+        "PvE",
+        "Dealt",
+        "PvP In",
+        "PvE In",
+        "Received",
+        "Net",
+        "Ratio",
+        "Accuracy",
+        "Kills",
+        "Deaths",
+        "VSR-T",
+        "Unit Dmg",
+        "Movemint",
+        "Fav Weapon",
+        "# Wpns"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [],
+     "controls": 25,
+     "textLen": 3237
+    },
+    "tab-tab-economy-btn": {
+     "heads": [
+      "Team 1 — Sev",
+      "Team 1 — Sev",
+      "Team 2 — mort",
+      "Team 2 — mort",
+      "Loose Collected Over Time 1 min2 min",
+      "Loose Collected Over Time",
+      "Scrap Pools Over Time",
+      "Scrap Pools Over Time",
+      "Build Order Log Both Sev mort Queues Builds Cancels Combat ships Structures All ",
+      "Build Order Log"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "T",
+        "Ev",
+        "Src",
+        "Unit",
+        "ODF",
+        "Cst",
+        "Bnk",
+        "Cap",
+        "Pls",
+        "St",
+        "Vid"
+       ],
+       "rows": 45
+      },
+      {
+       "id": null,
+       "cols": [
+        "T",
+        "Ev",
+        "Src",
+        "Unit",
+        "ODF",
+        "Cst",
+        "Bnk",
+        "Cap",
+        "Pls",
+        "St",
+        "Vid"
+       ],
+       "rows": 67
+      }
+     ],
+     "charts": [
+      "economy-loose-chart",
+      "economy-pools-t1",
+      "economy-pools-t2"
+     ],
+     "controls": 40,
+     "textLen": 7442
+    },
+    "tab-tab-elo-btn": {
+     "heads": [
+      "Commander ladder this match win/loss rating — not the enemy-damage score",
+      "Commander ladder this match",
+      "Lobby rating moves how this match changed each player’s VSR-T — click a row",
+      "Lobby rating moves",
+      "dd",
+      "dd",
+      "Over / under vs expectation above the line = played better than this lobby expec",
+      "Over / under vs expectation"
+     ],
+     "tables": [],
+     "charts": [
+      "match-elo-scatter"
+     ],
+     "controls": 23,
+     "textLen": 1255
+    },
+    "tab-tab-combat-btn": {
+     "heads": [
+      "Team Performance",
+      "Team Performance",
+      "Weapon Meta",
+      "Weapon Meta",
+      "Kill Feed",
+      "Kill Feed",
+      "Vehicle Destruction Breakdown",
+      "Vehicle Destruction Breakdown",
+      "Combat Timeline Players Teams",
+      "Combat Timeline"
+     ],
+     "tables": [],
+     "charts": [
+      "faction-radar-canvas",
+      "weapon-meta-chart",
+      "vehicle-kills-chart",
+      "timeline-chart"
+     ],
+     "controls": 32,
+     "textLen": 2308
+    },
+    "tab-tab-rivalries-btn": {
+     "heads": [
+      "Top Rivalries",
+      "Top Rivalries",
+      "Rivalry Comparison Pick players",
+      "Rivalry Comparison",
+      "Rivalry Heatmap",
+      "Rivalry Heatmap",
+      "Kill Rivalry Heatmap",
+      "Kill Rivalry Heatmap"
+     ],
+     "tables": [
+      {
+       "id": "heatmap",
+       "cols": [
+        "",
+        "VTrider",
+        "dd",
+        "sponge",
+        "F9bomber",
+        "HappyOtter",
+        "DraconisMarch",
+        "Darkvale",
+        "mort",
+        "Sev",
+        "Monkey"
+       ],
+       "rows": 10
+      },
+      {
+       "id": "kill-heatmap",
+       "cols": [
+        "",
+        "VTrider",
+        "dd",
+        "sponge",
+        "F9bomber",
+        "HappyOtter",
+        "DraconisMarch",
+        "Darkvale",
+        "mort",
+        "Sev",
+        "Monkey"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "canvas",
+      "canvas",
+      "canvas",
+      "canvas",
+      "canvas",
+      "rivalry-radar-canvas"
+     ],
+     "controls": 28,
+     "textLen": 1446
+    },
+    "tab-tab-weapons-btn": {
+     "heads": [
+      "Per-Player Weapon Breakdown",
+      "Per-Player Weapon Breakdown",
+      "Accuracy & Range",
+      "Accuracy & Range",
+      "Weapon Engagement Range Meters % of max PvP PvE Both",
+      "Weapon Engagement Range",
+      "Weapon Accuracy Ranking",
+      "Weapon Accuracy Ranking"
+     ],
+     "tables": [
+      {
+       "id": "accuracy-table",
+       "cols": [
+        "Player",
+        "Fired",
+        "Hit",
+        "Accuracy",
+        "Range",
+        "Envelope",
+        "T-Key"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "player-weapons-chart",
+      "weapon-range-chart",
+      "weapon-accuracy-chart"
+     ],
+     "controls": 32,
+     "textLen": 1057
+    },
+    "tab-tab-positioning-btn": {
+     "heads": [
+      "Movemint Leaderboard",
+      "Movemint Leaderboard",
+      "All Players Heatmap",
+      "All Players Heatmap",
+      "Per-Player Movemint Heatmaps",
+      "Per-Player Movemint Heatmaps",
+      "Time by Distance Band",
+      "Time by Distance Band"
+     ],
+     "tables": [
+      {
+       "id": "movement-leaderboard",
+       "cols": [
+        "#",
+        "Player",
+        "Team",
+        "Movemint Profile ▼",
+        "Mean Dist",
+        "Max Dist",
+        "Path Length",
+        "Time in Base"
+       ],
+       "rows": 10
+      }
+     ],
+     "charts": [
+      "combined-heatmap-canvas",
+      "heatmap-canvas-Sev",
+      "heatmap-canvas-dd",
+      "heatmap-canvas-VTrider",
+      "heatmap-canvas-HappyOtter",
+      "heatmap-canvas-DraconisMarch",
+      "heatmap-canvas-mort",
+      "heatmap-canvas-F9bomber",
+      "heatmap-canvas-sponge",
+      "heatmap-canvas-Monkey",
+      "heatmap-canvas-Darkvale",
+      "ring-histogram-chart"
+     ],
+     "controls": 27,
+     "textLen": 1753
+    },
+    "tab-tab-storyline-btn": {
+     "heads": [
+      "The Verdict where the match was won and lost",
+      "The Verdict",
+      "Match Timeline drag to zoom — all lanes stay in sync; gold flags mark decisive m",
+      "Match Timeline",
+      "Key Moments hover to locate on the timeline — click to open in the Replay player",
+      "Key Moments"
+     ],
+     "tables": [],
+     "charts": [
+      "story-lane-momentum",
+      "story-lane-map",
+      "story-lane-war",
+      "story-lane-intensity"
+     ],
+     "controls": 26,
+     "textLen": 2156
+    },
+    "tab-tab-replay-btn": {
+     "heads": [],
+     "tables": [],
+     "charts": [],
+     "controls": 23,
+     "textLen": 591
+    }
+   },
+   "shots": 20,
+   "finalUrl": "/matches/?match=2026-11-18T05-20-02",
+   "title": "VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "elo",
+   "url": "/elo/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "VSR-C Elo",
+     "key": "elo-tab-vtsr-c-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "VSR-T",
+     "key": "elo-tab-leaderboard-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "How it works",
+     "key": "elo-tab-how-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Does it work?",
+     "key": "elo-tab-accuracy-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Upcoming",
+     "key": "elo-tab-upcoming-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 15,
+     "textLen": 2205
+    },
+    "tab-elo-tab-vtsr-c-btn": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 15,
+     "textLen": 2205
+    },
+    "tab-elo-tab-leaderboard-btn": {
+     "heads": [
+      "ELO",
+      "VSR-T Ladder SeasonCareer Season 1 · Jul–Dec 2026Preseason · Jan–Jun 2026 · Fina",
+      "VSR-T Ladder",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 39
+      },
+      {
+       "id": "vtsr-unranked-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 16,
+     "textLen": 2433
+    },
+    "tab-elo-tab-how-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "How VSR-T moves",
+      "Why winning doesn’t move VSR-T",
+      "Bands and tiers",
+      "Commanders: VSR-C",
+      "Seasons",
+      "Which ladder rates my game?",
+      "What’s next"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Tier",
+        "Rating range",
+        ""
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Players per side",
+        "Rated by",
+        "Notes"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [],
+     "controls": 31,
+     "textLen": 5928
+    },
+    "tab-elo-tab-accuracy-btn": {
+     "heads": [
+      "ELO",
+      "Bigger gaps, better calls",
+      "Is it getting better?",
+      "Commander ratings (VSR-C)",
+      "Do winners deal more damage?",
+      "Commander economy (recorded, not scored)",
+      "New model in testing Running"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Stronger team’s edge, as win chance",
+        "Games",
+        "Favorite won"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Main reason",
+        "Favorite won"
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Thug weight",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Win/loss share",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [
+      "elo-history-chart"
+     ],
+     "controls": 12,
+     "textLen": 3910
+    },
+    "tab-elo-tab-upcoming-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "Today and the new model",
+      "Why change",
+      "How it works",
+      "What about factions?",
+      "How we’ll know it works",
+      "Where you see it now",
+      "Other rating systems",
+      "Sources"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Today",
+        "New model"
+       ],
+       "rows": 7
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners named"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "System",
+        "What it does",
+        "Here"
+       ],
+       "rows": 9
+      }
+     ],
+     "charts": [],
+     "controls": 12,
+     "textLen": 10902
+    }
+   },
+   "shots": 12,
+   "finalUrl": "/elo/",
+   "title": "ELO — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "elo",
+   "url": "/elo/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 2,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [
+    {
+     "text": "VSR-C Elo",
+     "key": "elo-tab-vtsr-c-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "VSR-T",
+     "key": "elo-tab-leaderboard-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "How it works",
+     "key": "elo-tab-how-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Does it work?",
+     "key": "elo-tab-accuracy-btn",
+     "newErrors": 0
+    },
+    {
+     "text": "Upcoming",
+     "key": "elo-tab-upcoming-btn",
+     "newErrors": 0
+    }
+   ],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 15,
+     "textLen": 2205
+    },
+    "tab-elo-tab-vtsr-c-btn": {
+     "heads": [
+      "ELO",
+      "Commander Ratings — VSR-C Includes 71 games from F9bomber. SeasonCareer Season 1",
+      "Commander Ratings — VSR-C",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-c-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 18
+      },
+      {
+       "id": "vtsr-c-unranked-table",
+       "cols": [
+        "",
+        "#",
+        "Commander",
+        "VSR-C",
+        "Record",
+        "Win %",
+        "Games",
+        "Season best",
+        "Last"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 15,
+     "textLen": 2205
+    },
+    "tab-elo-tab-leaderboard-btn": {
+     "heads": [
+      "ELO",
+      "VSR-T Ladder SeasonCareer Season 1 · Jul–Dec 2026Preseason · Jan–Jun 2026 · Fina",
+      "VSR-T Ladder",
+      "Placing"
+     ],
+     "tables": [
+      {
+       "id": "vtsr-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 39
+      },
+      {
+       "id": "vtsr-unranked-table",
+       "cols": [
+        "Band",
+        "Player",
+        "Position",
+        "Season W–L",
+        "Season best",
+        "Season games"
+       ],
+       "rows": 12
+      }
+     ],
+     "charts": [],
+     "controls": 16,
+     "textLen": 2433
+    },
+    "tab-elo-tab-how-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "How VSR-T moves",
+      "Why winning doesn’t move VSR-T",
+      "Bands and tiers",
+      "Commanders: VSR-C",
+      "Seasons",
+      "Which ladder rates my game?",
+      "What’s next"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Tier",
+        "Rating range",
+        ""
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Players per side",
+        "Rated by",
+        "Notes"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [],
+     "controls": 31,
+     "textLen": 5928
+    },
+    "tab-elo-tab-accuracy-btn": {
+     "heads": [
+      "ELO",
+      "Bigger gaps, better calls",
+      "Is it getting better?",
+      "Commander ratings (VSR-C)",
+      "Do winners deal more damage?",
+      "Commander economy (recorded, not scored)",
+      "New model in testing Running"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Stronger team’s edge, as win chance",
+        "Games",
+        "Favorite won"
+       ],
+       "rows": 3
+      },
+      {
+       "id": null,
+       "cols": [
+        "Main reason",
+        "Favorite won"
+       ],
+       "rows": 6
+      },
+      {
+       "id": null,
+       "cols": [
+        "Thug weight",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "Win/loss share",
+        "Favorite won",
+        "Log-loss"
+       ],
+       "rows": 4
+      }
+     ],
+     "charts": [
+      "elo-history-chart"
+     ],
+     "controls": 12,
+     "textLen": 3910
+    },
+    "tab-elo-tab-upcoming-btn": {
+     "heads": [
+      "ELO",
+      "The short version",
+      "Today and the new model",
+      "Why change",
+      "How it works",
+      "What about factions?",
+      "How we’ll know it works",
+      "Where you see it now",
+      "Other rating systems",
+      "Sources"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "",
+        "Today",
+        "New model"
+       ],
+       "rows": 7
+      },
+      {
+       "id": null,
+       "cols": [
+        "Model",
+        "Log-loss",
+        "Winners named"
+       ],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 4
+      },
+      {
+       "id": null,
+       "cols": [
+        "System",
+        "What it does",
+        "Here"
+       ],
+       "rows": 9
+      }
+     ],
+     "charts": [],
+     "controls": 12,
+     "textLen": 10902
+    }
+   },
+   "shots": 12,
+   "finalUrl": "/elo/",
+   "title": "ELO — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "models",
+   "url": "/models/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Flower",
+      "algae",
+      "algae",
+      "ancient wall",
+      "ancient wall",
+      "ancient wall",
+      "animalland",
+      "Antenna",
+      "Anti-Matter Generator",
+      "APC",
+      "apc debris",
+      "Archer",
+      "Armory",
+      "Arsenal",
+      "Assault Tank",
+      "Atlas",
+      "Ballistic Sub",
+      "Ballistic Sub",
+      "Bane Alchemator",
+      "Bank Vault",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Base",
+      "Base",
+      "Battery Tray",
+      "bbiceplate",
+      "bebrg06",
+      "bebrig01",
+      "becras01",
+      "becras01",
+      "bed",
+      "beiced01",
+      "beiced02",
+      "beiced03",
+      "Believers Vat",
+      "besnow01",
+      "besnow02",
+      "Big Candy Stick",
+      "Big Candy Stick",
+      "Big Ornament",
+      "Big Ornament",
+      "Big Rock",
+      "Big Rock",
+      "Big Rock",
+      "Big Rock",
+      "Big Rock",
+      "BIG Rock",
+      "BIG Rock",
+      "Billboard",
+      "Biometal Deposit",
+      "Biometal Deposit",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Bomber",
+      "Bomber Bay",
+      "bowlpalm1",
+      "bowlpalm2",
+      "Brawler",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Builder",
+      "Building",
+      "Building",
+      "Building",
+      "bush",
+      "bush",
+      "bush",
+      "Bute",
+      "Bute",
+      "Bute",
+      "Bute",
+      "Camera Pod",
+      "Candy",
+      "carrier",
+      "Carrier",
+      "Cave",
+      "Cave",
+      "cbatunbseg_vsr",
+      "cbatuncap_vsr",
+      "cbatuncor_vsr",
+      "cbatunhole_vsr",
+      "cbatunrmp_vsr",
+      "cbatunseg_vsr",
+      "cbatuntee_vsr",
+      "cbcavee1_gravey",
+      "cbhang04_gravey",
+      "cbhole00_vsr",
+      "cbpconbseg_vsr",
+      "cbpconbsegf_vsr",
+      "cbpconcap_vsr",
+      "cbpconcor_vsr",
+      "cbpconcrs_vsr",
+      "cbpconrmp16_vsr",
+      "cbpconseg_vsr",
+      "cbpcontee_vsr",
+      "cbramp00_vsr",
+      "cbroad01_gravey",
+      "cbroad02_gravey",
+      "cbroad04_gravey",
+      "cbroad05_gravey",
+      "cbroad06_gravey",
+      "CC111100",
+      "Christmas Sign",
+      "Christmas Tree",
+      "Collector",
+      "Comet",
+      "Comet",
+      "Communication Station",
+      "Computer Parts",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Conduit Support",
+      "Conduit Support",
+      "Constructor",
+      "Constructor",
+      "Cookie Nick",
+      "Cookie Reindeer",
+      "Cookie Stocking",
+      "Cookie Tree",
+      "Core Lamp",
+      "Core Power Panels",
+      "corner sidewalk",
+      "crate",
+      "Creator",
+      "Creton",
+      "crossroads",
+      "Crucible",
+      "Crucible",
+      "Crumby Helper",
+      "crystal",
+      "Da Bomb!",
+      "debigh01",
+      "debigh01",
+      "Debris",
+      "Debris",
+      "Debris",
+      "Debris",
+      "dedome01",
+      "Defender",
+      "Demon",
+      "dequar01",
+      "desmlh01",
+      "desmlh01",
+      "desmlh02",
+      "destroyed ruin",
+      "destroyed ruin",
+      "destroyed ruin",
+      "destroyed ruin",
+      "destroyed ruin",
+      "deworm01",
+      "Dispenser Node",
+      "Distributor",
+      "Dominator",
+      "dospik01",
+      "dospik02",
+      "dospik03",
+      "dospik04",
+      "dovoya",
+      "Dower",
+      "Drainer",
+      "Drainer",
+      "Drath",
+      "Dread",
+      "Elbow",
+      "Elf on a Snowball",
+      "Elf on an Iceball",
+      "Elf on an Iceblock",
+      "Energy Node",
+      "Excluder",
+      "Extractor",
+      "Extractor",
+      "Extractor",
+      "Extractor",
+      "Eyes of Xyr",
+      "Fabricator",
+      "Factory",
+      "Faucet",
+      "Fence",
+      "Fence",
+      "Flag",
+      "Flag",
+      "Flat Rock",
+      "foliage hi",
+      "foliage low",
+      "foliage med",
+      "Forge",
+      "Foundry",
+      "Foundry",
+      "Fury",
+      "Gantry",
+      "Geyser",
+      "Gingerman Cookie",
+      "Gorgon",
+      "Grass",
+      "Guardian",
+      "Guardian Turret",
+      "Gun Spire",
+      "Gun Tower",
+      "Gun Tower",
+      "Gun Tower",
+      "Gun Tower",
+      "Guy and desk",
+      "Guy and lockers",
+      "Guy and Table",
+      "Guy on Bed",
+      "Guy on Bed 2",
+      "Hammer",
+      "Handicap Parking",
+      "Harpie",
+      "Harvester",
+      "Hauler",
+      "Healer",
+      "Healing Crystal",
+      "Hedoux SGS",
+      "Hot Chocolate",
+      "Hot Cocoa",
+      "Hot Cocoa",
+      "Ice Rhino",
+      "Ice Shard Formation",
+      "Ice Shard Formation",
+      "iceberg",
+      "iceberg",
+      "iceberg",
+      "Igloo",
+      "Interceptor",
+      "Jak Killer",
+      "Jak Killer",
+      "Jammer",
+      "Keep Right",
+      "Kiln",
+      "Krahanos",
+      "Krohonus Legs",
+      "Krul",
+      "Lancer",
+      "Large Shroom",
+      "Lava Worm",
+      "lifter",
+      "Light",
+      "Lily",
+      "Locust",
+      "Long grass",
+      "Lung",
+      "Manifold",
+      "Matriarch",
+      "Matriarch",
+      "Mauler",
+      "mecoll01",
+      "mecoll02",
+      "Mega Guard",
+      "Mega Xenomator",
+      "Mega Xenomator",
+      "meslida1",
+      "meslida1",
+      "meslida4",
+      "Minelayer",
+      "Minelayer",
+      "Mini Snowman",
+      "Mini Snowman II",
+      "Missile Scout",
+      "Mobile Transmitter",
+      "Mortar Bike",
+      "Mosquito",
+      "Naughty Snowman",
+      "No Ped X-ing",
+      "North Pole Sign",
+      "NULL",
+      "Nutcracker",
+      "Nutcracker",
+      "Nutcracker Wreck",
+      "One Way",
+      "Ornament",
+      "Outlet",
+      "Overseer Array",
+      "pavement",
+      "peclif01",
+      "peclif02",
+      "peclif03",
+      "peclif04",
+      "peclif05",
+      "peclif06",
+      "peclif07",
+      "peclif08",
+      "peclif09",
+      "peclif10",
+      "peclif11",
+      "peclif12",
+      "peclif13",
+      "peclif14",
+      "peclif15",
+      "peclif16",
+      "peclif17",
+      "peclif18",
+      "peclif19",
+      "peclif20",
+      "peclif21",
+      "peclif22",
+      "peclifa1",
+      "pecrev01",
+      "pecrys01",
+      "pecrys01",
+      "pecrys01",
+      "pecrys02",
+      "pecrys03",
+      "pecrys04",
+      "Peppermint",
+      "Phoenix Palm",
+      "Phoenix Palm",
+      "Pillar of Emptyness",
+      "Pilot",
+      "Pilot",
+      "Pilot",
+      "Pine Tree",
+      "Pine Trees",
+      "Pipe",
+      "Plasma Conduit",
+      "Plasma Conduit",
+      "Plasma Conduit",
+      "Plasma Conduit",
+      "Plasma Conduit",
+      "Portal",
+      "Portal",
+      "Power",
+      "Power Conduit",
+      "Power Generator",
+      "Procreator",
+      "Procreator",
+      "Procreator Vehicle",
+      "Really Hot Cocoa",
+      "Reaper",
+      "Recycler",
+      "Recycler",
+      "Recycler",
+      "recycler debris",
+      "Refinery",
+      "Regeneration Mushroom",
+      "Regenerator",
+      "Relay Bunker",
+      "REND MACHINE",
+      "Repair center",
+      "Repair Drone",
+      "Repair Vat",
+      "Research Node",
+      "reslid01",
+      "reslida1",
+      "Resourcer",
+      "Rock of Knowledge",
+      "Rocket Tank",
+      "room",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Santa's Crashed Sleigh",
+      "Scavenger",
+      "scavenger debris",
+      "scavenger debris",
+      "scavenger debris",
+      "scavenger debris",
+      "Scion Leader",
+      "Scout",
+      "Scout",
+      "Scrooge Sign",
+      "Sentinel",
+      "Sentry",
+      "Service Bay",
+      "Service Truck",
+      "short building",
+      "side sidewalk",
+      "Siren",
+      "slant_open",
+      "Sled Scavenger",
+      "Sledding Elf",
+      "Sleigh",
+      "Sleigh",
+      "Small Shroom",
+      "Smiley Plant",
+      "Snowball",
+      "Snowman",
+      "Speed Limit 25",
+      "Speeder",
+      "Spike",
+      "Spore",
+      "Spotlight",
+      "Stacked Crates",
+      "Stasis Emitter",
+      "statue",
+      "Statue",
+      "Stinger",
+      "Storage Hanger",
+      "Storage Hanger",
+      "straight_open",
+      "Streetlight",
+      "Streetlight",
+      "Stronghold",
+      "Structure",
+      "Structure",
+      "Structure",
+      "Structure",
+      "Structure",
+      "Sub",
+      "Super Computer Core",
+      "Surgeon",
+      "t-junction",
+      "Table and Chair",
+      "tall building",
+      "tall building",
+      "Talon",
+      "Tank",
+      "tank debris",
+      "Tap",
+      "Tech Center",
+      "Telephone Pole",
+      "Telephone Pole",
+      "Telephone Pole",
+      "Telephone Pole",
+      "Telephone Pole",
+      "Teleportal Device",
+      "Teleporter",
+      "Teleporter",
+      "Teleporter",
+      "Teleporter",
+      "Titan",
+      "tospir01",
+      "Training Fac.",
+      "tree",
+      "tree",
+      "tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Triton",
+      "Tug",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "Tunnel",
+      "Tunnel",
+      "Tunnel",
+      "Tunnel",
+      "Tunnel",
+      "Tunnel",
+      "turret",
+      "Turret",
+      "Turret",
+      "Two Lockers",
+      "Unknown",
+      "Unknown",
+      "Unknown",
+      "Uplink Array",
+      "Urchin",
+      "VSR Skyscraper II",
+      "vsr_fac_chimney",
+      "vsrconscprop01",
+      "vsrf12c_tun01",
+      "vsrf12c_tun02",
+      "vsrpth_0000",
+      "vsrpth_0000_x2",
+      "vsrpth_0100",
+      "vsrpth_1100",
+      "vsrpth_1110",
+      "vsrspcact01",
+      "vsrspcact02",
+      "vsrspcact03",
+      "Walker",
+      "walkway",
+      "Wall",
+      "Wall",
+      "Wall",
+      "Wall",
+      "Wall CAP",
+      "Wall CAP",
+      "Wall Corner",
+      "Wall Corner",
+      "Wall Segment",
+      "Wall Segment",
+      "Wall Strut",
+      "Wall Strut",
+      "Warrior",
+      "WASP",
+      "Water Sound",
+      "Water Tower",
+      "Wraith",
+      "Xares",
+      "Xenomator",
+      "Xenomator",
+      "Xenomator",
+      "Xenomator",
+      "Xerrakis",
+      "Xypos",
+      "Xyr Guard",
+      "Xyr Tower",
+      "Yield",
+      "Yule Rhino",
+      "Yule Rhino",
+      "Yummy Cookie",
+      "Zeus MC"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 47830
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/models/",
+   "title": "Models — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "models",
+   "url": "/models/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "Flower",
+      "algae",
+      "algae",
+      "ancient wall",
+      "ancient wall",
+      "ancient wall",
+      "animalland",
+      "Antenna",
+      "Anti-Matter Generator",
+      "APC",
+      "apc debris",
+      "Archer",
+      "Armory",
+      "Arsenal",
+      "Assault Tank",
+      "Atlas",
+      "Ballistic Sub",
+      "Ballistic Sub",
+      "Bane Alchemator",
+      "Bank Vault",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Barracks",
+      "Base",
+      "Base",
+      "Battery Tray",
+      "bbiceplate",
+      "bebrg06",
+      "bebrig01",
+      "becras01",
+      "becras01",
+      "bed",
+      "beiced01",
+      "beiced02",
+      "beiced03",
+      "Believers Vat",
+      "besnow01",
+      "besnow02",
+      "Big Candy Stick",
+      "Big Candy Stick",
+      "Big Ornament",
+      "Big Ornament",
+      "Big Rock",
+      "Big Rock",
+      "Big Rock",
+      "Big Rock",
+      "Big Rock",
+      "BIG Rock",
+      "BIG Rock",
+      "Billboard",
+      "Biometal Deposit",
+      "Biometal Deposit",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Biometal Pool",
+      "Bomber",
+      "Bomber Bay",
+      "bowlpalm1",
+      "bowlpalm2",
+      "Brawler",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "Builder",
+      "Building",
+      "Building",
+      "Building",
+      "bush",
+      "bush",
+      "bush",
+      "Bute",
+      "Bute",
+      "Bute",
+      "Bute",
+      "Camera Pod",
+      "Candy",
+      "carrier",
+      "Carrier",
+      "Cave",
+      "Cave",
+      "cbatunbseg_vsr",
+      "cbatuncap_vsr",
+      "cbatuncor_vsr",
+      "cbatunhole_vsr",
+      "cbatunrmp_vsr",
+      "cbatunseg_vsr",
+      "cbatuntee_vsr",
+      "cbcavee1_gravey",
+      "cbhang04_gravey",
+      "cbhole00_vsr",
+      "cbpconbseg_vsr",
+      "cbpconbsegf_vsr",
+      "cbpconcap_vsr",
+      "cbpconcor_vsr",
+      "cbpconcrs_vsr",
+      "cbpconrmp16_vsr",
+      "cbpconseg_vsr",
+      "cbpcontee_vsr",
+      "cbramp00_vsr",
+      "cbroad01_gravey",
+      "cbroad02_gravey",
+      "cbroad04_gravey",
+      "cbroad05_gravey",
+      "cbroad06_gravey",
+      "CC111100",
+      "Christmas Sign",
+      "Christmas Tree",
+      "Collector",
+      "Comet",
+      "Comet",
+      "Communication Station",
+      "Computer Parts",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Condor",
+      "Conduit Support",
+      "Conduit Support",
+      "Constructor",
+      "Constructor",
+      "Cookie Nick",
+      "Cookie Reindeer",
+      "Cookie Stocking",
+      "Cookie Tree",
+      "Core Lamp",
+      "Core Power Panels",
+      "corner sidewalk",
+      "crate",
+      "Creator",
+      "Creton",
+      "crossroads",
+      "Crucible",
+      "Crucible",
+      "Crumby Helper",
+      "crystal",
+      "Da Bomb!",
+      "debigh01",
+      "debigh01",
+      "Debris",
+      "Debris",
+      "Debris",
+      "Debris",
+      "dedome01",
+      "Defender",
+      "Demon",
+      "dequar01",
+      "desmlh01",
+      "desmlh01",
+      "desmlh02",
+      "destroyed ruin",
+      "destroyed ruin",
+      "destroyed ruin",
+      "destroyed ruin",
+      "destroyed ruin",
+      "deworm01",
+      "Dispenser Node",
+      "Distributor",
+      "Dominator",
+      "dospik01",
+      "dospik02",
+      "dospik03",
+      "dospik04",
+      "dovoya",
+      "Dower",
+      "Drainer",
+      "Drainer",
+      "Drath",
+      "Dread",
+      "Elbow",
+      "Elf on a Snowball",
+      "Elf on an Iceball",
+      "Elf on an Iceblock",
+      "Energy Node",
+      "Excluder",
+      "Extractor",
+      "Extractor",
+      "Extractor",
+      "Extractor",
+      "Eyes of Xyr",
+      "Fabricator",
+      "Factory",
+      "Faucet",
+      "Fence",
+      "Fence",
+      "Flag",
+      "Flag",
+      "Flat Rock",
+      "foliage hi",
+      "foliage low",
+      "foliage med",
+      "Forge",
+      "Foundry",
+      "Foundry",
+      "Fury",
+      "Gantry",
+      "Geyser",
+      "Gingerman Cookie",
+      "Gorgon",
+      "Grass",
+      "Guardian",
+      "Guardian Turret",
+      "Gun Spire",
+      "Gun Tower",
+      "Gun Tower",
+      "Gun Tower",
+      "Gun Tower",
+      "Guy and desk",
+      "Guy and lockers",
+      "Guy and Table",
+      "Guy on Bed",
+      "Guy on Bed 2",
+      "Hammer",
+      "Handicap Parking",
+      "Harpie",
+      "Harvester",
+      "Hauler",
+      "Healer",
+      "Healing Crystal",
+      "Hedoux SGS",
+      "Hot Chocolate",
+      "Hot Cocoa",
+      "Hot Cocoa",
+      "Ice Rhino",
+      "Ice Shard Formation",
+      "Ice Shard Formation",
+      "iceberg",
+      "iceberg",
+      "iceberg",
+      "Igloo",
+      "Interceptor",
+      "Jak Killer",
+      "Jak Killer",
+      "Jammer",
+      "Keep Right",
+      "Kiln",
+      "Krahanos",
+      "Krohonus Legs",
+      "Krul",
+      "Lancer",
+      "Large Shroom",
+      "Lava Worm",
+      "lifter",
+      "Light",
+      "Lily",
+      "Locust",
+      "Long grass",
+      "Lung",
+      "Manifold",
+      "Matriarch",
+      "Matriarch",
+      "Mauler",
+      "mecoll01",
+      "mecoll02",
+      "Mega Guard",
+      "Mega Xenomator",
+      "Mega Xenomator",
+      "meslida1",
+      "meslida1",
+      "meslida4",
+      "Minelayer",
+      "Minelayer",
+      "Mini Snowman",
+      "Mini Snowman II",
+      "Missile Scout",
+      "Mobile Transmitter",
+      "Mortar Bike",
+      "Mosquito",
+      "Naughty Snowman",
+      "No Ped X-ing",
+      "North Pole Sign",
+      "NULL",
+      "Nutcracker",
+      "Nutcracker",
+      "Nutcracker Wreck",
+      "One Way",
+      "Ornament",
+      "Outlet",
+      "Overseer Array",
+      "pavement",
+      "peclif01",
+      "peclif02",
+      "peclif03",
+      "peclif04",
+      "peclif05",
+      "peclif06",
+      "peclif07",
+      "peclif08",
+      "peclif09",
+      "peclif10",
+      "peclif11",
+      "peclif12",
+      "peclif13",
+      "peclif14",
+      "peclif15",
+      "peclif16",
+      "peclif17",
+      "peclif18",
+      "peclif19",
+      "peclif20",
+      "peclif21",
+      "peclif22",
+      "peclifa1",
+      "pecrev01",
+      "pecrys01",
+      "pecrys01",
+      "pecrys01",
+      "pecrys02",
+      "pecrys03",
+      "pecrys04",
+      "Peppermint",
+      "Phoenix Palm",
+      "Phoenix Palm",
+      "Pillar of Emptyness",
+      "Pilot",
+      "Pilot",
+      "Pilot",
+      "Pine Tree",
+      "Pine Trees",
+      "Pipe",
+      "Plasma Conduit",
+      "Plasma Conduit",
+      "Plasma Conduit",
+      "Plasma Conduit",
+      "Plasma Conduit",
+      "Portal",
+      "Portal",
+      "Power",
+      "Power Conduit",
+      "Power Generator",
+      "Procreator",
+      "Procreator",
+      "Procreator Vehicle",
+      "Really Hot Cocoa",
+      "Reaper",
+      "Recycler",
+      "Recycler",
+      "Recycler",
+      "recycler debris",
+      "Refinery",
+      "Regeneration Mushroom",
+      "Regenerator",
+      "Relay Bunker",
+      "REND MACHINE",
+      "Repair center",
+      "Repair Drone",
+      "Repair Vat",
+      "Research Node",
+      "reslid01",
+      "reslida1",
+      "Resourcer",
+      "Rock of Knowledge",
+      "Rocket Tank",
+      "room",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Ruins",
+      "Santa's Crashed Sleigh",
+      "Scavenger",
+      "scavenger debris",
+      "scavenger debris",
+      "scavenger debris",
+      "scavenger debris",
+      "Scion Leader",
+      "Scout",
+      "Scout",
+      "Scrooge Sign",
+      "Sentinel",
+      "Sentry",
+      "Service Bay",
+      "Service Truck",
+      "short building",
+      "side sidewalk",
+      "Siren",
+      "slant_open",
+      "Sled Scavenger",
+      "Sledding Elf",
+      "Sleigh",
+      "Sleigh",
+      "Small Shroom",
+      "Smiley Plant",
+      "Snowball",
+      "Snowman",
+      "Speed Limit 25",
+      "Speeder",
+      "Spike",
+      "Spore",
+      "Spotlight",
+      "Stacked Crates",
+      "Stasis Emitter",
+      "statue",
+      "Statue",
+      "Stinger",
+      "Storage Hanger",
+      "Storage Hanger",
+      "straight_open",
+      "Streetlight",
+      "Streetlight",
+      "Stronghold",
+      "Structure",
+      "Structure",
+      "Structure",
+      "Structure",
+      "Structure",
+      "Sub",
+      "Super Computer Core",
+      "Surgeon",
+      "t-junction",
+      "Table and Chair",
+      "tall building",
+      "tall building",
+      "Talon",
+      "Tank",
+      "tank debris",
+      "Tap",
+      "Tech Center",
+      "Telephone Pole",
+      "Telephone Pole",
+      "Telephone Pole",
+      "Telephone Pole",
+      "Telephone Pole",
+      "Teleportal Device",
+      "Teleporter",
+      "Teleporter",
+      "Teleporter",
+      "Teleporter",
+      "Titan",
+      "tospir01",
+      "Training Fac.",
+      "tree",
+      "tree",
+      "tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Tree",
+      "Triton",
+      "Tug",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "tunnel",
+      "Tunnel",
+      "Tunnel",
+      "Tunnel",
+      "Tunnel",
+      "Tunnel",
+      "Tunnel",
+      "turret",
+      "Turret",
+      "Turret",
+      "Two Lockers",
+      "Unknown",
+      "Unknown",
+      "Unknown",
+      "Uplink Array",
+      "Urchin",
+      "VSR Skyscraper II",
+      "vsr_fac_chimney",
+      "vsrconscprop01",
+      "vsrf12c_tun01",
+      "vsrf12c_tun02",
+      "vsrpth_0000",
+      "vsrpth_0000_x2",
+      "vsrpth_0100",
+      "vsrpth_1100",
+      "vsrpth_1110",
+      "vsrspcact01",
+      "vsrspcact02",
+      "vsrspcact03",
+      "Walker",
+      "walkway",
+      "Wall",
+      "Wall",
+      "Wall",
+      "Wall",
+      "Wall CAP",
+      "Wall CAP",
+      "Wall Corner",
+      "Wall Corner",
+      "Wall Segment",
+      "Wall Segment",
+      "Wall Strut",
+      "Wall Strut",
+      "Warrior",
+      "WASP",
+      "Water Sound",
+      "Water Tower",
+      "Wraith",
+      "Xares",
+      "Xenomator",
+      "Xenomator",
+      "Xenomator",
+      "Xenomator",
+      "Xerrakis",
+      "Xypos",
+      "Xyr Guard",
+      "Xyr Tower",
+      "Yield",
+      "Yule Rhino",
+      "Yule Rhino",
+      "Yummy Cookie",
+      "Zeus MC"
+     ],
+     "tables": [],
+     "charts": [],
+     "controls": 27,
+     "textLen": 47830
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/models/",
+   "title": "Models — VSR",
+   "modeAttr": "light"
+  },
+  {
+   "name": "f9",
+   "url": "/f9/",
+   "mode": "dark",
+   "width": 1440,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "F9bomber data audit",
+      "Live feed",
+      "Games after the spreadsheet All 181Rated 43Matched 111Excluded 27",
+      "Games after the spreadsheet",
+      "Funnel",
+      "Funnel",
+      "Winner disagreements",
+      "Winner disagreements",
+      "Edits to spreadsheet rows we ignore",
+      "Edits to spreadsheet rows we ignore",
+      "Pull log",
+      "Historical pull",
+      "Funnel",
+      "Funnel",
+      "Outcomes applied from F9 (Sept 17)",
+      "Outcomes applied from F9 (Sept 17)",
+      "Spreadsheet rows All 1309Rated 509Matched 85Excluded 715",
+      "Spreadsheet rows"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Date",
+        "Map",
+        "Commanders",
+        "Winner",
+        "Time",
+        "Fate"
+       ],
+       "rows": 181
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 8
+      },
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Recording",
+        "F9 winner",
+        "Our winner",
+        "Ours from"
+       ],
+       "rows": 2
+      },
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Changed",
+        "Spreadsheet",
+        "Feed now"
+       ],
+       "rows": 10
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 10
+      },
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Recording",
+        "Outcome"
+       ],
+       "rows": 50
+      },
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Date",
+        "Map",
+        "Commanders",
+        "Winner",
+        "Time",
+        "Fate"
+       ],
+       "rows": 1309
+      }
+     ],
+     "charts": [],
+     "controls": 17,
+     "textLen": 121692
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/f9/",
+   "title": "F9bomber data audit — VSR",
+   "modeAttr": "dark"
+  },
+  {
+   "name": "f9",
+   "url": "/f9/",
+   "mode": "light",
+   "width": 1440,
+   "errors": [],
+   "external": 1,
+   "notes": [],
+   "menus": [
+    {
+     "text": "Matches",
+     "key": "Matches#0",
+     "opened": true
+    },
+    {
+     "text": "ODF",
+     "key": "ODF#1",
+     "opened": true
+    },
+    {
+     "text": "Models",
+     "key": "Models#2",
+     "opened": true
+    },
+    {
+     "text": "Players",
+     "key": "Players#3",
+     "opened": true
+    },
+    {
+     "text": "Tools",
+     "key": "Tools#4",
+     "opened": true
+    },
+    {
+     "text": "Settings",
+     "key": "Settings#5",
+     "opened": true
+    }
+   ],
+   "tabs": [],
+   "dialogs": [],
+   "folds": [],
+   "states": {
+    "first": {
+     "heads": [
+      "F9bomber data audit",
+      "Live feed",
+      "Games after the spreadsheet All 181Rated 43Matched 111Excluded 27",
+      "Games after the spreadsheet",
+      "Funnel",
+      "Funnel",
+      "Winner disagreements",
+      "Winner disagreements",
+      "Edits to spreadsheet rows we ignore",
+      "Edits to spreadsheet rows we ignore",
+      "Pull log",
+      "Historical pull",
+      "Funnel",
+      "Funnel",
+      "Outcomes applied from F9 (Sept 17)",
+      "Outcomes applied from F9 (Sept 17)",
+      "Spreadsheet rows All 1309Rated 509Matched 85Excluded 715",
+      "Spreadsheet rows"
+     ],
+     "tables": [
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Date",
+        "Map",
+        "Commanders",
+        "Winner",
+        "Time",
+        "Fate"
+       ],
+       "rows": 181
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 8
+      },
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Recording",
+        "F9 winner",
+        "Our winner",
+        "Ours from"
+       ],
+       "rows": 2
+      },
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Changed",
+        "Spreadsheet",
+        "Feed now"
+       ],
+       "rows": 10
+      },
+      {
+       "id": null,
+       "cols": [],
+       "rows": 10
+      },
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Recording",
+        "Outcome"
+       ],
+       "rows": 50
+      },
+      {
+       "id": null,
+       "cols": [
+        "Row",
+        "Date",
+        "Map",
+        "Commanders",
+        "Winner",
+        "Time",
+        "Fate"
+       ],
+       "rows": 1309
+      }
+     ],
+     "charts": [],
+     "controls": 17,
+     "textLen": 121692
+    }
+   },
+   "shots": 7,
+   "finalUrl": "/f9/",
+   "title": "F9bomber data audit — VSR",
+   "modeAttr": "light"
+  }
+ ]
+}

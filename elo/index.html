@@ -19,10 +19,11 @@
   <link rel="stylesheet" href="../vendor/bootstrap-icons/bootstrap-icons.min.css">
   <script src="../js/theme-boot.js"></script>
   <link rel="stylesheet" href="../css/theme-system.css">
-  <link rel="stylesheet" href="../css/themes.css">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/vtstats-theme.css">
+  <link rel="stylesheet" href="../css/ink.css">
+  <link rel="stylesheet" href="../css/ink-alias.css">
   <link rel="stylesheet" href="../css/elo.css">
 
   <!-- KaTeX (vendored): the How-it-works tab renders the annotated
@@ -151,13 +152,10 @@
               </a></li>
             </ul>
           </div>
-          <div class="dropdown">
-            <button class="vt-nav-icon-btn" type="button" data-bs-toggle="dropdown"
-                    data-bs-auto-close="outside" title="Change theme" aria-label="Change theme">
-              <i class="bi bi-palette"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end" data-theme-menu style="min-width: 260px;"></ul>
-          </div>
+          <button class="vt-nav-icon-btn ink-mode-btn" type="button" data-mode-toggle
+                  title="Switch to light mode" aria-label="Switch to light mode">
+            <i class="bi bi-sun-fill"></i>
+          </button>
         </div>
       </div>
     </div>
