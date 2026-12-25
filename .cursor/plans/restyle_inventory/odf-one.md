@@ -5,8 +5,8 @@ Title: VSR — ODF Browser
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b5-12` (dark and light, 1440 and 390 wide).
-Every line has a home.
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b6` (dark and light, 1440 and 390 wide).
+Open lines: 18.
 
 ## Menus
 
@@ -43,7 +43,7 @@ Every line has a home.
 ### first
 
 - [x] controls: 649
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -64,7 +64,7 @@ Every line has a home.
 ### tab-sidebar-tab-vehicle
 
 - [x] controls: 649
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -85,7 +85,7 @@ Every line has a home.
 ### tab-sidebar-tab-weapon
 
 - [x] controls: 397
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -106,7 +106,7 @@ Every line has a home.
 ### tab-sidebar-tab-pilot
 
 - [x] controls: 60
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -127,7 +127,7 @@ Every line has a home.
 ### tab-sidebar-tab-building
 
 - [x] controls: 914
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -148,7 +148,7 @@ Every line has a home.
 ### tab-sidebar-tab-ordnance
 
 - [x] controls: 337
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -169,7 +169,7 @@ Every line has a home.
 ### tab-sidebar-tab-powerup
 
 - [x] controls: 297
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -190,7 +190,7 @@ Every line has a home.
 ### tab-sidebar-tab-explosion
 
 - [x] controls: 481
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -211,7 +211,7 @@ Every line has a home.
 ### tab-sidebar-tab-mine
 
 - [x] controls: 121
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -232,7 +232,7 @@ Every line has a home.
 ### tab-sidebar-tab-spawn
 
 - [x] controls: 147
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -253,7 +253,7 @@ Every line has a home.
 ### tab-sidebar-tab-misc
 
 - [x] controls: 91
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -274,7 +274,7 @@ Every line has a home.
 ### tab-sidebar-tab-config
 
 - [x] controls: 91
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -295,7 +295,7 @@ Every line has a home.
 ### tab-sidebar-tab-effect
 
 - [x] controls: 225
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -316,13 +316,13 @@ Every line has a home.
 ### tab-content-tab-renders
 
 - [x] controls: 212
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 
 ### tab-content-tab-all
 
 - [x] controls: 225
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -343,7 +343,7 @@ Every line has a home.
 ### tab-content-tab-gameobject
 
 - [x] controls: 205
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: GameObjectClass
 - [x] heading: GameObjectClass
@@ -352,7 +352,7 @@ Every line has a home.
 ### tab-content-tab-craft
 
 - [x] controls: 223
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: CraftClass
 - [x] heading: CraftClass
@@ -361,8 +361,12 @@ Every line has a home.
 ### tab-content-tab-hovercraft
 
 - [x] controls: 207
-- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent
+- [x] heading: Tank ivtank_vsr.odf Inherits: ivtank → wingman Add to compare vs parent -> the same header, now with the headline numbers beside the name
 - [x] heading: Tank
 - [x] heading: HoverCraftClass
 - [x] heading: HoverCraftClass
 - [x] table  (29 rows): Property | Value
+
+## Rework (package B6)
+
+See `odf.md`: same page, same rework.

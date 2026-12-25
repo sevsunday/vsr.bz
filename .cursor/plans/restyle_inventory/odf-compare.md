@@ -5,7 +5,7 @@ Title: VSR — ODF Browser
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b5-12` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b6` (dark and light, 1440 and 390 wide).
 Every line has a home.
 
 ## Menus
@@ -28,3 +28,7 @@ Every line has a home.
 - [x] heading: Comparing 2 Vehicles Units Properties Copy link Copy as text Exit Pinned 0 Diff 
 - [x] heading: Comparing 2 Vehicles
 - [x] table  (65 rows): Property | Tank ivtank_vsr Baseline Move right Open this ODF Remove | Warrior fvtank_vsr Set as baseline Move left Open this ODF Remove | Add
+
+## Rework (package B6)
+
+See `odf.md`: same page, same rework.

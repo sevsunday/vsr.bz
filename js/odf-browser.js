@@ -982,6 +982,33 @@ class ODFBrowser {
             `<div class="vt-odf-inherits small">Inherits: ${odfData.inheritanceChain.join(' → ')}</div>` : '';
         const playsetHtml = this.playsetNoteHtml(filename);
 
+        // Headline numbers for the hero: the first few of these properties the
+        // ODF sets, read as written, under their own property names.
+        const HERO_KEYS = ['maxHealth', 'maxAmmo', 'scrapCost', 'buildTime', 'velocForward',
+            'engageRange', 'rangeScan', 'shotDelay', 'ammoCost', 'shotSpeed', 'lifeSpan',
+            'damageRadius', 'powerCost', 'scrapValue'];
+        const heroFacts = [];
+        HERO_KEYS.forEach((key) => {
+            if (heroFacts.length >= 6) return;
+            for (const section of Object.keys(odfData)) {
+                const sec = odfData[section];
+                if (!sec || typeof sec !== 'object' || Array.isArray(sec) || !(key in sec)) continue;
+                const raw = String(sec[key]).replace(/^"|"$/g, '').trim();
+                const numeric = parseFloat(raw);
+                if (!isFinite(numeric)) continue;
+                heroFacts.push([key, String(Math.round(numeric * 100) / 100), section]);
+                return;
+            }
+        });
+        const heroFactsHtml = heroFacts.length
+            ? `<div class="vt-odf-hero-facts">${heroFacts.map(([k, v, sec]) =>
+                `<div title="${escapeHtml(sec)}"><b>${escapeHtml(v)}</b><span>${escapeHtml(k)}</span></div>`).join('')}</div>`
+            : '';
+        // A line plate of the model, where the ODF has one. It hides itself otherwise.
+        const heroPlateHtml = ['Vehicle', 'Building', 'Pilot', 'Powerup'].includes(category)
+            ? `<div class="vt-ship-plate vt-odf-hero-plate" data-sig="teal" data-ink-ship="${escapeHtml(filename)}" data-ink-name="${escapeHtml(String(displayName))}"></div>`
+            : '';
+
         const groupedEntries = {};
 
         const entries = Object.keys(odfData).filter(name => name !== 'inheritanceChain');
@@ -1039,12 +1066,14 @@ class ODFBrowser {
             <div class="card">
                 <div class="card-header vt-odf-subhdr">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <div>
+                        <div class="vt-odf-hero">
                             <h3 class="mb-0">${displayName}</h3>
                             <small class="text-secondary">${filename}</small>
                             ${inheritanceHtml}
                             ${playsetHtml}
+                            ${heroFactsHtml}
                         </div>
+                        ${heroPlateHtml}
                         <div class="d-flex flex-wrap gap-2 align-items-center">
                             <div class="position-relative vt-odf-prop-filter">
                                 <div class="input-group input-group-sm">

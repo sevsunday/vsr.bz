@@ -549,3 +549,22 @@ body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-we
   .vt-story-vchip b { font-size: 17px; white-space: nowrap; }
 }
 @media (max-width: 575.98px) { .vt-match-contours { opacity: .45; } }
+
+/* ===== ODF Browser (B6) ===== */
+.odf-item.active, .odf-item.active .odf-name { color: var(--ink) !important; }
+.vt-odf-subhdr > .d-flex { align-items: stretch !important; }
+.vt-odf-hero { flex: 1 1 320px; min-width: 0; }
+.vt-odf-hero h3 { font-family: var(--f-stencil); font-weight: 800; font-size: clamp(34px, 4.4vw, 60px); line-height: .92; letter-spacing: 0; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
+.vt-odf-hero-facts { display: flex; flex-wrap: wrap; gap: 0; margin-top: 14px; border: 1px solid var(--rule); width: fit-content; max-width: 100%; }
+.vt-odf-hero-facts > div { padding: 8px 14px 9px; border-right: 1px solid var(--rule); min-width: 84px; }
+.vt-odf-hero-facts > div:last-child { border-right: 0; }
+.vt-odf-hero-facts b { display: block; font-family: var(--f-stencil); font-weight: 800; font-size: 26px; line-height: 1; color: var(--ink); }
+.vt-odf-hero-facts span { display: block; margin-top: 4px; font-family: var(--f-mono); font-size: 10px; letter-spacing: .06em; color: var(--dim); }
+.vt-odf-hero-plate { flex: 0 1 300px; min-height: 150px; max-height: 190px; align-self: stretch; }
+.vt-odf-subhdr > .d-flex > .d-flex { align-self: flex-start; }
+@media (max-width: 575.98px) {
+  .vt-odf-hero-facts { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .vt-odf-hero-facts > div { min-width: 0; border-bottom: 1px solid var(--rule); padding: 7px 8px; }
+  .vt-odf-hero-facts b { font-size: 20px; }
+  .vt-odf-hero-plate { flex: 1 1 100%; }
+}
