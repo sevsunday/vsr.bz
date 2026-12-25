@@ -53,12 +53,11 @@ New (proto v3+) matches prompt once in the console for a human **outcome review*
 ## Tech Stack
 
 - **Python** + `protobuf` for data processing
-- **Bootstrap 5.3.2** for UI (vendored)
-- **Chart.js 4.4.7** with `chartjs-plugin-zoom` for visualizations (vendored)
-- **Geist Sans + Geist Mono 1.8.0** for typography (vendored — variable woff2)
+- **Own stylesheets and chart engine** (`css/ink*.css`, `js/ink/chart.js`): no Bootstrap, no Chart.js
+- **Big Shoulders, Big Shoulders Stencil, Martian Mono and Geist** for typography (vendored variable woff2)
 - **protobufjs 7.4.0** light build for the Raw Data Browser's client-side decode (vendored)
 - **three.js r170** for the 3D Models Browser (vendored, with OrbitControls / GLTFLoader / DDSLoader addons)
-- **Bootstrap/tweakcn hybrid theme system** with 44 themes, each with light/dark modes
+- **One flat-ink look** with a dark and a light mode
 
 All dependencies are vendored locally — no CDN usage, fully offline-capable.
 

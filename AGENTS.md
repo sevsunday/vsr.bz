@@ -16,7 +16,7 @@ Architecture, data contracts, and per-page behavior live in `.cursor/rules/` and
 |------|-------|-------------|
 | `project-overview.mdc` | Always applied | Architecture, data flow, file locations |
 | `data-schema.mdc` | py, js, json files | Proto schema, damage semantics, pipeline output format |
-| `styling.mdc` | html, css, js files | Bootstrap-first, `--kb-*` theme variables, `--vt-*` effect variables, Geist font, load order, tab architecture |
+| `styling.mdc` | html, css, js files | The ink look, two modes, ink tokens, fonts, the own chart engine, load order, tab architecture |
 | `schema-migration.mdc` | proto, py files | Step-by-step playbook for adapting to proto/schema changes |
 | `filter-contract.mdc` | py, js files | Client-side global filter contract and checklist for new pipeline output fields |
 | `writing-style.mdc` | Always applied | Before writing any copy, docs, comments, commits or replies |
@@ -41,7 +41,8 @@ Sun shadows for the explorer, the 3D replay and the map page live in `_map-analy
 | `scripts/elo.py` / `scripts/elo_commander.py` | VSR-T and VSR-C |
 | `scripts/build_wrapped.py` / `scripts/check_wrapped.py` | Wrapped (`wrapped/<year>/`) numbers and their gate (DEVELOPER_GUIDE §20) |
 | `js/app.js` | Dashboard renderer |
-| `css/vtstats-theme.css` | Shared theme layer |
+| `css/ink.css`, `css/ink-alias.css`, `css/ink-site.css` | Ink tokens, aliases and shared pieces |
+| `css/vtstats-theme.css` | Component layout from before the restyle |
 | `docs/index.html` | Rendered docs (dictionary + developer guide) |
 | `docs/reference/vsr-dll-behaviour.md` | VSR mission DLL (source at `sevsunday/src`): what it changes in play, what the Explorer models, how to cite it |
 
