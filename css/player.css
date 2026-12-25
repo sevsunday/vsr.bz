@@ -2167,3 +2167,21 @@
 /* Commander strips: flat, no tint. */
 .vt-cmdr-riv-stats, .vt-cmdr-stat-strip { background: var(--panel-2) !important; border: 1px solid var(--rule); }
 .vt-cmdr-riv-stat-value { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 30px; line-height: 0.9; }
+.vt-cmdr-riv-stat-value { line-height: 1; margin-bottom: 4px; }
+.vt-cmdr-econ-tile .vt-cmdr-riv-stat-value { display: block; }
+/* Text-only tiles (Vs the call, Squad gap) read as wide notes, not narrow columns. */
+.vt-cmdr-econ-grid:has(> .vt-cmdr-econ-tile > .vt-cmdr-econ-sub:nth-child(2):last-child) { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+/* Phones: wide ledgers scroll sideways inside their plate; cells never wrap mid-number. */
+#vt-hub-cmdr-table td, #vt-hub-cmdr-table th, .vt-standings-table td, .vt-standings-table th { white-space: nowrap; }
+@media (max-width: 575.98px) {
+  .vt-standings-table .vt-ink-pips { display: none; }
+}
+@media (max-width: 575.98px) {
+  /* Two players fit a phone without sideways scroll: narrow label column, wrapping cells. */
+  .vt-compare-stat-grid { table-layout: fixed; width: 100%; min-width: 0 !important; }
+  .vt-compare-stat-grid th, .vt-compare-stat-grid td { white-space: normal !important; min-width: 0 !important; padding-left: 6px !important; padding-right: 6px !important; }
+  .vt-compare-stat-grid .vt-compare-stat-label { width: 34%; font-size: 10px; }
+  .vt-compare-stat-grid .num { font-size: 11px; }
+  .vt-compare-stat-grid .vt-compare-pct { display: block; }
+  .vt-compare-bar { left: 6px; width: calc(var(--w) * (100% - 12px)); }
+}

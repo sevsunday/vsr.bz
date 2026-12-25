@@ -1,7 +1,7 @@
 {
  "label": "r-b3",
  "base": "http://127.0.0.1:8770",
- "at": "2026-12-25T10:24:09.938Z",
+ "at": "2026-12-25T10:34:18.282Z",
  "results": [
   {
    "name": "home",
@@ -915,7 +915,7 @@
       "vt-hub-faction-picks"
      ],
      "controls": 24,
-     "textLen": 5402
+     "textLen": 5397
     },
     "tab-vt-hub-tab-trends": {
      "heads": [
@@ -1507,7 +1507,7 @@
       "vt-hub-faction-picks"
      ],
      "controls": 24,
-     "textLen": 5402
+     "textLen": 5397
     },
     "tab-vt-hub-tab-trends": {
      "heads": [
