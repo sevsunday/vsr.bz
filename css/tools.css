@@ -68,7 +68,7 @@
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    box-shadow: none;
 }
 
 .vt-tools-card-header {
@@ -1487,7 +1487,7 @@
         color-mix(in oklab, var(--kb-warning) 12%, transparent) 75%,
         color-mix(in oklab, var(--kb-warning) 28%, transparent) 100%
     );
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+    box-shadow: none;
 }
 
 .vt-tools-balonce-played-meter-tick {
@@ -2204,8 +2204,7 @@
 
 .vt-tools-card--drand[data-drand-state^="fallback"] {
     border-color: color-mix(in oklab, var(--kb-danger, #d8625a), var(--kb-border-subtle) 50%);
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--kb-danger, #d8625a), transparent 75%),
-                0 4px 12px rgba(216, 98, 90, 0.18);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--kb-danger, #d8625a), transparent 75%);
 }
 
 /* ---------------- Status pill */

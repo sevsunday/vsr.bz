@@ -188,9 +188,7 @@ html.gw-embed .navbar {
 .gw-card--interest {
   border-color: color-mix(in oklab, var(--kb-primary) 45%, transparent);
   box-shadow:
-    var(--vt-shadow-elevation-2),
-    0 0 0 1px color-mix(in oklab, var(--kb-primary) 35%, transparent),
-    0 0 26px color-mix(in oklab, var(--kb-primary) 16%, transparent);
+    var(--vt-shadow-elevation-2), 0 0 0 1px color-mix(in oklab, var(--kb-primary) 35%, transparent);
 }
 
 /* ---------------------------------------------------------- Band 1: status bar */

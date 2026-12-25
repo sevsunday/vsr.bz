@@ -398,7 +398,7 @@
 .vt-player-card:hover {
   transform: translateY(-2px);
   border-color: color-mix(in oklab, var(--kb-primary) 38%, transparent);
-  box-shadow: 0 10px 24px color-mix(in oklab, var(--kb-primary) 12%, transparent);
+  box-shadow: none;
 }
 .vt-player-card:focus-visible {
   outline: 2px solid color-mix(in oklab, var(--kb-primary) 60%, transparent);
@@ -1395,12 +1395,12 @@
   border: 1px solid color-mix(in oklab, var(--vt-compare-accent, var(--kb-primary)) 30%, var(--kb-border) 70%);
   border-top: 3px solid var(--vt-compare-accent, var(--kb-primary));
   border-radius: var(--vt-radius, 0.75rem);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  box-shadow: none;
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
 .vt-compare-mini-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+  box-shadow: none;
 }
 .vt-compare-mini-remove {
   position: absolute;
@@ -1510,7 +1510,7 @@
   background: var(--kb-bg-card);
   border: 1px solid var(--kb-border);
   border-radius: var(--vt-radius, 0.75rem);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   max-height: 360px;

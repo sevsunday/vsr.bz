@@ -499,9 +499,9 @@ a.vt-home-season-line:hover { color: var(--kb-text-primary); text-decoration: un
   color: var(--kb-warning);
 }
 
-.vt-home-fac[data-faction="i"] { color: var(--kb-info); }
-.vt-home-fac[data-faction="f"] { color: var(--kb-accent); }
-.vt-home-fac[data-faction="e"] { color: var(--kb-warning); }
+.vt-home-fac[data-faction="i"] { color: var(--isdf); }
+.vt-home-fac[data-faction="f"] { color: var(--scion); }
+.vt-home-fac[data-faction="e"] { color: var(--hadean); }
 
 .vt-home-hour {
   margin: 0;
@@ -733,9 +733,9 @@ a.vt-home-season-line:hover { color: var(--kb-text-primary); text-decoration: un
   background: var(--kb-primary);
 }
 
-.vt-home-fac-fill[data-faction="i"] { background: var(--kb-info); }
-.vt-home-fac-fill[data-faction="f"] { background: var(--kb-accent); }
-.vt-home-fac-fill[data-faction="e"] { background: var(--kb-warning); }
+.vt-home-fac-fill[data-faction="i"] { background: var(--isdf); }
+.vt-home-fac-fill[data-faction="f"] { background: var(--scion); }
+.vt-home-fac-fill[data-faction="e"] { background: var(--hadean); }
 
 .vt-home-fac-pct { text-align: right; font-size: 0.72rem; }
 
@@ -1252,3 +1252,70 @@ a.vt-home-season-line:hover { color: var(--kb-text-primary); text-decoration: un
   body.vt-home-body { overflow: auto; }
   #vt-home { height: auto; overflow: visible; }
 }
+
+/* ---------- Ink look ---------- */
+
+.vt-home-kpi, .vt-home-card, .vt-home-door, .vt-home-match, .vt-home-map-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: none;
+}
+.vt-home-kpi:hover, .vt-home-kpi:focus-visible,
+.vt-home-door:hover, .vt-home-door:focus-visible,
+.vt-home-match:hover, .vt-home-match:focus-visible,
+.vt-home-map-card:hover, .vt-home-map-card:focus-visible { border-color: var(--ink); background: var(--panel-2); transform: none; box-shadow: none; }
+.vt-home-card { position: relative; }
+.vt-home-card::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to bottom left, var(--page) calc(50% - 0.5px), var(--rule) calc(50% - 0.5px), var(--rule) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  pointer-events: none;
+}
+.vt-home-card-head { padding-right: 8px; }
+.vt-home-card-head h2 {
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+.vt-home-card-head a:not(.btn) { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.vt-home-kpi > :first-child { font-size: 10px; letter-spacing: 0.14em; color: var(--dim); }
+.vt-home-kpi-value, .vt-home-hour {
+  font-family: var(--f-stencil);
+  font-stretch: normal;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 0.9;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.vt-home-hour { font-size: 44px; }
+.vt-home-kpi-sub { font-size: 10px; color: var(--dim); }
+.vt-home-door-title, .vt-home-match-name, .vt-home-map-name, .vt-home-rise-name {
+  font-family: var(--f-poster);
+  font-stretch: normal;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.vt-home-door-title { font-size: 18px; line-height: 1.05; text-transform: uppercase; }
+.vt-home-match-name, .vt-home-map-name { font-size: 18px; line-height: 1.05; }
+.vt-home-rise-name { font-size: 18px; line-height: 1.05; }
+.vt-home-gain { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 22px; line-height: 0.9; }
+.vt-home-f9-toggle, .vt-home-card-head a.vt-home-season-chip, .vt-home-pill {
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.vt-home-f9-toggle[aria-pressed="true"], .vt-home-pill[aria-pressed="true"], .vt-home-pill.is-active { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.vt-home-fac-track { background: var(--panel-2); }

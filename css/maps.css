@@ -237,7 +237,7 @@
 .vt-map-card:hover {
   transform: translateY(-3px);
   border-color: color-mix(in oklab, var(--kb-primary) 45%, transparent);
-  box-shadow: 0 8px 24px color-mix(in oklab, var(--kb-primary) 12%, transparent);
+  box-shadow: none;
 }
 .vt-map-card[data-played="false"] {
   opacity: 0.78;
