@@ -531,7 +531,7 @@ export function buildStory(ctx) {
         hero: `${fmt.dec(op.lead_scavs, 1)} scavs first`,
         prop: propStem('scav', ctx.fac), propName: 'Scavenger',
         cells: [cell('First extractor', 'pool1_avg:c'), cell('Three pools', 'pools3_avg:c'), cell('Loose scrap by 4:00', 'open_loose:c'),
-          cell('First factory', 'factory_avg:c'), cell('First combat ship', 'first_unit_avg:c'), cell('Scavs per game', 'scavs_pg:c')].filter(Boolean),
+          cell('First factory', 'factory_avg:c'), cell('First combat ship', 'first_unit_avg:c'), cell('Scavs per 10 min', 'scavs_p10:c')].filter(Boolean),
       }));
     }
   }

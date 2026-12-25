@@ -49,7 +49,7 @@ import wrapped_stats as ws
 from wrapped_corpus import FACTION_NAMES, PROCESSED
 
 # Bump when the shape or meaning of the wrapped JSON changes.
-WRAPPED_SCHEMA_VERSION = 8
+WRAPPED_SCHEMA_VERSION = 9
 
 # The match awards, in the order the match page shows them.
 AWARD_LABELS = {
@@ -151,7 +151,7 @@ BOARDS = (
     ("commanders", "most_commanded", "commanded", "top", "Most Commanded", "Who commanded the most?"),
     ("commanders", "carry", "win_pct_cmd", "top", "The Carry", "Which commander wins the most?"),
     ("commanders", "elon", "income_pm:c", "top", "Elon Musk", "Who makes scrap fastest?"),
-    ("commanders", "loose_collector", "loose_pg:c", "top", "Loose Collector", "Whose team collects the most loose scrap per match?"),
+    ("commanders", "loose_collector", "loose_pm:c", "top", "Loose Collector", "Whose team collects the most loose scrap per minute?"),
     ("commanders", "conveyor", "ships_pg:c", "top", "Conveyor Belt", "Whose factory never stops?"),
     ("commanders", "conveyor_value", "ship_value_pg:c", "top", "Conveyor Belt, by value", "Who puts the most scrap into ships?"),
     ("commanders", "pool_shark5", "pools5_share:c", "top", "Pool Shark, five pools", "Who reaches five pools most often?"),
@@ -170,8 +170,8 @@ BOARDS = (
     ("opening", "slow_roll", "pools3_avg:c", "top", "Slow Roll", "Who takes longest to reach three pools?"),
     ("opening", "open_for_business", "factory_avg:c", "bottom", "Open for Business", "Who gets a factory up first?"),
     ("opening", "first_off_the_line", "first_unit_avg:c", "bottom", "First Off the Line", "Who fields a factory-built ship first?"),
-    ("opening", "scav_farmer", "scavs_pg:c", "top", "Scav Farmer", "Who builds the most scavs in a typical game?"),
-    ("opening", "scavs_optional", "scavs_pg:c", "bottom", "Scavs Are Optional", "Who builds the fewest?"),
+    ("opening", "scav_farmer", "scavs_p10:c", "top", "Scav Farmer", "Who builds the most scavs per ten minutes?"),
+    ("opening", "scavs_optional", "scavs_p10:c", "bottom", "Scavs Are Optional", "Who builds the fewest?"),
     # -- awards
     ("awards", "trophy_hoarder", "awards_pg", "top", "Trophy Hoarder", "Who wins the most awards per match?"),
     ("awards", "trophy_hoarder_total", "awards_total", "top", "Trophy Hoarder, all year", "Who took home the most awards?"),
@@ -293,6 +293,11 @@ def index_stat(stat: dict) -> dict:
 # not expected to be out hitting extractors or buildings. They can still
 # be a first.
 NOT_A_LOWLIGHT = frozenset({"extractors_pg:c", "ext_dmg_pg:c", "base_dmg_pg:c"})
+# Never on a best or worst list. The share of shots that hit AI or a
+# building is one half of the hit rate, shown beside the other half on
+# the accuracy card. On its own it repeats "share of hits on players"
+# from the other side, and neither end of it is a feat.
+NOT_AN_EXTREME = frozenset({"acc_pve"})
 
 
 def extremes(pid: str, stats: dict, index: dict, below: dict) -> tuple[list, list]:
@@ -302,7 +307,7 @@ def extremes(pid: str, stats: dict, index: dict, below: dict) -> tuple[list, lis
     firsts, lasts = [], []
     for sid, stat in stats.items():
         st = index[sid].get(pid)
-        if not st or st["pool"] < ws.MIN_CUT_POOL or st["tied"]:
+        if not st or st["pool"] < ws.MIN_CUT_POOL or st["tied"] or sid.split(":")[0] in NOT_AN_EXTREME:
             continue
         at_top, at_bottom = st["hi"] == 1, st["lo"] == 1
         if not (at_top or at_bottom):
