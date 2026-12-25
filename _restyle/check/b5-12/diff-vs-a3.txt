@@ -1,0 +1,14 @@
+diff a3 -> b5-12
+
+map dark 390
+  first: heading gone: Map 7 pools · 2 bases · 390 loose
+tools dark 1440
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 1.4s
+tools dark 390
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 0.2s
+tools light 1440
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 0.9s
+tools light 390
+  first: heading gone: Drand Verification drand quicknet ONLINE · next round in 2.1s
+
+5 differences to review

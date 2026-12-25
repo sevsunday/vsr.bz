@@ -252,3 +252,44 @@ body::before { content: none !important; }
 
 /* Page titles are stencilled. */
 body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; letter-spacing: 0.02em; line-height: 0.95; }
+
+/* ---------- Flat ink where the old sheets faded one colour into another ---------- */
+
+.btn-success, .btn-success:hover, .btn-success:focus, .btn-success:active, .btn-success.disabled, .btn-success:disabled { background: var(--green); border-color: var(--green); color: var(--on-sig); }
+.btn-warning, .btn-warning:hover, .btn-warning:focus, .btn-warning:active, .btn-warning.disabled, .btn-warning:disabled { background: var(--amber); border-color: var(--amber); color: var(--on-sig); }
+.btn-success:hover, .btn-warning:hover { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.btn-success.disabled, .btn-success:disabled, .btn-warning.disabled, .btn-warning:disabled { opacity: 0.45; }
+/* Balance meters: three hard zones instead of a fade. */
+.vt-balonce-meter-track {
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--hadean) 34%, var(--panel)) 0 15%,
+    color-mix(in srgb, var(--amber) 30%, var(--panel)) 15% 38%,
+    color-mix(in srgb, var(--green) 30%, var(--panel)) 38% 62%,
+    color-mix(in srgb, var(--amber) 30%, var(--panel)) 62% 85%,
+    color-mix(in srgb, var(--hadean) 34%, var(--panel)) 85% 100%);
+  outline: 1px solid var(--rule);
+}
+.vt-tools-balonce-played-meter-track {
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--amber) 30%, var(--panel)) 0 30%,
+    color-mix(in srgb, var(--green) 30%, var(--panel)) 30% 70%,
+    color-mix(in srgb, var(--amber) 30%, var(--panel)) 70% 100%);
+  outline: 1px solid var(--rule);
+}
+.vt-tab-scroll-wrap::after { background: none !important; }
+.vt-active-game-pill-skeleton { background: var(--panel-2); animation: none; }
+.vt-tools-drand-fallback-banner { background: color-mix(in srgb, var(--hadean) 16%, var(--panel)); border: 1px solid var(--hadean); }
+.vt-tools-drand-fallback-banner[data-fallback-kind="mismatch"] { background: color-mix(in srgb, var(--hadean) 30%, var(--panel)); }
+.vt-highlight-tile-icon, .vt-highlight-tile--dominant .vt-highlight-tile-icon { filter: none; }
+
+/* ---------- Long reading (guides and docs) keeps a plain face ---------- */
+
+.docs-prose :is(p, li, dd, blockquote), .vt-guide-section :is(p, li), .vt-guide-credit p {
+  font-family: var(--f-read);
+  font-stretch: normal;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.docs-prose :is(code, pre, kbd, table), .vt-guide-section :is(code, pre, kbd) { font-family: var(--f-mono); font-stretch: 75%; font-size: 12px; }
+.docs-prose :is(h1, h2, h3, h4) { line-height: 1; }
+.docs-prose h2, .docs-prose h3 { border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
