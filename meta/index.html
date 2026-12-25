@@ -153,7 +153,13 @@
   </nav>
 
   <main class="container-fluid px-3 px-md-4 py-4 flex-grow-1">
-    <h1 class="fs-2 mb-3">Meta</h1>
+    <header class="vt-page-hero" data-sig="violet">
+      <div class="vt-page-hero-title">
+        <h1>Meta</h1>
+        <p>Factions, maps and when we play</p>
+      </div>
+      <dl class="vt-page-hero-facts" id="meta-hero-facts"></dl>
+    </header>
 
     <p class="text-muted mb-0" id="meta-status">Loading match data&hellip;</p>
 
@@ -220,7 +226,7 @@
               <h5 class="mb-0"><i class="bi bi-trophy-fill me-2"></i>Faction Win Rate</h5>
               <button class="btn btn-sm" data-expand="section-meta-faction-winrate" title="Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
             </div>
-            <div class="card-body"><div class="chart-container" style="height:300px;"><canvas id="meta-faction-winrate-canvas"></canvas></div></div>
+            <div class="card-body"><div id="meta-faction-winrate-rows" class="vt-rate-rows"></div><canvas id="meta-faction-winrate-canvas" hidden></canvas></div>
           </div>
         </div>
       </div>

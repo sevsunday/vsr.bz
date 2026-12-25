@@ -1,0 +1,20 @@
+diff a3 -> r-b4
+
+meta dark 1440
+  first: charts 1 -> 0
+  tab-meta-tab-faction-btn: charts 1 -> 0
+  tab-meta-tab-playtime-btn: charts 6 -> 1
+meta dark 390
+  first: charts 1 -> 0
+  tab-meta-tab-faction-btn: charts 1 -> 0
+  tab-meta-tab-playtime-btn: charts 6 -> 1
+meta light 1440
+  first: charts 1 -> 0
+  tab-meta-tab-faction-btn: charts 1 -> 0
+  tab-meta-tab-playtime-btn: charts 6 -> 1
+meta light 390
+  first: charts 1 -> 0
+  tab-meta-tab-faction-btn: charts 1 -> 0
+  tab-meta-tab-playtime-btn: charts 6 -> 1
+
+12 differences to review

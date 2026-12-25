@@ -5,7 +5,8 @@ Title: ELO — VSR
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b4` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b4` (dark and light, 1440 and 390 wide).
+Reworked section by section (see the list at the end of this file).
 Every line has a home.
 
 ## Menus
@@ -106,3 +107,10 @@ Every line has a home.
 - [x] table  (4 rows): Model | Log-loss | Winners named
 - [x] table  (4 rows): 
 - [x] table  (9 rows): System | What it does | Here
+
+## Rework, section by section (package B4)
+
+- Hero: reworked. Stencil ELO title with ruled facts (top commander by career rating, commanders on the ladder, players rated on VSR-T, the open season).
+- VSR-C ladder: reworked. The top three stand as podium plates (rank, name, rating, record with pips or a win bar) above the ledger. The ledger itself is kept: eight sortable columns and an expanding detail row per commander.
+- VSR-T ladder: kept as is, because it is already a band ledger with a position bar per player; VSR-T is never shown as a number.
+- How it works, Does it work?, Upcoming: reworked for reading. Long paragraphs in the reading face at 15px with a 74 character measure; section heads in poster type over a rule. Tables, KPI tiles and the accuracy chart are kept.

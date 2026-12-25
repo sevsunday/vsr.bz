@@ -5,8 +5,9 @@ Title: Meta — VSR
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b4` (dark and light, 1440 and 390 wide).
-Every line has a home.
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b4` (dark and light, 1440 and 390 wide).
+Reworked section by section (see the list at the end of this file).
+Open lines: 7.
 
 ## Menus
 
@@ -36,7 +37,7 @@ Every line has a home.
 - [x] heading: Faction Matchups
 - [x] heading: Faction Win Rate
 - [x] heading: Faction Win Rate
-- [x] chart: meta-faction-winrate-canvas
+- [ ] chart: meta-faction-winrate-canvas  <- chart not seen
 - [x] table  (15 rows): Map | Matches | ISDF | Hadean | Scion
 - [x] table  (3 rows):  | ISDF | Hadean | Scion
 
@@ -50,13 +51,13 @@ Every line has a home.
 - [x] heading: Faction Matchups
 - [x] heading: Faction Win Rate
 - [x] heading: Faction Win Rate
-- [x] chart: meta-faction-winrate-canvas
+- [ ] chart: meta-faction-winrate-canvas  <- chart not seen
 - [x] table  (15 rows): Map | Matches | ISDF | Hadean | Scion
 - [x] table  (3 rows):  | ISDF | Hadean | Scion
 
 ### tab-meta-tab-playtime-btn
 
-- [x] controls: 19
+- [x] controls: 19 -> 92 now
 - [x] heading: Meta
 - [x] heading: Match Duration
 - [x] heading: Match Duration
@@ -70,11 +71,11 @@ Every line has a home.
 - [x] heading: Month
 - [x] heading: Matches Over Time Weeks Months
 - [x] heading: Matches Over Time
-- [x] chart: meta-duration-canvas
-- [x] chart: meta-playercount-canvas
-- [x] chart: meta-when-hour-canvas
-- [x] chart: meta-when-weekday-canvas
-- [x] chart: meta-when-month-canvas
+- [ ] chart: meta-duration-canvas  <- chart not seen
+- [ ] chart: meta-playercount-canvas  <- chart not seen
+- [ ] chart: meta-when-hour-canvas  <- chart not seen
+- [ ] chart: meta-when-weekday-canvas  <- chart not seen
+- [ ] chart: meta-when-month-canvas  <- chart not seen
 - [x] chart: meta-overtime-canvas
 
 ### tab-meta-tab-f9-btn
@@ -86,3 +87,13 @@ Every line has a home.
 - [x] table  (3 rows): Faction | Picks | Wins | Win %
 - [x] table  (8 rows): Commander | W–L | Games
 - [x] table  (8 rows): Map | Games
+
+## Rework, section by section (package B4)
+
+- Hero: reworked. Stencil META title with four ruled facts (matches, top faction, most played map, busiest hour).
+- Faction win rate by map: kept as a ledger: one row per map, three faction rates read across.
+- Faction matchups: kept as a ledger: a three by three grid of rates with counts.
+- Faction win rate: reworked. Three rate rows (stencil percent, bar in the faction ink with the 50% mark, wins of decided games) in place of the canvas bar chart. The fullscreen button still draws the full chart.
+- Match duration, Player count, Start hour, Day of week, Month: reworked. Hand-built cell histograms (peak column in signal ink, value on hover or focus) in place of five canvas bar charts. Fullscreen still draws the full chart. The check reads this as "charts 6 -> 1" on the Playtime tab and "1 -> 0" on Faction; that is this swap.
+- Matches over time: kept as is, because it is a time line on the site's own engine with zoom and pan.
+- F9bomber's stats: kept as three ledgers.

@@ -306,3 +306,58 @@ body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-we
 .vt-ink-pips i { width: 7px; height: 7px; }
 .vt-ink-pips i.is-l { border-color: var(--hadean); }
 .vt-ink-pips i.is-d { border-color: var(--faint); background: var(--faint); }
+
+/* ---------------------------------------------------------------------------
+ * Page hero: a stencil title with a ruled strip of facts. Shared by the pages
+ * that have no hero of their own (Meta, ELO, Maps and the smaller families).
+ * ------------------------------------------------------------------------- */
+.vt-page-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--sig, var(--violet)); margin: 0 0 16px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.vt-page-hero-title { padding: 16px 20px 14px; min-width: 0; }
+.vt-page-hero-title h1 { margin: 0; font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: clamp(54px, 8vw, 96px); line-height: 0.84; letter-spacing: 0.01em; text-transform: uppercase; color: var(--ink); }
+.vt-page-hero-title h1 .bi { display: none; }
+.vt-page-hero-title p { margin: 10px 0 0; font-family: var(--f-mono); font-stretch: 75%; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.vt-page-hero-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--rule); }
+.vt-page-hero-facts:empty { display: none; }
+.vt-page-hero-facts > div { padding: 12px 16px 12px 20px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-width: 0; margin: 0 -1px -1px 0; }
+.vt-page-hero-facts dt { font-family: var(--f-mono); font-stretch: 75%; font-size: 9px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.vt-page-hero-facts dd { margin: 6px 0 0; font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.9; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vt-page-hero-facts dd.is-word { font-family: var(--f-poster); font-weight: 700; font-size: 30px; line-height: 1.1; text-transform: uppercase; }
+.vt-page-hero-facts small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.04em; color: var(--dim); }
+@media (min-width: 900px) {
+  .vt-page-hero { grid-template-columns: auto minmax(0, 1fr); align-items: stretch; }
+  .vt-page-hero-title { display: flex; flex-direction: column; justify-content: flex-end; padding-right: 36px; }
+  .vt-page-hero-facts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 0; border-left: 1px solid var(--rule); align-items: stretch; }
+  .vt-page-hero-facts > div { display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 0; }
+}
+
+/* Hand-built plot standing in a chart box (cell histogram and the like). */
+.vt-ink-plot { position: absolute; inset: 0; display: grid; }
+.vt-ink-plot > .ink-hist { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+.vt-ink-plot .ink-hist-cols { height: auto; min-height: 0; }
+.chart-container:has(> .vt-ink-plot) > canvas { display: none !important; }
+
+/* Rate rows: a stencil percent, a ruled bar in the row's ink, the count behind it. */
+.vt-rate-rows { display: grid; gap: 0; }
+.vt-rate-row { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: 4px 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.vt-rate-row:last-child { border-bottom: 0; }
+.vt-rate-row-name { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c); line-height: 1; }
+.vt-rate-row-num { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 56px; line-height: 0.86; color: var(--ink); }
+.vt-rate-row-num small { font-size: 24px; }
+.vt-rate-row-bar { position: relative; height: 14px; background: var(--panel-2); border: 1px solid var(--rule); }
+.vt-rate-row-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100%); background: var(--c); }
+.vt-rate-row-bar::after { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
+.vt-rate-row-sub { font-size: 10px; letter-spacing: 0.08em; color: var(--dim); }
+
+@media (max-width: 575.98px) {
+  .vt-matchup-table th, .vt-matchup-table td { padding-left: 4px !important; padding-right: 4px !important; }
+  .vt-matchup-table { font-size: 11px; }
+}
+@media (max-width: 575.98px) {
+  .vt-matchup-table { min-width: 0 !important; width: 100%; }
+  .vt-matchup-table .badge, .vt-matchup-table .vt-faction-badge { padding-left: 3px; padding-right: 3px; font-size: 8px; }
+}
+@media (max-width: 899.98px) {
+  .vt-page-hero-facts dd.is-word { font-size: 22px; white-space: normal; overflow-wrap: anywhere; }
+  .vt-page-hero-facts dd { font-size: 34px; }
+}

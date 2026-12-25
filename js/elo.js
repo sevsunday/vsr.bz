@@ -1514,6 +1514,44 @@
   // like the explainer tabs — sort clicks re-call this directly.
   // Ranked vs Unranked is a display split (schema 4 eligibility flag);
   // ratings themselves are unchanged.
+  // Top three of a commander ladder as plates above the ledger (rows keep
+  // every column; the plates repeat rating and record in poster type).
+  function cmdrPodiumHtml(rows) {
+    const top = rows.slice().sort((a, b) => (b.vtsr_c || 0) - (a.vtsr_c || 0)).slice(0, 3);
+    if (top.length < 3) return '';
+    return `<div class="vt-podium" aria-label="Top three commanders">${top.map((r, i) => {
+      const w = r.wins || 0, l = r.losses || 0, n = w + l;
+      const pips = n > 0 && n <= 24
+        ? `<span class="ink-pips vt-ink-pips" role="img" aria-label="${w} wins, ${l} losses">${'<i class="is-w"></i>'.repeat(w)}${'<i class="is-l"></i>'.repeat(l)}</span>`
+        : `<span class="vt-podium-bar" style="--w:${n ? (w / n).toFixed(4) : 0}" aria-hidden="true"><i></i></span>`;
+      return `<div class="vt-podium-plate vt-podium-${i + 1}">
+        <span class="vt-podium-rank">${i + 1}</span>
+        <div class="vt-podium-name">${playerLinkHtml(r.name, r.steam64)}</div>
+        <div class="vt-podium-rating">${Math.round(r.vtsr_c)}<small>VSR-C</small></div>
+        <div class="vt-podium-rec"><span>${w}\u2013${l}</span>${pips}</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function paintEloHero() {
+    const host = document.getElementById('elo-hero-facts');
+    if (!host) return;
+    const facts = [];
+    const c = state.cmdrElo;
+    const cr = (c && Array.isArray(c.ratings)) ? c.ratings.filter(r => cmdrLadderEligible(r, c)) : [];
+    if (cr.length) {
+      const top = cr.slice().sort((a, b) => (b.vtsr_c || 0) - (a.vtsr_c || 0))[0];
+      facts.push({ k: 'Top commander', v: top.name, word: true, sub: `VSR-C ${Math.round(top.vtsr_c)} \u00b7 career` });
+      facts.push({ k: 'Commanders', v: String(cr.length), sub: 'on the VSR-C ladder' });
+    }
+    const e = state.elo;
+    const er = (e && Array.isArray(e.ratings)) ? e.ratings : [];
+    if (er.length) facts.push({ k: 'Players', v: String(er.length), sub: 'rated on VSR-T' });
+    const s = (typeof currentSeason === 'function') ? currentSeason() : null;
+    if (s && s.label) facts.push({ k: 'Season', v: String(s.label), word: true, sub: s.open ? 'open now' : 'closed' });
+    host.innerHTML = facts.map(f => `<div><dt>${esc(f.k)}</dt><dd${f.word ? ' class="is-word"' : ''}>${esc(f.v)}</dd><small>${esc(f.sub || '')}</small></div>`).join('');
+  }
+
   function renderCommanderLadder() {
     const card = document.getElementById('section-vtsr-c');
     const body = document.getElementById('vtsr-c-body');
@@ -1561,7 +1599,7 @@
       : `<p class="text-muted small">${rows.length
         ? `Nobody ${s.open ? 'is numbered yet' : 'was numbered'}. Commanders are numbered after ${fmt(need)} duels in the half.`
         : `No commander games ${s.open ? 'yet ' : ''}this season.`}</p>`;
-    body.innerHTML = `${banner}${placedHtml}${placingHtml}
+    body.innerHTML = `${banner}${cmdrPodiumHtml(placed)}${placedHtml}${placingHtml}
       <p class="text-muted small mb-0">
         Matches with no recorded winner, and draws, are not rated.
       </p>`;
@@ -1608,6 +1646,7 @@
       : '';
 
     body.innerHTML = `${banner}
+      ${cmdrPodiumHtml(ranked)}
       ${renderCmdrTableHtml('vtsr-c-table', 'vtsr-c-tbody', ranked, c, true)}
       ${unrankedHtml}
       <p class="text-muted small mb-0">
@@ -3280,6 +3319,7 @@
     state.seasons = seasons;
     seasonStateFromUrl();
     renderSeasonControls();
+    paintEloHero();
 
     // Corpus-wide career join source (Primary Ship / K/D / Acc columns +
     // detail panels). Threshold 0 so even fresh players get a join row —

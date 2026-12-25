@@ -349,9 +349,14 @@
     });
     const summary = document.getElementById('meta-when-hour-summary');
     if (summary) summary.textContent = whenPlayedSummary(whenPlayedBucket, zoneLabel);
-    renderMetaWhenHour('meta-when-hour-canvas', whenPlayedBucket);
-    renderMetaWhenWeekday('meta-when-weekday-canvas', whenPlayedBucket);
-    renderMetaWhenMonth('meta-when-month-canvas', whenPlayedBucket);
+    const wb = whenPlayedBucket;
+    inkHist('meta-when-hour-canvas', (wb.hours || []).map((n, h) => ({ label: formatHourLong(h), axis: formatHourTick(h), value: n || 0 })),
+      { sig: 'teal', every: 3, rows: 14, label: 'Games by start hour' });
+    const dow = combinedCounts(wb.dowRec, wb.dowCom, wb.includeCommunity);
+    inkHist('meta-when-weekday-canvas', WHEN_WEEKDAYS.map((d, i) => ({ label: d, value: dow[i] || 0 })), { sig: 'violet', label: 'Games by day of week' });
+    const months = combinedMonthSeries(wb);
+    inkHist('meta-when-month-canvas', months.labels.map((l, i) => ({ label: l, value: months.values[i] || 0 })),
+      { sig: 'amber', every: Math.max(1, Math.ceil(months.labels.length / 8)), label: 'Games by month' });
     renderOverTimeChart('meta-overtime-canvas');
   }
 
@@ -448,20 +453,90 @@
   function drawFaction() {
     if (tabDrawn.faction) return;
     tabDrawn.faction = true;
-    if (typeof renderMetaFactionWinrate === 'function') {
-      renderMetaFactionWinrate('meta-faction-winrate-canvas', factionStats.win_counts);
+    paintFactionRates();
+  }
+
+  // ---- Hand-built instruments (kit: js/ink/instruments.js) ----------------
+  // The fullscreen view still draws the full chart for each of these.
+  function whenInk(fn) {
+    if (window.Ink) fn(); else document.addEventListener('ink:ready', fn, { once: true });
+  }
+
+  function inkHist(canvasId, bins, o) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    whenInk(() => {
+      const host = canvas.parentNode;
+      let plot = host.querySelector('.vt-ink-plot');
+      if (!plot) {
+        plot = document.createElement('div');
+        plot.className = 'vt-ink-plot';
+        host.appendChild(plot);
+      }
+      plot.setAttribute('data-sig', o.sig || 'violet');
+      plot.replaceChildren(window.Ink.cellHistogram(bins, { rows: o.rows || 12, every: o.every || 1, unit: 'games', label: o.label }).el);
+    });
+  }
+
+  const FACTION_ROWS = [
+    { code: 'i', name: 'ISDF', ink: '--isdf' },
+    { code: 'e', name: 'Hadean', ink: '--hadean' },
+    { code: 'f', name: 'Scion', ink: '--scion' },
+  ];
+
+  function factionRates() {
+    const wc = factionStats.win_counts || {};
+    return FACTION_ROWS.map(f => {
+      const x = wc[f.code] || {};
+      const wins = x.wins || 0, det = x.determined || 0;
+      return { ...f, wins, det, rate: det > 0 ? wins / det : null };
+    });
+  }
+
+  function paintFactionRates() {
+    const host = document.getElementById('meta-faction-winrate-rows');
+    if (!host) return;
+    host.innerHTML = factionRates().map(f => `
+      <div class="vt-rate-row" style="--c:var(${f.ink});--w:${f.rate == null ? 0 : f.rate.toFixed(4)}" data-ink-tip="${f.name}: ${f.wins} wins of ${f.det} decided games">
+        <div><div class="vt-rate-row-name">${f.name}</div></div>
+        <div class="vt-rate-row-num">${f.rate == null ? '\u2014' : (f.rate * 100).toFixed(1)}<small>${f.rate == null ? '' : '%'}</small></div>
+        <div class="vt-rate-row-sub">${f.wins} / ${f.det} decided</div>
+        <div class="vt-rate-row-bar" aria-hidden="true"><i></i></div>
+      </div>`).join('');
+  }
+
+  function paintHero() {
+    const host = document.getElementById('meta-hero-facts');
+    if (!host) return;
+    const facts = [];
+    const starts = metaCharts.start_times || [];
+    if (starts.length) facts.push({ k: 'Matches', v: starts.length.toLocaleString(), sub: 'recorded' });
+    const best = factionRates().filter(f => f.rate != null).sort((a, b) => b.rate - a.rate)[0];
+    if (best) facts.push({ k: 'Top faction', v: best.name, word: true, sub: `${(best.rate * 100).toFixed(1)}% of ${best.det} decided` });
+    const top = (metaCharts.maps || [])[0];
+    if (top) {
+      const raw = top.map || '';
+      facts.push({ k: 'Most played map', v: mapNameResolver(raw) || raw, word: true, sub: `${top.count || 0} matches` });
     }
+    if (typeof bucketWhenPlayed === 'function' && starts.length) {
+      const b = bucketWhenPlayed({ startTimes: starts, timeZone: resolvePlaytimeZone(readPlaytimePref()) });
+      let h = 0;
+      (b.hours || []).forEach((n, i) => { if (n > (b.hours[h] || 0)) h = i; });
+      facts.push({ k: 'Busiest hour', v: typeof formatHourLong === 'function' ? formatHourLong(h) : String(h), sub: `${(b.hours || [])[h] || 0} games start` });
+    }
+    host.innerHTML = facts.map(f => `<div><dt>${esc(f.k)}</dt><dd${f.word ? ' class="is-word"' : ''}>${esc(f.v)}</dd><small>${esc(f.sub || '')}</small></div>`).join('');
   }
 
   function drawPlaytime() {
     if (tabDrawn.playtime) return;
     tabDrawn.playtime = true;
-    if (typeof renderMetaDurationHistogram === 'function') {
-      renderMetaDurationHistogram('meta-duration-canvas', metaCharts.duration_bands);
-    }
-    if (typeof renderMetaPlayerCount === 'function') {
-      renderMetaPlayerCount('meta-playercount-canvas', metaCharts.player_counts);
-    }
+    const bands = metaCharts.duration_bands || {};
+    const dLabels = ['<5m', '5\u201310m', '10\u201315m', '15\u201320m', '20\u201330m', '30\u201345m', '45\u201360m', '60m+'];
+    const dKeys = ['under5', '5to10', '10to15', '15to20', '20to30', '30to45', '45to60', '60plus'];
+    inkHist('meta-duration-canvas', dKeys.map((k, i) => ({ label: dLabels[i], value: bands[k] || 0 })), { sig: 'violet', label: 'Matches by length' });
+    const counts = Object.entries(metaCharts.player_counts || {})
+      .map(([k, v]) => [Number(k), v]).filter(([k]) => Number.isFinite(k) && k > 0).sort((a, b) => a[0] - b[0]);
+    inkHist('meta-playercount-canvas', counts.map(([k, v]) => ({ label: `${k} players`, axis: String(k), value: v })), { sig: 'teal', label: 'Matches by player count' });
     paintWhenPlayed();
   }
 
@@ -652,6 +727,7 @@
       metaCharts = data.meta_charts || {};
       factionStats = data.faction_stats || {};
       renderStatic();
+      paintHero();
       activateTabFromUrl();
       if (status) status.classList.add('d-none');
       if (body) body.classList.remove('d-none');

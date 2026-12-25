@@ -503,3 +503,32 @@
 @media (prefers-reduced-motion: reduce) {
     .vt-elo-sources > li { transition: none; }
 }
+
+/* ---------------------------------------------------------------------------
+ * ELO rework: podium plates above the commander ledger, reading face on the
+ * three explainer tabs.
+ * ------------------------------------------------------------------------- */
+.vt-podium { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 16px; }
+@media (min-width: 760px) { .vt-podium { grid-template-columns: 1.25fr 1fr 1fr; align-items: stretch; } }
+.vt-podium-plate { position: relative; display: grid; gap: 6px; align-content: end; padding: 14px 16px 14px 64px; background: var(--panel-2); border: 1px solid var(--rule); border-top: 4px solid var(--dim); min-width: 0;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.vt-podium-1 { border-top-color: var(--amber); }
+.vt-podium-rank { position: absolute; left: 14px; top: 8px; font-family: var(--f-stencil); font-weight: 800; font-size: 64px; line-height: 0.9; color: var(--faint); }
+.vt-podium-1 .vt-podium-rank { color: var(--amber); }
+.vt-podium-name { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 28px; line-height: 1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-podium-name a { color: var(--ink); text-decoration: none; }
+.vt-podium-rating { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 48px; line-height: 0.86; color: var(--ink); }
+.vt-podium-1 .vt-podium-rating { font-size: 64px; color: var(--amber); }
+.vt-podium-rating small { margin-left: 8px; font-family: var(--f-mono); font-stretch: 75%; font-weight: 500; font-size: 9px; letter-spacing: 0.16em; color: var(--dim); }
+.vt-podium-rec { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--dim); }
+.vt-podium-bar { position: relative; flex: 1 1 80px; height: 6px; background: var(--hadean); }
+.vt-podium-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100%); background: var(--green); }
+
+/* Explainer tabs are for reading: long paragraphs in the reading face. */
+#elo-tab-how p, #elo-tab-how li, #elo-tab-accuracy > p, #elo-tab-accuracy section > p, #elo-tab-upcoming p, #elo-tab-upcoming li {
+  font-family: var(--f-read); font-stretch: normal; font-size: 15px; line-height: 1.55; letter-spacing: 0; max-width: 74ch; }
+#elo-tab-how h2, #elo-tab-how h3, #elo-tab-how h4, #elo-tab-how h5, #elo-tab-how h6,
+#elo-tab-accuracy h2, #elo-tab-accuracy h3, #elo-tab-accuracy h4, #elo-tab-accuracy h5, #elo-tab-accuracy h6,
+#elo-tab-upcoming h2, #elo-tab-upcoming h3, #elo-tab-upcoming h4, #elo-tab-upcoming h5, #elo-tab-upcoming h6 {
+  font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--rule); }
+#elo-tab-accuracy .vt-elo-acc-blurb, #elo-tab-accuracy > p { font-family: var(--f-read); font-stretch: normal; font-size: 15px; line-height: 1.55; letter-spacing: 0; max-width: 74ch; }
