@@ -5,7 +5,8 @@ Title: Sev — VSR
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b3` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b3` (dark and light, 1440 and 390 wide).
+Reworked: hub hero with a ruled facts strip; player page name as the hero; rating plate split into band and form on the left and four ruled facts on the right
 Every line has a home.
 
 ## Menus

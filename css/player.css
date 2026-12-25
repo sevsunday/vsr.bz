@@ -2052,3 +2052,76 @@
 .vt-player-single-stat-value { font-size: 36px; }
 .vt-player-card { background: var(--panel); border: 1px solid var(--rule); box-shadow: none; transition: none; }
 .vt-player-card:hover { transform: none; border-color: var(--ink); box-shadow: none; }
+
+/* ---------- Players rework: hero bands, facts strips ---------- */
+
+/* Hub hero: stencil title, counts as a ruled facts strip. */
+.vt-player-hero .card-body { padding: 0; }
+.vt-player-hero .card-body > .d-flex { align-items: stretch !important; gap: 0 !important; }
+.vt-player-hero .card-body > .d-flex > div:first-child { padding: 14px 18px 12px; flex: 1 1 320px; }
+.vt-player-hero-title { font-size: clamp(56px, 6vw, 84px); line-height: 0.8; text-transform: uppercase; }
+.vt-player-hero-title > i { display: none; }
+.vt-player-hero-subtitle { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim) !important; margin-top: 8px; }
+.vt-player-hero-stats { gap: 0 !important; flex-wrap: wrap; align-items: stretch; border-left: 1px solid var(--rule); }
+.vt-player-hero-stat {
+  display: grid;
+  grid-auto-flow: column;
+  align-content: end;
+  align-items: baseline;
+  justify-content: start;
+  gap: 6px;
+  padding: 14px 20px 12px;
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.vt-player-hero-stat:last-child { border-right: 0; padding-right: 28px; }
+.vt-player-hero-stat > i { display: none; }
+.vt-player-hero-stat .num { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; font-size: 40px; line-height: 0.84; letter-spacing: 0; color: var(--ink); }
+.vt-player-hero-stat .vt-tier-badge + .num { font-size: 26px; margin-right: 8px; }
+@media (max-width: 900px) {
+  .vt-player-hero-stats { border-left: 0; border-top: 1px solid var(--rule); width: 100%; }
+  .vt-player-hero-stat { padding: 10px 14px; }
+}
+
+/* Player page: the name is the hero. */
+.vt-player-title-strip { align-items: flex-end; padding: 16px 18px 14px; gap: 10px 18px; }
+.vt-player-title-strip .vt-player-single-name { font-size: clamp(52px, 7vw, 96px); line-height: 0.78; text-transform: uppercase; }
+.vt-player-title-chips { padding-bottom: 4px; }
+
+/* Rating plate: band and form on the left, four facts in a ruled strip. */
+.vt-player-hero-card > .card-body { padding: 0; }
+.vt-player-hero-card .vt-player-single-hero-body { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0; }
+.vt-player-hero-card .vt-player-single-hero-body > div:first-child { padding: 16px 18px; border-right: 1px solid var(--rule); }
+.vt-player-hero-card .vt-player-single-hero-body > div:last-child { display: grid; }
+.vt-player-hero-card .vt-player-single-vtsr .vt-band-chip .vt-tier-badge { font-family: var(--f-stencil); font-stretch: normal; font-size: 34px; line-height: 1; min-width: 64px; padding: 4px 12px; }
+.vt-player-hero-card .vt-player-single-vtsr .vt-band-half { font-family: var(--f-poster); font-stretch: normal; font-size: 30px; font-weight: 700; text-transform: uppercase; }
+.vt-player-hero-card .vt-player-single-vtsr .vt-band-bar { max-width: none; height: 10px; }
+.vt-player-hero-card .vt-player-single-spark { height: auto; }
+.vt-player-hero-card .vt-player-single-spark svg { max-width: none; height: 84px; }
+.vt-player-hero-card .vt-player-single-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+.vt-player-hero-card .vt-player-single-stat {
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 16px 18px;
+  min-height: 0;
+  justify-content: flex-end;
+}
+.vt-player-hero-card .vt-player-single-stat:nth-child(2n) { border-right: 0; }
+.vt-player-hero-card .vt-player-single-stat:nth-last-child(-n + 2) { border-bottom: 0; }
+.vt-player-hero-card .vt-player-single-stat-label { font-size: 10px; letter-spacing: 0.14em; color: var(--dim); margin-bottom: 8px; }
+.vt-player-hero-card .vt-player-single-stat-value { font-family: var(--f-poster) !important; font-stretch: normal; font-weight: 700; font-size: 30px !important; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+.vt-player-hero-card .vt-player-single-stat-value .vt-verdict-chip { font-size: 20px; padding: 4px 10px; }
+@media (max-width: 768px) {
+  .vt-player-hero-card .vt-player-single-hero-body { grid-template-columns: minmax(0, 1fr); }
+  .vt-player-hero-card .vt-player-single-hero-body > div:first-child { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .vt-player-hero-card .vt-player-single-stat-value { font-size: 22px !important; }
+  .vt-player-hero-card .vt-player-single-stat { padding: 12px 12px; }
+  .vt-player-hero-card .vt-player-single-stat-value .vt-verdict-chip { font-size: 13px; padding: 3px 6px; white-space: normal; }
+}
