@@ -5,7 +5,7 @@ Title: VSR — Documentation
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b5-12` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b7` (dark and light, 1440 and 390 wide).
 Every line has a home.
 
 ## Menus
@@ -397,3 +397,7 @@ Every line has a home.
 - [x] table  (5 rows): Field | Description
 - [x] table  (18 rows): Field | Meaning
 - [x] table  (17 rows): Field | Meaning
+
+## Rework, section by section (package B7)
+
+- Reading layout: kept, for the same reason as the ODF guide: long reference prose, code blocks and tables. Stencil titles, Geist paragraphs, mono code.

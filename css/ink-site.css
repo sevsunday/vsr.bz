@@ -568,3 +568,11 @@ body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-we
   .vt-odf-hero-facts b { font-size: 20px; }
   .vt-odf-hero-plate { flex: 1 1 100%; }
 }
+
+/* ===== Guides (B7) ===== */
+/* The guide's search sat centred over Upload and Matches. Give it its own place in the row. */
+@media (min-width: 768px) {
+  .navbar .vt-guide-nav-search { position: static; transform: none; width: auto; flex: 0 1 24rem; margin: 0 16px 0 24px; }
+}
+/* Build trees on a phone: two tiles a row instead of one tall tile a screen. */
+@media (max-width: 575.98px) { html body .vt-tree-col-body { --vt-tile-min: 8.6rem; --vt-tile-gap: .45rem; } }
