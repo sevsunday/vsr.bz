@@ -1066,11 +1066,12 @@ body {
 .wr-verdict > .wr-corner, .wr-end > .wr-corner { left: auto; right: var(--pad-x); }
 .wr-verdict > .wr-corner .wr-prop-cap, .wr-end > .wr-corner .wr-prop-cap { left: auto; right: 0; text-align: right; }
 @media (max-aspect-ratio: 4/5), (max-width: 720px) {
-  .wr-corner { left: auto; right: var(--pad-x); width: 20vw; opacity: 0.75; }
+  /* Small and lifted, so it sits beside the tag and the question and clears the label under them. */
+  .wr-corner { left: auto; right: var(--pad-x); top: calc(var(--pad-top) - 0.6rem); width: 15vw; opacity: 0.75; }
   .wr-corner .wr-prop-cap { display: none; }
-  /* The tag and the question stop short of it; the label under them is the only thing it may touch. */
+  /* The tag and the question stop short of it. */
   .has-corner > .wr-pc-head > .wr-tag, .has-corner > .wr-pc-head > .wr-q,
-  .has-corner > .wr-board-head > .wr-tag, .has-corner > .wr-board-head > .wr-q { padding-right: 22vw; }
+  .has-corner > .wr-board-head > .wr-tag, .has-corner > .wr-board-head > .wr-q { padding-right: 17vw; }
 }
 
 /* Tally and scrap gauge */
