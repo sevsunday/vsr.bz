@@ -249,3 +249,6 @@ body::before { content: none !important; }
 .vt-band-bar-seg.is-lit { background: color-mix(in srgb, var(--vt-band-color, var(--kb-primary)) 30%, var(--panel)); outline-color: var(--vt-band-color, var(--kb-primary)); }
 .vt-band-bar-marker { top: 0; height: 100%; background: var(--vt-band-color, var(--kb-primary)); }
 .vt-band-bar-marker::after { top: -3px; height: calc(100% + 6px); background: var(--ink); }
+
+/* Page titles are stencilled. */
+body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-weight: 800; letter-spacing: 0.02em; line-height: 0.95; }
