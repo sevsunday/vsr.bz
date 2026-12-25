@@ -5,7 +5,8 @@ Title: Plaza — VSR
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b5-12` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b5` (dark and light, 1440 and 390 wide).
+Reworked section by section (see the list at the end of this file).
 Open lines: 1.
 
 ## Menus
@@ -15,7 +16,7 @@ Open lines: 1.
 - [x] Models (Models#2)
 - [x] Players (Players#3)
 - [x] Tools (Tools#4)
-- [x] (#5) -> the theme menu, replaced by the dark/light switch (by design)
+- [ ] (#5) did not open in the baseline  <- not seen in the check
 - [x] Settings (Settings#6)
 
 ## States
@@ -33,3 +34,13 @@ Open lines: 1.
 - [x] heading: Recent matches
 - [x] table  (10 rows): # | Commander | W-L | Win % | Matches
 - [x] table  (10 rows): Date | Commanders | Players | Duration | Result
+
+## Rework, section by section (package B5)
+
+- Title plate: reworked. The map name is the hero (stencil); Matches and Avg duration are stencil numerals in a ruled facts plate; dates in poster type. Picture, markers toggle, description and chips unchanged.
+- 3D map: untouched by rule.
+- Faction balance: kept as is, because it is already one stacked bar in faction inks with the three counts.
+- Faction win rate: reworked. Each faction has a stencil percent, a bar in its ink with the 50% mark, and wins of decided games.
+- Player count: kept as is, because it is already a ranked board of bars.
+- Best thug performance: kept as is, because it is a ranked list with poster ranks.
+- Top commanders and Recent matches: kept as ledgers: several columns read across; the rank is a stencil numeral.

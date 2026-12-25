@@ -1015,3 +1015,6 @@ a.vt-map-winner-chip:hover {
 .vt-map-rate-sub { grid-column: 1 / -1; font-size: 10px; letter-spacing: 0.06em; color: var(--dim); }
 .vt-map-insight-card .card-header { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 18px; letter-spacing: 0.05em; text-transform: uppercase; }
 .vt-map-cmdr-rank { font-family: var(--f-stencil); font-weight: 800; font-size: 22px; color: var(--dim); }
+#vt-map-main .card-header { font-family: var(--f-poster); font-stretch: normal; font-weight: 700; font-size: 18px; letter-spacing: 0.05em; text-transform: uppercase; }
+.vt-map-cmdr-rank { font-size: 18px; white-space: nowrap; }
+#vt-map-main table td, #vt-map-main table th { white-space: nowrap; }

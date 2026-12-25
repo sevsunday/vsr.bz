@@ -5,7 +5,8 @@ Title: Maps — VSR
 
 Written by `scripts/restyle_inventory.mjs` from the baseline run. Tick a line when the restyled page has it.
 
-Ticked by `scripts/restyle_tick.mjs` from check run `b5-12` (dark and light, 1440 and 390 wide).
+Ticked by `scripts/restyle_tick.mjs` from check run `r-b5` (dark and light, 1440 and 390 wide).
+Reworked section by section (see the list at the end of this file).
 Every line has a home.
 
 ## Menus
@@ -31,3 +32,9 @@ Every line has a home.
 
 - [x] controls: 16
 - [x] heading: Maps
+
+## Rework, section by section (package B5)
+
+- Hero: reworked. Stencil MAPS title; the three counts are a ruled facts strip with stencil numerals.
+- Toolbar and filters: kept as is, because they are controls in the kit's field and segmented styles.
+- Map plates: reworked. Poster names, a rule above the foot, the match count as a stencil numeral in teal. The picture, markers, tags and facts line are unchanged.
