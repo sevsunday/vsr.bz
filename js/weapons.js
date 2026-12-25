@@ -2041,7 +2041,11 @@
             const v = row.v;
             const tier = v.damage.tier;
             const cls = (key) => (sortKey === key ? ' is-sorted' : '');
-            return '<tr data-family="' + esc(row.fam.key) + '" data-variant-flag="' + (v.isAssault ? 'a' : 'c') + '"'
+            // Shade each armour cell by its share of this weapon's best column.
+            const rowMax = Math.max(0, ...Calc.LETTERS.map((l) => (Number.isFinite(row.values[l]) ? row.values[l] : 0)));
+            const heat = (l) => (rowMax > 0 && Number.isFinite(row.values[l])
+                ? ' style="--h:' + (row.values[l] / rowMax).toFixed(3) + '"' : '');
+            return '<tr data-family=""' + esc(row.fam.key) + '" data-variant-flag="' + (v.isAssault ? 'a' : 'c') + '"'
                 + tipAttr('Open ' + v.stem + ' in the shooting range') + '>'
                 + '<td>' + reticleMedia(v.reticle) + '</td>'
                 + '<td class="' + cls('name').trim() + '"><span class="vt-wpn-matrix-name">' + esc(row.name) + '</span>'
@@ -2055,7 +2059,7 @@
                 + '<td class="vt-mono' + cls('rate') + '">' + matrixCell(row.rate) + '</td>'
                 + '<td class="vt-mono' + cls('ammo') + '">' + (row.ammo == null ? '\u2014' : fmt(row.ammo) + (row.ammoPerSecond ? '/s' : '')) + '</td>'
                 + '<td class="vt-mono' + cls('range') + '">' + (row.lobbed ? 'lobbed' : matrixCell(row.range, 0)) + '</td>'
-                + Calc.LETTERS.map((l) => '<td class="vt-mono' + cls(l) + '">' + matrixCell(row.values[l], 1) + '</td>').join('')
+                + Calc.LETTERS.map((l) => '<td class="vt-mono vt-wpn-heat' + cls(l) + '"' + heat(l) + '>' + matrixCell(row.values[l], 1) + '</td>').join('')
                 + '</tr>';
         }).join('');
         const searchValue = view.matrix.q;

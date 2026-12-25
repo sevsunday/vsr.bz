@@ -576,3 +576,12 @@ body :is(h1, .h1) { font-family: var(--f-stencil); font-stretch: normal; font-we
 }
 /* Build trees on a phone: two tiles a row instead of one tall tile a screen. */
 @media (max-width: 575.98px) { html body .vt-tree-col-body { --vt-tile-min: 8.6rem; --vt-tile-gap: .45rem; } }
+
+/* ===== Weapons Lab (B8) ===== */
+.vt-wpn-range-weave-ttk { align-items: flex-end; gap: 12px; }
+.vt-wpn-range-weave-ttk-value { font-family: var(--f-stencil); font-weight: 800; font-size: clamp(44px, 6vw, 72px); line-height: .9; letter-spacing: 0; color: var(--ink); }
+.vt-wpn-matrix-table td.vt-wpn-heat { background: color-mix(in oklab, var(--hadean) calc(var(--h, 0) * 34%), transparent) !important; text-align: right; }
+.vt-wpn-matrix-name { font-family: var(--f-poster); font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; }
+html body .vt-wpn-range-weave-ttk-value { font-family: var(--f-stencil) !important; font-weight: 800; font-size: clamp(44px, 6vw, 72px) !important; line-height: .9; letter-spacing: 0; color: var(--ink); }
+html body td.vt-wpn-stat-lead { font-family: var(--f-stencil) !important; font-weight: 800; font-size: 26px !important; line-height: 1; color: var(--ink); }
+html body th.vt-wpn-stat-lead { font-family: var(--f-poster); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
